@@ -1,0 +1,21 @@
+name: nusaflora_app
+description: NUSAFLORA OS - Nusantara Flora Intelligence System
+publish_to: 'none'
+version: 1.0.0+1
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  supabase_flutter: ^2.8.1
+  google_fonts: ^6.2.1
+  image_picker: ^1.1.2
+  http: ^0.13.6
+  intl: ^0.19.0
+  cached_network_image: ^3.3.1
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+flutter:
+  uses-material-design: true
