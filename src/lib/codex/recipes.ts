@@ -2038,3 +2038,53 @@ export const RECIPE_STATS = {
   ) as Record<string, number>,
   directQuotes: RECIPES.filter((r) => r.provenance === "direct_quote").length,
 } as const;
+
+/**
+ * Kesenjangan korpus — dihitung dari `recipeCount` tiap naskah, bukan dikira.
+ *
+ * Angka ini penting karena dua kesalahan berlawanan sama-sama mungkin:
+ * mengklaim "korpus lengkap" (salah) atau menyebut "lebih dari seribu" tanpa
+ * dasar (juga salah — totalnya 4.251, dan itu hanya yang dideklarasikan).
+ *
+ * Perhatikan: tiga naskah teratas memasok 99,2% kesenjangan. Jadi "kurasi
+ * lebih banyak" tanpa menyebut naskah mana adalah janji kosong; yang masuk
+ * akal adalah Serat Kawruh dan Serat Primbon.
+ */
+export interface CorpusGap {
+  readonly manuscriptId: string;
+  readonly manuscriptTitle: string;
+  readonly declared: number;
+  readonly curated: number;
+  readonly ratio: number;
+}
+
+export function corpusGap(
+  manuscripts: readonly {
+    id: string;
+    title: string;
+    recipeCount: number | null;
+  }[],
+  recipes: readonly { manuscriptId: string }[] = RECIPES,
+): { readonly rows: readonly CorpusGap[]; readonly declared: number; readonly curated: number; readonly percent: number } {
+  const rows: CorpusGap[] = [];
+  for (const m of manuscripts) {
+    if (m.recipeCount === null) continue;
+    const curated = recipes.filter((r) => r.manuscriptId === m.id).length;
+    rows.push({
+      manuscriptId: m.id,
+      manuscriptTitle: m.title,
+      declared: m.recipeCount,
+      curated,
+      ratio: m.recipeCount === 0 ? 0 : curated / m.recipeCount,
+    });
+  }
+  rows.sort((a, b) => b.declared - a.declared);
+  const declared = rows.reduce((n, r) => n + r.declared, 0);
+  const curated = rows.reduce((n, r) => n + r.curated, 0);
+  return {
+    rows,
+    declared,
+    curated,
+    percent: declared === 0 ? 0 : (curated / declared) * 100,
+  };
+}

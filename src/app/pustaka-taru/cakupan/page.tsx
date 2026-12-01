@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { auditCoverage, SURFACES } from "@/lib/agents/coverage";
+import { auditCoverage, corpusGapReport, SURFACES } from "@/lib/agents/coverage";
 import { SOCIAL_INTENTS } from "@/lib/agents/intents";
 import { companionCoverage } from "@/lib/agents/companion";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
@@ -20,6 +20,7 @@ const REACH_STYLE: Record<string, { cls: string; label: string }> = {
 export default function CakupanPage() {
   const r = auditCoverage();
   const corpus = companionCoverage();
+  const gap = corpusGapReport();
 
   const groups = (["terjangkau", "sebagian", "belum"] as const).map((k) => ({
     key: k,
@@ -108,6 +109,65 @@ export default function CakupanPage() {
             </li>
           ))}
         </ul>
+      </section>
+
+      {/* ── Kesenjangan korpus: angka, bukan kesan ─────────────────── */}
+      <section aria-labelledby="gap" className="rounded-card border border-line/70 bg-white p-4">
+        <h2 id="gap" className="text-sm font-extrabold text-deep">
+          Kesenjangan korpus: {gap.curated} dari {gap.declared.toLocaleString("id-ID")} resep
+        </h2>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted">
+          Ini bukan perkiraan. Setiap naskah mendeklarasikan jumlah resepnya sendiri, dan
+          halaman ini membagi yang sudah dikurasi dengan yang dideklarasikan. Hasilnya{" "}
+          <strong className="text-deep">{gap.percent.toFixed(1)}%</strong> — bukan
+          &ldquo;lebih dari seribu&rdquo;, yang terlalu kecil, dan bukan &ldquo;hampir
+          lengkap&rdquo;, yang tidak benar.
+        </p>
+        <table className="mt-2.5 w-full border-collapse text-[11px]">
+          <thead className="hidden sm:table-header-group">
+            <tr className="border-b border-line text-left">
+              <th className="pb-1 font-extrabold text-deep">Naskah</th>
+              <th className="pb-1 text-right font-extrabold text-deep">Dideklarasikan</th>
+              <th className="pb-1 text-right font-extrabold text-deep">Dikurasi</th>
+              <th className="pb-1 text-right font-extrabold text-deep">Cakupan</th>
+            </tr>
+          </thead>
+          <tbody>
+            {gap.rows.map((r) => (
+              <tr key={r.manuscriptId} className="border-b border-line/40 last:border-0">
+                <td className="py-1.5 pr-2">
+                  <span className="block font-bold text-deep">{r.manuscriptTitle}</span>
+                  <span className="text-[10px] text-muted sm:hidden">
+                    {r.declared.toLocaleString("id-ID")} dideklarasikan ·{" "}
+                    {r.curated} dikurasi
+                  </span>
+                </td>
+                <td className="hidden py-1.5 text-right font-mono tabular-nums text-muted sm:table-cell">
+                  {r.declared.toLocaleString("id-ID")}
+                </td>
+                <td className="hidden py-1.5 text-right font-mono tabular-nums text-deep sm:table-cell">
+                  {r.curated}
+                </td>
+                <td className="py-1.5 text-right font-mono font-extrabold tabular-nums text-leaf">
+                  {(r.ratio * 100).toFixed(1)}%
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className="mt-2 border-t border-line/60 pt-2 text-[11px] leading-relaxed text-muted">
+          Tiga naskah teratas memasok{" "}
+          <strong className="text-deep">
+            {(
+              (gap.rows.slice(0, 3).reduce((n, r) => n + r.declared - r.curated, 0) /
+                (gap.declared - gap.curated)) *
+              100
+            ).toFixed(1)}
+            %
+          </strong>{" "}
+          dari seluruh kesenjangan. Tujuh naskah lain tidak menyebut jumlah resep sama
+          sekali — untuk itu tidak ada baris, karena angkanya tidak kami karang.
+        </p>
       </section>
 
       {/* ── Per-module table ───────────────────────────────────────── */}

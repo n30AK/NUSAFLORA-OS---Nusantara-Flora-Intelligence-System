@@ -30,6 +30,8 @@ import { riskRegister } from "@/lib/codex/risk";
 import { AGRONOMY_BY_ID } from "@/lib/codex/cultivation";
 import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
 import { matchSocialIntent, SOCIAL_INTENTS } from "./intents";
+import { detectOutOfDomain } from "./out-of-domain";
+import { isAnaphoric, resolveReference } from "./session-memory";
 
 const manuscriptById = (id: string) => MANUSCRIPTS.find((m) => m.id === id);
 
@@ -52,6 +54,9 @@ export interface CompanionSource {
 
 export interface CompanionAnswer {
   readonly kind: AnswerKind;
+  /** Entitas yang benar-benar dicocokkan, untuk ingatan sesi. Bukan tafsiran. */
+  readonly entityId?: string | null;
+  readonly entityLabel?: string | null;
   /** Sentence-case answer, safe to read aloud verbatim. */
   readonly text: string;
   /** Further lines, each backed by a record. */
@@ -105,9 +110,31 @@ function escapeRe(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-const NAV_INTENTS: readonly { re: RegExp; text: string; href: string; label: string }[] = [
+const NAV_INTENTS: readonly {
+  re: RegExp;
+  text: string;
+  details?: readonly string[];
+  href: string;
+  label: string;
+}[] = [
+  // Kesenjangan korpus diperiksa SEBELUM niat "resep" yang generik: pertanyaan
+  // "kok cuma 101 resep?" lebih spesifik daripada "tunjukkan resep", dan
+  // jawabannya bukan daftar resep.
+  {
+    re: /(cuma|hanya) (101|seratus)|korpus (ini )?(lengkap|belum)|berapa (resep )?yang belum|kesenjangan|kawruh (punya |memuat )?berapa|centhini (punya |memuat )?berapa|sudah (lengkap|semua resep)/i,
+    text: "Belum lengkap: 4.251 resep dideklarasikan naskah sumbernya, 101 dikurasi — 2,4%.",
+    details: [
+      "Rinciannya: Serat Primbon 3.000 dideklarasikan / 12 dikurasi, Serat Kawruh 1.166 / 16, Serat Centhini 85 / 14.",
+      "Tiga naskah itu memasok 99,2% kesenjangan. Tujuh naskah lain tidak menyebut jumlah sama sekali — untuk itu tidak ada angka, karena tidak kami karang.",
+    ],
+    href: "/pustaka-taru/cakupan",
+    label: "Hitung kesenjangan korpus",
+  },
   { re: /resep|ramuan|jamu/i, text: "Korpus resep berisi catatan lengkap per naskah.", href: "/resep", label: "Resep & Ramuan" },
-  { re: /budidaya|menanam|tanam|jarak tanam/i, text: "Panduan budidaya agronomi bersitasi untuk setiap spesies.", href: "/budidaya", label: "Cara Budidaya" },
+  // "tanam" saja terlalu rakus: ia adalah substring "tanaman" (kata benda),
+  // sehingga "cara scan tanaman" jatuh ke budidaya. Yang dimaksud "menanam"
+  // adalah kata kerja — dan itu sudah tertangkap "menanam" serta "tanam ".
+  { re: /budidaya|menanam|cara (menanam|tanam)|jarak tanam|\btanam\b|tanam (pohon|bibit|benih)/i, text: "Panduan budidaya agronomi bersitasi untuk setiap spesies.", href: "/budidaya", label: "Cara Budidaya" },
   { re: /lahan|subak|tumpang sari|sasi|terasering/i, text: "Praktik lahan non-destruktif dengan mekanisme dan metrik.", href: "/lahan", label: "Pengetahuan Lahan" },
   { re: /sertifik|provenans|ircc|nagoya/i, text: "Sertifikat provenans yang dapat Anda hitung ulang sendiri.", href: "/sertifikasi", label: "Sertifikasi" },
   { re: /konservasi|kepunahan|iucn|dilindungi/i, text: "Indeks risiko konservasi flora obat.", href: "/konservasi", label: "Konservasi" },
@@ -116,6 +143,57 @@ const NAV_INTENTS: readonly { re: RegExp; text: string; href: string; label: str
   { re: /naskah|manuskrip|centhini|kawruh/i, text: "Sepuluh naskah Nusantara yang menjadi sumber korpus.", href: "/naskah", label: "Naskah" },
   { re: /kontribusi|kirim|sumbang/i, text: "Anda dapat mengirim pengetahuan, melewati tiga gerbang kurasi.", href: "/kontribusi", label: "Kontribusi" },
   { re: /sebaran|produksi|bps/i, text: "Sebaran dan produksi komoditas per provinsi (BPS).", href: "/sebaran", label: "Sebaran" },
+  {
+    re: /pemerintah|dinas|brin|kemenkes|kementan|regulasi|kepatuhan|tkdl|abs|copotb|izin edar|dashboard/i,
+    text: "Dashboard Pemerintah: ringkasan katalog, kepatuhan TKDL/ABS, integritas rantai pasok, dan rekam proses data — untuk BRIN, Kemenkes, Kementan.",
+    href: "/pemerintah",
+    label: "Dashboard Pemerintah",
+  },
+  {
+    // "harga" sendirian terlalu rakus: "berapa harga bitcoin" bukan urusan
+    // modul ini. Harga hanya mengarah ke TANIA bila yang ditanyakan adalah
+    // komoditas yang memang ada di panelnya.
+    re: /\btania\b|kontrak|petani|pasar (komoditas|herbal|tani)|harga (kunyit|jahe|sambiloto|temulawak|kopi|kelor|pala|cendana|komoditas|acuan)|panen (harga|nilai)|jual (hasil|panen)|pembayaran (kontrak|panen)/i,
+    text: "NUSA-TANIA: panel harga acuan komoditas, tren 14 hari, dan tawaran kontrak pabrik dengan estimasi pembayaran. Harganya data contoh yang bertanggal, bukan siaran langsung.",
+    href: "/tania",
+    label: "NUSA-TANIA (harga contoh, bertanggal)",
+  },
+  {
+    re: /mitra|pendanaan|modal|investor|hibah|dana|kemitraan|tiket|pinjaman|grant/i,
+    text: "Direktori pendanaan: 17 program nyata, dipilah menurut tahap. Tidak ada afiliasi dan tidak ada jaminan lolos.",
+    href: "/mitra",
+    label: "Direktori Pendanaan",
+  },
+  {
+    re: /scan|pindai|kamera|herba-scan|kenali (tumbuhan|tanaman|daun)|identifikasi (tumbuhan|tanaman)|deteksi (tumbuhan|tanaman)/i,
+    text: "Herba-Scan: pengenalan lewat kamera. Hasilnya dugaan yang bisa diperiksa, bukan kepastian.",
+    href: "/scan",
+    label: "Herba-Scan",
+  },
+  {
+    re: /metodologi|cara (kerja|kami) (menyusun|bekerja)|bagaimana data (ini )?(disusun|dikumpulkan)|standar bukti|kenapa (kami )?(percaya|yakin)|pusat navigasi/i,
+    text: "Pusat navigasi dan metodologi: bagaimana korpus disusun, batas bukti, dan sikap terhadap klaim.",
+    href: "/saya",
+    label: "Pusat navigasi & metodologi",
+  },
+  {
+    re: /profil|aksesibilitas|ukuran (huruf|teks)|kontras|pengaturan|tema gelap|dark mode/i,
+    text: "Profil & Aksesibilitas: ukuran teks, kontras, dan pengaturan tampilan, termasuk animasi yang dimatikan bila sistem memintanya.",
+    href: "/profil",
+    label: "Profil & Aksesibilitas",
+  },
+  {
+    re: /sertifikat(nya| per)?|bukti (kepemilikan|provenans)|dpc|hash|verifikasi/i,
+    text: "Sertifikat provenans DPC-1.0: hash SHA-256 yang bisa Anda hitung ulang sendiri untuk setiap spesies dan resep.",
+    href: "/sertifikat",
+    label: "Sertifikat (per entri)",
+  },
+  {
+    re: /pamer|tampilan|mockup|desain|ui|ux|layar|tangkapan layar|screenshot/i,
+    text: "Pamer: representasi layar aplikasi di dalam bingkai ponsel yang digambar dengan CSS — bukan tangkapan layar, bukan mockup berlisensi.",
+    href: "/pamer",
+    label: "Pamer (bentuk UI)",
+  },
 ];
 
 export function askCompanion(raw: string): CompanionAnswer {
@@ -130,6 +208,38 @@ export function askCompanion(raw: string): CompanionAnswer {
     };
   }
 
+  /* 0 · Di luar domain: harga, cuaca, kebijakan, berita, ramalan.
+   *
+   * Diperiksa SEBELUM entitas. "Berapa harga kunyit hari ini?" memuat nama
+   * spesies yang sah; tanpa urutan ini, pencocokan entitas akan menjawab
+   * soal khasiat dan diam-diam mengabaikan harga — jauh lebih buruk daripada
+   * menolak, karena orang mengira harganya sudah dijawab.
+   *
+   * Entitas tetap dicari setelahnya supaya jawabannya bisa memperkaya,
+   * bukan menggantikan. */
+  const ood = detectOutOfDomain(q);
+  const oodEntity = ood ? findSpecies(q) : undefined;
+  if (ood) {
+    return {
+      kind: "tidak-diketahui",
+      text: ood.text,
+      details: [
+        ...ood.details,
+        ...(oodEntity
+          ? [
+              `Yang saya tahu tentang ${oodEntity.commonName}: ${oodEntity.headline}. Itu khasiat, bukan harga/cuaca/kebijakan.`,
+            ]
+          : []),
+      ],
+      sources: [
+        { label: ood.hrefLabel, href: ood.href },
+        ...(oodEntity ? [{ label: `Monograf ${oodEntity.commonName}`, href: `/kitab/${oodEntity.id}` }] : []),
+      ],
+      href: ood.href,
+      empty: false,
+    };
+  }
+
   /* 1 · Species — highest confidence path. */
   const sp = findSpecies(q);
   if (sp) {
@@ -138,6 +248,8 @@ export function askCompanion(raw: string): CompanionAnswer {
     const grow = AGRONOMY_BY_ID[sp.id];
     return {
       kind: "spesies",
+      entityId: sp.id,
+      entityLabel: sp.commonName,
       text: `${sp.commonName} (${sp.scientificName}), famili ${sp.family}. ${sp.headline}`,
       details: [
         `Bagian yang dipakai: ${sp.partsUsed.join(", ")}.`,
@@ -221,7 +333,7 @@ export function askCompanion(raw: string): CompanionAnswer {
     return {
       kind: "navigasi",
       text: nav.text,
-      details: [],
+      details: nav.details ?? [],
       sources: [{ label: nav.label, href: nav.href }],
       href: nav.href,
       empty: false,
@@ -303,3 +415,22 @@ export function companionCoverage() {
 }
 
 export { FLORA_BY_ID };
+
+/**
+ * Jalur masuk yang dipakai UI: menyelesaikan rujukan ("nya", "itu") dengan
+ * ingatan sesi SEBELUM bertanya. Tetap deterministik, tetap tanpa model bahasa.
+ */
+export function askWithMemory(
+  question: string,
+  memory: { lastEntityLabel: string | null },
+): CompanionAnswer {
+  const resolved =
+    memory.lastEntityLabel && isAnaphoric(question)
+      ? resolveReference(question, {
+          turns: [],
+          lastEntityId: null,
+          lastEntityLabel: memory.lastEntityLabel,
+        })
+      : question;
+  return askCompanion(resolved);
+}

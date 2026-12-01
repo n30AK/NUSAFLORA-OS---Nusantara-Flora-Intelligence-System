@@ -4,10 +4,18 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSpeech } from "@/components/companion/useSpeech";
 import {
-  askCompanion,
+  askWithMemory,
   COMPANION_PROMPTS,
   type CompanionAnswer,
 } from "@/lib/agents/companion";
+import {
+  EMPTY_MEMORY,
+  clearMemory,
+  loadMemory,
+  remember,
+  saveMemory,
+  type SessionMemory,
+} from "@/lib/agents/session-memory";
 
 interface Turn {
   readonly q: string;
@@ -19,12 +27,21 @@ export function CompanionChat() {
   const [turns, setTurns] = useState<Turn[]>([]);
   const [speakingIdx, setSpeakingIdx] = useState<number | null>(null);
   const [voiceOn, setVoiceOn] = useState(false);
+  const [memory, setMemory] = useState<SessionMemory>(EMPTY_MEMORY);
   const endRef = useRef<HTMLDivElement>(null);
   const { supported, speak: speakRaw, stop } = useSpeech();
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }, [turns]);
+
+  // Muat ingatan sesi sekali, di klien. Dibungkus try di dalam helper.
+  const [hydrated, setHydrated] = useState(false);
+  if (!hydrated) {
+    setHydrated(true);
+    const loaded = loadMemory();
+    if (loaded.turns.length > 0) setMemory(loaded);
+  }
 
   useEffect(() => {
     return () => {
@@ -51,7 +68,10 @@ export function CompanionChat() {
     (raw: string) => {
       const text = raw.trim();
       if (!text) return;
-      const a = askCompanion(text);
+      const a = askWithMemory(text, memory);
+      const next = remember(memory, text, a);
+      setMemory(next);
+      saveMemory(next);
       setTurns((t) => {
         const idx = t.length;
         if (voiceOn && supported) speak([a.text, ...a.details].join(". "), idx);
@@ -59,7 +79,7 @@ export function CompanionChat() {
       });
       setQ("");
     },
-    [speak, supported, voiceOn],
+    [speak, supported, voiceOn, memory],
   );
 
   return (
@@ -190,6 +210,8 @@ export function CompanionChat() {
               onClick={() => {
                 setTurns([]);
                 halt();
+                setMemory(EMPTY_MEMORY);
+                clearMemory();
               }}
               className="min-h-11 px-2 text-[11px] font-bold text-muted underline"
             >
@@ -197,6 +219,25 @@ export function CompanionChat() {
             </button>
           ) : null}
         </div>
+        {memory.lastEntityLabel ? (
+          <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
+            <span>
+              Ingat sesi ini:{" "}
+              <strong className="text-deep">{memory.lastEntityLabel}</strong> · hanya di
+              perangkat ini
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setMemory(EMPTY_MEMORY);
+                clearMemory();
+              }}
+              className="rounded-pill border border-line px-1.5 py-0.5 font-bold text-deep hover:border-leaf/60"
+            >
+              lupakan
+            </button>
+          </p>
+        ) : null}
         {supported ? (
           <label className="mt-1.5 flex items-center gap-1.5 text-[10px] font-bold text-muted">
             <input

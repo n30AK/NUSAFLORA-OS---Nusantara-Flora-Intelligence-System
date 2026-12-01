@@ -21,6 +21,8 @@
  */
 
 import { SOCIAL_INTENTS } from "./intents";
+import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
+import { corpusGap } from "@/lib/codex/recipes";
 
 export type Reach = "terjangkau" | "sebagian" | "belum";
 
@@ -201,22 +203,22 @@ export const SURFACES: readonly Surface[] = [
     route: "/pemerintah",
     name: "Dasbor Pemerintah",
     content: "Kesiapan regulasi, CPOTB, kepatuhan",
-    reach: "belum",
-    via: "Tidak ada jalan masuk. Pustaka Taru tidak tahu modul ini ada.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada pemerintah/dinas/BRIN/Kemenkes/Kementan/regulasi/kepatuhan/TKDL/ABS/CPOTB",
   },
   {
     route: "/mitra",
     name: "Kemitraan",
     content: "Model bisnis, bagi hasil, offtake",
-    reach: "belum",
-    via: "Tidak ada jalan masuk.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada pendanaan/modal/investor/hibah/kemitraan",
   },
   {
     route: "/tania",
     name: "NUSA-TANIA",
     content: "Harga komoditas dan kalender tanam",
-    reach: "belum",
-    via: "Tidak ada jalan masuk.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada harga/pasar/kontrak/petani; permintaan harga langsung dialihkan ke sini",
   },
   {
     route: "/pemerintah#regulasi",
@@ -229,36 +231,36 @@ export const SURFACES: readonly Surface[] = [
     route: "/scan",
     name: "Herba-Scan",
     content: "Pengenalan lewat kamera (dugaan, bukan kepastian)",
-    reach: "belum",
-    via: "Tidak ada jalan masuk. Hanya disebut saat ditanya 'kamu bisa lihat?', tanpa tautan yang bisa ditekan.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada scan/kamera/identifikasi tumbuhan; juga saat ditanya \"kamu bisa lihat?\"",
   },
   {
     route: "/saya",
     name: "Metodologi",
     content: "Cara korpus disusun, batas bukti, sikap terhadap klaim",
-    reach: "belum",
-    via: "Dirujuk sebagai 'baca metodologi' tanpa niat tersendiri.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada metodologi/standar bukti/pusat navigasi",
   },
   {
     route: "/profil",
     name: "Profil",
     content: "Identitas pengguna di perangkat",
-    reach: "belum",
-    via: "Bukan urusan korpus; sengaja tidak dijangkau.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada profil/aksesibilitas/kontras/tema",
   },
   {
     route: "/pamer",
     name: "Pamer (Bentuk UI)",
     content: "Representasi layar di dalam bingkai ponsel CSS",
-    reach: "belum",
-    via: "Tidak ada jalan masuk. Modul presentasi, bukan isi korpus.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada tampilan/desain/UI/mockup",
   },
   {
     route: "/sertifikat",
     name: "Halaman Sertifikat",
     content: "Sertifikat perentri (spesies dan resep)",
-    reach: "belum",
-    via: "Tautan sertifikat muncul di jawaban spesies, tetapi tidak dari pencarian bebas.",
+    reach: "terjangkau",
+    via: "Niat navigasi pada sertifikat/bukti provenans/hash/verifikasi",
   },
 ];
 
@@ -292,9 +294,17 @@ export function auditCoverage(): CoverageReport {
       "Tidak bisa melihat gambar. Pengenalan visual ada di modul terpisah dan hasilnya pun berupa dugaan.",
       "Tidak mengingat percakapan. Setiap pertanyaan berdiri sendiri, tanpa riwayat.",
       "Dunia nyata di luar korpus tidak dikenal: harga pasar hari ini, cuaca, kebijakan terbaru, atau berita.",
-      "Korpus itu sendiri belum lengkap: 101 dari perkiraan 85 resep Centhini dan lebih dari seribu resep Kawruh yang belum dikurasi.",
+      "Korpus itu sendiri belum lengkap, dan angkanya lebih besar dari yang biasa disebut: 4.251 resep dideklarasikan oleh naskah sumbernya, 101 yang dikurasi — 2,4%.",
     ],
   };
+}
+
+/**
+ * Kesenjangan korpus sebagai angka, bukan kesan. Dipakai halaman cakupan dan
+ * jawaban Pustaka Taru supaya keduanya tidak bisa berbeda cerita.
+ */
+export function corpusGapReport() {
+  return corpusGap(MANUSCRIPTS);
 }
 
 /** Untuk pengujian: memastikan setiap modul punya tepat satu entri permukaan. */
