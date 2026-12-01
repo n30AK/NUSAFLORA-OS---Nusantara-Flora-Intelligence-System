@@ -29,6 +29,7 @@ import { TRIAGE_NODES, triage } from "./triage";
 import { riskRegister } from "@/lib/codex/risk";
 import { AGRONOMY_BY_ID } from "@/lib/codex/cultivation";
 import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
+import { matchSocialIntent, SOCIAL_INTENTS } from "./intents";
 
 const manuscriptById = (id: string) => MANUSCRIPTS.find((m) => m.id === id);
 
@@ -39,6 +40,9 @@ export type AnswerKind =
   | "konservasi"
   | "budidaya"
   | "navigasi"
+  | "sapaan"
+  | "identitas"
+  | "cakupan"
   | "tidak-diketahui";
 
 export interface CompanionSource {
@@ -70,15 +74,35 @@ function findSpecies(q: string) {
   });
 }
 
-/** Find a recipe by title or ingredient name. */
+/**
+ * Find a recipe by title or ingredient name.
+ *
+ * `includes` on a short query is dangerous: "hai" is a substring of "wanita
+ * haid", so a greeting used to return a menstrual remedy. Any query shorter
+ * than 4 characters must match a whole word, not a fragment.
+ */
 function findRecipes(q: string) {
   const n = norm(q);
-  return RECIPES.filter(
-    (r) =>
-      norm(r.title).includes(n) ||
-      n.includes(norm(r.title)) ||
-      n.length >= 4 && r.ingredients.some((i) => norm(i.name).includes(n)),
-  ).slice(0, 4);
+  if (n.length < 3) return [];
+  const wordish = n.length < 5;
+  return RECIPES.filter((r) => {
+    const title = norm(r.title);
+    const titleHit = wordish
+      ? new RegExp(`(^|\\s)${escapeRe(n)}(\\s|$)`).test(title)
+      : title.includes(n) || n.includes(title);
+    if (titleHit) return true;
+    if (n.length < 4) return false;
+    return r.ingredients.some((i) => {
+      const ing = norm(i.name);
+      return wordish
+        ? new RegExp(`(^|\\s)${escapeRe(n)}(\\s|$)`).test(ing)
+        : ing.includes(n);
+    });
+  }).slice(0, 4);
+}
+
+function escapeRe(s: string) {
+  return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
 const NAV_INTENTS: readonly { re: RegExp; text: string; href: string; label: string }[] = [
@@ -133,8 +157,20 @@ export function askCompanion(raw: string): CompanionAnswer {
     };
   }
 
-  /* 2 · Symptom — routes to triage, never to a diagnosis. */
-  const node = TRIAGE_NODES.find((n) => n.keywords.some((k) => norm(q).includes(norm(k))));
+  /* 2 · Symptom — routes to triage, never to a diagnosis.
+   *
+   * Whole-word matching is mandatory here. Plain `includes` produced two
+   * real bugs: "assalamualaikum" contains "mual" (nausea) and landed on the
+   * stomach node, and "kamu bisa lihat?" matched the venom keyword "bisa".
+   * A substring match on a medical keyword is not a semantic match. */
+  const qw = new Set(norm(q).split(" ").filter(Boolean));
+  const full = ` ${norm(q)} `;
+  const node = TRIAGE_NODES.find((n) =>
+    n.keywords.some((k) => {
+      const kw = norm(k);
+      return kw.includes(" ") ? full.includes(` ${kw} `) : qw.has(kw);
+    }),
+  );
   if (node) {
     const t = triage(node.symptom);
     return {
@@ -192,7 +228,33 @@ export function askCompanion(raw: string): CompanionAnswer {
     };
   }
 
-  /* 5 · Honest failure. This is a feature, not an error. */
+  /* 5 · Percakapan sehari-hari.
+   *
+   * Sengaja diletakkan SETELAH pencocokan faktual. Kalau seseorang menulis
+   * "pagi, apa itu kunyit?" maka yang dijawab adalah kunyit, bukan sapaan —
+   * karena pertanyaan nyata selalu lebih berharga daripada basa-basi.
+   *
+   * Diletakkan SEBELUM kegagalan jujur karena sapaan bukan pertanyaan
+   * faktual. Menjawab "korpus tidak punya catatan" untuk "selamat pagi"
+   * secara teknis benar dan secara sosial salah. */
+  const social = matchSocialIntent(q);
+  if (social) {
+    return {
+      kind:
+        social.group === "identitas"
+          ? "identitas"
+          : social.group === "cakupan" || social.group === "kemampuan"
+            ? "cakupan"
+            : "sapaan",
+      text: social.text,
+      details: social.details ?? [],
+      sources: (social.sources ?? []).map((x) => ({ label: x.label, href: x.href })),
+      href: social.sources?.[0]?.href,
+      empty: false,
+    };
+  }
+
+  /* 6 · Honest failure. This is a feature, not an error. */
   return {
     kind: "tidak-diketahui",
     text: "Korpus ini tidak memiliki catatan untuk pertanyaan itu, jadi saya tidak akan menjawabnya.",
@@ -211,14 +273,20 @@ export function askCompanion(raw: string): CompanionAnswer {
 export const COMPANION_DISCLAIMER =
   "Pendamping ini menjelaskan isi korpus, bukan memberi diagnosis atau resep. Ia tidak menggunakan model bahasa generatif — setiap kalimat berasal dari catatan yang dapat Anda buka sendiri.";
 
-/** Example questions shown as chips, so the empty state is never a dead end. */
+/**
+ * Example questions shown as chips, so the empty state is never a dead end.
+ *
+ * Deliberately mixed: two conversational, four factual. People test a chatbot
+ * by saying hello first — if the chips only show botanical queries, greetings
+ * look unsupported even though they are handled.
+ */
 export const COMPANION_PROMPTS: readonly string[] = [
+  "Selamat pagi",
+  "Apa kabar?",
   "Apa itu kunyit?",
   "Jampi watuk",
-  "Cara menanam cendana",
   "Saya demam",
-  "Tumbuhan mana yang berisiko punah?",
-  "Bagaimana cara mengirim pengetahuan?",
+  "Kamu tahu apa saja?",
 ];
 
 /** Species with no recipe link yet — a real gap the companion can point out. */
@@ -230,6 +298,7 @@ export function companionCoverage() {
     speciesWithRecipes: linked.size,
     recipes: RECIPES.length,
     symptoms: TRIAGE_NODES.length,
+    socialIntents: SOCIAL_INTENTS.length,
   };
 }
 

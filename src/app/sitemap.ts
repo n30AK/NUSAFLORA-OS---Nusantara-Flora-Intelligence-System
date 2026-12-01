@@ -40,6 +40,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/toko", 0.7],
     ["/pustaka-taru", 0.7],
     ["/pustaka-taru/istilah", 0.5],
+    ["/pustaka-taru/cakupan", 0.5],
     ["/kontribusi", 0.6],
     ["/riset", 0.6],
     ["/interaksi", 0.8],

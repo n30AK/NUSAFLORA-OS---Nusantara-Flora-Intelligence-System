@@ -112,7 +112,7 @@ export function PustakaTaru() {
             <div className="min-w-0">
               <p className="text-[12px] leading-tight font-extrabold">Pustaka Taru</p>
               <p className="text-[10px] leading-tight text-white/70">
-                {cov.species} spesies · {cov.recipes} resep · tanpa model bahasa
+                {cov.species} spesies · {cov.recipes} resep · {cov.socialIntents} niat · tanpa model bahasa
               </p>
             </div>
             <button

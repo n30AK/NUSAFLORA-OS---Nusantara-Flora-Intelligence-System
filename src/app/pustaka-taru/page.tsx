@@ -125,6 +125,9 @@ export default function PustakaTaruPage() {
         <Link href="/resep" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Resep & ramuan
         </Link>
+        <Link href="/pustaka-taru/cakupan" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          Hitung cakupan
+        </Link>
         <Link href="/pustaka-taru/istilah" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Sebutan pengobat Nusantara
         </Link>

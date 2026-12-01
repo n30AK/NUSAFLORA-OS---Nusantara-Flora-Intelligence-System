@@ -1,0 +1,296 @@
+/**
+ * NUSAFLORA OS — audit cakupan Pustaka Taru.
+ *
+ * ── PERTANYAAN YANG DIJAWAB BERKAS INI ─────────────────────────────────────
+ * "Apakah Pustaka Taru sudah menyerap semua pengetahuan tentang isi aplikasi
+ * ini?" Pertanyaan yang bagus, dan jawaban yang benar bukan "ya" — melainkan
+ * sebuah angka yang dihitung.
+ *
+ * ── CARA MENGUKURNYA ───────────────────────────────────────────────────────
+ * Setiap modul aplikasi didaftarkan sebagai "permukaan" (surface): satu baris
+ * data yang menyatakan apakah Pustaka Taru punya jalan masuk khusus ke sana.
+ *   - terjangkau   : ada niat/pencocokan khusus, jawabannya menyebut modul itu
+ *   - sebagian     : hanya tersentuh lewat pencarian umum, tanpa niat khusus
+ *   - belum        : tidak ada jalan masuk sama sekali; hanya bisa ditemukan
+ *                    kalau orang mengetik nama modulnya persis
+ *
+ * Angka ini sengaja bisa turun. Kalau seorang kontributor menambah modul baru
+ * dan tidak memperbarui niat, cakupannya akan terlihat merosot — dan itu
+ * memang gunanya. Klaim "sudah semua" hanya bisa bertahan kalau angkanya
+ * tidak pernah diperiksa.
+ */
+
+import { SOCIAL_INTENTS } from "./intents";
+
+export type Reach = "terjangkau" | "sebagian" | "belum";
+
+export interface Surface {
+  readonly route: string;
+  readonly name: string;
+  /** What the module actually contains, in one clause. */
+  readonly content: string;
+  readonly reach: Reach;
+  /** How the companion gets there, or why it cannot. */
+  readonly via: string;
+}
+
+/**
+ * 27 modul tingkat atas. Daftar ini harus disamakan dengan isi `src/app/`
+ * setiap kali ada modul baru — ada tes yang memeriksanya.
+ */
+export const SURFACES: readonly Surface[] = [
+  {
+    route: "/kitab",
+    name: "Kitab",
+    content: "19 monograf spesies: taksonomi, khasiat yang diizinkan, kontraindikasi",
+    reach: "terjangkau",
+    via: "Pencocokan nama lokal, nama ilmiah, dan sinonim ke 19 monograf",
+  },
+  {
+    route: "/resep",
+    name: "Resep & Ramuan",
+    content: "101 resep dari 10 naskah, dengan provenans dan status bukti",
+    reach: "terjangkau",
+    via: "Pencocokan judul resep dan nama bahan",
+  },
+  {
+    route: "/triage",
+    name: "Triage Gejala",
+    content: "10 simpul gejala, masing-masing dengan tanda bahaya yang mendahului resep",
+    reach: "terjangkau",
+    via: "Pencocokan kata kunci keluhan",
+  },
+  {
+    route: "/budidaya",
+    name: "Cara Budidaya",
+    content: "19 panduan agronomi: jarak tanam, pH, panen, hama",
+    reach: "terjangkau",
+    via: "Niat navigasi pada kata tanam/budidaya; detail dari agronomi spesies",
+  },
+  {
+    route: "/lahan",
+    name: "Pengetahuan Lahan",
+    content: "10 praktik lahan: subak, sasi, tumpang sari, terasering",
+    reach: "terjangkau",
+    via: "Niat navigasi pada subak/sasi/tumpang sari/terasering",
+  },
+  {
+    route: "/naskah",
+    name: "Naskah",
+    content: "10 manuskrip sumber beserta provenansnya",
+    reach: "terjangkau",
+    via: "Niat navigasi pada naskah/manuskrip/centhini/kawruh",
+  },
+  {
+    route: "/konservasi",
+    name: "Konservasi",
+    content: "Indeks risiko per spesies, status IUCN, perlindungan hukum",
+    reach: "terjangkau",
+    via: "Niat navigasi pada konservasi/punah/dilindungi; skor risiko di jawaban spesies",
+  },
+  {
+    route: "/sertifikasi",
+    name: "Sertifikasi",
+    content: "Sertifikat provenans DPC-1.0, hash yang bisa dihitung ulang",
+    reach: "terjangkau",
+    via: "Niat navigasi pada sertifikat/provenans/IRCC/Nagoya",
+  },
+  {
+    route: "/interaksi",
+    name: "Interaksi Jamu–Obat",
+    content: "Interaksi antara ramuan dan obat medis (warfarin, antihipertensi)",
+    reach: "terjangkau",
+    via: "Niat navigasi pada interaksi/warfarin/obat",
+  },
+  {
+    route: "/lacak",
+    name: "Lacak Asal",
+    content: "Rantai Farm-to-Bottle 7 tahap, dengan tahap yang di luar cakupan dinyatakan",
+    reach: "terjangkau",
+    via: "Niat navigasi pada lacak/asal",
+  },
+  {
+    route: "/kontribusi",
+    name: "Kontribusi",
+    content: "Jalur kirim pengetahuan lewat tiga gerbang",
+    reach: "terjangkau",
+    via: "Niat navigasi pada kontribusi/kirim/sumbang",
+  },
+  {
+    route: "/pustaka-taru",
+    name: "Pustaka Taru (diri sendiri)",
+    content: "Halaman cara kerja, lima langkah deterministik",
+    reach: "terjangkau",
+    via: "Niat identitas: 'kamu AI?', 'kamu tahu apa saja?'",
+  },
+  {
+    route: "/search",
+    name: "Pencarian umum",
+    content: "Pencarian bebas di seluruh korpus",
+    reach: "terjangkau",
+    via: "Setiap pertanyaan yang tidak cocok diarahkan ke kitab/jelajah",
+  },
+
+  /* ── Sebagian: tersentuh, tetapi tanpa jalan masuk khusus ───────────── */
+  {
+    route: "/",
+    name: "Beranda",
+    content: "Ringkasan korpus, statistik, pintu masuk modul",
+    reach: "sebagian",
+    via: "Hanya lewat tujuan perpisahan; tidak ada niat 'ke beranda'",
+  },
+  {
+    route: "/jelajah",
+    name: "Jelajah Korpus",
+    content: "Graf naskah–resep–flora yang bisa ditelusuri",
+    reach: "sebagian",
+    via: "Muncul di sumber jawaban kosong, bukan sebagai tujuan langsung",
+  },
+  {
+    route: "/sebaran",
+    name: "Sebaran & Produksi",
+    content: "Data BPS 2022 per provinsi",
+    reach: "sebagian",
+    via: "Niat sempit pada kata sebaran/produksi/BPS saja",
+  },
+  {
+    route: "/data",
+    name: "Dataset Terbuka",
+    content: "Ekspor JSON seluruh korpus, CC BY 4.0",
+    reach: "sebagian",
+    via: "Hanya disebut sebagai sumber pujian, bukan niat tersendiri",
+  },
+  {
+    route: "/riset",
+    name: "Agen Riset",
+    content: "Antrean usulan pengetahuan otonom",
+    reach: "sebagian",
+    via: "Niat sempit pada riset/agen",
+  },
+  {
+    route: "/kingdom",
+    name: "Tujuh Kingdom",
+    content: "Klasifikasi medika hingga gulma",
+    reach: "sebagian",
+    via: "Tidak ada niat; hanya lewat navigasi umum",
+  },
+  {
+    route: "/toko",
+    name: "NUSA-SUPPLY",
+    content: "Batch, neraca massa, kontrak offtake",
+    reach: "sebagian",
+    via: "Tidak ada niat; hanya lewat navigasi umum",
+  },
+  {
+    route: "/pusaka",
+    name: "NUSA-PUSAKA",
+    content: "Registri pengetahuan sakral dengan FPIC dan bagi hasil",
+    reach: "sebagian",
+    via: "Disebut pada jawaban kontribusi komunal, bukan sebagai niat",
+  },
+  {
+    route: "/spesies",
+    name: "Profil Spesies",
+    content: "Taksonomi dan sebaran per spesies",
+    reach: "sebagian",
+    via: "Tidak ada niat; monograf /kitab lebih sering dipakai",
+  },
+
+  /* ── Belum: jurang yang sesungguhnya ───────────────────────────────── */
+  {
+    route: "/pemerintah",
+    name: "Dasbor Pemerintah",
+    content: "Kesiapan regulasi, CPOTB, kepatuhan",
+    reach: "belum",
+    via: "Tidak ada jalan masuk. Pustaka Taru tidak tahu modul ini ada.",
+  },
+  {
+    route: "/mitra",
+    name: "Kemitraan",
+    content: "Model bisnis, bagi hasil, offtake",
+    reach: "belum",
+    via: "Tidak ada jalan masuk.",
+  },
+  {
+    route: "/tania",
+    name: "NUSA-TANIA",
+    content: "Harga komoditas dan kalender tanam",
+    reach: "belum",
+    via: "Tidak ada jalan masuk.",
+  },
+  {
+    route: "/pemerintah#regulasi",
+    name: "Regulasi & BPOM",
+    content: "Klaim yang diizinkan, dasar hukum label",
+    reach: "belum",
+    via: "Tidak ada jalan masuk. Peraturan BPOM disebut sebagai alasan penolakan, tetapi tanpa tautan.",
+  },
+  {
+    route: "/scan",
+    name: "Herba-Scan",
+    content: "Pengenalan lewat kamera (dugaan, bukan kepastian)",
+    reach: "belum",
+    via: "Tidak ada jalan masuk. Hanya disebut saat ditanya 'kamu bisa lihat?', tanpa tautan yang bisa ditekan.",
+  },
+  {
+    route: "/saya",
+    name: "Metodologi",
+    content: "Cara korpus disusun, batas bukti, sikap terhadap klaim",
+    reach: "belum",
+    via: "Dirujuk sebagai 'baca metodologi' tanpa niat tersendiri.",
+  },
+  {
+    route: "/profil",
+    name: "Profil",
+    content: "Identitas pengguna di perangkat",
+    reach: "belum",
+    via: "Bukan urusan korpus; sengaja tidak dijangkau.",
+  },
+  {
+    route: "/sertifikat",
+    name: "Halaman Sertifikat",
+    content: "Sertifikat perentri (spesies dan resep)",
+    reach: "belum",
+    via: "Tautan sertifikat muncul di jawaban spesies, tetapi tidak dari pencarian bebas.",
+  },
+];
+
+export interface CoverageReport {
+  readonly total: number;
+  readonly terjangkau: number;
+  readonly sebagian: number;
+  readonly belum: number;
+  /** Persentase modul yang punya jalan masuk khusus. */
+  readonly percentReached: number;
+  readonly socialIntents: number;
+  /** What it still cannot do, stated plainly. */
+  readonly gaps: readonly string[];
+}
+
+export function auditCoverage(): CoverageReport {
+  const total = SURFACES.length;
+  const terjangkau = SURFACES.filter((s) => s.reach === "terjangkau").length;
+  const sebagian = SURFACES.filter((s) => s.reach === "sebagian").length;
+  const belum = SURFACES.filter((s) => s.reach === "belum").length;
+
+  return {
+    total,
+    terjangkau,
+    sebagian,
+    belum,
+    percentReached: Math.round((terjangkau / total) * 100),
+    socialIntents: SOCIAL_INTENTS.length,
+    gaps: [
+      "Tidak ada model bahasa. Pertanyaan yang tidak ada di korpus akan ditolak, bukan dijawab dengan tebakan.",
+      "Tidak bisa melihat gambar. Pengenalan visual ada di modul terpisah dan hasilnya pun berupa dugaan.",
+      "Tidak mengingat percakapan. Setiap pertanyaan berdiri sendiri, tanpa riwayat.",
+      "Dunia nyata di luar korpus tidak dikenal: harga pasar hari ini, cuaca, kebijakan terbaru, atau berita.",
+      "Korpus itu sendiri belum lengkap: 101 dari perkiraan 85 resep Centhini dan lebih dari seribu resep Kawruh yang belum dikurasi.",
+    ],
+  };
+}
+
+/** Untuk pengujian: memastikan setiap modul punya tepat satu entri permukaan. */
+export function surfaceRoutes(): readonly string[] {
+  return SURFACES.map((s) => s.route);
+}

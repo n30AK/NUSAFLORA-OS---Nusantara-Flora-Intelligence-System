@@ -126,7 +126,9 @@ export const TRIAGE_NODES: readonly TriageNode[] = [
     id: "tri-gigitan",
     symptom: "Gigitan ular, serangga, atau sengatan",
     route: "luka",
-    keywords: ["ular", "gigitan", "sengat", "kalajengking", "lipan", "tawon", "bisa"],
+    // "bisa" (racun) homograf dengan "bisa" (dapat). Kata tunggal itu membuat
+    // "kamu bisa lihat?" cocok ke gigitan ular, jadi hanya "bisa ular" yang aman.
+    keywords: ["ular", "gigitan", "sengat", "kalajengking", "lipan", "tawon", "bisa ular"],
     redFlags: [
       {
         sign: "Gigitan ular dengan pembengkakan, nyeri hebat, perdarahan gusi, atau kelopak mata turun",
