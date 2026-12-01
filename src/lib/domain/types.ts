@@ -125,8 +125,12 @@ export interface ScanResult {
   readonly alternates: readonly {
     readonly speciesId: string;
     readonly scientificName: string;
+    readonly commonName?: string;
     readonly confidence: number;
+    readonly score?: number;
   }[];
+  /** Apa yang menjadi dasar angka `confidence` — bukan sekadar angka telanjang. */
+  readonly confidenceBasis: string;
   readonly species: Species;
   readonly agents: readonly ScanAgentResult[];
   readonly interactionTriage: {

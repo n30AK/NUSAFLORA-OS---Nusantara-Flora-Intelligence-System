@@ -103,16 +103,21 @@ medical claim, and a rule-based verdict can be audited line by line.
 ## What actually works
 
 
-### 🔬 Herba-Scan AI — 7-agent safety pipeline
+### 🔬 Herba-Scan — a family, then ten agents
 
-Upload a leaf photo (or pick from the curated shortlist) and seven deterministic
-agents run: **BotaniVision → Farmakologi → Toksikologi → Regulasi BPOM →
-Formulasi → Bahasa Budaya → Detektor Hoax**.
+Photograph a leaf and ten deterministic agents run: **Kualitas Foto →
+Kecocokan Visual → BotaniVision → Farmakologi → Toksikologi → Regulasi BPOM →
+Formulasi → Budidaya → Bahasa Budaya → Provenans**.
 
-- The vision matcher is a **deterministic image fingerprint**, not a trained
-  model, and it caps its confidence at **62%**. The UI says so explicitly and
-  offers assisted selection. Faking 98% confidence on a medical feature would
-  be harmful, so we don't.
+- **It claims a plant family, not a species — deliberately.** Ten real
+  photographs showed why: a turmeric clump ranked sandalwood first, a *Datura*
+  leaf ranked rice/banana first, and ginger vs banana came out a true tie
+  because both are parallel-veined. So the app measures the leaf in the browser
+  (19 features, no upload), shows the family groups that fit with the trap each
+  one hides, and **you pick the plant**. One tap. That is honest, and it works.
+- Measured features are a **deterministic pixel reader**, not a trained model.
+  Confidence describes the family match and is capped at **86%**. When one
+  photo cannot decide, the app shows a tie instead of inventing a winner.
 - Agents can *block*. A poisonous species (`Kecubung`, `Jarak pagar`) is blocked
   at Toxicology and Formulation and can never reach a "buy this" CTA.
 - Photos are decoded in memory and **never persisted**. The result carries a

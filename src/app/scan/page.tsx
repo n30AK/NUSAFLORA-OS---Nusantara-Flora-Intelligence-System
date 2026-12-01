@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { ScanClient } from "./ScanClient";
 
 export const metadata: Metadata = {
-  title: "Herba-Scan AI",
+  title: "Herba-Scan — kenali golongan tanaman Anda",
   description:
-    "Pindai daun, bunga, buah, atau rimpang. Tujuh agen AI memeriksa identifikasi, farmakologi, toksikologi, regulasi, formulasi, bahasa, dan anti-hoax.",
+    "Foto daun, bunga, buah, atau rimpang. Aplikasi mengukur bentuk, tepi, dan pertulangan di perangkat Anda, menentukan golongan tumbuhannya, lalu sepuluh pemeriksa menimbang keamanannya.",
 };
 
 export default function ScanPage() {

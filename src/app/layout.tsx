@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     template: "%s · NUSAFLORA OS",
   },
   description:
-    "SuperApp 7 Kingdom flora Nusantara: Herba-Scan AI, cek interaksi jamu–obat, traceability farm-to-bottle, TKDL anti-biopiracy, dan dashboard pemerintah.",
+    "SuperApp 7 Kingdom flora Nusantara: Herba-Scan pengenal golongan tanaman, cek interaksi jamu–obat, traceability farm-to-bottle, TKDL anti-biopiracy, dan dashboard pemerintah.",
   applicationName: "NUSAFLORA OS",
   keywords: [
     "tanaman obat Indonesia",

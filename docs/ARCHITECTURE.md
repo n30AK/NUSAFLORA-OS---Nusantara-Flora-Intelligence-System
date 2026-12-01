@@ -14,7 +14,7 @@ _Monorepo layout, runtime layers, and the safety invariants the code enforces._
                 │ fetch (JSON envelope { ok, data | error, meta })
 ┌───────────────▼──────────────────────────────────────────────────────┐
 │ Next.js route handlers (Node runtime)                                │
-│  /api/scan           → scan-engine → 7 agents                        │
+│  /api/scan           → scan-engine → 10 agents (group-level claim)    │
 │  /api/interactions   → interaction-service (MERAH/KUNING/HIJAU)      │
 │  /api/species        → species-service (published only)              │
 │  /api/pusaka         → pusaka-service (FPIC + MAT + hash anchor)      │
@@ -69,33 +69,75 @@ backing store without changing the API contracts.
 | Audit log tamper-evident | `verifyAuditLog` | `audit-service.test.ts` |
 | Sacred records never exposed | API filter + SQL RLS policy | route behaviour |
 
-## 3. The 7-agent pipeline
+## 3. The 10-agent pipeline
 
-`runAgents(species, drugs)` is a **pure function** returning seven
+`runAgents(species, drugs)` is a **pure function** returning ten
 `ScanAgentResult`s. It is the safety spine of the scan feature:
 
-1. **BotaniVision** — taxonomy, leaf signature, IUCN status.
-2. **Farmakologi** — verifies the claim is backed by FHI/BPOM citations.
-3. **Toksikologi** — `block` for poisonous species, always with first aid.
-4. **Regulasi BPOM** — checks claim legality (`Peraturan BPOM 32/2022`).
-5. **Formulasi** — preparation advice, or refuses when the plant is toxic.
-6. **Bahasa Budaya** — local/Javanese names, senior-mode accessibility.
-7. **Detektor Hoax** — regex-blocks cure claims and surfaces the drug context.
+1. **Kualitas Foto** — is there a usable leaf in the frame at all?
+2. **Kecocokan Visual** — do the measured features fit the chosen plant?
+3. **BotaniVision** — taxonomy, leaf signature, IUCN status.
+4. **Farmakologi** — verifies the claim is backed by FHI/BPOM citations.
+5. **Toksikologi** — `block` for poisonous species, always with first aid.
+6. **Regulasi BPOM** — checks claim legality (`Peraturan BPOM 32/2022`).
+7. **Formulasi** — preparation advice, or refuses when the plant is toxic.
+8. **Budidaya** — growing conditions and harvest notes.
+9. **Bahasa Budaya** — local/Javanese names, senior-mode accessibility.
+10. **Provenans** — which manuscript and citation backs the monograph.
 
 Agents return `ok | warn | block`. The UI renders `block` in danger colours and
 never allows a toxic species through to product suggestions.
 
+The first two exist because the previous seven all inspected a species that
+had *already* been assumed to be correct. Nothing checked whether the photo was
+readable or whether the measured leaf actually resembled the plant. Those two
+questions are now asked before pharmacology is allowed to speak.
+
+## 3a. Photo intake: it claims a family, not a species
+
+This is the single most important honesty decision in the scan feature, and it
+came out of testing on real photographs rather than synthetic ones.
+
+Ten photographs of known plants (turmeric, *Datura*, ginger, banana, pandan)
+were measured at 480 px and run through the matcher. The results were
+unambiguous: **a species-level guess from one photograph is not reliable here.**
+A turmeric clump scored Cendana (sandalwood) highest; a *Datura* leaf scored
+Padi/Pisang; ginger and banana came out genuinely tied, because both leaves are
+parallel-veined and lanceolate.
+
+So the app stopped claiming species. The pipeline is now:
+
+1. `observeLeaf(pixels)` measures 19 features in the browser (shape, margin,
+   venation via a structure tensor aligned to the leaf axis, hue, bloom hue,
+   clarity, `shapeCertain`, `bladeSolidity`, …). The image never leaves the device.
+2. `rankFamilies(obs, hint)` scores 15 plant family groups on venation, margin,
+   hue, shape (only when `shapeCertain` — one blade, not a clump) and a
+   purple-bloom safety bonus. Ties are left as ties; they are not broken to
+   manufacture a winner.
+3. The UI shows those families with what distinguishes them and what they are
+   most often confused with. **The person holding the plant picks one.** One tap.
+4. `runAgents` then runs the full ten-agent examination on the chosen species.
+
+`confidence` therefore describes *how well the family was matched* — capped at
+86 %, and floored at 66 % when the user typed a name that lives inside that
+family. It is never presented as species certainty, because it is not.
+
 ## 4. Honest limitations (deliberate)
 
-- **Vision matching is not a trained model.** `rankCandidates` uses a
-  deterministic image fingerprint and caps confidence at 62%. The UI labels
-  this explicitly as "belum terverifikasi" and offers assisted selection. This
-  is a design decision: silently faking 98% confidence on a medical feature
-  would be harmful.
+- **Vision matching is not a trained model.** `observeLeaf` + `rankFamilies`
+  are deterministic pixel measurements with no learned weights. They identify a
+  plant *family group* at best; the species is chosen by the user. One photo
+  cannot separate turmeric from temulawak, or ginger from banana — so the app
+  does not pretend it can. Manufacturing species certainty on a medical
+  feature would be harmful, and real photographs proved it wrong anyway.
 - **"Blockchain" is a local hash chain.** We verify and expose the chain
   (`/api/trace/:id`), but never claim an on-chain transaction that does not
   exist. Upgrading to a real ledger means replacing `trace-service.hashStep`
   with an anchor write — the interface is already shaped for it.
+- **A clump is not a leaf.** `shapeCertain` is false when the subject is not
+  one solid blade (clumped blades, a bright background, a neighbouring pandan
+  leaf). Shape is then excluded from scoring instead of guessed, and the UI
+  says "tidak dinilai".
 - **In-memory stores** (`pusaka-service`, `audit-service`) reset on process
   restart. Production uses the SQL schema in `supabase/migrations`.
 - **Prices** in NUSA-TANIA are seeded demo data in Bapanas format.

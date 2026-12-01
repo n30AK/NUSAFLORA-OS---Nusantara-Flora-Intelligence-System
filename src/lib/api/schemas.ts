@@ -2,21 +2,62 @@ import { z } from "zod";
 
 /** Runtime contracts for every mutating endpoint. */
 
-export const MAX_IMAGE_BYTES = 6 * 1024 * 1024; // 6 MB
-const BASE64_RE = /^[A-Za-z0-9+/=\r\n]+$/;
+/**
+ * Batas ukuran berkas foto yang dibaca DI PERANGKAT pengguna. Server tidak
+ * lagi menerima gambar, jadi batas ini hidup di sisi klien (lihat
+ * `lib/client/image.ts`) — bukan sebagai aturan API.
+ */
+export const MAX_SOURCE_IMAGE_BYTES = 12 * 1024 * 1024;
+
+/**
+ * Ciri yang diukur di perangkat pengguna — sekitar selusin angka, bukan
+ * gambar. Bentuknya dijaga ketat: nilai di luar rentang yang mungkin ditolak,
+ * dan setiap kolom wajib ada supaya pencocokan tidak diam-diam kehilangan
+ * satu ciri tanpa memberi tahu siapa pun.
+ */
+const observationSchema = z.object({
+  leafFraction: z.number().min(0).max(1),
+  brownFraction: z.number().min(0).max(1),
+  flowerFraction: z.number().min(0).max(1),
+  flowerHue: z.enum(["purple", "yellow", "white", "red", "none"]),
+  leafHue: z.enum(["dark-green", "light-green", "glossy-green", "reddish", "unknown"]),
+  aspect: z.number().min(0).max(50),
+  shape: z.enum(["lanceolate", "ovate", "elliptic", "oblong", "heart", "triangular"]),
+  shapeCertain: z.boolean(),
+  bladeSolidity: z.number().min(0).max(1),
+  marginSmoothness: z.number().min(0).max(1),
+  veinContrast: z.number().min(0).max(1),
+  veinAlong: z.number().min(0).max(1),
+  veinAcross: z.number().min(0).max(1),
+  venation: z.enum(["pinnate", "parallel", "palmate"]),
+  symmetry: z.number().min(0).max(1),
+  smoothness: z.number().min(0).max(1),
+  subjectClarity: z.number().min(0).max(1),
+  usableFeatures: z.number().int().min(0).max(6),
+  qualityNote: z.string().max(300),
+});
 
 export const scanSchema = z
   .object({
     imageBase64: z.string().min(64, "Foto terlalu kecil").max(9_000_000).optional(),
     mimeType: z.enum(["image/jpeg", "image/png", "image/webp"]).optional(),
+    /** Ciri dari perangkat — jalur utama, foto tidak dikirim. */
+    observation: observationSchema.optional(),
     speciesId: z
       .string()
       .regex(/^sp-[a-z0-9-]+$/, "Format speciesId tidak valid")
       .optional(),
+    /** Nama tumbuhan yang diketik pengguna. */
+    hint: z.string().trim().min(2).max(60).optional(),
     drugs: z.array(z.string().min(2).max(60)).max(8).optional(),
   })
-  .refine((v) => Boolean(v.imageBase64) !== Boolean(v.speciesId), {
-    message: "Kirim tepat salah satu: imageBase64 atau speciesId.",
+  .refine(
+    (v) =>
+      [Boolean(v.imageBase64), Boolean(v.observation), Boolean(v.speciesId)].filter(Boolean).length <= 1,
+    { message: "Pilih satu cara: foto, ciri dari perangkat, atau spesies." },
+  )
+  .refine((v) => Boolean(v.imageBase64) || Boolean(v.observation) || Boolean(v.speciesId) || Boolean(v.hint), {
+    message: "Sertakan foto, ciri, nama tumbuhan, atau speciesId.",
   });
 
 export type ScanRequest = z.infer<typeof scanSchema>;
@@ -54,35 +95,3 @@ export const searchSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
 });
 
-export function decodeBase64Image(input: string): Uint8Array {
-  const clean = input.replace(/\s+/g, "");
-  if (!BASE64_RE.test(clean)) {
-    const err = new Error("Payload bukan base64 yang valid");
-    err.name = "ValidationError";
-    throw err;
-  }
-  const buf = Buffer.from(clean, "base64");
-  if (buf.byteLength === 0) {
-    const err = new Error("Payload gambar kosong");
-    err.name = "ValidationError";
-    throw err;
-  }
-  if (buf.byteLength > MAX_IMAGE_BYTES) {
-    const err = new Error("Image too large");
-    err.name = "PayloadTooLarge";
-    throw err;
-  }
-  // Magic-number sniffing: refuse anything that is not a real raster image.
-  const isJpeg = buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
-  const isPng =
-    buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
-  const isWebp =
-    buf.subarray(0, 4).toString("ascii") === "RIFF" &&
-    buf.subarray(8, 12).toString("ascii") === "WEBP";
-  if (!isJpeg && !isPng && !isWebp) {
-    const err = new Error("Format gambar tidak didukung");
-    err.name = "UnsupportedMediaType";
-    throw err;
-  }
-  return new Uint8Array(buf);
-}

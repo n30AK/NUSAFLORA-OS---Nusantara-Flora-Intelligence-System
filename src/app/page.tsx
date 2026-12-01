@@ -80,7 +80,7 @@ export default async function HomePage() {
             href="/scan"
             className="inline-flex min-h-11 items-center gap-2 rounded-btn border border-white/25 px-5 text-[.95rem] font-extrabold text-white transition hover:bg-white/10"
           >
-            Pindai tanaman
+            Kenali lewat foto
           </Link>
         </div>
 

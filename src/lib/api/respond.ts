@@ -34,6 +34,7 @@ export type ApiErrorCode =
   | "UNSUPPORTED_MEDIA_TYPE"
   | "PAYLOAD_TOO_LARGE"
   | "RATE_LIMITED"
+  | "SCAN_UNREADABLE"
   | "INTERNAL";
 
 const STATUS: Record<ApiErrorCode, number> = {
@@ -43,6 +44,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   UNSUPPORTED_MEDIA_TYPE: 415,
   PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,
+  SCAN_UNREADABLE: 422,
   INTERNAL: 500,
 };
 

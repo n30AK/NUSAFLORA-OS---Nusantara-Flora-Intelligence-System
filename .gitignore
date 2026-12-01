@@ -42,3 +42,9 @@ flutter_app/ios/Pods/
 flutter_app/android/.gradle/
 flutter_app/android/local.properties
 **/*.iml
+
+# ── Foto kalibrasi scan ───────────────────────────────────────────
+# Delapan foto tanaman nyata yang dipakai untuk menguji pengukur daun.
+# Disimpan lokal sebagai bahan uji; bukan aset aplikasi, jadi tidak
+# ikut ke riwayat Git.
+image-search/

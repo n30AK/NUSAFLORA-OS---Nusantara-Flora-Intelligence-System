@@ -5,12 +5,14 @@
 flowchart TD
 A[Buka App] --> B[Tekan FAB Scan]
 B --> C[Foto Daun]
-C --> D[7 Agen AI Bekerja]
-D --> E[Hasil Sambiloto 98%]
-E --> F[Cek Interaksi Obat]
-F --> G{Bahaya?}
-G -->|Merah| H[Tampilkan Alarm + Konsultasi]
-G -->|Hijau| I[Beli Produk BPOM]
+C --> D[Ciri daun diukur di ponsel]
+D --> E[Golongan tumbuhan + ciri pembeda + jebakannya]
+E --> F[Pengguna memilih tanamannya]
+F --> G[Sepuluh agen memeriksa pilihan itu]
+G --> H[Cek interaksi obat]
+H --> I{Bahaya?}
+I -->|Merah| J[Tampilkan alarm + konsultasi]
+I -->|Hijau| K[Lihat produk berizin BPOM]
 ```
 
 ## Flow 2: Petani ke Pabrik

@@ -1,18 +1,6 @@
 import { describe, expect, it } from "vitest";
-import {
-  MAX_IMAGE_BYTES,
-  decodeBase64Image,
-  fpicSchema,
-  interactionSchema,
-  scanSchema,
-} from "./schemas";
+import { MAX_SOURCE_IMAGE_BYTES, fpicSchema, interactionSchema, scanSchema } from "./schemas";
 import { parseLimit, rateLimit } from "./respond";
-
-// 1×1 PNG, 68 bytes — a genuine raster image header for the sniffing tests.
-const PNG_1PX =
-  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFAAH/q842iQAAAABJRU5ErkJggg==";
-
-const b64of = (bytes: number[]) => Buffer.from(bytes).toString("base64");
 
 describe("scanSchema", () => {
   it("accepts image mode", () => {
@@ -97,45 +85,60 @@ describe("fpicSchema", () => {
   });
 });
 
-describe("decodeBase64Image", () => {
-  it("decodes a real PNG", () => {
-    const bytes = decodeBase64Image(PNG_1PX);
-    expect(bytes.byteLength).toBeGreaterThan(50);
+describe("scanSchema — ciri dari perangkat", () => {
+  const ciri = {
+    leafFraction: 0.42,
+    brownFraction: 0.1,
+    flowerFraction: 0.03,
+    flowerHue: "purple" as const,
+    leafHue: "dark-green" as const,
+    aspect: 2.4,
+    shape: "elliptic" as const,
+    shapeCertain: true,
+    bladeSolidity: 0.8,
+    marginSmoothness: 0.8,
+    veinContrast: 0.2,
+    veinAlong: 0.08,
+    veinAcross: 0.12,
+    venation: "pinnate" as const,
+    symmetry: 0.7,
+    smoothness: 0.6,
+    subjectClarity: 0.72,
+    usableFeatures: 5,
+    qualityNote: "Foto terbaca dengan baik.",
+  };
+
+  it("accepts a complete observation", () => {
+    expect(scanSchema.safeParse({ observation: ciri }).success).toBe(true);
   });
 
-  it("tolerates whitespace/newlines in base64", () => {
-    const wrapped = PNG_1PX.replace(/(.{20})/g, "$1\n");
-    expect(decodeBase64Image(wrapped).byteLength).toBeGreaterThan(0);
+  it("rejects an observation with a missing field instead of silently scoring without it", () => {
+    const { veinContrast: _drop, ...partial } = ciri;
+    expect(scanSchema.safeParse({ observation: partial }).success).toBe(false);
   });
 
-  it("rejects non-image payloads via magic bytes", () => {
-    expect(() => decodeBase64Image(b64of([0x41, 0x42, 0x43, 0x44]))).toThrow();
+  it("rejects out-of-range numbers", () => {
+    expect(scanSchema.safeParse({ observation: { ...ciri, leafFraction: 1.4 } }).success).toBe(false);
+    expect(scanSchema.safeParse({ observation: { ...ciri, usableFeatures: 9 } }).success).toBe(false);
   });
 
-  it("accepts a JPEG header", () => {
-    expect(decodeBase64Image(b64of([0xff, 0xd8, 0xff, 0xe0, 0, 0])).byteLength).toBe(6);
+  it("rejects an unknown shape label", () => {
+    expect(scanSchema.safeParse({ observation: { ...ciri, shape: "segitiga" } }).success).toBe(false);
   });
 
-  it("accepts a WebP (RIFF....WEBP) header", () => {
-    const webp = [
-      ...Buffer.from("RIFF"),
-      0x24, 0, 0, 0,
-      ...Buffer.from("WEBP"),
-      0, 0, 0, 0,
-    ];
-    expect(decodeBase64Image(b64of(webp)).byteLength).toBe(16);
+  it("accepts a name hint alone", () => {
+    expect(scanSchema.safeParse({ hint: "kunyit" }).success).toBe(true);
   });
 
-  it("rejects empty payloads", () => {
-    expect(() => decodeBase64Image("")).toThrow();
+  it("refuses two competing sources of truth", () => {
+    expect(scanSchema.safeParse({ observation: ciri, speciesId: "sp-kunyit" }).success).toBe(false);
+    expect(
+      scanSchema.safeParse({ observation: ciri, hint: "kunyit" }).success,
+    ).toBe(true); // a name may accompany a photo — it sharpens, not competes
   });
 
-  it(`rejects payloads above ${MAX_IMAGE_BYTES} bytes`, () => {
-    const big = Buffer.alloc(MAX_IMAGE_BYTES + 10);
-    big[0] = 0xff;
-    big[1] = 0xd8;
-    big[2] = 0xff;
-    expect(() => decodeBase64Image(big.toString("base64"))).toThrow(/too large|PayloadTooLarge/i);
+  it("keeps the source image size limit documented for the client", () => {
+    expect(MAX_SOURCE_IMAGE_BYTES).toBeGreaterThan(1024 * 1024);
   });
 });
 

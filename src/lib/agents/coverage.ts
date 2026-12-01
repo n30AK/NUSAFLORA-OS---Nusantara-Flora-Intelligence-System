@@ -237,7 +237,7 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/scan",
     name: "Herba-Scan",
-    content: "Pengenalan lewat kamera (dugaan, bukan kepastian)",
+    content: "Menentukan golongan tumbuhan dari foto (bukan jenisnya), lalu memeriksa keamanannya",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut scan/kamera/identifikasi tumbuhan; juga saat ditanya \"kamu bisa lihat?\"",
   },

@@ -23,6 +23,7 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(path, {
+      signal: AbortSignal.timeout(20_000),
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
@@ -48,7 +49,10 @@ export async function apiPost<T>(path: string, body: unknown): Promise<T> {
 export async function apiGet<T>(path: string): Promise<T> {
   let res: Response;
   try {
-    res = await fetch(path, { headers: { Accept: "application/json" } });
+    res = await fetch(path, {
+      signal: AbortSignal.timeout(20_000),
+      headers: { Accept: "application/json" },
+    });
   } catch {
     throw new ApiError("Tidak dapat terhubung ke server.", "NETWORK");
   }
@@ -62,24 +66,3 @@ export async function apiGet<T>(path: string): Promise<T> {
   return envelope.data;
 }
 
-/** Convert a File to base64 (no data-URL prefix) after client-side size checks. */
-export async function fileToBase64(file: File, maxBytes = 6 * 1024 * 1024): Promise<string> {
-  if (file.size > maxBytes) {
-    throw new ApiError(
-      `Ukuran foto melebihi ${Math.round(maxBytes / 1024 / 1024)} MB. Kompres atau pilih foto lain.`,
-      "PAYLOAD_TOO_LARGE",
-    );
-  }
-  const allowed = ["image/jpeg", "image/png", "image/webp"];
-  if (!allowed.includes(file.type)) {
-    throw new ApiError("Format foto harus JPEG, PNG, atau WebP.", "UNSUPPORTED_MEDIA_TYPE");
-  }
-  const dataUrl = await new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onerror = () => reject(new ApiError("Gagal membaca berkas.", "FILE_READ"));
-    reader.onload = () => resolve(String(reader.result ?? ""));
-    reader.readAsDataURL(file);
-  });
-  const idx = dataUrl.indexOf(",");
-  return idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
-}

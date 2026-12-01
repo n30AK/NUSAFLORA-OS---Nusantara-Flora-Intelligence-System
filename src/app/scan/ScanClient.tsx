@@ -4,11 +4,28 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AGENTS } from "@/lib/services/scan-engine";
-import type { ScanResult } from "@/lib/domain/types";
-import { ApiError, apiPost, fileToBase64 } from "@/lib/client/api";
+import {
+  HUE_LABEL,
+  SHAPE_LABEL,
+  VENATION_LABEL,
+  observeLeaf,
+  type LeafObservation,
+} from "@/lib/services/vision";
+import { readImagePixels } from "@/lib/client/image";
+import { ApiError, apiPost } from "@/lib/client/api";
+import type { ScanAgentResult as AgentResult, ScanResult } from "@/lib/domain/types";
 import { ScanResultView } from "./ScanResultView";
+import { CandidatePicker } from "./CandidatePicker";
+import type { FamilyGuess } from "@/lib/services/scan-engine";
 
-type Phase = "idle" | "preview" | "running" | "done" | "error";
+type Phase = "idle" | "ready" | "running" | "confirm" | "done" | "error";
+
+/** Jawaban /api/scan — hasil scan ditambah apa yang terbaca dari foto. */
+interface ScanResponse extends ScanResult {
+  readonly observation: LeafObservation | null;
+  readonly families: readonly FamilyGuess[];
+  readonly needsConfirmation: boolean;
+}
 
 const DRUG_PRESETS = [
   "Warfarin (Pengencer Darah)",
@@ -23,14 +40,79 @@ export function ScanClient() {
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [preview, setPreview] = useState<string | null>(null);
-  const [file, setFile] = useState<File | null>(null);
+  const [fileName, setFileName] = useState<string>("");
+  const [observation, setObservation] = useState<LeafObservation | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [result, setResult] = useState<ScanResult | null>(null);
+  const [response, setResponse] = useState<ScanResponse | null>(null);
   const [drugs, setDrugs] = useState<string[]>([]);
+  const [hint, setHint] = useState("");
   const [activeAgent, setActiveAgent] = useState(-1);
-  const [completed, setCompleted] = useState<number[]>([]);
-  const inputRef = useRef<HTMLInputElement | null>(null);
+  const [nameQuery, setNameQuery] = useState("");
+  const [nameBusy, setNameBusy] = useState(false);
+
+  const cameraRef = useRef<HTMLInputElement | null>(null);
+  const galleryRef = useRef<HTMLInputElement | null>(null);
   const timers = useRef<number[]>([]);
+  const previewRef = useRef<string | null>(null);
+
+  /* ── Kamera langsung di dalam halaman ─────────────────────────────── */
+  const [live, setLive] = useState(false);
+  const [liveError, setLiveError] = useState<string | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  const stopLive = useCallback(() => {
+    for (const t of streamRef.current?.getTracks() ?? []) t.stop();
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+    setLive(false);
+  }, []);
+
+  /**
+   * Membuka kamera.
+   *
+   * Urutannya sengaja: kamera langsung lebih dulu, berkas cadangan kedua.
+   * Sebelum ini tombol utama memakai input[type=file][capture], dan di
+   * komputer itu justru membuka jendela folder — bukan kamera. Cacat itulah
+   * yang membuat "pindai" terasa bohong.
+   */
+  const openCamera = useCallback(async () => {
+    setLiveError(null);
+    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+      cameraRef.current?.click();
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setLive(true);
+      // Video baru terpasang setelah render berikutnya.
+      window.setTimeout(() => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+          void videoRef.current.play().catch(() => undefined);
+        }
+      }, 0);
+    } catch (err) {
+      const nama = err instanceof Error ? err.name : "";
+      /*
+       * Izin ditolak atau kamera tidak ada: buka pemilih berkas perangkat.
+       * Dengan atribut capture, ponsel menawarkan kameranya sendiri; di
+       * komputer ini menjadi folder foto — tetap jalan, tanpa pura-pura.
+       */
+      setLiveError(
+        nama === "NotAllowedError"
+          ? "Izin kamera ditolak. Kamera bawaan perangkat akan dibuka; Anda juga bisa memilih dari galeri."
+          : "Kamera langsung tidak dapat dibuka di perangkat ini. Membuka kamera bawaan perangkat.",
+      );
+      cameraRef.current?.click();
+    }
+  }, []);
+
+  useEffect(() => stopLive, [stopLive]);
 
   const clearTimers = useCallback(() => {
     for (const t of timers.current) window.clearTimeout(t);
@@ -39,100 +121,165 @@ export function ScanClient() {
 
   useEffect(() => clearTimers, [clearTimers]);
 
-  useEffect(() => {
-    if (preview) return;
-    return () => {
-      if (preview) URL.revokeObjectURL(preview);
-    };
-  }, [preview]);
-
-  const onChoose = useCallback((f: File | null) => {
-    if (!f) return;
-    setError(null);
-    setResult(null);
-    setPhase("preview");
-    setFile(f);
-    setPreview((old) => {
-      if (old) URL.revokeObjectURL(old);
-      return URL.createObjectURL(f);
-    });
+  const setPreviewUrl = useCallback((url: string | null) => {
+    if (previewRef.current) URL.revokeObjectURL(previewRef.current);
+    previewRef.current = url;
+    setPreview(url);
   }, []);
 
   const reset = useCallback(() => {
     clearTimers();
+    stopLive();
     setPhase("idle");
-    setFile(null);
-    setResult(null);
+    setObservation(null);
+    setResponse(null);
     setError(null);
     setActiveAgent(-1);
-    setCompleted([]);
-    setPreview((old) => {
-      if (old) URL.revokeObjectURL(old);
-      return null;
-    });
-    if (inputRef.current) inputRef.current.value = "";
-  }, [clearTimers]);
+    setPreviewUrl(null);
+    setFileName("");
+    setHint("");
+    if (cameraRef.current) cameraRef.current.value = "";
+    if (galleryRef.current) galleryRef.current.value = "";
+  }, [clearTimers, setPreviewUrl, stopLive]);
 
-  const runAssisted = useCallback(
-    async (speciesId: string) => {
+  /* ── Menjalankan pemeriksaan ───────────────────────────────────────── */
+
+  const runPipeline = useCallback(
+    (payload: Record<string, unknown>, elapsedBase: number) => {
       clearTimers();
       setPhase("running");
       setError(null);
-      setResult(null);
-      setCompleted([]);
+      setResponse(null);
+      setActiveAgent(-1);
       AGENTS.forEach((_, i) => {
-        timers.current.push(
-          window.setTimeout(() => setActiveAgent(i), i * 260),
-        );
+        timers.current.push(window.setTimeout(() => setActiveAgent(i), i * elapsedBase));
       });
+    },
+    [clearTimers],
+  );
+
+  const finishWith = useCallback(
+    (data: ScanResponse) => {
+      const settle = AGENTS.length * 210 + 260;
+      timers.current.push(
+        window.setTimeout(() => {
+          setResponse(data);
+          setActiveAgent(AGENTS.length - 1);
+          setPhase(data.needsConfirmation ? "confirm" : "done");
+        }, settle),
+      );
+    },
+    [],
+  );
+
+  const submit = useCallback(
+    async (payload: Record<string, unknown>) => {
+      runPipeline(payload, 210);
       try {
-        const data = await apiPost<ScanResult>("/api/scan", { speciesId, drugs });
-        const elapsed = AGENTS.length * 260 + 240;
-        timers.current.push(
-          window.setTimeout(() => {
-            setResult(data);
-            setPhase("done");
-            setCompleted(AGENTS.map((_, i) => i));
-          }, elapsed),
-        );
+        const data = await apiPost<ScanResponse>("/api/scan", payload);
+        finishWith(data);
       } catch (err) {
-        setError(err instanceof ApiError ? err.message : "Gagal memproses scan.");
+        clearTimers();
+        setError(
+          err instanceof ApiError
+            ? err.message
+            : "Pemeriksaan gagal. Periksa sambungan lalu coba lagi.",
+        );
+        setPhase("error");
+        setActiveAgent(-1);
+      }
+    },
+    [clearTimers, finishWith, runPipeline],
+  );
+
+  /* ── Memilih foto ──────────────────────────────────────────────────── */
+
+  const onChoose = useCallback(
+    async (f: File | null) => {
+      if (!f) return;
+      stopLive();
+      setError(null);
+      setResponse(null);
+      setFileName(f.name || "foto kamera");
+      setPreviewUrl(URL.createObjectURL(f));
+      setPhase("ready");
+      try {
+        const pixels = await readImagePixels(f);
+        const obs = observeLeaf(pixels);
+        setObservation(obs);
+        if (obs.usableFeatures === 0) {
+          setError(obs.qualityNote);
+        }
+      } catch (err) {
+        setObservation(null);
+        setError(err instanceof Error ? err.message : "Foto tidak dapat dibaca.");
         setPhase("error");
       }
     },
-    [drugs, clearTimers],
+    [setPreviewUrl, stopLive],
   );
 
-  const runVision = useCallback(async () => {
-    if (!file) return;
-    clearTimers();
-    setPhase("running");
-    setError(null);
-    setResult(null);
-    setCompleted([]);
-    try {
-      const base64 = await fileToBase64(file);
-      AGENTS.forEach((_, i) => {
-        timers.current.push(window.setTimeout(() => setActiveAgent(i), i * 300));
-      });
-      const data = await apiPost<ScanResult>("/api/scan", {
-        imageBase64: base64,
-        mimeType: file.type,
-        drugs,
-      });
-      const elapsed = AGENTS.length * 300 + 300;
-      timers.current.push(
-        window.setTimeout(() => {
-          setResult(data);
-          setPhase("done");
-          setCompleted(AGENTS.map((_, i) => i));
-        }, elapsed),
-      );
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Gagal memproses foto.");
-      setPhase("error");
+  const captureLive = useCallback(async () => {
+    const video = videoRef.current;
+    if (!video || video.videoWidth === 0) {
+      setLiveError("Kamera belum siap. Tunggu sebentar lalu tekan tombol Jepret lagi.");
+      return;
     }
-  }, [file, drugs, clearTimers]);
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob(resolve, "image/jpeg", 0.9),
+    );
+    if (!blob) return;
+    stopLive();
+    await onChoose(new File([blob], "kamera.jpg", { type: "image/jpeg" }));
+  }, [onChoose, stopLive]);
+
+  const runOnPhoto = useCallback(() => {
+    if (!observation) {
+      setError("Foto belum terbaca. Pilih ulang atau pakai pencarian nama.");
+      return;
+    }
+    if (observation.usableFeatures === 0) {
+      setError(observation.qualityNote);
+      return;
+    }
+    void submit({
+      observation,
+      hint: hint.trim() ? hint.trim() : undefined,
+      drugs,
+    });
+  }, [drugs, hint, observation, submit]);
+
+  const runByName = useCallback(async () => {
+    const q = nameQuery.trim();
+    if (q.length < 2) return;
+    setNameBusy(true);
+    setError(null);
+    void submit({ hint: q, drugs });
+    setNameBusy(false);
+  }, [drugs, nameQuery, submit]);
+
+  /* Dari tautan /scan?species=sp-kunyit — langsung periksa spesies itu. */
+  const startedFromLink = useRef(false);
+  useEffect(() => {
+    if (!preselectId || startedFromLink.current) return;
+    startedFromLink.current = true;
+    void submit({ speciesId: preselectId, drugs });
+    // drugs sengaja tidak masuk dependensi: jalur tautan hanya berjalan sekali.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [preselectId]);
+
+  const chooseCandidate = useCallback(
+    (speciesId: string) => {
+      void submit({ speciesId, drugs });
+    },
+    [drugs, submit],
+  );
 
   const toggleDrug = (drug: string) => {
     setDrugs((cur) =>
@@ -140,48 +287,101 @@ export function ScanClient() {
     );
   };
 
-  const progress = useMemo(
-    () => (phase === "running" ? Math.min(completed.length + 0.5, AGENTS.length) : 0),
-    [phase, completed.length],
-  );
+  const progress = useMemo(() => {
+    if (phase !== "running") return 0;
+    return Math.min(activeAgent + 1, AGENTS.length);
+  }, [activeAgent, phase]);
 
-  if (phase === "done" && result) {
-    return <ScanResultView result={result} drugs={drugs} onReset={reset} />;
+  const qualityChip = observation
+    ? observation.usableFeatures >= 4
+      ? { tone: "ok", label: "Foto layak dibaca" }
+      : observation.usableFeatures >= 2
+        ? { tone: "warn", label: "Foto terbaca sebagian" }
+        : { tone: "danger", label: "Foto belum terbaca" }
+    : null;
+
+  if (phase === "done" && response) {
+    return (
+      <ScanResultView
+        result={response}
+        observation={response.observation}
+        drugs={drugs}
+        onReset={reset}
+      />
+    );
+  }
+
+  if (phase === "confirm" && response) {
+    return (
+      <CandidatePicker
+        observation={response.observation}
+        families={response.families ?? []}
+        drugs={drugs}
+        onChoose={chooseCandidate}
+        onRetry={reset}
+      />
+    );
   }
 
   return (
     <div className="space-y-4">
       <header>
-        <h1 className="text-2xl font-extrabold text-deep">Herba-Scan AI</h1>
-        <p className="mt-1 text-[13px] text-muted">
-          Bidik tanaman — daun, bunga, buah, atau rimpang. Tujuh agen memeriksa
-          identifikasi sampai klaim hoax sebelum hasil ditampilkan.
+        <h1 className="text-2xl font-extrabold text-deep">Herba-Scan</h1>
+        <p className="mt-1 text-[13px] leading-relaxed text-muted">
+          Foto daun dibaca langsung di ponsel: bentuk, tepi, pertulangan, dan warnanya diukur.
+          Dari situ aplikasi dapat memastikan <strong>golongan</strong> tumbuhan — jahe-jahean,
+          terong-terongan, dan seterusnya. Jenisnya Anda yang memilih, karena kunyit dan
+          temulawak tidak dapat dipisahkan dari satu foto. Sepuluh pemeriksa menimbang sisanya.
         </p>
       </header>
 
-      <section aria-label="Pratinjau kamera" className="nf-card">
+      <section aria-label="Kamera dan foto" className="nf-card">
+        {/* ── Bingkai foto ───────────────────────────────────────────── */}
         <div
-          className="relative flex h-64 items-center justify-center overflow-hidden rounded-xl border-3 border-dashed border-gold bg-cream"
-          style={{ borderWidth: 3 }}
+          className="relative flex h-64 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed border-gold bg-cream"
+          style={{ borderWidth: 2 }}
         >
-          {preview ? (
-            // eslint-disable-next-line @next/next/no-img-element -- local blob preview only
+          {live ? (
+            <>
+              <video
+                ref={videoRef}
+                playsInline
+                muted
+                autoPlay
+                className="h-full w-full object-cover"
+                aria-label="Pratinjau kamera langsung"
+              />
+              <div className="absolute inset-x-0 bottom-0 flex justify-center gap-2 bg-deep/60 p-2">
+                <button type="button" onClick={captureLive} className="nf-btn-gold flex-1">
+                  📸 Jepret
+                </button>
+                <button type="button" onClick={stopLive} className="nf-btn-ghost flex-1 bg-white">
+                  Tutup kamera
+                </button>
+              </div>
+            </>
+          ) : preview ? (
+            // eslint-disable-next-line @next/next/no-img-element -- pratinjau lokal, tidak pernah diunggah
             <img
               src={preview}
-              alt="Pratinjau foto tanaman yang akan dipindai"
+              alt="Pratinjau foto tanaman yang akan diperiksa"
               className="h-full w-full object-cover"
             />
           ) : (
             <div className="px-6 text-center">
               <p className="text-4xl" aria-hidden="true">
-                🔍
+                🍃
               </p>
-              <p className="mt-2 text-base font-extrabold text-deep">BIDIK TANAMAN DI SINI</p>
-              <p className="mt-1 text-[12px] text-muted">
-                Daun · Bunga · Buah · Rimpang — foto jelas, cahaya cukup
+              <p className="mt-2 text-base font-extrabold text-deep">
+                Isi bingkai dengan satu helai daun
+              </p>
+              <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                Daun · bunga · buah · rimpang. Dekat, terang, dan latar yang tenang membuat
+                pembacaan jauh lebih tepat.
               </p>
             </div>
           )}
+
           {phase === "running" ? (
             <div
               className="absolute inset-0 grid place-items-center bg-deep/70 text-center text-white"
@@ -190,85 +390,184 @@ export function ScanClient() {
             >
               <div>
                 <p className="animate-pulse text-2xl" aria-hidden="true">
-                  🧠
+                  🔬
                 </p>
                 <p className="mt-1 text-sm font-bold">
                   {activeAgent >= 0
-                    ? `${AGENTS[Math.min(activeAgent, AGENTS.length - 1)]!.name} bekerja…`
-                    : "Menyiapkan agen…"}
+                    ? `${AGENTS[Math.min(activeAgent, AGENTS.length - 1)]!.name} memeriksa…`
+                    : "Menyiapkan pemeriksa…"}
                 </p>
               </div>
             </div>
           ) : null}
         </div>
 
-        <div className="mt-3 flex flex-wrap gap-1.5" aria-label="Filter bagian tanaman">
-          {["Daun", "Bunga", "Buah", "Rimpang"].map((t) => (
-            <span key={t} className="nf-badge bg-info-soft text-info">
-              {t}
-            </span>
-          ))}
-          <span className="nf-badge bg-ok-soft text-green-800">Offline-ready</span>
-        </div>
-
+        {/* Dua jalur masuk yang BERBEDA. Sebelumnya keduanya menunjuk tombol
+            yang sama, sehingga «Pilih galeri» ikut membuka kamera. */}
         <input
-          ref={inputRef}
-          id="herba-file"
+          ref={cameraRef}
+          id="herba-kamera"
           type="file"
-          accept="image/jpeg,image/png,image/webp"
+          accept="image/*"
           capture="environment"
           className="sr-only"
-          onChange={(e) => onChoose(e.target.files?.[0] ?? null)}
+          onChange={(e) => void onChoose(e.target.files?.[0] ?? null)}
+        />
+        <input
+          ref={galleryRef}
+          id="herba-galeri"
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          className="sr-only"
+          onChange={(e) => void onChoose(e.target.files?.[0] ?? null)}
         />
 
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <label
-            htmlFor="herba-file"
-            className="nf-btn-primary cursor-pointer"
-            aria-disabled={phase === "running"}
-          >
-            📷 Ambil foto
-          </label>
           <button
             type="button"
-            className="nf-btn-ghost"
-            onClick={() => inputRef.current?.click()}
+            onClick={() => (live ? stopLive() : void openCamera())}
+            className="nf-btn-primary"
             disabled={phase === "running"}
           >
-            🖼️ Pilih galeri
+            {live ? "Tutup kamera" : "📷 Buka kamera"}
           </button>
+          <label htmlFor="herba-galeri" className="nf-btn-ghost cursor-pointer text-center">
+            🖼️ Pilih galeri
+          </label>
         </div>
+        <p className="mt-1.5 text-center text-[11px] text-muted">
+          Kamera terbuka langsung di halaman ini. Tidak dapat dipakai?{" "}
+          <button
+            type="button"
+            onClick={() => cameraRef.current?.click()}
+            className="font-bold text-leaf underline"
+          >
+            Buka kamera perangkat
+          </button>
+          .
+        </p>
 
-        {phase === "preview" && file ? (
+        {liveError ? (
+          <p role="alert" className="mt-2 rounded-xl bg-warn-soft p-2 text-[12px] text-amber-950">
+            {liveError}
+          </p>
+        ) : null}
+
+        {/* ── Hasil pembacaan foto ───────────────────────────────────── */}
+        {phase === "ready" && observation && qualityChip ? (
           <div className="mt-3 rounded-xl border border-line bg-cream p-3">
-            <p className="text-[12px] text-muted">
-              Pratinjau: <span className="font-semibold text-deep">{file.name}</span> ·{" "}
-              {(file.size / 1024).toFixed(0)} KB
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-[12px] font-semibold text-deep">
+                {fileName} · {observation.usableFeatures} dari 6 ciri terbaca
+              </p>
+              <span
+                className={`nf-badge ${
+                  qualityChip.tone === "ok"
+                    ? "bg-ok-soft text-green-800"
+                    : qualityChip.tone === "warn"
+                      ? "bg-warn-soft text-amber-900"
+                      : "bg-danger-soft text-red-900"
+                }`}
+              >
+                {qualityChip.label}
+              </span>
+            </div>
+            <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-muted">
+              <li>Bentuk: {SHAPE_LABEL[observation.shape]}</li>
+              <li>Pertulangan: {VENATION_LABEL[observation.venation]}</li>
+              <li>Tepi: {observation.marginSmoothness >= 0.78 ? "rata" : "bergerigi"}</li>
+              <li>Warna daun: {HUE_LABEL[observation.leafHue]}</li>
+            </ul>
+            <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+              {observation.qualityNote}
             </p>
+
+            <label className="mt-2 block">
+              <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                Nama tumbuhan, bila Anda sudah mencurigainya (opsional)
+              </span>
+              <input
+                className="nf-input mt-1"
+                value={hint}
+                onChange={(e) => setHint(e.target.value)}
+                maxLength={60}
+                placeholder="Contoh: kunyit"
+              />
+            </label>
+
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" className="nf-btn-primary" onClick={runVision}>
-                Jalankan 7 agen
+              <button
+                type="button"
+                className="nf-btn-primary"
+                onClick={runOnPhoto}
+                disabled={observation.usableFeatures === 0}
+              >
+                Periksa foto ini
               </button>
               <button type="button" className="nf-btn-ghost" onClick={reset}>
-                Batal
+                Ganti foto
               </button>
             </div>
           </div>
         ) : null}
 
         {error ? (
-          <p role="alert" className="mt-3 rounded-xl bg-danger-soft p-3 text-[13px] font-semibold text-red-900">
+          <p
+            role="alert"
+            className="mt-3 rounded-xl bg-danger-soft p-3 text-[13px] font-semibold text-red-900"
+          >
             {error}
           </p>
         ) : null}
       </section>
 
-      <section aria-labelledby="obat" className="nf-card">
-        <h2 id="obat" className="text-sm font-extrabold text-deep">
-          Obat dokter yang sedang Anda konsumsi (opsional)
+      {/* ── Tanpa foto: cari dengan nama ─────────────────────────────── */}
+      <section aria-labelledby="cari-nama" className="nf-card">
+        <h2 id="cari-nama" className="text-sm font-extrabold text-deep">
+          Tidak bisa memfoto? Sebutkan namanya
         </h2>
         <p className="mt-0.5 text-[12px] text-muted">
-          Dipakai agen Farmakologi & Toksikologi untuk menyaring interaksi berbahaya.
+          Nama yang tepat menghasilkan pemeriksaan yang lebih lengkap daripada foto yang kabur.
+          Tulis nama yang Anda kenal — Indonesia, Jawa, atau Latin.
+        </p>
+        <div className="mt-2 flex gap-2">
+          <input
+            className="nf-input flex-1"
+            value={nameQuery}
+            onChange={(e) => setNameQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") void runByName();
+            }}
+            maxLength={60}
+            placeholder="Contoh: sambiloto, kunyit, kecubung"
+            aria-label="Nama tumbuhan"
+          />
+          <button
+            type="button"
+            className="nf-btn-primary shrink-0 px-4"
+            onClick={() => void runByName()}
+            disabled={nameQuery.trim().length < 2 || nameBusy || phase === "running"}
+          >
+            Periksa
+          </button>
+        </div>
+        <p className="mt-2 text-[11px] text-muted">
+          Atau buka{" "}
+          <Link href="/spesies" className="font-bold text-leaf underline">
+            daftar 19 tumbuhan kitab
+          </Link>{" "}
+          dan pilih dari sana.
+        </p>
+      </section>
+
+      {/* ── Obat dokter ──────────────────────────────────────────────── */}
+      <section aria-labelledby="obat" className="nf-card">
+        <h2 id="obat" className="text-sm font-extrabold text-deep">
+          Obat dokter yang sedang Anda minum (opsional)
+        </h2>
+        <p className="mt-0.5 text-[12px] text-muted">
+          Dipakai pemeriksa Farmakologi &amp; Toksikologi untuk menyaring interaksi berbahaya
+          sebelum Anda meminum apa pun.
         </p>
         <ul className="mt-2 grid grid-cols-2 gap-2">
           {DRUG_PRESETS.map((d) => {
@@ -294,52 +593,19 @@ export function ScanClient() {
         </ul>
       </section>
 
-      <section aria-labelledby="demo" className="nf-card">
-        <h2 id="demo" className="text-sm font-extrabold text-deep">
-          Mode asistif (disarankan untuk demo)
-        </h2>
-        <p className="mt-0.5 text-[12px] text-muted">
-          Pilih kandidat spesies dari katalog terkurasi — pipeline 7 agen tetap berjalan
-          penuh, tanpa mengirim foto ke mana pun.
-        </p>
-        <ul className="mt-2 grid gap-2 sm:grid-cols-2">
-          {[
-            { id: "sp-sambiloto", name: "Sambiloto", note: "Interaksi warfarin MERAH" },
-            { id: "sp-kunyit", name: "Kunyit", note: "Antikoagulan MERAH" },
-            { id: "sp-kecubung", name: "Kecubung", note: "Tanaman beracun" },
-            { id: "sp-kelor", name: "Kelor", note: "Tekanan darah KUNING" },
-          ].map((c) => (
-            <li key={c.id}>
-              <button
-                type="button"
-                onClick={() => runAssisted(c.id)}
-                disabled={phase === "running"}
-                className={`w-full rounded-xl border px-3 py-2 text-left transition ${
-                  preselectId === c.id
-                    ? "border-leaf bg-ok-soft"
-                    : "border-line bg-white hover:border-leaf/40"
-                }`}
-              >
-                <span className="block text-[13px] font-extrabold text-deep">{c.name}</span>
-                <span className="block text-[11px] text-muted">{c.note}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
-
+      {/* ── Progres pemeriksa ────────────────────────────────────────── */}
       {phase === "running" ? (
         <section aria-labelledby="agen" className="nf-card" aria-busy="true">
           <h2 id="agen" className="text-sm font-extrabold text-deep">
-            7 Agen AI sedang bekerja
+            Sepuluh pemeriksa sedang bekerja
           </h2>
           <div
             className="mt-2 h-1.5 overflow-hidden rounded-pill bg-line"
             role="progressbar"
             aria-valuemin={0}
             aria-valuemax={AGENTS.length}
-            aria-valuenow={Math.floor(progress)}
-            aria-label="Progres pipeline agen"
+            aria-valuenow={progress}
+            aria-label="Progres pemeriksaan"
           >
             <div
               className="h-full rounded-pill bg-leaf transition-all duration-300"
@@ -348,19 +614,12 @@ export function ScanClient() {
           </div>
           <ul className="mt-3 space-y-1.5">
             {AGENTS.map((a, i) => {
-              const state =
-                completed.includes(i) || (phase === "running" && activeAgent > i)
-                  ? "done"
-                  : activeAgent === i
-                    ? "active"
-                    : "wait";
+              const state = activeAgent > i ? "done" : activeAgent === i ? "active" : "wait";
               return (
                 <li
                   key={a.id}
                   className={`flex items-center justify-between rounded-xl border px-3 py-2 text-[12px] ${
-                    state === "active"
-                      ? "border-leaf bg-ok-soft font-bold"
-                      : "border-line bg-white"
+                    state === "active" ? "border-leaf bg-ok-soft font-bold" : "border-line bg-white"
                   }`}
                 >
                   <span>
@@ -380,15 +639,18 @@ export function ScanClient() {
       <aside className="rounded-card border border-line bg-white p-3 text-[11px] leading-relaxed text-muted">
         <p className="font-bold text-deep">Privasi (UU PDP 27/2022)</p>
         <p className="mt-0.5">
-          Foto diproses di memori server dan <strong>tidak disimpan</strong>. Yang
-          tercatat hanya spesies, tingkat keyakinan, dan waktu kasar. Hasil adalah
-          edukasi — bukan diagnosis.
+          Foto dibaca <strong>di perangkat Anda</strong>. Yang dikirim ke server hanya angka
+          ciri — bentuk, tepi, warna — bukan gambarnya. Tidak ada foto yang disimpan di mana
+          pun. Hasil bersifat edukasi, bukan diagnosis.
         </p>
       </aside>
 
       <Link href="/interaksi" className="nf-btn-ghost w-full">
-        Belum punya foto? Cek interaksi manual →
+        Periksa interaksi tanpa memindai apa pun →
       </Link>
     </div>
   );
 }
+
+/** Dipakai halaman untuk menampilkan nama pemeriksa tanpa mengimpor mesin. */
+export type { AgentResult };
