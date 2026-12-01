@@ -1,0 +1,76 @@
+import Link from "next/link";
+import type { Metadata } from "next";
+import { KINGDOMS } from "@/lib/domain/kingdoms";
+import { countByKingdom } from "@/lib/services/species-service";
+
+export const metadata: Metadata = {
+  title: "7 Kingdom Nusantara",
+  description: "Jelajahi tujuh kingdom flora Nusantara beserta modul dan contoh spesiesnya.",
+};
+
+export default function KingdomIndexPage() {
+  const counts = countByKingdom();
+
+  return (
+    <div className="space-y-5">
+      <header>
+        <h1 className="text-2xl font-extrabold text-deep">7 Kingdom Nusantara</h1>
+        <p className="mt-1 max-w-prose text-[13px] text-muted">
+          Taksonomi fungsional NUSAFLORA OS. Setiap kingdom membawa modul, standar
+          keamanan, dan jalur regulasinya sendiri — dari dosis FHI sampai legalitas kayu.
+        </p>
+      </header>
+
+      <ul className="space-y-3">
+        {KINGDOMS.map((k) => (
+          <li key={k.id}>
+            <Link
+              href={`/kingdom/${k.id}`}
+              className="nf-card flex items-start gap-3 transition hover:border-leaf/40"
+            >
+              <span
+                aria-hidden="true"
+                className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-cream text-2xl"
+              >
+                {k.emoji}
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-extrabold text-deep">
+                    {k.order}. {k.name}
+                  </h2>
+                  <span className="nf-badge bg-info-soft text-info">
+                    {counts[k.id]} spesies
+                  </span>
+                </div>
+                <p className="mt-0.5 text-[13px] text-muted">{k.tagline}</p>
+                <ul className="mt-2 flex flex-wrap gap-1.5">
+                  {k.modules.map((m) => (
+                    <li
+                      key={m}
+                      className="rounded-pill border border-line bg-white px-2 py-0.5 text-[11px] font-semibold text-muted"
+                    >
+                      {m}
+                    </li>
+                  ))}
+                </ul>
+                <p className="mt-2 text-[12px] text-muted">
+                  <span className="font-bold text-deep">Contoh:</span> {k.examples.join(" · ")}
+                </p>
+              </div>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <aside className="rounded-card border border-gold/50 bg-[#FBF7EC] p-4 text-[12px] text-amber-950">
+        <p className="font-extrabold">Cara data masuk ke kingdom</p>
+        <p className="mt-1">
+          Setiap entri melewati siklus <em>draft → in_review → verified → published</em>.
+          Entri kerajaan sakral tidak dipublikasikan tanpa FPIC eksplisit dari pemegang
+          pengetahuan (lihat NUSA-PUSAKA).
+        </p>
+      </aside>
+    </div>
+  );
+}
