@@ -118,6 +118,14 @@ So the app stopped claiming species. The pipeline is now:
    most often confused with. **The person holding the plant picks one.** One tap.
 4. `runAgents` then runs the full ten-agent examination on the chosen species.
 
+The corpus is 25 species. Six were added after the first release — lidah buaya,
+kapulaga, mengkudu, mahkota dewa, kayu putih, and lada — each with a monograph,
+an agronomy record with sourced figures, a leaf signature, and at least one
+recipe. Those recipes are filed under `kebiasaan-rakyat` ("folk practice"), a
+source that explicitly **has no manuscript**: attributing a living oral remedy
+to Centhini to make the count look better would break the one claim the app can
+actually be audited on.
+
 `confidence` therefore describes *how well the family was matched* — capped at
 86 %, and floored at 66 % when the user typed a name that lives inside that
 family. It is never presented as species certainty, because it is not.
@@ -167,6 +175,18 @@ losing signal does not lose the leaf reading.
   one solid blade (clumped blades, a bright background, a neighbouring pandan
   leaf). Shape is then excluded from scoring instead of guessed, and the UI
   says "tidak dinilai".
+- **Pest literacy is not a photo library.** Every pest and disease entry carries
+  symptoms, a field test you can do yourself, and a control ladder that starts
+  with cultural measures. The figures are SVG diagrams of the *symptom*, not
+  photographs: openly licensed photographs of turmeric disease symptoms are
+  practically unavailable, and a wrong photo next to correct text is worse than
+  an honest diagram.
+- **Source links are checked for shape, not for content.** A test rejects
+  anything that is not HTTPS and anything that points at a bare homepage, and
+  the Farmakope citation now carries its real legal number
+  (HK.01.07/MENKES/655/2017 — 187/2017 is FROTI, a different document). A
+  printed source without a verifiable URL shows no button at all; it says what
+  it is instead of pretending to be clickable.
 - **In-memory stores** (`pusaka-service`, `audit-service`) reset on process
   restart. Production uses the SQL schema in `supabase/migrations`.
 - **Prices** in NUSA-TANIA are seeded demo data in Bapanas format.

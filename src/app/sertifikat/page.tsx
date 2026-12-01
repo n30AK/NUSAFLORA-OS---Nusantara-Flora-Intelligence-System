@@ -8,7 +8,7 @@ import { SectionHeading } from "@/components/codex/CodexUI";
 export const metadata: Metadata = {
   title: "Sertifikat Provenans — DPC-1.0",
   description:
-    "Indeks semua sertifikat provenans: 19 spesies dan setiap resep. Setiap sertifikat membawa hash SHA-256 yang dapat Anda hitung ulang sendiri.",
+    `Indeks semua sertifikat provenans: ${FLORA.length} spesies dan setiap resep. Setiap sertifikat membawa hash SHA-256 yang dapat Anda hitung ulang sendiri.`,
 };
 
 /** Sertifikat adalah fungsi murni dari subjeknya; tanggalnya tetap. */

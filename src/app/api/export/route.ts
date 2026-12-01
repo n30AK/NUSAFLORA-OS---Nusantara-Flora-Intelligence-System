@@ -91,7 +91,7 @@ export function GET(req: Request) {
             citationIds: f.citationIds,
           })),
           [
-            "19 spesies dari perkiraan puluhan ribu tumbuhan obat Indonesia — ini sampel terkurasi, bukan sensus.",
+            `${FLORA.length} spesies dari perkiraan puluhan ribu tumbuhan obat Indonesia — ini sampel terkurasi, bukan sensus.`,
             "Kategori konservasi mengikuti IUCN; spesies tanpa penilaian resmi diberi kode NE.",
             "Kladifikasi kingdom adalah taksonomi fungsional aplikasi, bukan taksonomi botani formal.",
           ],

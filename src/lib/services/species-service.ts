@@ -38,8 +38,14 @@ export interface SearchOptions {
 }
 
 export function searchSpecies(query: string, opts: SearchOptions = {}): readonly Species[] {
-  const limit = Math.min(Math.max(opts.limit ?? 20, 1), 50);
   const q = normalise(query);
+  /*
+   * Kueri kosong berarti "tampilkan katalog", bukan "cari sesuatu". Dulu
+   * batasnya 20 untuk semua kueri, dan ketika kitab melewati 20 spesies,
+   * pencarian kosong diam-diam menyembunyikan sisanya. Sekarang kueri kosong
+   * memakai batas penuh; kueri berisi tetap 20 karena itu daftar hasil.
+   */
+  const limit = Math.min(Math.max(opts.limit ?? (q ? 20 : 50), 1), 50);
   let pool = listPublished();
   if (opts.kingdom) pool = pool.filter((s) => s.kingdoms.includes(opts.kingdom!));
   if (!q) return pool.slice(0, limit);

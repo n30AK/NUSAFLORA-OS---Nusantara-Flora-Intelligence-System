@@ -1988,6 +1988,160 @@ const MALABAR: readonly RecipeSeed[] = [
   },
 ];
 
+
+// ═══════════════════════════════════════════════════════════════════════════
+// KEBIASAN RAKYAT — resep untuk enam spesies yang baru masuk kitab.
+//
+// Berbeda dari kumpulan di atas, ini BUKAN kutipan naskah. Tidak satu pun
+// diklaim berasal dari Centhini, Kawruh, atau Usada; setiap entri berlabel
+// `regional_variant` dan menyebutkan bahwa ia praktik hidup yang diwariskan
+// lisan. Menuliskan "dikutip dari naskah" untuk ramuan yang tidak pernah kita
+// baca adalah persis kebohongan yang dihindari berkas ini.
+// ═══════════════════════════════════════════════════════════════════════════
+const RAKYAT: readonly RecipeSeed[] = [
+  {
+    id: "res-rakyat-lidah-buaya-kulit",
+    ms: "kebiasaan-rakyat",
+    title: "Gel Lidah Buaya untuk Kulit Melepuh",
+    ind: "Kulit terbakar matahari, lecet ringan",
+    route: "luar",
+    cat: "luka-dan-kulit",
+    prov: "regional_variant",
+    ing: [["sp-lidah-buaya", "Lidah buaya", "gel bening dari pelepah tengah"]],
+    prep: [
+      "Pelepah dibelah, gel bening diambil dengan sendok",
+      "Lateks kuning di bawah kulit dibuang — jangan dioleskan",
+      "Gel dihaluskan dan segera dipakai",
+    ],
+    dose: "Oleskan tipis 2–3 kali sehari. Buang sisa setelah 24 jam.",
+    reg: "Pekarangan Jawa dan Sumatera",
+    notes:
+      "Gel lidah buaya cepat teroksidasi dan ditumbuhi mikroba pada suhu ruang; karena itu tidak dibuat untuk disimpan.",
+    cit: ["fhi-2"],
+  },
+  {
+    id: "res-rakyat-lidah-buaya-minum",
+    ms: "kebiasaan-rakyat",
+    title: "Minum Gel untuk Pencernaan",
+    ind: "Sembelit ringan, perut tidak nyaman",
+    route: "dalam",
+    cat: "penyakit-dalam",
+    prov: "regional_variant",
+    ing: [
+      ["sp-lidah-buaya", "Lidah buaya", "gel tanpa lateks, 25 ml"],
+      [null, "Air matang", "100 ml"],
+    ],
+    prep: ["Gel diblansir sebentar untuk membunuh mikroba", "Dinginkan", "Campur dengan air matang"],
+    dose: "25 ml gel sehari, tidak lebih dari 2 minggu berturut-turut.",
+    reg: "Jawa",
+    notes:
+      "Yang diminum HANYA gel bening; lateks kuning (aloin) adalah pencahar keras dan penyebab kram perut. Ini kesalahan paling sering.",
+    cit: ["fhi-2"],
+  },
+  {
+    id: "res-rakyat-kapulaga-mual",
+    ms: "kebiasaan-rakyat",
+    title: "Seduhan Kapulaga untuk Mual",
+    ind: "Mual, kembung, masuk angin",
+    route: "dalam",
+    cat: "penyakit-dalam",
+    prov: "regional_variant",
+    ing: [
+      ["sp-kapulaga", "Kapulaga", "3 butir, dimemarkan"],
+      ["sp-jahe-merah", "Jahe", "2 iris"],
+      [null, "Air", "200 ml"],
+    ],
+    prep: ["Didihkan air", "Masukkan kapulaga dan jahe", "Rebus 5 menit, tutup agar minyak atsiri tidak menguap"],
+    dose: "1 cangkir hangat, maksimal 3 kali sehari.",
+    reg: "Jawa Tengah dan Sumatera",
+    notes:
+      "Minyak atsiri kapulaga mudah menguap; merebus terbuka menghilangkan sebagian besar aromanya, dan aroma itulah yang bekerja.",
+    cit: ["fhi-2"],
+  },
+  {
+    id: "res-rakyat-mengkudu-jus",
+    ms: "kebiasaan-rakyat",
+    title: "Jus Mengkudu",
+    ind: "Menjaga daya tahan tubuh",
+    route: "dalam",
+    cat: "kebugaran",
+    prov: "regional_variant",
+    ing: [
+      ["sp-mengkudu", "Mengkudu", "buah matang, 1 buah"],
+      [null, "Gula aren atau madu", "secukupnya"],
+    ],
+    prep: [
+      "Buah diperam 2–3 hari sampai lunak",
+      "Diperas dan disaring",
+      "Dicampur pemanis; diminum segera",
+    ],
+    dose: "30–60 ml sehari. Hentikan bila mual berat.",
+    reg: "Pesisir Jawa, Bali, dan Sulawesi",
+    notes:
+      "Bau tajam berasal dari asam kaproat dan kaprilat — penanda kematangan, bukan tanda rusak. Penderita gangguan ginjal harus menghindarinya karena kadar kaliumnya tinggi.",
+    cit: ["fhi-2"],
+  },
+  {
+    id: "res-rakyat-mahkota-dewa-rebus",
+    ms: "kebiasaan-rakyat",
+    title: "Rebusan Buah Mahkota Dewa (tanpa biji)",
+    ind: "Menjaga daya tahan tubuh",
+    route: "dalam",
+    cat: "kebugaran",
+    prov: "regional_variant",
+    ing: [["sp-mahkota-dewa", "Mahkota dewa", "buah kering tanpa biji, 3–5 iris"]],
+    prep: [
+      "BUANG BIJI — biji beracun",
+      "Rebus irisan buah kering dalam 500 ml air sampai tersisa 250 ml",
+      "Saring dan dinginkan",
+    ],
+    dose: "125 ml dua kali sehari, maksimal 1 minggu; lalu evaluasi.",
+    reg: "Jawa",
+    notes:
+      "Biji dan buah mentah beracun. Klaim penyembuhan penyakit berat untuk tanaman ini belum didukung uji klinis, jadi tidak dicantumkan di sini.",
+    cit: ["fhi-2"],
+  },
+  {
+    id: "res-rakyat-kayu-putih-hirup",
+    ms: "kebiasaan-rakyat",
+    title: "Kayu Putih untuk Hidung Tersumbat",
+    ind: "Hidung tersumbat, badan pegal",
+    route: "hirup",
+    cat: "pencegahan",
+    prov: "regional_variant",
+    ing: [
+      ["sp-kayu-putih", "Minyak kayu putih", "2–3 tetes"],
+      [null, "Air panas", "1 mangkuk"],
+    ],
+    prep: ["Tuang air panas ke mangkuk", "Teteskan minyak kayu putih", "Hirup uapnya dengan handuk menutup kepala selama 5 menit"],
+    dose: "Uap 5 menit, maksimal 2 kali sehari. PEMAKAIAN LUAR/HIRUP.",
+    reg: "Maluku, Jawa",
+    notes:
+      "Minyak kayu putih tidak boleh diminum dan tidak boleh dioleskan ke wajah bayi. Uap panas harus dijauhkan dari anak kecil.",
+    cit: ["fhi-2"],
+  },
+  {
+    id: "res-rakyat-lada-wedang",
+    ms: "kebiasaan-rakyat",
+    title: "Wedang Lada–Jahe",
+    ind: "Badan dingin, masuk angin",
+    route: "dalam",
+    cat: "kebugaran",
+    prov: "regional_variant",
+    ing: [
+      ["sp-lada", "Lada", "5 butir, ditumbuk"],
+      ["sp-jahe-merah", "Jahe", "3 iris"],
+      [null, "Gula aren", "secukupnya"],
+    ],
+    prep: ["Rebus semua bahan dalam 300 ml air 10 menit", "Saring, minum hangat"],
+    dose: "1 cangkir di pagi atau malam hari.",
+    reg: "Jawa, Sumatera",
+    notes:
+      "Piperin dalam lada mempercepat penyerapan zat lain — itu juga sebabnya wedang lada diminum dengan jeda 1–2 jam dari obat resep.",
+    cit: ["fhi-2"],
+  },
+];
+
 export const RECIPES: readonly Recipe[] = build([
   ...CENTHINI,
   ...KAWRUH,
@@ -1998,6 +2152,7 @@ export const RECIPES: readonly Recipe[] = build([
   ...GARBA,
   ...RUMPHIUS,
   ...MALABAR,
+  ...RAKYAT,
 ]);
 
 export const RECIPE_BY_ID: Readonly<Record<string, Recipe>> = Object.fromEntries(

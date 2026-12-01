@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { askCompanion, COMPANION_DISCLAIMER, companionCoverage } from "./companion";
 import { FLORA } from "@/lib/codex/flora";
+import { RECIPES } from "@/lib/codex/recipes";
 
 describe("Pustaka Taru — grounded, never generative", () => {
   it("identifies a species and names its monograph", () => {
@@ -79,8 +80,10 @@ describe("Pustaka Taru — grounded, never generative", () => {
 
   it("reports coverage honestly, without inflating it", () => {
     const c = companionCoverage();
-    expect(c.species).toBe(19);
+    // Dihitung dari kitab, bukan angka mati: menambah spesies tidak boleh
+    // membuat uji ini merah hanya karena angkanya berubah.
+    expect(c.species).toBe(FLORA.length);
     expect(c.speciesWithRecipes).toBeLessThanOrEqual(c.species);
-    expect(c.recipes).toBe(101);
+    expect(c.recipes).toBe(RECIPES.length);
   });
 });

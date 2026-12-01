@@ -14,6 +14,7 @@
  */
 
 import { FLORA, type FloraTaxon } from "./flora";
+import { guideForLabel, type PestGuide } from "./pest-guide";
 
 export type Difficulty = "mudah" | "sedang" | "sulit";
 
@@ -48,6 +49,11 @@ export interface Agronomy {
   readonly harvestNote: string;
   readonly yieldNote: string | null;
   readonly postHarvest: string;
+  /**
+   * Nama gangguan dalam bahasa manusia. Dulu hanya tag merah tanpa isi; sejak
+   * ada `pest-guide.ts`, setiap nama yang dikenali dipetakan ke literasi
+   * lengkap (gejala, cara memastikan, pengendalian) lewat `pestGuidesFor`.
+   */
   readonly pests: readonly string[];
   readonly rotation: string | null;
   readonly difficulty: Difficulty;
@@ -606,6 +612,180 @@ export const AGRONOMY: readonly Agronomy[] = [
     ],
     citationIds: ["fhi-2"],
   },
+  {
+    floraId: "sp-lidah-buaya",
+    altitude: { min: 0, max: 1000 },
+    rainfall: { min: 500, max: 2000 },
+    temperature: null,
+    light: "Cahaya penuh; toleran panas dan kering",
+    soil: "Sandy loam berdrainase sangat baik; pH 5,5–7,5",
+    ph: null,
+    propagation: ["Anakan (sucker)", "Stek mahkota"],
+    spacing: "50 × 50 cm; 60 × 60 cm bila ditanam untuk pelepah besar",
+    seedRate: null,
+    plantingDepth: "Pangkal pelepah 2–3 cm di atas permukaan; jangan menimbun titik tumbuh",
+    fertilizer: "Pupuk kandang matang; hindari pupuk kandang mentah dan air asin",
+    watering: "Siram sampai akar jadi; setelah itu jarang — kelebihan air adalah penyebab kematian utama",
+    harvestDays: { min: 240, max: 365 },
+    harvestNote:
+      "Pelepah luar dipanen selektif setelah 8–12 bulan; tanaman tetap produktif bertahun-tahun bila titik tumbuh tidak dilukai.",
+    yieldNote: null,
+    postHarvest: "Pelepah dicuci, gel dipisah dari lateks kuning, lalu diolah dingin",
+    pests: ["Busuk pangkal batang", "Kutu perisai", "Busuk akar pada drainase buruk"],
+    rotation: null,
+    difficulty: "mudah",
+    pitfalls: [
+      "Tanah tergenang adalah penyebab kegagalan paling sering: akar lidah buaya membusuk dalam hitungan hari, bukan minggu.",
+      "Mengolah gel pada suhu tinggi merusak senyawa lendirnya; lidah buaya bukan bahan yang tahan perebusan.",
+    ],
+    citationIds: ["kementan-sop-lidah-buaya-2022", "umsu-budidaya-rempah", "fhi-2"],
+  },
+  {
+    floraId: "sp-kapulaga",
+    altitude: { min: 200, max: 1000 },
+    rainfall: { min: 1500, max: 3000 },
+    temperature: null,
+    light: "Naungan 30–50%; tidak produktif di bawah naungan rapat",
+    soil: "Gembur, kaya bahan organik, drainase baik; lereng maksimal 15°",
+    ph: { min: 5.5, max: 6.5 },
+    propagation: ["Anakan berimpang", "Bibit dari anakan bertunas 2–3"],
+    spacing: "2 × 2 m pada tumpang sari; 1,5 × 1,5 m monokultur",
+    seedRate: null,
+    plantingDepth: "Lubang 20 × 20 × 20 cm; rimpang 3–5 cm di bawah permukaan",
+    fertilizer: "Pupuk kandang 5–10 kg/tanaman/tahun; NPK berimbang dua kali setahun",
+    watering: "Butuh naungan dan kelembapan stabil; mulsa sangat membantu pada musim kering",
+    harvestDays: { min: 540, max: 730 },
+    harvestNote:
+      "Panen buah mulai 18–24 bulan setelah tanam; buah dipetik saat berwarna hijau kekuningan sebelum pecah.",
+    yieldNote: null,
+    postHarvest: "Jemur atau keringkan buatan sampai kadar air ± 10%; simpan dalam wadah tertutup",
+    pests: ["Penggerek batang", "Busuk pangkal batang", "Kutu daun"],
+    rotation: "Jangan menanam ulang kapulaga pada lubang yang sama lebih dari dua kali berturut-turut",
+    difficulty: "sedang",
+    pitfalls: [
+      "Kapulaga muda butuh naungan: menanamnya di lahan terbuka pada tahun pertama membuat daun terbakar dan pertumbuhan terhenti.",
+      "Panen terlalu awal mengurangi rendemen minyak; menunggu buah pecah membuat biji berjatuhan dan hilang.",
+    ],
+    citationIds: ["kementan-sop-kapulaga-2022", "umsu-budidaya-rempah", "fhi-2"],
+  },
+  {
+    floraId: "sp-mengkudu",
+    altitude: { min: 0, max: 500 },
+    rainfall: { min: 1000, max: 3000 },
+    temperature: null,
+    light: "Cahaya penuh; toleran angin pantai dan tanah berbatu",
+    soil: "Toleran hampir semua tanah, termasuk tanah pesisir miskin dan tanah kapur",
+    ph: null,
+    propagation: ["Biji", "Stek batang"],
+    spacing: "4 × 4 m — tajuknya lebar, jarak rapat membuat buah sedikit",
+    seedRate: null,
+    plantingDepth: "Lubang 40 × 40 × 40 cm dengan pupuk kandang matang",
+    fertilizer: "Pupuk kandang 5 kg/tanaman/tahun; NPK ringan setelah berbuah",
+    watering: "Tahan kering setelah akar jadi; penyiraman hanya pada tahun pertama",
+    harvestDays: { min: 450, max: 730 },
+    harvestNote:
+      "Berbuah 15–24 bulan setelah tanam; buah dipetik saat putih kekuningan dan mulai berbau tajam.",
+    yieldNote: null,
+    postHarvest:
+      "Buah diperam 2–4 hari sampai lunak, kemudian diperas; jus dikemas dingin atau dikeringkan menjadi serbuk",
+    pests: ["Kutu putih", "Bercak daun", "Busuk pangkal batang"],
+    rotation: null,
+    difficulty: "mudah",
+    pitfalls: [
+      "Buah dipetik sebelum matang sempurna menghasilkan jus pahit dan rendemen rendah.",
+      "Bau buah yang tajam membuat pengolahan harus jauh dari rumah; ini masalah tata letak, bukan tanaman.",
+    ],
+    citationIds: ["kementan-pedoman-budidaya-to", "umsu-budidaya-rempah", "fhi-2"],
+  },
+  {
+    floraId: "sp-mahkota-dewa",
+    altitude: { min: 10, max: 1200 },
+    rainfall: { min: 1000, max: 2500 },
+    temperature: null,
+    light: "Naungan 20–40%; daun terbakar di bawah matahari penuh sepanjang hari",
+    soil: "Gembur, kaya organik, berdrainase baik; pH 5,5–7,0",
+    ph: null,
+    propagation: ["Biji", "Stek batang", "Cangkok"],
+    spacing: "2 × 2 m; 1,5 × 1,5 m bila dipangkas pendek",
+    seedRate: null,
+    plantingDepth: "Lubang 40 × 40 × 40 cm; bibit setinggi 20–30 cm",
+    fertilizer: "Pupuk kandang 2–5 kg/tanaman/tahun; NPK ringan",
+    watering: "Siram teratur pada tahun pertama; tidak tahan kekeringan panjang",
+    harvestDays: { min: 365, max: 730 },
+    harvestNote: "Berbuah 12–24 bulan; buah merah dipetik saat tua penuh, bukan saat setengah matang.",
+    yieldNote: null,
+    postHarvest:
+      "Buah diiris dan dikeringkan; BIJI DIBUANG karena beracun. Simplisia disimpan kering",
+    pests: ["Kutu putih", "Bercak daun", "Busuk pangkal batang"],
+    rotation: null,
+    difficulty: "sedang",
+    pitfalls: [
+      "BIJI MAHKOTA DEWA BERACUN. Kesalahan paling berbahaya adalah mengeringkan buah utuh lalu menggilingnya tanpa membuang biji.",
+      "Klaim penyembuhan penyakit berat untuk tanaman ini banyak beredar tanpa bukti klinis; menanamnya tidak menjadikannya obat.",
+    ],
+    citationIds: ["kementan-pedoman-budidaya-to", "umsu-budidaya-rempah", "fhi-2"],
+  },
+  {
+    floraId: "sp-kayu-putih",
+    altitude: { min: 0, max: 400 },
+    rainfall: { min: 1200, max: 2500 },
+    temperature: null,
+    light: "Cahaya penuh; tahan genangan musiman",
+    soil: "Lahan basah, rawa musiman, tanah masam — toleran kondisi marginal",
+    ph: null,
+    propagation: ["Biji", "Stump"],
+    spacing: "3 × 3 m pada hutan rakyat; pohon tumbuh cepat",
+    seedRate: null,
+    plantingDepth: "Lubang 30 × 30 × 30 cm; stump ditanam tegak",
+    fertilizer: "Sering tidak dipupuk; respon terhadap NPK hanya nyata di tanah sangat miskin",
+    watering: "Tidak perlu irigasi setelah jadi; justru cocok pada lahan basah",
+    harvestDays: { min: 730, max: 1095 },
+    harvestNote:
+      "Penyulingan daun dapat dimulai setelah 2–3 tahun; pucuk dipangkas berulang, pohon tetap hidup.",
+    yieldNote: null,
+    postHarvest: "Daun dilayukan di tempat teduh, disuling uap; minyak disimpan dalam wadah gelap",
+    pests: ["Penggerek batang", "Rayap", "Kekeringan ekstrem pada semai"],
+    rotation: null,
+    difficulty: "mudah",
+    pitfalls: [
+      "Minyak kayu putih BUATAN RAKYAT tidak sama dengan minyak murni: kemurnian 1,8-sineol menentukan mutu dan nilainya, dan itu hanya bisa dibuktikan laboratorium.",
+      "Minyak kayu putih tidak boleh diminum. Satu sendok teh pada anak dapat menyebabkan kejang saluran napas.",
+    ],
+    citationIds: ["kementan-pedoman-budidaya-to"],
+  },
+  {
+    floraId: "sp-lada",
+    altitude: { min: 0, max: 900 },
+    rainfall: { min: 1500, max: 3000 },
+    temperature: null,
+    light: "Cahaya penuh sampai naungan ringan; tiang panjat wajib",
+    soil: "Gembur, berlempung, drainase baik; pH 5,5–7,0",
+    ph: { min: 5.5, max: 7 },
+    propagation: ["Stek sulur panjat 5–7 ruas", "Bibit dari sulur"],
+    spacing: "2 × 2 m dengan tiang panjat; 2,5 × 2,5 m pada lahan subur",
+    seedRate: null,
+    plantingDepth: "Lubang 40 × 40 × 40 cm; stek 3 ruas di bawah permukaan",
+    fertilizer: "Pupuk kandang + NPK berimbang dua kali setahun; hindari nitrogen berlebih",
+    watering: "Irigasi pada musim kering; cekaman air memicu bunga gugur",
+    harvestDays: { min: 365, max: 540 },
+    harvestNote:
+      "Panen mulai 12–18 bulan. Lada hitam: buah panen saat mulai merah lalu dijemur. Lada putih: buah direndam dan kulit dibersihkan.",
+    yieldNote: null,
+    postHarvest: "Perontokan, pengeringan sampai kadar air ± 12%, sortasi dan pengemasan kedap",
+    pests: [
+      "Penggerek batang",
+      "Penyakit busuk pangkal batang",
+      "Kutu daun",
+      "Busuk akar pada drainase buruk",
+    ],
+    rotation: null,
+    difficulty: "sedang",
+    pitfalls: [
+      "Stek yang diambil dari sulur panjat berbuah cepat; stek dari sulur pendek tetap tumbuh tetapi lambat berbuah. Salah memilih sulur menunda panen setahun.",
+      "Tanpa tiang panjat yang tegak dan kuat, sulur menumpuk di tanah dan penyakit busuk pangkal batang hampir pasti muncul.",
+    ],
+    citationIds: ["kementan-pedoman-budidaya-to", "umsu-budidaya-rempah", "fhi-2"],
+  },
 ];
 
 export const AGRONOMY_BY_ID: Readonly<Record<string, Agronomy>> = Object.fromEntries(
@@ -614,6 +794,28 @@ export const AGRONOMY_BY_ID: Readonly<Record<string, Agronomy>> = Object.fromEnt
 
 export function agronomyFor(floraId: string): Agronomy | undefined {
   return AGRONOMY_BY_ID[floraId];
+}
+
+/**
+ * Literasi hama untuk satu panduan budidaya.
+ *
+ * Mengembalikan `{ guides, unknown }` dan tidak pernah membuang yang tidak
+ * dikenali diam-diam: nama yang belum punya literasi tetap ditampilkan sebagai
+ * label, dan disebut `unknown` supaya dapat dilengkapi. Menyembunyikannya akan
+ * membuat daftar hama terlihat lebih lengkap daripada kenyataannya.
+ */
+export function pestGuidesFor(a: Agronomy): {
+  guides: readonly PestGuide[];
+  unknown: readonly string[];
+} {
+  const guides: PestGuide[] = [];
+  const unknown: string[] = [];
+  for (const label of a.pests) {
+    const guide = guideForLabel(label);
+    if (guide && !guides.includes(guide)) guides.push(guide);
+    else if (!guide) unknown.push(label);
+  }
+  return { guides, unknown };
 }
 
 /** Species that have no cultivation record yet — reported honestly, not hidden. */

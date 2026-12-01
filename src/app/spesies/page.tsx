@@ -4,11 +4,12 @@ import { getAllFlora, EVIDENCE_TIER_LABEL } from "@/lib/codex";
 import { RECIPES } from "@/lib/codex/recipes";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { ConservationBadge, SectionHeading } from "@/components/codex/CodexUI";
+import { FLORA } from "@/lib/codex/flora";
 
 export const metadata: Metadata = {
   title: "Profil Spesies — 19 Tumbuhan Obat Nusantara",
   description:
-    "Daftar lengkap 19 spesies dalam korpus: nama ilmiah, famili, status konservasi, jumlah resep yang memakainya, dan tautan ke monograf.",
+    `Daftar lengkap ${FLORA.length} spesies dalam korpus: nama ilmiah, famili, status konservasi, jumlah resep yang memakainya, dan tautan ke monograf.`,
 };
 
 export default function SpesiesIndexPage() {

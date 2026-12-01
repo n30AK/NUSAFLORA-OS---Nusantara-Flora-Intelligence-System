@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MEDIA_EXAMPLES, MEDIA_PRINCIPLES, evaluateMedia } from "@/lib/codex/media";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading } from "@/components/codex/CodexUI";
+import { FLORA } from "@/lib/codex/flora";
 
 export const metadata: Metadata = {
   title: "Media Komunitas — Foto, Video, Ilustrasi AI",
@@ -176,7 +177,7 @@ export default function MediaPage() {
 
       <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">
         <Link href="/kitab" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-          Kitab 19 spesies
+          Kitab {FLORA.length} spesies
         </Link>
         <Link href="/pustaka-taru/cakupan" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Cakupan

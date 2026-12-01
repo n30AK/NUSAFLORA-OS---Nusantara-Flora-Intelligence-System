@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AGRONOMY, AGRONOMY_BY_ID } from "@/lib/codex/cultivation";
+import { AGRONOMY, AGRONOMY_BY_ID, pestGuidesFor } from "@/lib/codex/cultivation";
 import { FLORA_BY_ID } from "@/lib/codex/flora";
 import { CITATION_BY_ID } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { TierBadge } from "@/components/codex/CodexUI";
+import { PestFigureIcon } from "@/components/codex/PestFigure";
+import { SourceLink } from "@/components/codex/SourceLink";
 
 type Params = Promise<{ id: string }>;
 
@@ -46,6 +48,7 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
   const a = AGRONOMY_BY_ID[id];
   const f = FLORA_BY_ID[id];
   if (!a || !f) notFound();
+  const pestLiteracy = pestGuidesFor(a);
 
   return (
     <div className="space-y-6">
@@ -203,13 +206,133 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
 
           <div className="rounded-card border border-line/80 bg-white p-4">
             <h2 className="text-sm font-extrabold text-deep">Hama & penyakit</h2>
-            <ul className="mt-1.5 flex flex-wrap gap-1.5">
-              {a.pests.map((p) => (
-                <li key={p} className="rounded-pill bg-danger-soft/70 px-2.5 py-1 text-[11px] font-bold text-danger">
-                  {p}
-                </li>
+            <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+              Buka tiap gangguan untuk melihat gejalanya, cara memastikannya sendiri di lahan,
+              dan pengendalian dari yang paling aman. Gambar menunjukkan gejala, bukan foto —
+              setiap diagram diberi keterangan apa yang harus dilihat.
+            </p>
+            {/*
+              Dulu bagian ini hanya tiga pil merah. Petani yang melihat daun
+              menguning tidak bisa membedakan layu bakteri dari kurang air,
+              padahal tindakannya berbeda total. Sekarang setiap gangguan
+              membawa gejala, cara memastikan sendiri, dan urutan
+              pengendaliannya.
+            */}
+            <div className="mt-2 space-y-2.5">
+              {pestLiteracy.guides.map((g) => (
+                <details key={g.id} className="group rounded-xl border border-line/70 bg-cream/60">
+                  <summary className="flex cursor-pointer list-none items-center gap-2 p-2.5">
+                    <PestFigureIcon figure={g.figures[0]!} size={54} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13px] font-extrabold text-deep">
+                        {g.commonName}
+                      </span>
+                      <span className="block text-[11px] text-muted">
+                        {g.kind === "hama" ? "Hama" : "Penyakit"}
+                        {g.scientificName ? ` · ${g.scientificName}` : ""}
+                      </span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="shrink-0 text-[11px] font-extrabold text-leaf group-open:hidden"
+                    >
+                      Buka
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="hidden shrink-0 text-[11px] font-extrabold text-leaf group-open:inline"
+                    >
+                      Tutup
+                    </span>
+                  </summary>
+                  <div className="space-y-3 border-t border-line/60 p-3">
+                    <div>
+                      <h3 className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                        Apa yang terlihat
+                      </h3>
+                      <ul className="mt-1 space-y-1">
+                        {g.symptoms.map((sym) => (
+                          <li key={sym} className="flex gap-1.5 text-[12px] leading-relaxed text-ink/85">
+                            <span aria-hidden="true" className="text-danger">
+                              •
+                            </span>
+                            <span>{sym}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="rounded-lg bg-white p-2.5">
+                      <h3 className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                        Cek sendiri di lahan
+                      </h3>
+                      <p className="mt-1 text-[12px] leading-relaxed text-ink/90">
+                        {g.checkYourself}
+                      </p>
+                    </div>
+
+                    {g.figures.length > 1 ? (
+                      <div className="flex flex-wrap gap-2">
+                        {g.figures.map((f) => (
+                          <PestFigureIcon key={f} figure={f} size={72} />
+                        ))}
+                      </div>
+                    ) : null}
+
+                    <div>
+                      <h3 className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                        Pengendalian, dari paling aman
+                      </h3>
+                      <ol className="mt-1 space-y-1">
+                        {[
+                          { label: "Kultur teknis", items: g.control.cultural },
+                          { label: "Hayati", items: g.control.biological },
+                          { label: "Kimia (terakhir)", items: g.control.chemical },
+                        ]
+                          .filter((b) => b.items.length > 0)
+                          .map((b) => (
+                            <li key={b.label} className="text-[12px] leading-relaxed text-ink/85">
+                              <strong className="text-deep">{b.label}:</strong>{" "}
+                              {b.items.join(" ")}
+                            </li>
+                          ))}
+                      </ol>
+                    </div>
+
+                    <p className="rounded-lg bg-warn-soft/60 p-2 text-[11px] leading-relaxed text-amber-950">
+                      <strong>Jangan tertukar:</strong> {g.lookAlike}
+                    </p>
+
+                    {g.humanRisk ? (
+                      <p className="rounded-lg bg-danger-soft/70 p-2 text-[11px] leading-relaxed text-red-900">
+                        <strong>Bagi manusia:</strong> {g.humanRisk}
+                      </p>
+                    ) : null}
+
+                    <p className="text-[10px] text-muted">
+                      Inang lain: {g.hosts.join("; ")}. Rujukan:{" "}
+                      {g.citationIds
+                        .map((cid) => CITATION_BY_ID[cid]?.title ?? cid)
+                        .join("; ")}
+                      .
+                    </p>
+                  </div>
+                </details>
               ))}
-            </ul>
+            </div>
+
+            {pestLiteracy.unknown.length > 0 ? (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {pestLiteracy.unknown.map((p) => (
+                  <span
+                    key={p}
+                    className="rounded-pill bg-danger-soft/70 px-2.5 py-1 text-[11px] font-bold text-danger"
+                  >
+                    {p}
+                  </span>
+                ))}
+              </div>
+            ) : null}
           </div>
         </section>
       </div>
@@ -254,16 +377,7 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
                   {c.year ? ` · ${c.year}` : ""}
                   {c.publisher ? ` · ${c.publisher}` : ""}
                 </p>
-                {c.url ? (
-                  <a
-                    href={c.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[10px] font-bold text-leaf underline underline-offset-2"
-                  >
-                    Buka sumber ↗
-                  </a>
-                ) : null}
+                <SourceLink citation={c} className="mt-0.5" />
               </li>
             );
           })}

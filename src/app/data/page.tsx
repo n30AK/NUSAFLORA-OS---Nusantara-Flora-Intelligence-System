@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CODEX_TOTALS } from "@/lib/codex";
+import { FLORA } from "@/lib/codex/flora";
+import { RECIPES } from "@/lib/codex/recipes";
+import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
 import { CULTIVATION_STATS } from "@/lib/codex/cultivation";
 import { DISTRIBUTION_STATS } from "@/lib/codex/distribution";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
@@ -16,20 +19,20 @@ const DATASETS = [
   {
     id: "flora",
     title: "Flora",
-    desc: "19 spesies: taksonomi, sebaran, status konservasi IUCN, status perlindungan, sitasi.",
-    n: "19",
+    desc: `${FLORA.length} spesies: taksonomi, sebaran, status konservasi IUCN, status perlindungan, sitasi.`,
+    n: `${FLORA.length}`,
   },
   {
     id: "recipes",
     title: "Resep",
-    desc: "101 resep dengan naskah asal, cara pakai, provenans, status klinis, dan lokus bila ada.",
-    n: "101",
+    desc: `${RECIPES.length} resep dengan naskah asal, cara pakai, provenans, status klinis, dan lokus bila ada.`,
+    n: `${RECIPES.length}`,
   },
   {
     id: "manuscripts",
     title: "Naskah",
-    desc: "10 naskah: era, bahasa, aksara, wilayah asal, status digitalisasi.",
-    n: "10",
+    desc: `${MANUSCRIPTS.length} naskah dan praktik lisan: era, bahasa, aksara, wilayah asal, status digitalisasi.`,
+    n: `${MANUSCRIPTS.length}`,
   },
   {
     id: "citations",

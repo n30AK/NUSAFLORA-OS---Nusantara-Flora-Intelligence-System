@@ -2,11 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cariKorpus, SARAN_KOSONG, type HasilJenis } from "@/lib/codex/cari";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { FLORA } from "@/lib/codex/flora";
+import { RECIPES } from "@/lib/codex/recipes";
+import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
 
 export const metadata: Metadata = {
   title: "Cari Korpus — Spesies, Resep, Naskah",
   description:
-    "Pencarian di seluruh korpus NUSAFLORA: 19 spesies, 101 resep, 10 naskah. Hasil menyebutkan di mana kata kunci ditemukan.",
+    `Pencarian di seluruh korpus NUSAFLORA: ${FLORA.length} spesies, ${RECIPES.length} resep, ${MANUSCRIPTS.length} naskah. Hasil menyebutkan di mana kata kunci ditemukan.`,
 };
 
 type SearchParams = Promise<{ q?: string }>;
@@ -34,7 +37,7 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
           Cari di korpus
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          19 spesies, 101 resep, 10 naskah. Pencarian ini <strong className="text-deep">tidak</strong>{" "}
+          {FLORA.length} spesies, {RECIPES.length} resep, {MANUSCRIPTS.length} naskah. Pencarian ini <strong className="text-deep">tidak</strong>{" "}
           mengarang hasil: bila sebuah kata tidak ada di korpus, ia mengatakan tidak ada —
           dan menunjukkan pintu lain.
         </p>

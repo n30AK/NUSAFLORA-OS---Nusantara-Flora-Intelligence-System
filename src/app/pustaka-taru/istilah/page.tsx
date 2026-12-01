@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { HEALER_TERMS, NAME_RATIONALE } from "@/lib/codex/healer-terms";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { FLORA } from "@/lib/codex/flora";
 
 export const metadata: Metadata = {
   title: "Sebutan Pengobat Nusantara — Sebelum Kata 'Tabib'",
@@ -138,7 +139,7 @@ export default function IstilahPengobatPage() {
           Sepuluh naskah
         </Link>
         <Link href="/kitab" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-          Kitab 19 spesies
+          Kitab {FLORA.length} spesies
         </Link>
       </div>
     </div>

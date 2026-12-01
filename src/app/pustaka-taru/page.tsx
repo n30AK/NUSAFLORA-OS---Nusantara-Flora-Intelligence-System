@@ -5,6 +5,7 @@ import { COMPANION_AGENTS } from "@/lib/agents/companion-agents";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading } from "@/components/codex/CodexUI";
 import { CompanionChat } from "./CompanionChat";
+import { FLORA } from "@/lib/codex/flora";
 
 export const metadata: Metadata = {
   title: "Pustaka Taru — Pendamping Korpus",
@@ -120,7 +121,7 @@ export default function PustakaTaruPage() {
           Triage gejala
         </Link>
         <Link href="/kitab" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-          Kitab 19 spesies
+          Kitab {FLORA.length} spesies
         </Link>
         <Link href="/resep" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Resep & ramuan

@@ -322,7 +322,10 @@ describe("performScan — tiga jalan masuk", () => {
   it("menandai kebutuhan konfirmasi saat foto belum meyakinkan", () => {
     const out = performScanDetailed({ observation: obsRound });
     expect(out.needsConfirmation).toBe(true);
-    expect(out.result.interactionTriage.headline).toMatch(/belum dikonfirmasi|beracun/i);
+    // Kalimatnya berubah saat klaim dipindahkan dari jenis ke golongan; yang
+    // dijaga adalah maknanya — pengguna diberi tahu bahwa tumbuhan ini belum
+    // pasti, bukan sekadar diberi angka.
+    expect(out.result.interactionTriage.headline).toMatch(/belum dipastikan|jangan dikonsumsi/i);
   });
 
   it("nama yang disebut pengguna menentukan jenis di dalam golongan", () => {

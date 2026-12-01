@@ -63,6 +63,38 @@ export interface Citation {
   readonly note?: string;
 }
 
+/**
+ * "Kebiasaan rakyat" — bukan naskah.
+ *
+ * Tujuh resep untuk enam spesies yang baru masuk kitab tidak dapat diklaim
+ * berasal dari Centhini atau Kawruh; kita tidak pernah membaca folio yang
+ * memuatnya. Menempelkannya ke naskah mana pun akan menggelembungkan angka
+ * "resep terkumpul" dan merusak satu-satunya klaim yang benar-benar dapat
+ * diperiksa di aplikasi ini: bahwa setiap kutipan menunjuk halaman.
+ *
+ * Jadi ia dicatat sebagai sumber tersendiri, dengan `recipeCount: null`
+ * supaya aritmetika kesenjangan korpus tidak berubah.
+ */
+const FOLK_PRACTICE: Manuscript = {
+  id: "kebiasaan-rakyat",
+  title: "Kebiasaan Rakyat (tidak bernaskah)",
+  alternateTitles: ["Praktik hidup, diwariskan lisan"],
+  kind: "praktik-lisan",
+  era: "Hidup sekarang",
+  yearApprox: null,
+  language: "Indonesia dan bahasa daerah",
+  script: "—",
+  originRegion: "Jawa, Sumatera, Sulawesi, Maluku",
+  custodian: "Tidak ada — pengetahuan komunal",
+  accessNote:
+    "Tidak ada naskah. Tidak dapat dikutip halaman demi halaman, dan karena itu tidak pernah diberi label kutipan langsung.",
+  summary:
+    "Ramuan yang diwariskan lisan dan masih dipakai sehari-hari, dicatat sebagai praktik hidup. Sumbernya tetap disebut per entri (Farmakope atau lembar budidaya), tetapi tidak ada folio yang dapat ditunjuk.",
+  plantCount: null,
+  recipeCount: null,
+  digitized: false,
+};
+
 export const MANUSCRIPTS: readonly Manuscript[] = [
   {
     id: "serat-centhini",
@@ -252,6 +284,11 @@ export const MANUSCRIPTS: readonly Manuscript[] = [
     sourceUrl: "https://www.biodiversitylibrary.org/",
     digitized: true,
   },
+  /*
+   * Sumber non-naskah: ramuan lisan untuk spesies yang baru masuk kitab.
+   * recipeCount null supaya aritmetika kesenjangan korpus tidak bergeser.
+   */
+  FOLK_PRACTICE,
 ];
 
 export const CITATIONS: readonly Citation[] = [
@@ -282,8 +319,20 @@ export const CITATIONS: readonly Citation[] = [
     author: "Kementerian Kesehatan RI",
     year: 2017,
     publisher: "Kemenkes RI",
+    /*
+     * Nomor ini penting dan sempat tertukar: FHI Edisi II ditetapkan lewat
+     * Kepmenkes HK.01.07/MENKES/655/2017. Nomor 187/2017 yang sering dikutip
+     * di internet adalah Formularium Ramuan Obat Tradisional Indonesia
+     * (FROTI) — dokumen yang berbeda. Versi awal berkas ini mengutip 187.
+     *
+     * Tautan menuju halaman unduh resmi Ditjen Farmalkes, bukan PDF langsung:
+     * satu halaman itu memuat berkas resmi dan tahan terhadap perubahan nama
+     * berkas di server kementerian.
+     */
+    url: "https://farmalkes.kemkes.go.id/unduh/farmakope-herbal-indonesia-edisi-ii-tahun-2017/",
     evidenceTier: 1,
-    note: "Monografi resmi simplisia dan sediaan herbal Indonesia",
+    note:
+      "Monografi resmi simplisia dan sediaan herbal Indonesia; ditetapkan Kepmenkes HK.01.07/MENKES/655/2017",
   },
   {
     id: "bpom-32-2022",
@@ -293,9 +342,10 @@ export const CITATIONS: readonly Citation[] = [
     author: "BPOM RI",
     year: 2022,
     publisher: "BPOM RI",
-    url: "https://www.bpom.go.id",
+    url: "https://www.bpom.go.id/beranda/layanan_publik/regulasi",
     evidenceTier: 1,
-    note: "Batas klaim yang boleh digunakan produk herbal",
+    note:
+      "Batas klaim yang boleh digunakan produk herbal; tautan menuju daftar regulasi BPOM, tempat peraturan ini diterbitkan",
   },
   {
     id: "bpom-cpotb-10-2023",
@@ -304,9 +354,10 @@ export const CITATIONS: readonly Citation[] = [
     author: "BPOM RI",
     year: 2023,
     publisher: "BPOM RI",
-    url: "https://www.bpom.go.id",
+    url: "https://www.bpom.go.id/beranda/layanan_publik/regulasi",
     evidenceTier: 1,
-    note: "Cara pembuatan obat tradisional yang baik",
+    note:
+      "Cara pembuatan obat tradisional yang baik; tautan menuju daftar regulasi BPOM",
   },
   {
     id: "ema-andrographis-2014",
@@ -335,9 +386,10 @@ export const CITATIONS: readonly Citation[] = [
     author: "World Health Organization",
     year: 2025,
     publisher: "WHO",
-    url: "https://www.who.int",
+    url: "https://www.who.int/initiatives/traditional-medicine-strategy",
     evidenceTier: 1,
-    note: "Arah kebijakan pengobatan tradisional global",
+    note:
+      "Arah kebijakan pengobatan tradisional global; tautan menuju halaman inisiatif strateginya, bukan halaman depan WHO",
   },
   {
     id: "nagoya-protocol",
@@ -467,9 +519,10 @@ export const CITATIONS: readonly Citation[] = [
     author: "Georgius Everhardus Rumphius",
     year: 1741,
     publisher: "Amsterdam",
-    url: "https://www.biodiversitylibrary.org/",
+    url: "https://www.biodiversitylibrary.org/bibliography/114482",
     evidenceTier: 3,
-    note: "Katalog botani Ambon era VOC",
+    note:
+      "Katalog botani Ambon era VOC; tautan menuju entri bibliografi Herbarium Amboinense di Biodiversity Heritage Library",
   },
   {
     id: "vanreede-1693",
@@ -599,6 +652,30 @@ export const CITATIONS: readonly Citation[] = [
       "Jarak tanam tumpangsari dan monokultur temulawak, dosis pupuk, varietas Cursina 1–3",
   },
   {
+    id: "kementan-sop-lidah-buaya-2022",
+    kind: "institutional",
+    title: "Standar Operasional Prosedur (SOP) Budidaya Lidah Buaya",
+    author: "Direktorat Sayuran dan Tanaman Obat, Direktorat Jenderal Hortikultura",
+    year: 2022,
+    publisher: "Kementerian Pertanian RI",
+    url: "https://hortikultura.pertanian.go.id/standar-operasional-prosedur-sop/",
+    evidenceTier: 1,
+    note:
+      "Media tanam, drainase, jarak tanam, dan panen selektif pelepah lidah buaya; tautan menuju halaman kumpulan SOP resmi",
+  },
+  {
+    id: "kementan-sop-kapulaga-2022",
+    kind: "institutional",
+    title: "Standar Operasional Prosedur (SOP) Budidaya Kapulaga",
+    author: "Direktorat Sayuran dan Tanaman Obat, Direktorat Jenderal Hortikultura",
+    year: 2022,
+    publisher: "Kementerian Pertanian RI",
+    url: "https://hortikultura.pertanian.go.id/standar-operasional-prosedur-sop/",
+    evidenceTier: 1,
+    note:
+      "Naungan 30–50%, jarak tanam 2 × 2 m tumpang sari, panen buah 18–24 bulan; tautan menuju halaman kumpulan SOP resmi",
+  },
+  {
     id: "kementan-sop-kunyit-2022",
     kind: "institutional",
     title: "Leaflet SOP Budidaya Kunyit",
@@ -616,7 +693,7 @@ export const CITATIONS: readonly Citation[] = [
     title: "Budidaya Tanaman Obat: Sambiloto",
     author: "Balai Penelitian Tanaman Rempah dan Obat / Cybex Pertanian",
     publisher: "Kementerian Pertanian RI",
-    url: "http://cybex.pertanian.go.id/mobile/artikel/95972/BUDIDAYA-TANAMAN-OBAT-SAMBILOTO/",
+    url: "https://cybex.pertanian.go.id/mobile/artikel/95972/BUDIDAYA-TANAMAN-OBAT-SAMBILOTO/",
     evidenceTier: 2,
     note:
       "Ketinggian optimum, jarak tanam 25×25 cm, panen 2–3 bulan, produksi 3–3,5 t simplisia/ha",
@@ -707,7 +784,7 @@ export const CITATIONS: readonly Citation[] = [
     title: "Budidaya Pisang Kepok",
     author: "Cyber Extension Kementerian Pertanian",
     publisher: "Kementerian Pertanian RI",
-    url: "http://cybex.pertanian.go.id/mobile/artikel/85504/BUDIDAYA-PISANG-KEPOK/",
+    url: "https://cybex.pertanian.go.id/mobile/artikel/85504/BUDIDAYA-PISANG-KEPOK/",
     evidenceTier: 1,
     note:
       "Jarak tanam 3 × 3 m; 1 rumpun dipelihara 1 induk + 1 anakan + 1 anakan muda, diatur setiap 6–8 minggu; panen pada ketuaan 75–85%",
@@ -741,7 +818,7 @@ export const CITATIONS: readonly Citation[] = [
     title: "Budidaya Kopi Robusta dan Arabika",
     author: "Cyber Extension Kementerian Pertanian",
     publisher: "Kementerian Pertanian RI",
-    url: "http://cybex.pertanian.go.id/artikel/71455/budidaya-kopi-robusta-dan-arabika/",
+    url: "https://cybex.pertanian.go.id/artikel/71455/budidaya-kopi-robusta-dan-arabika/",
     evidenceTier: 1,
     note:
       "Jarak tanam arabika 2,5 × 2,5 m (robusta 2,75 × 2,75 m); lubang tanam 60 × 60 × 60 cm disiapkan 3–6 bulan sebelum tanam; panen 3–4 tahun",

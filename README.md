@@ -58,7 +58,7 @@ anything else.
 
 ### Corpus
 
-- **19 species** — Acanthaceae to Zingiberaceae, including 4 toxic (Kecubung,
+- **25 species** — Acanthaceae to Zingiberaceae, including 4 toxic (Kecubung,
   Jarak pagar, Pule, Tembakau) and 2 protected (Anggrek bulan, Cendana VU).
 - **10 manuscripts** — Serat Centhini, Serat Kawruh, Serat Primbon Jampi Jawi,
   Lontar Usada Taru Pramana, Usada Bali corpus, Kitab Tibb, Lontara Pabbura,
