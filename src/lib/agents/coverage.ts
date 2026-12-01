@@ -247,6 +247,13 @@ export const SURFACES: readonly Surface[] = [
     via: "Bukan urusan korpus; sengaja tidak dijangkau.",
   },
   {
+    route: "/pamer",
+    name: "Pamer (Bentuk UI)",
+    content: "Representasi layar di dalam bingkai ponsel CSS",
+    reach: "belum",
+    via: "Tidak ada jalan masuk. Modul presentasi, bukan isi korpus.",
+  },
+  {
     route: "/sertifikat",
     name: "Halaman Sertifikat",
     content: "Sertifikat perentri (spesies dan resep)",
