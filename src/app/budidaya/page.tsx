@@ -43,12 +43,12 @@ export default function BudidayaPage() {
           { v: CULTIVATION_STATS.byDifficulty.mudah, l: "Tingkat mudah" },
           { v: CULTIVATION_STATS.byDifficulty.sedang, l: "Tingkat sedang" },
           {
-            v: CULTIVATION_STATS.harvestRangeDays
-              ? `${Math.round(CULTIVATION_STATS.harvestRangeDays.min / 30)}–${Math.round(
-                  CULTIVATION_STATS.harvestRangeDays.max / 30,
+            v: CULTIVATION_STATS.shortCycleRangeDays
+              ? `${Math.round(CULTIVATION_STATS.shortCycleRangeDays.min / 30)}–${Math.round(
+                  CULTIVATION_STATS.shortCycleRangeDays.max / 30,
                 )} bln`
               : "—",
-            l: "Rentang umur panen",
+            l: "Panen tanaman semusim",
           },
         ].map((s) => (
           <div key={s.l} className="rounded-card border border-line/80 bg-white p-3">
@@ -109,14 +109,18 @@ export default function BudidayaPage() {
                     <dt className="text-muted">Umur panen</dt>
                     <dd className="font-bold text-deep">
                       {a.harvestDays
-                        ? `${a.harvestDays.min}–${a.harvestDays.max} hari`
-                        : "belum terverifikasi"}
+                        ? a.harvestDays.max > 730
+                          ? `± ${(a.harvestDays.min / 365).toFixed(1)}–${(a.harvestDays.max / 365).toFixed(0)} tahun`
+                          : `${a.harvestDays.min}–${a.harvestDays.max} hari`
+                        : a.doNotCultivate
+                          ? "tidak dipanen"
+                          : "belum terverifikasi"}
                     </dd>
                   </div>
                   <div className="col-span-2">
                     <dt className="text-muted">Jarak tanam</dt>
                     <dd className="font-bold leading-snug text-deep">
-                      {a.spacing ?? "belum terverifikasi"}
+                      {a.doNotCultivate ? "tidak dianjurkan ditanam" : (a.spacing ?? "belum terverifikasi")}
                     </dd>
                   </div>
                 </dl>

@@ -632,6 +632,120 @@ export const CITATIONS: readonly Citation[] = [
     note:
       "Kompilasi budidaya jahe, kunyit, temulawak, sambiloto, sirih; data ketinggian dan jarak tanam",
   },
+  {
+    id: "kepmentan-82-2023-pala",
+    kind: "regulation",
+    title:
+      "Pedoman Produksi, Sertifikasi, Peredaran dan Pengawasan Benih Tanaman Pala (Myristica spp.)",
+    author: "Kementerian Pertanian RI",
+    year: 2023,
+    publisher: "Keputusan Menteri Pertanian No. 82/Kpts/KB.020/10/2023",
+    url: "https://balaimedan.ditjenbun.pertanian.go.id/template/uploads/2025/07/Kepmentan-No.-82-Tahun-2023-Benih-Pala.pdf",
+    evidenceTier: 1,
+    note:
+      "Jarak tanam resmi 8–10 m × 8–10 m (biji) atau min. 6 × 6 m (vegetatif); tabel kebutuhan benih per hektar; nisbah jantan:betina 1:24; umur berbuah 5–7 tahun (generatif) atau 3–4 tahun (vegetatif)",
+  },
+  {
+    id: "hadiyan-cendana-inang",
+    kind: "peer_reviewed",
+    title: "Pertumbuhan Semai Cendana (Santalum album Linn.) pada Beberapa Jenis Inang",
+    author: "Peneliti Jurnal Wana Tropika, Institut Pertanian Stiper",
+    publisher: "Jurnal Wana Tropika",
+    url: "https://jurnal.instiperjogja.ac.id/index.php/JWT/article/view/145",
+    evidenceTier: 2,
+    note:
+      "Bukti eksperimental bahwa semai cendana hemiparasit bergantung pada inang primer (krokot, nila, lamtoro, turi); tanpa inang pertumbuhan tertekan",
+  },
+  {
+    id: "dlhk-cendana",
+    kind: "institutional",
+    title: "Mengenal Cendana (Santalum album L.)",
+    author: "Dinas Lingkungan Hidup dan Kehutanan Provinsi Banten",
+    publisher: "DLHK Banten",
+    url: "https://dlhk.bantenprov.go.id/storage/dlhk/upload/article/2021/Mengenal_Cendana.pdf",
+    evidenceTier: 2,
+    note:
+      "Panduan teknis: benih direndam 24 jam, media 2:1:1 tanah merah/pasir/pupuk kandang, lubang 30×30×30 cm, jarak cendana–inang 1,5–2 m",
+  },
+  {
+    id: "perhutani-pulai",
+    kind: "institutional",
+    title: "Potensi Pasar Pulai (Alstonia scholaris) sebagai Sumber Bahan Baku Industri Obat",
+    author: "Indartik",
+    publisher: "Jurnal Penelitian Sosial dan Ekonomi Kehutanan / Perum Perhutani",
+    url: "https://media.neliti.com/media/publications/29095-ID-potensi-pasar-pulai-alstonia-scholaris-sebagai-sumber-bahan-baku-industri-obat-h.pdf",
+    evidenceTier: 2,
+    note:
+      "Jarak tanam monokultur 3 × 3 m (1.110 pohon/ha) di KPH Bogor; daur 10 tahun sebagai jenis cepat tumbuh; pertumbuhan diameter ± 3,5 cm/tahun",
+  },
+  {
+    id: "cybext-tembakau",
+    kind: "institutional",
+    title: "Standar Budidaya Tanaman Tembakau",
+    author: "Balai Penyuluhan Pertanian / Cyber Extension Kementerian Pertanian",
+    year: 2023,
+    publisher: "Kementerian Pertanian RI",
+    url: "https://cybext.id/detail/materi/standar-budidaya-tanaman-tembakau",
+    evidenceTier: 1,
+    note:
+      "Ketinggian adaptif 0–900 m dpl, pH 5–6, benih 8–10 g/ha, bibit pindah tanam 35–55 hari, jarak 90 × 70 cm untuk daun tipis; pemetikan 5 kali",
+  },
+  {
+    id: "prota-datura",
+    kind: "book",
+    title: "PROTA — Plant Resources of Tropical Africa: Datura metel",
+    author: "PROTA Foundation",
+    publisher: "PROTA4U",
+    url: "https://prota.prota4u.org/protav8.asp?g=pe&p=Datura+metel",
+    evidenceTier: 3,
+    note:
+      "Kebutuhan benih 7–8 kg/ha, jarak tanam normal 70–100 cm, perkecambahan ± 2 minggu; kadar alkaloid tropana daun 0,2–0,6%, bunga 0,1–1,0%, biji 0,2–0,5%",
+  },
+  {
+    id: "cybext-pisang-kepok",
+    kind: "institutional",
+    title: "Budidaya Pisang Kepok",
+    author: "Cyber Extension Kementerian Pertanian",
+    publisher: "Kementerian Pertanian RI",
+    url: "http://cybex.pertanian.go.id/mobile/artikel/85504/BUDIDAYA-PISANG-KEPOK/",
+    evidenceTier: 1,
+    note:
+      "Jarak tanam 3 × 3 m; 1 rumpun dipelihara 1 induk + 1 anakan + 1 anakan muda, diatur setiap 6–8 minggu; panen pada ketuaan 75–85%",
+  },
+  {
+    id: "bppsdmp-anggrek",
+    kind: "institutional",
+    title: "Merawat Anggrek Bulan Berbunga Indah",
+    author: "Balai Penyuluhan dan Pengembangan SDM Pertanian",
+    publisher: "Kementerian Pertanian RI",
+    year: 2024,
+    url: "https://pustaka.bppsdmp.pertanian.go.id/info-literasi/info-teknologi-merawat-anggrek-bulan-berbunga-indah",
+    evidenceTier: 1,
+    note:
+      "Naungan 65% pada areal terbuka, kelembapan 60–75%, suhu 18–28 °C; media pakis, arang, sphagnum, cocopeat; pemicu berbunga adalah selisih suhu harian ±10 °C",
+  },
+  {
+    id: "balittro-jarak-pagar",
+    kind: "peer_reviewed",
+    title: "Tinjauan Agronomi dan Teknologi Budidaya Tanaman Jarak Pagar (Jatropha curcas L.)",
+    author: "Balai Penelitian Tanaman Rempah dan Obat",
+    publisher: "Balittro",
+    url: "https://www.researchgate.net/publication/293823431_Tinjauan_Agronomi_dan_Teknologi_Budidaya_Tanaman_Jarak_Pagar_Jatropha_curcas_L",
+    evidenceTier: 2,
+    note:
+      "Jarak tanam 2 × 2 m untuk perkebunan (2.500 bibit/ha), 2 × 5 m untuk tumpang sari; mulai panen 5–6 bulan setelah tanam; bibit pindah tanam umur 2,5 bulan",
+  },
+  {
+    id: "cybext-kopi",
+    kind: "institutional",
+    title: "Budidaya Kopi Robusta dan Arabika",
+    author: "Cyber Extension Kementerian Pertanian",
+    publisher: "Kementerian Pertanian RI",
+    url: "http://cybex.pertanian.go.id/artikel/71455/budidaya-kopi-robusta-dan-arabika/",
+    evidenceTier: 1,
+    note:
+      "Jarak tanam arabika 2,5 × 2,5 m (robusta 2,75 × 2,75 m); lubang tanam 60 × 60 × 60 cm disiapkan 3–6 bulan sebelum tanam; panen 3–4 tahun",
+  },
 ];
 
 export const CITATION_BY_ID: Readonly<Record<string, Citation>> = Object.fromEntries(

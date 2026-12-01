@@ -73,7 +73,41 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
           </span>
         </div>
         <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-ink/85">{a.light}</p>
+
+        {a.doNotCultivate ? (
+          <div
+            role="alert"
+            className="mt-4 rounded-xl border-2 border-danger/50 bg-danger-soft px-3.5 py-3"
+          >
+            <p className="text-[11px] font-extrabold tracking-wide text-danger uppercase">
+              ⛔ Jangan dibudidayakan
+            </p>
+            <p className="mt-1 text-[12px] leading-relaxed text-ink/85">
+              {a.doNotCultivate.reason}
+            </p>
+            <p className="mt-1 text-[11px] leading-relaxed text-muted">
+              Halaman ini tetap disediakan agar Anda dapat <em>mengenali dan mengendalikannya</em>,
+              bukan untuk menanamnya.
+            </p>
+          </div>
+        ) : null}
       </header>
+
+      {a.doNotCultivate ? (
+        <section
+          aria-labelledby="kendali"
+          className="rounded-card border border-line/70 bg-white p-4"
+        >
+          <h2 id="kendali" className="text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase">
+            Pengendalian, bukan penanaman
+          </h2>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">{a.postHarvest}</p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
+            Pangkas sebelum berbunga. Setelah membentuk biji, pengendalian manual menjadi jauh lebih
+            mahal dan biji akan menyebar sebelum tanaman mati.
+          </p>
+        </section>
+      ) : null}
 
       {/* ── At a glance ──────────────────────────────────────────────── */}
       <section aria-labelledby="ringkas" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
