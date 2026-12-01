@@ -1,0 +1,121 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildChain,
+  getBatch,
+  hashStep,
+  listBatches,
+  shortHash,
+  verifyChain,
+  type TraceSeed,
+  type TraceStep,
+} from "./trace-service";
+
+const seed: TraceSeed = {
+  batchId: "NF-TEST-001",
+  productName: "Uji Batch",
+  nie: "NIE TR.000",
+  halalId: "ID000",
+  steps: [
+    {
+      stage: "farmer",
+      title: "Petani",
+      detail: "d",
+      actor: "a",
+      location: "l",
+      timestamp: "2026-01-01T00:00:00.000Z",
+    },
+    {
+      stage: "qc",
+      title: "QC",
+      detail: "d2",
+      actor: "b",
+      location: "l2",
+      timestamp: "2026-01-02T00:00:00.000Z",
+    },
+  ],
+};
+
+describe("hashStep", () => {
+  it("produces a sha256 hex digest", () => {
+    const { hash: _h, prevHash: _p, ...rest } = {
+      ...seed.steps[0]!,
+      hash: "",
+      prevHash: "",
+    };
+    expect(hashStep(rest, "GENESIS")).toMatch(/^[0-9a-f]{64}$/);
+  });
+
+  it("depends on the previous hash (chaining)", () => {
+    const step = { ...seed.steps[0]! } as Omit<TraceStep, "hash" | "prevHash">;
+    expect(hashStep(step, "GENESIS")).not.toBe(hashStep(step, "a".repeat(64)));
+  });
+
+  it("depends on content", () => {
+    const step = { ...seed.steps[0]! } as Omit<TraceStep, "hash" | "prevHash">;
+    expect(hashStep(step, "GENESIS")).not.toBe(
+      hashStep({ ...step, detail: "tampered" }, "GENESIS"),
+    );
+  });
+});
+
+describe("buildChain", () => {
+  it("links each step to the previous hash", () => {
+    const chain = buildChain(seed);
+    expect(chain.steps[0]!.prevHash).toBe("GENESIS");
+    expect(chain.steps[1]!.prevHash).toBe(chain.steps[0]!.hash);
+    expect(chain.integrity.valid).toBe(true);
+  });
+
+  it("detects tampering at the mutated step", () => {
+    const chain = buildChain(seed);
+    const tampered = chain.steps.map((s, i) =>
+      i === 0 ? { ...s, detail: "diubah" } : s,
+    );
+    const report = verifyChain(tampered);
+    expect(report.valid).toBe(false);
+    expect(report.brokenAt).toBe("farmer");
+  });
+
+  it("detects a deleted middle step", () => {
+    const chain = buildChain(seed);
+    const report = verifyChain([chain.steps[1]!]);
+    expect(report.valid).toBe(false);
+    expect(report.brokenAt).toBe("qc");
+  });
+});
+
+describe("demo batches", () => {
+  it("resolves a known batch case-insensitively", () => {
+    expect(getBatch("nf-2026-001")?.batchId).toBe("NF-2026-001");
+  });
+
+  it("returns undefined for unknown batches", () => {
+    expect(getBatch("NF-NOPE")).toBeUndefined();
+  });
+
+  it("all shipped batches verify", () => {
+    for (const b of listBatches()) {
+      expect(b.integrity.valid, b.batchId).toBe(true);
+      expect(b.steps.length).toBe(7);
+      expect(b.steps[0]!.stage).toBe("farmer");
+      expect(b.steps.at(-1)!.stage).toBe("shelf");
+    }
+  });
+
+  it("carries NIE and Halal identifiers on every batch", () => {
+    for (const b of listBatches()) {
+      expect(b.nie).toMatch(/^NIE /);
+      expect(b.halalId).toMatch(/^ID/);
+    }
+  });
+});
+
+describe("shortHash", () => {
+  it("abbreviates real hashes", () => {
+    expect(shortHash("abcdef1234567890")).toBe("abcdef12…7890");
+  });
+
+  it("keeps GENESIS readable", () => {
+    expect(shortHash("GENESIS")).toBe("GENESIS");
+  });
+});
