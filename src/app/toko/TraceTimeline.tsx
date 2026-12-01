@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import type { TraceBatch } from "@/lib/services/trace-service";
 import { shortHash } from "@/lib/services/trace-service";
 
@@ -19,18 +20,25 @@ export function TraceTimeline({ batch }: { batch: TraceBatch }) {
   const [open, setOpen] = useState(false);
 
   return (
-    <div className="mt-3">
+    <div className="mt-3 space-y-2">
+      {/* Primary action navigates to the full seven-stage explainer. */}
+      <Link href="/lacak" className="nf-btn-ghost w-full text-[12px]">
+        🔍 Lacak asal {batch.steps.length} langkah →
+      </Link>
+
+      {/* Secondary action reveals this batch's chain in place. */}
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="nf-btn-ghost w-full text-[12px]"
+        aria-controls={`chain-${batch.batchId}`}
+        className="w-full rounded-btn px-3 py-2 text-[11px] font-bold text-leaf underline underline-offset-2 transition hover:bg-leaf/5"
       >
-        {open ? "Sembunyikan rantai bukti ▲" : `🔍 Lacak asal ${batch.steps.length} langkah ▼`}
+        {open ? "Sembunyikan rantai bets ini ▲" : "Lihat rantai bets ini di halaman ini ▼"}
       </button>
 
       {open ? (
-        <div className="mt-3">
+        <div id={`chain-${batch.batchId}`} className="mt-1">
           <ol className="relative border-l-2 border-gold/60 pl-4">
             {batch.steps.map((step, i) => (
               <li key={step.stage} className="relative pb-4 last:pb-0">
@@ -82,9 +90,14 @@ export function TraceTimeline({ batch }: { batch: TraceBatch }) {
           </div>
 
           <p className="mt-2 rounded-lg bg-ok-soft p-2 text-[10px] text-green-900">
-            ✓ {batch.steps.length} langkah terverifikasi ulang. Integritas hash-chain:{" "}
+            ✓ {batch.steps.length} langkah hash konsisten. Integritas hash-chain:{" "}
             <strong>{batch.integrity.valid ? "UTUH" : "RUSAK"}</strong>
             {batch.integrity.brokenAt ? ` pada tahap ${batch.integrity.brokenAt}` : ""}.
+          </p>
+          <p className="mt-1.5 rounded-lg bg-warn-soft/60 p-2 text-[10px] leading-relaxed text-amber-950">
+            ⓘ Bets ini <strong>ilustratif</strong>. Rantai hash-nya nyata dan dapat diperiksa,
+            tetapi petani, laboratorium, dan nomor NIE/Halal di dalamnya adalah contoh — bukan
+            catatan produksi atau registrasi BPOM/BPJPH.
           </p>
         </div>
       ) : null}

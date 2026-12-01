@@ -98,7 +98,7 @@ export default async function ResepDetail({ params }: { params: Promise<{ id: st
             <SectionHeading eyebrow="Komposisi" title="Bahan & cara pembuatan" />
             <div className="overflow-hidden rounded-card border border-line/70 bg-white">
               <table className="w-full text-left text-[13px]">
-                <thead className="bg-cream/70">
+                <thead className="hidden bg-cream/70 sm:table-header-group">
                   <tr>
                     <th scope="col" className="px-3 py-2 font-extrabold text-deep">Bahan</th>
                     <th scope="col" className="px-3 py-2 font-extrabold text-deep">Bagian</th>
@@ -109,16 +109,23 @@ export default async function ResepDetail({ params }: { params: Promise<{ id: st
                   {recipe.ingredients.map((ing) => {
                     const flora = ing.floraId ? FLORA_BY_ID[ing.floraId] : null;
                     return (
-                      <tr key={ing.name}>
-                        <td className="px-3 py-2 font-semibold text-ink">{ing.name}</td>
-                        <td className="px-3 py-2 text-muted">{ing.note ?? "—"}</td>
-                        <td className="px-3 py-2">
+                      <tr key={ing.name} className="block py-2.5 sm:table-row sm:py-0">
+                        <td className="block px-3 font-semibold text-ink sm:table-cell sm:py-2">
+                          {ing.name}
+                        </td>
+                        <td className="block px-3 text-[12px] text-muted sm:table-cell sm:py-2 sm:text-[13px]">
+                          {/* On phones the "Bagian" column label is hidden, so the
+                              value needs its own prefix to stay interpretable. */}
+                          <span className="text-muted/70 sm:hidden">Bagian: </span>
+                          {ing.note ?? "—"}
+                        </td>
+                        <td className="block px-3 text-[11px] sm:table-cell sm:py-2 sm:text-[13px]">
                           {flora ? (
                             <Link href={`/kitab/${flora.id}`} className="font-bold text-leaf underline underline-offset-2">
-                              {flora.commonName}
+                              Monograf: {flora.commonName}
                             </Link>
                           ) : (
-                            <span className="text-[11px] text-muted">Belum di korpus</span>
+                            <span className="text-muted">Belum di korpus</span>
                           )}
                         </td>
                       </tr>

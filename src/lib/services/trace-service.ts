@@ -32,8 +32,17 @@ export interface TraceStep {
 export interface TraceBatch {
   readonly batchId: string;
   readonly productName: string;
+  /** Illustrative placeholder, NOT a real BPOM registration. */
   readonly nie: string;
+  /** Illustrative placeholder, NOT a real BPJPH certificate. */
   readonly halalId: string;
+  /**
+   * True for every batch in this app: these are constructed records used to
+   * demonstrate hash-chain integrity. They are NOT real production batches and
+   * the NIE/Halal values are placeholders that must never be presented as
+   * regulatory registrations.
+   */
+  readonly illustrative: true;
   readonly steps: readonly TraceStep[];
   readonly integrity: { readonly valid: boolean; readonly brokenAt?: string };
 }
@@ -50,8 +59,8 @@ export const TRACE_BATCHES: readonly TraceSeed[] = [
   {
     batchId: "NF-2026-001",
     productName: "Ekstrak Sambiloto 350 mg",
-    nie: "NIE TR.213654321",
-    halalId: "ID00110000234567",
+    nie: "NIE — contoh, bukan registrasi",
+    halalId: "Halal — contoh, bukan sertifikat",
     steps: [
       {
         stage: "farmer",
@@ -114,8 +123,8 @@ export const TRACE_BATCHES: readonly TraceSeed[] = [
   {
     batchId: "NF-2026-002",
     productName: "Jahe Merah Instan 200 g",
-    nie: "NIE TR.213659999",
-    halalId: "ID00110000987654",
+    nie: "NIE — contoh, bukan registrasi",
+    halalId: "Halal — contoh, bukan sertifikat",
     steps: [
       {
         stage: "farmer",
@@ -203,6 +212,7 @@ export function buildChain(seed: TraceSeed): TraceBatch {
     productName: seed.productName,
     nie: seed.nie,
     halalId: seed.halalId,
+    illustrative: true,
     steps,
     integrity: verifyChain(steps),
   };

@@ -29,10 +29,10 @@ const DRAWER_SECTIONS = [
   {
     title: "Kitab & Ilmu",
     items: [
-      { href: "/kitab", label: "Kitab Obat — farmakope hidup", desc: "19 spesies, 7 kingdom" },
+      { href: "/kitab", label: "Kitab Obat — farmakope hidup", desc: "19 spesies · 101 resep · 46 sitasi" },
       { href: "/naskah", label: "Naskah Nusantara", desc: "10 manuskrip, 26 sitasi" },
       { href: "/resep", label: "Resep & Ramuan", desc: "101 resep, dalam & luar" },
-      { href: "/budidaya", label: "Cara Budidaya", desc: "6 panduan agronomi bersitasi" },
+      { href: "/budidaya", label: "Cara Budidaya", desc: "19 panduan agronomi bersitasi" },
       { href: "/jelajah", label: "Jelajah Korpus", desc: "Peta graf naskah–resep–flora" },
       { href: "/riset", label: "Agen Riset Otonom", desc: "Antrean pengetahuan" },
       { href: "/interaksi", label: "Cek Interaksi Jamu–Obat", desc: "Warfarin, antihipertensi, dll." },
@@ -52,6 +52,8 @@ const DRAWER_SECTIONS = [
     items: [
       { href: "/triage", label: "Triage Gejala", desc: "Tanda bahaya sebelum resep" },
       { href: "/konservasi", label: "Indeks Risiko Konservasi", desc: "Spesies yang bisa hilang" },
+      { href: "/toko", label: "Farm-to-Bottle", desc: "Rantai bets & QR kemasan" },
+      { href: "/lacak", label: "Lacak Asal — 7 Tahap", desc: "Rantai bukti CPOTB ke rak" },
       { href: "/sertifikasi", label: "Sertifikasi Digital", desc: "IRCC-aligned + GRATK" },
       { href: "/mitra", label: "Direktori Pendanaan", desc: "17 program nyata" },
       { href: "/pusaka", label: "NUSA-PUSAKA", desc: "Perlindungan pengetahuan adat" },

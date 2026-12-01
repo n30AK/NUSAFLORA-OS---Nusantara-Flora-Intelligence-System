@@ -50,7 +50,7 @@ export default async function BatchPublicPage({ params }: Props) {
         </p>
         <h1 className="mt-1 text-2xl font-extrabold">{batch.productName}</h1>
         <p className="mt-1 font-mono text-[12px] text-white/80">
-          {batch.batchId} · {batch.nie} · Halal {batch.halalId}
+          {batch.batchId} · {batch.nie} · {batch.halalId}
         </p>
         <p
           className={`mt-3 inline-flex items-center gap-1 rounded-pill px-3 py-1 text-[12px] font-extrabold ${
@@ -60,6 +60,14 @@ export default async function BatchPublicPage({ params }: Props) {
           {batch.integrity.valid ? "✓ Rantai bukti utuh" : "✗ Rantai bukti rusak"}
         </p>
       </header>
+
+      <div className="rounded-xl border-2 border-warn/40 bg-warn-soft/50 px-3.5 py-2.5">
+        <p className="text-[11px] font-extrabold text-amber-950">ⓘ Bets ilustratif</p>
+        <p className="mt-0.5 text-[11px] leading-relaxed text-amber-950/85">
+          Rantai hash dapat diperiksa, tetapi identitas petani dan nomor NIE/Halal adalah
+          contoh, bukan registrasi resmi.
+        </p>
+      </div>
 
       <ol className="space-y-2">
         {batch.steps.map((s, i) => (

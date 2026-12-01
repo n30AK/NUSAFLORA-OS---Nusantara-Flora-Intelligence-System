@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FLORA, FLORA_BY_ID, RECIPES } from "@/lib/codex";
 import {
@@ -192,6 +193,45 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
         </div>
       </div>
 
+      {/* ── Related modules for this specific subject ─────────────── */}
+      <nav aria-label="Modul terkait subjek" className="no-print rounded-card border border-line/70 bg-cream/60 p-4">
+        <h2 className="text-[10px] font-extrabold tracking-[0.16em] text-deep uppercase">
+          Lanjutkan ke modul lain untuk subjek ini
+        </h2>
+        <ul className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {(cert.subject.kind === "flora"
+            ? [
+                { href: `/kitab/${cert.subject.id}`, label: "Monograf lengkap", desc: "Dosis, kontraindikasi, bukti" },
+                { href: `/budidaya/${cert.subject.id}`, label: "Cara budidaya", desc: "Jarak tanam, panen, sumber" },
+                { href: `/spesies/${cert.subject.id}`, label: "Profil spesies", desc: "Taksonomi & sebaran" },
+                { href: `/resep/asal/${cert.subject.id}`, label: "Resep terkait", desc: "Ramuan yang memakainya" },
+                { href: `/konservasi`, label: "Status konservasi", desc: "Risiko & perlindungan" },
+                { href: "/sertifikasi", label: "Semua sertifikat", desc: "Kembali ke daftar" },
+              ]
+            : [
+                { href: `/resep/${cert.subject.id}`, label: "Resep lengkap", desc: "Bahan, cara, dosis" },
+                { href: `/naskah`, label: "Naskah asal", desc: "Sumber ramuan ini" },
+                { href: `/triage`, label: "Triage gejala", desc: "Tanda bahaya & keluhan" },
+                { href: "/resep", label: "Semua resep", desc: "Telusuri korpus" },
+                { href: "/konservasi", label: "Flora berisiko", desc: "Bahan yang bisa hilang" },
+                { href: "/sertifikasi", label: "Semua sertifikat", desc: "Kembali ke daftar" },
+              ]
+          ).map((l) => (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                className="group block rounded-xl border border-line/70 bg-white px-3 py-2 transition hover:border-gold/60"
+              >
+                <span className="block text-[12px] font-extrabold text-deep group-hover:text-leaf">
+                  {l.label}
+                </span>
+                <span className="block text-[10px] text-muted">{l.desc}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
       <div className="no-print grid gap-4 lg:grid-cols-2">
         <section aria-labelledby="verifikasi" className="rounded-card border border-line/70 bg-white p-4">
           <h2 id="verifikasi" className="text-sm font-extrabold text-deep">
@@ -245,6 +285,22 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
             nyata dan dapat diperiksa di sumber resminya.
           </p>
         </section>
+      </div>
+
+      <div className="no-print flex flex-wrap gap-2 border-t border-line/60 pt-4">
+        <Link href="/sertifikasi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          ← Semua sertifikat
+        </Link>
+        <Link
+          href={
+            cert.subject.kind === "flora"
+              ? `/kitab/${cert.subject.id}`
+              : `/resep/${cert.subject.id}`
+          }
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
+          {cert.subject.kind === "flora" ? "Buka monograf" : "Buka resep"}
+        </Link>
       </div>
     </article>
   );

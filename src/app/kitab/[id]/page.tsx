@@ -123,29 +123,29 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
             <div className="overflow-hidden rounded-card border border-line/70">
               <table className="w-full text-left text-[13px]">
                 <tbody className="divide-y divide-line/60">
-                  <tr>
-                    <th scope="row" className="w-32 bg-cream/70 px-3 py-2.5 font-bold text-deep align-top">Bagian</th>
-                    <td className="px-3 py-2.5">{flora.partsUsed.join(", ")}</td>
+                  <tr className="block sm:table-row">
+                    <th scope="row" className="nf-throw">Bagian</th>
+                    <td className="nf-tdrow">{flora.partsUsed.join(", ")}</td>
                   </tr>
-                  <tr>
-                    <th scope="row" className="bg-cream/70 px-3 py-2.5 font-bold text-deep align-top">Olahan</th>
-                    <td className="px-3 py-2.5">{flora.preparations.join(", ")}</td>
+                  <tr className="block sm:table-row">
+                    <th scope="row" className="nf-throw">Olahan</th>
+                    <td className="nf-tdrow">{flora.preparations.join(", ")}</td>
                   </tr>
-                  <tr>
-                    <th scope="row" className="bg-cream/70 px-3 py-2.5 font-bold text-deep align-top">Dosis</th>
-                    <td className="px-3 py-2.5">{flora.doseNote}</td>
+                  <tr className="block sm:table-row">
+                    <th scope="row" className="nf-throw">Dosis</th>
+                    <td className="nf-tdrow">{flora.doseNote}</td>
                   </tr>
-                  <tr>
-                    <th scope="row" className="bg-cream/70 px-3 py-2.5 font-bold text-deep align-top">Kontraindikasi</th>
-                    <td className="px-3 py-2.5">
+                  <tr className="block sm:table-row">
+                    <th scope="row" className="nf-throw">Kontraindikasi</th>
+                    <td className="nf-tdrow">
                       {flora.contraindications.length > 0
                         ? flora.contraindications.join(" · ")
                         : "Tidak ada catatan khusus"}
                     </td>
                   </tr>
-                  <tr>
-                    <th scope="row" className="bg-cream/70 px-3 py-2.5 font-bold text-deep align-top">Interaksi</th>
-                    <td className="px-3 py-2.5">{flora.interactionSummary}</td>
+                  <tr className="block sm:table-row">
+                    <th scope="row" className="nf-throw">Interaksi</th>
+                    <td className="nf-tdrow">{flora.interactionSummary}</td>
                   </tr>
                 </tbody>
               </table>

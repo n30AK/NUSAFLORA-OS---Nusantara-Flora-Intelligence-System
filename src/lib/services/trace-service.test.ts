@@ -102,10 +102,16 @@ describe("demo batches", () => {
     }
   });
 
-  it("carries NIE and Halal identifiers on every batch", () => {
+  it("reserves the NIE and Halal fields without forging real ones", () => {
+    // These fields exist because a real batch WOULD carry them. But this app
+    // has no registered products, so the values must be unmistakable
+    // placeholders — a made-up "NIE TR.213654321" would be a fabricated
+    // regulatory identifier, which is worse than an empty field.
     for (const b of listBatches()) {
       expect(b.nie).toMatch(/^NIE /);
-      expect(b.halalId).toMatch(/^ID/);
+      expect(b.nie.toLowerCase()).toMatch(/contoh|bukan registrasi/);
+      expect(b.halalId.toLowerCase()).toMatch(/contoh|bukan sertifikat/);
+      expect(b.illustrative).toBe(true);
     }
   });
 });

@@ -138,6 +138,27 @@
   .safe-bottom {
     padding-bottom: max(env(safe-area-inset-bottom), 0px);
   }
+
+  /* ── Two-column data tables on phones ─────────────────────────────────
+     A `w-32` label column beside long Indonesian words ("Kontraindikasi")
+     squeezes the value into a narrow ribbon on a 360px screen. Under `sm`
+     the row stacks: label becomes a small caps heading, value sits below.
+     From `sm` up it behaves as a normal table row again. */
+  .nf-throw {
+    @apply block w-full bg-cream/70 px-3 pb-0.5 pt-2.5 text-[10px] font-extrabold
+      tracking-wide text-muted uppercase sm:table-cell sm:w-32 sm:py-2.5 sm:text-[13px]
+      sm:font-bold sm:normal-case sm:tracking-normal sm:text-deep sm:align-top;
+  }
+
+  .nf-tdrow {
+    @apply block px-3 pb-2.5 pt-0 leading-relaxed sm:table-cell sm:px-3 sm:py-2.5;
+  }
+
+  /* Long identifiers (hashes, IDs, serials) must wrap rather than force the
+     page wider than the viewport. */
+  .nf-mono-wrap {
+    @apply font-mono break-all;
+  }
 }
 
 @layer utilities {
@@ -169,5 +190,46 @@
   }
   body {
     background: #fff;
+  }
+}
+
+/* ── Mobile type floor ─────────────────────────────────────────────────────
+   The interface was designed at desktop scale, where 9–10px labels read as
+   fine print. On a phone they are simply too small: the page looks like a
+   desktop site shrunk down, which is exactly the complaint this addresses.
+
+   Rather than edit ~170 call sites, raise the floor at the small breakpoint
+   only. Desktop keeps its precise typographic scale; phones get at least
+   11px for the micro-labels and 12px for body-small text.
+
+   `text-[…px]` utilities all have the same specificity, so the later rule
+   wins inside the media query. */
+@media (max-width: 639px) {
+  .text-\[8px\],
+  .text-\[9px\],
+  .text-\[10px\] {
+    font-size: 11px;
+    line-height: 1.45;
+  }
+
+  .text-\[11px\] {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .text-\[12px\] {
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  /* Long identifiers must never widen the page on a phone. */
+  .font-mono {
+    overflow-wrap: anywhere;
+  }
+
+  /* Tappable rows need a comfortable thumb target. */
+  .nf-throw,
+  .nf-tdrow {
+    font-size: 13px;
   }
 }

@@ -31,6 +31,24 @@ export default function TokoPage() {
           sertifikasi NIE & Halal, sampai rak. Setiap langkah di-hash dan saling terikat —
           mengubah satu data masa lalu akan mematahkan seluruh rantai.
         </p>
+
+        <div className="mt-3 rounded-xl border-2 border-warn/40 bg-warn-soft/50 px-3.5 py-2.5">
+          <p className="text-[11px] font-extrabold text-amber-950">
+            ⓘ Bets di halaman ini ilustratif
+          </p>
+          <p className="mt-0.5 text-[11px] leading-relaxed text-amber-950/85">
+            Mekanisme hash-chain-nya nyata dan dapat Anda periksa sendiri, tetapi nama petani,
+            laboratorium, dan nomor <strong>NIE/Halal</strong> di dalamnya adalah{" "}
+            <strong>contoh</strong> — bukan registrasi BPOM atau sertifikat BPJPH. Produk nyata
+            wajib memiliki NIE yang dapat diverifikasi di basis data resmi BPOM.
+          </p>
+        </div>
+
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/lacak" className="nf-btn-gold min-h-10 px-4 text-xs">
+            Lacak asal — 7 tahap →
+          </Link>
+        </div>
       </header>
 
       <section aria-label="Prinsip verifikasi" className="grid gap-2 sm:grid-cols-3">
@@ -61,8 +79,8 @@ export default function TokoPage() {
               <div>
                 <h2 className="text-base font-extrabold text-deep">{b.productName}</h2>
                 <p className="text-[12px] text-muted">
-                  Batch <span className="font-mono font-bold">{b.batchId}</span> · NIE{" "}
-                  {b.nie} · Halal {b.halalId}
+                  Batch <span className="font-mono font-bold">{b.batchId}</span> · {b.nie} ·{" "}
+                  {b.halalId}
                 </p>
               </div>
               <span
@@ -105,9 +123,17 @@ export default function TokoPage() {
         </div>
       </section>
 
-      <Link href="/" className="nf-btn-ghost w-full">
-        ← Kembali ke beranda
-      </Link>
+      <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">
+        <Link href="/lacak" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          Tujuh tahap rantai bukti
+        </Link>
+        <Link href="/sertifikasi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          Sertifikasi provenans
+        </Link>
+        <Link href="/" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          ← Beranda
+        </Link>
+      </div>
     </div>
   );
 }
