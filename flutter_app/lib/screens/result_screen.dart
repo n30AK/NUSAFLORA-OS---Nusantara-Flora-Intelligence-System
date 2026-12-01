@@ -1,56 +1,241 @@
 import 'package:flutter/material.dart';
-import '../services/species_service.dart';
-import '../models/species.dart';
+import '../models/codex.dart';
+import '../theme/nusa_theme.dart';
 
-class ResultScreen extends StatefulWidget {
-  final Map<String, dynamic> aiResult;
-  const ResultScreen({super.key, required this.aiResult});
-  @override State<ResultScreen> createState() => _ResultScreenState();
-}
+class ResultScreen extends StatelessWidget {
+  final ScanResult result;
 
-class _ResultScreenState extends State<ResultScreen> {
-  Species? species;
-  bool poisonous = false;
-  InteractionResult? interaction;
-  String selectedDrug = 'Amlodipin';
-  final drugs = ['Amlodipin', 'Warfarin', 'Metformin', 'Paracetamol'];
+  const ResultScreen({super.key, required this.result});
 
-  @override void initState() {
-    super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    final id = widget.aiResult['species_id'];
-    final svc = SpeciesService();
-    species = await svc.getById(id);
-    poisonous = await svc.isPoisonous(id);
-    setState(() {});
-  }
-
-  Future<void> _check() async {
-    final res = await SpeciesService().checkInteraction(widget.aiResult['species_id'], selectedDrug);
-    setState(() => interaction = res);
-  }
-
-  @override Widget build(BuildContext context) {
-    if (species == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+  @override
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Hasil Scan')),
-      body: ListView(padding: const EdgeInsets.all(16), children: [
-        Chip(label: Text('${((widget.aiResult['confidence'] ?? 0.98) * 100).toStringAsFixed(0)}% Akurat')),
-        const SizedBox(height: 8),
-        Text(species!.scientificName, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
-        Text(species!.family, style: const TextStyle(color: Colors.grey)),
-        const SizedBox(height: 12),
-        if (poisonous) const Card(color: Color(0xFFDC2626), child: ListTile(title: Text('BAHAYA RACUN - JANGAN DIMAKAN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)), subtitle: Text('Hubungi 119 / RS terdekat', style: TextStyle(color: Colors.white)))),
-        Card(child: ListTile(title: const Text('Manfaat Tradisional [FHI]'), subtitle: Text(widget.aiResult['claim_allowed'] ?? 'membantu memelihara daya tahan tubuh'))),
-        Card(child: ListTile(title: const Text('🔴 Tombol Panik Interaksi Obat'), subtitle: DropdownButton<String>(value: selectedDrug, isExpanded: true, items: drugs.map((d) => DropdownMenuItem(value: d, child: Text(d))).toList(), onChanged: (v) => setState(() => selectedDrug = v!)))),
-        ElevatedButton(onPressed: _check, child: const Text('CEK INTERAKSI')),
-        if (interaction != null) Card(color: interaction!.level == 'MERAH' ? const Color(0xFFFEE2E2) : interaction!.level == 'KUNING' ? const Color(0xFFFEF3C7) : const Color(0xFFDCFCE7), child: ListTile(title: Text(interaction!.level, style: const TextStyle(fontWeight: FontWeight.bold)), subtitle: Text(interaction!.message))),
-        const SizedBox(height: 8),
-        const Text('Informasi ini edukasi, bukan pengganti diagnosis dokter. Konsultasikan ke Faskes.', style: TextStyle(fontSize: 12, color: Colors.grey)),
-      ]),
+      appBar: AppBar(title: const Text('Hasil 7 Agen')),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          if (result.mode == 'demo')
+            const Card(
+              color: Color(0xFFFEF3C7),
+              child: ListTile(
+                leading: Icon(Icons.science_outlined, color: Color(0xFF92400E)),
+                title: Text('MODE DEMO',
+                    style: TextStyle(
+                        fontWeight: FontWeight.bold, color: Color(0xFF92400E))),
+                subtitle: Text(
+                  'Kandidat berasal dari Codex, bukan dari analisis gambar. '
+                  'Konfirmasi manual wajib.',
+                  style: TextStyle(fontSize: 12),
+                ),
+              ),
+            )
+          else if (result.mode == 'offline')
+            Card(
+              color: const Color(0xFFFEE2E2),
+              child: ListTile(
+                leading: const Icon(Icons.wifi_off, color: NusaColors.dangerRed),
+                title: const Text('Layanan AI tidak terjangkau'),
+                subtitle: Text(result.message ?? 'Periksa koneksi internet.'),
+              ),
+            ),
+
+          if (result.message != null && result.mode == 'demo')
+            Card(child: ListTile(title: Text(result.message!))),
+
+          _verdictCard(),
+          const SizedBox(height: 4),
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text('Laporan 7 agen',
+                      style:
+                          TextStyle(fontWeight: FontWeight.bold, fontSize: 15)),
+                  const Divider(height: 18),
+                  if (result.agents.isEmpty)
+                    const Text('Tidak ada laporan agen.',
+                        style: TextStyle(fontSize: 12, color: Colors.grey))
+                  else
+                    ...result.agents.map((a) => Padding(
+                          padding: const EdgeInsets.only(bottom: 12),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(_agentIcon(a.status),
+                                  style: const TextStyle(fontSize: 14)),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(a.agent,
+                                        style: const TextStyle(
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 12.5)),
+                                    Text(a.note,
+                                        style: const TextStyle(
+                                            fontSize: 11.5,
+                                            color: Colors.grey,
+                                            height: 1.45)),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        )),
+                ],
+              ),
+            ),
+          ),
+
+          if (result.interaction != null) _interactionCard(result.interaction!),
+
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('Sitasi pendukung (${result.citations.length})',
+                      style: const TextStyle(
+                          fontWeight: FontWeight.bold, fontSize: 15)),
+                  const Divider(height: 18),
+                  if (result.citations.isEmpty)
+                    const Text('Tidak ada sitasi.',
+                        style: TextStyle(fontSize: 12, color: Colors.grey))
+                  else
+                    ...result.citations.map((c) => Padding(
+                          padding: const EdgeInsets.only(bottom: 10),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(c.title,
+                                  style: const TextStyle(
+                                      fontSize: 12.5,
+                                      fontWeight: FontWeight.bold)),
+                              Text(
+                                '${c.author ?? '—'}${c.year != null ? ' · ${c.year}' : ''}'
+                                ' · ${c.tierLabel}',
+                                style: const TextStyle(
+                                    fontSize: 11, color: Colors.grey),
+                              ),
+                            ],
+                          ),
+                        )),
+                ],
+              ),
+            ),
+          ),
+
+          Text(result.disclaimer,
+              style: const TextStyle(fontSize: 11, color: Colors.grey)),
+          if (result.runId != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text('Audit run: ${result.runId}',
+                  style: const TextStyle(fontSize: 10, color: Colors.grey)),
+            ),
+          const SizedBox(height: 20),
+        ],
+      ),
     );
   }
+
+  Widget _verdictCard() {
+    final color = switch (result.verdict) {
+      'MERAH' => const Color(0xFFFEE2E2),
+      'KUNING' => const Color(0xFFFEF3C7),
+      'BLOKIR' => const Color(0xFFFEF3C7),
+      _ => const Color(0xFFDCFCE7),
+    };
+    final label = switch (result.verdict) {
+      'MERAH' => '🔴 JANGAN DIPAKAI BERSAMA OBAT INI',
+      'KUNING' => '🟡 HATI-HATI — KONSULTASIKAN',
+      'BLOKIR' => '⛔ KLAIM DIBLOKIR',
+      _ => '🟢 RELATIF AMAN (BUKAN JAMINAN)',
+    };
+    final confidence = (result.confidence * 100).toStringAsFixed(0);
+
+    return Card(
+      color: color,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label,
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 14.5)),
+            const SizedBox(height: 8),
+            Text(result.claimNote,
+                style: const TextStyle(fontSize: 12.5, height: 1.45)),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                _chip('Keyakinan $confidence%'),
+                if (result.blocked) _chip('Klaim diblokir agen'),
+                if (result.needsManualConfirmation)
+                  _chip('Perlu konfirmasi manual'),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _interactionCard(InteractionResult r) {
+    final color = switch (r.level) {
+      'MERAH' => const Color(0xFFFEE2E2),
+      'KUNING' => const Color(0xFFFEF3C7),
+      'HIJAU' => const Color(0xFFDCFCE7),
+      _ => const Color(0xFFE5E7EB),
+    };
+    return Card(
+      color: color,
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Interaksi obat: ${r.level}',
+                style: const TextStyle(
+                    fontWeight: FontWeight.bold, fontSize: 14.5)),
+            const SizedBox(height: 6),
+            ...r.findings.map((f) => Padding(
+                  padding: const EdgeInsets.only(bottom: 4),
+                  child: Text('• $f', style: const TextStyle(fontSize: 12)),
+                )),
+            if (r.sources.isNotEmpty)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Text(
+                    'Sumber: ${r.sources.map((s) => s['id']).join(', ')}',
+                    style:
+                        const TextStyle(fontSize: 10.5, color: Colors.grey)),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _chip(String text) => Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Text(text, style: const TextStyle(fontSize: 10.5)),
+      );
+
+  String _agentIcon(String status) => switch (status) {
+        'ok' => '✅',
+        'warn' => '⚠️',
+        _ => '⛔',
+      };
 }
