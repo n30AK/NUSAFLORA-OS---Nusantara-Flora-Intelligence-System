@@ -212,6 +212,9 @@ describe("setiap modul benar-benar bisa dicapai", () => {
     ["/media", "galeri foto partisipan"],
     ["/arsip", "sumber luar rujukan"],
     ["/telusur", "mulai dari mana ya"],
+    ["/cari", "pencarian"],
+    ["/spesies", "daftar semua spesies"],
+    ["/sertifikat", "sertifikatnya mana"],
     ["/pamer", "lihat desain ui"],
   ];
 

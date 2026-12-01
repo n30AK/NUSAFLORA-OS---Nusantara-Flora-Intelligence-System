@@ -200,7 +200,7 @@ const NAV_INTENTS: readonly {
     label: "Pusat navigasi & metodologi",
   },
   {
-    re: /(profil|daftar|koleksi|sebaran) spesies|taksonomi (lengkap|spesies)|dbh|herbarium|spesies apa saja/i,
+    re: /(profil|daftar|koleksi|sebaran|semua) spesies|taksonomi (lengkap|spesies)|dbh|herbarium|spesies apa saja/i,
     text: "Profil Spesies: taksonomi dan sebaran per spesies, terpisah dari monograf obat di kitab.",
     href: "/spesies",
     label: "Profil Spesies",
@@ -260,6 +260,12 @@ const NAV_INTENTS: readonly {
     text: "Penelusuran Hari Ini: satu resep dan satu tumbuhan dipilih oleh tanggal, dengan keterangan apakah keduanya benar-benar berhubungan.",
     href: "/telusur",
     label: "Penelusuran Hari Ini",
+  },
+  {
+    re: /\bcari\b|pencarian|telusuri (korpus|semua)|search/i,
+    text: "Cari Korpus: pencarian di 19 spesies, 101 resep, dan 10 naskah. Hasilnya menyebutkan di mana kata kunci ditemukan — dan berkata tidak ada bila memang tidak ada.",
+    href: "/cari",
+    label: "Cari Korpus",
   },
   {
     re: /arsip|rujukan|sumber (luar|eksternal)|video (budidaya|pembuatan|panen|dari) (partisipan|petani)|tautan (luar|eksternal)|referensi (luar|tambahan)|pustaka digital|jurnal terbuka|bacaan (tambahan|lanjutan)/i,

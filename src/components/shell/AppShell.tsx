@@ -50,6 +50,9 @@ const DRAWER_SECTIONS = [
       { href: "/media", label: "Media Komunitas", desc: "Foto, video, ilustrasi AI" },
       { href: "/arsip", label: "Arsip Rujukan", desc: "Sumber luar, terkurasi" },
       { href: "/telusur", label: "Penelusuran Hari Ini", desc: "Satu resep, satu tumbuhan" },
+      { href: "/cari", label: "Cari Korpus", desc: "Spesies, resep, naskah" },
+      { href: "/spesies", label: "Profil Spesies", desc: "Indeks 19 spesies" },
+      { href: "/sertifikat", label: "Sertifikat", desc: "Provenans yang bisa dihitung" },
     ],
   },
   {

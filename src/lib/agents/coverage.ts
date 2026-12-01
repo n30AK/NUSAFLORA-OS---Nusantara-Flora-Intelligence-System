@@ -34,6 +34,12 @@ export interface Surface {
   readonly reach: Reach;
   /** How the companion gets there, or why it cannot. */
   readonly via: string;
+  /**
+   * Deep link within the route, e.g. "#regulasi". Kept separate from `route`
+   * so the parity test can compare `route` against real filesystem paths
+   * without having to strip fragments.
+   */
+  readonly anchor?: string;
 }
 
 /**
@@ -126,11 +132,11 @@ export const SURFACES: readonly Surface[] = [
     via: "Niat identitas: 'kamu AI?', 'kamu tahu apa saja?'",
   },
   {
-    route: "/search",
-    name: "Pencarian umum",
-    content: "Pencarian bebas di seluruh korpus",
+    route: "/cari",
+    name: "Cari Korpus",
+    content: "Pencarian di 19 spesies, 101 resep, 10 naskah",
     reach: "terjangkau",
-    via: "Setiap pertanyaan yang tidak cocok diarahkan ke kitab/jelajah",
+    via: "Niat navigasi pada 'cari', 'pencarian', dan jatuhan saat tidak ada yang cocok",
   },
 
   /* ── Sebagian: tersentuh, tetapi tanpa jalan masuk khusus ───────────── */
@@ -221,7 +227,8 @@ export const SURFACES: readonly Surface[] = [
     via: "Niat navigasi pada harga/pasar/kontrak/petani; permintaan harga langsung dialihkan ke sini",
   },
   {
-    route: "/pemerintah#regulasi",
+    route: "/pemerintah",
+    anchor: "#regulasi",
     name: "Regulasi & BPOM",
     content: "Klaim yang diizinkan, dasar hukum label",
     reach: "terjangkau",

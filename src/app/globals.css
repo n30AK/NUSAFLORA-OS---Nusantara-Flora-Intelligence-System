@@ -205,9 +205,15 @@
    `text-[…px]` utilities all have the same specificity, so the later rule
    wins inside the media query. */
 @media (max-width: 639px) {
+  /* Every size that exists in the codebase, not just the ones we remembered.
+     The previous list omitted 6/7/10.5/11.5/12.5px, so 7px labels rendered
+     at 7px on a phone — unreadable, and silently outside the floor. */
+  .text-\[6px\],
+  .text-\[7px\],
   .text-\[8px\],
   .text-\[9px\],
-  .text-\[10px\] {
+  .text-\[10px\],
+  .text-\[10\.5px\] {
     font-size: 11px;
     line-height: 1.45;
   }
