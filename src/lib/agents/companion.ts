@@ -1,5 +1,5 @@
 /**
- * NUSAFLORA OS — Tabib Virtual (pendamping).
+ * NUSAFLORA OS — Pustaka Taru (pendamping).
  *
  * ── WHAT THIS IS ───────────────────────────────────────────────────────────
  * A grounded explainer. You ask about a plant, a recipe, a symptom, or a

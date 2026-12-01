@@ -1,5 +1,5 @@
 /**
- * The five deterministic steps behind one Tabib Virtual answer.
+ * The five deterministic steps behind one Pustaka Taru answer.
  *
  * Published as data rather than prose so the machinery page can enumerate the
  * real pipeline — if a step is added or removed, the page changes with it.

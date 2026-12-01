@@ -7,12 +7,12 @@ import { SectionHeading } from "@/components/codex/CodexUI";
 import { CompanionChat } from "./CompanionChat";
 
 export const metadata: Metadata = {
-  title: "Tabib Virtual — Pendamping Korpus",
+  title: "Pustaka Taru — Pendamping Korpus",
   description:
     "Pendamping yang menjelaskan isi korpus NUSAFLORA dalam teks dan suara. Berbasis catatan, bukan model bahasa generatif: setiap jawaban menunjuk halaman yang dapat Anda buka sendiri.",
 };
 
-export default function TabibPage() {
+export default function PustakaTaruPage() {
   const cov = companionCoverage();
 
   return (
@@ -20,7 +20,7 @@ export default function TabibPage() {
       <Breadcrumb
         items={[
           { href: "/", label: "Beranda" },
-          { label: "Tabib Virtual" },
+          { label: "Pustaka Taru" },
         ]}
       />
 
@@ -29,7 +29,7 @@ export default function TabibPage() {
           Pendamping
         </p>
         <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Tabib Virtual
+          Pustaka Taru
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
           Ia menemani Anda di setiap modul — buka panelnya dari tombol di kanan bawah pada
@@ -70,6 +70,7 @@ export default function TabibPage() {
               "Tidak menyusun kalimat dari model bahasa generatif — tidak ada LLM di baliknya.",
               "Tidak menjawab bila korpus tidak punya catatan; ia akan mengatakannya.",
               "Tidak mengarang sitasi, angka, atau nama ilmiah.",
+              "Tidak menyebut dirinya tabib — kata itu dari bahasa Arab, dan menyiratkan kewenangan medis.",
             ].map((x) => (
               <li key={x} className="flex gap-1.5 text-[11px] leading-relaxed text-muted">
                 <span aria-hidden="true">·</span>
@@ -123,6 +124,9 @@ export default function TabibPage() {
         </Link>
         <Link href="/resep" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Resep & ramuan
+        </Link>
+        <Link href="/pustaka-taru/istilah" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          Sebutan pengobat Nusantara
         </Link>
         <Link href="/kontribusi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Kirim pengetahuan

@@ -69,6 +69,17 @@ const nextConfig: NextConfig = {
     // Trim the client bundle for the QR image component.
     optimizePackageImports: ["qrcode"],
   },
+  async redirects() {
+    // The companion was renamed from "Tabib Virtual" to "Pustaka Taru".
+    // The old path was live, so it must keep resolving rather than 404.
+    return [
+      {
+        source: "/tabib",
+        destination: "/pustaka-taru",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       { source: "/(.*)", headers: securityHeaders },

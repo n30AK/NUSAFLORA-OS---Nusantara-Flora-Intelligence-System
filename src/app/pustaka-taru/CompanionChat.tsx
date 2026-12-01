@@ -171,11 +171,11 @@ export function CompanionChat() {
         className="border-t border-line/70 bg-cream/50 px-3 py-2.5"
       >
         <div className="flex items-center gap-2">
-          <label htmlFor="tabib-q" className="sr-only">
+          <label htmlFor="pustaka-taru-q" className="sr-only">
             Pertanyaan
           </label>
           <input
-            id="tabib-q"
+            id="pustaka-taru-q"
             value={q}
             onChange={(e) => setQ(e.target.value)}
             placeholder="Contoh: apa itu sambiloto?"

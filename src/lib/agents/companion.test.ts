@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { askCompanion, COMPANION_DISCLAIMER, companionCoverage } from "./companion";
 import { FLORA } from "@/lib/codex/flora";
 
-describe("Tabib Virtual — grounded, never generative", () => {
+describe("Pustaka Taru — grounded, never generative", () => {
   it("identifies a species and names its monograph", () => {
     const a = askCompanion("apa itu sambiloto");
     expect(a.kind).toBe("spesies");

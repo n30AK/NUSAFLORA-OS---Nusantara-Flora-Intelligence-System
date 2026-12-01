@@ -17,7 +17,11 @@ interface Turn {
 }
 
 /**
- * Tabib Virtual — a dockable explainer.
+ * Pustaka Taru — a dockable explainer.
+ *
+ * "Pustaka" = book/library (Skt. pustaka); "taru" = tree (Skt. taru, Jw. taru).
+ * The name is a promise about the mechanism, not just decoration: it is a
+ * *library of trees* you consult, not an authority who pronounces.
  *
  * Two hard design constraints:
  *  1. It reads only from the corpus. `askCompanion` is deterministic, so the
@@ -25,7 +29,7 @@ interface Turn {
  *  2. Voice uses the browser SpeechSynthesis API. Nothing is spoken that was
  *     not first rendered as vetted text on screen.
  */
-export function TabibVirtual() {
+export function PustakaTaru() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -81,14 +85,14 @@ export function TabibVirtual() {
         type="button"
         onClick={() => (open ? close() : setOpen(true))}
         aria-expanded={open}
-        aria-controls="tabib-panel"
+        aria-controls="pustaka-taru-panel"
         className="fixed right-3 z-40 flex min-h-12 max-lg:bottom-[calc(var(--nf-spacing-nav,76px)+0.75rem)] lg:bottom-3 items-center gap-2 rounded-pill bg-deep px-4 py-2.5 text-left text-white shadow-lg transition hover:bg-leaf focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold"
       >
         <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-gold text-[13px] font-extrabold text-deep">
           ᮔ
         </span>
         <span className="min-w-0">
-          <span className="block text-[12px] leading-tight font-extrabold">Tabib Virtual</span>
+          <span className="block text-[12px] leading-tight font-extrabold">Pustaka Taru</span>
           <span className="block text-[10px] leading-tight text-white/70">
             {open ? "Tutup pendamping" : "Tanya isi korpus"}
           </span>
@@ -98,15 +102,15 @@ export function TabibVirtual() {
       {/* ── Panel ────────────────────────────────────────────────── */}
       {open ? (
         <div
-          id="tabib-panel"
+          id="pustaka-taru-panel"
           role="dialog"
-          aria-label="Tabib Virtual"
+          aria-label="Pustaka Taru"
           aria-modal="false"
           className="fixed inset-x-2 z-40 flex max-h-[calc(100dvh-var(--nf-spacing-nav,76px)-6rem)] flex-col max-lg:bottom-[calc(var(--nf-spacing-nav,76px)+4.5rem)] lg:bottom-20 lg:max-h-[72vh] overflow-hidden rounded-card border border-line bg-white shadow-2xl sm:inset-x-auto sm:right-3 sm:w-[26rem]"
         >
           <header className="flex items-start justify-between gap-2 border-b border-line/70 bg-deep px-3.5 py-2.5 text-white">
             <div className="min-w-0">
-              <p className="text-[12px] leading-tight font-extrabold">Tabib Virtual</p>
+              <p className="text-[12px] leading-tight font-extrabold">Pustaka Taru</p>
               <p className="text-[10px] leading-tight text-white/70">
                 {cov.species} spesies · {cov.recipes} resep · tanpa model bahasa
               </p>
@@ -229,7 +233,7 @@ export function TabibVirtual() {
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Tanya nama tumbuhan, resep, atau keluhan…"
-                aria-label="Pertanyaan untuk Tabib Virtual"
+                aria-label="Pertanyaan untuk Pustaka Taru"
                 className="nf-input min-h-10 flex-1 text-[12px]"
               />
               <button
