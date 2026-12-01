@@ -209,6 +209,9 @@ describe("setiap modul benar-benar bisa dicapai", () => {
     ["/saya", "metodologi kalian"],
     ["/profil", "pengaturan aksesibilitas"],
     ["/sertifikat", "sertifikat dpc per entri"],
+    ["/media", "galeri foto partisipan"],
+    ["/arsip", "sumber luar rujukan"],
+    ["/telusur", "mulai dari mana ya"],
     ["/pamer", "lihat desain ui"],
   ];
 

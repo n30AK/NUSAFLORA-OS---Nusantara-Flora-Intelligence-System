@@ -254,6 +254,20 @@ const NAV_INTENTS: readonly {
     label: "Regulasi & BPOM",
   },
   {
+    // "hari ini" is excluded on purpose: it is a time adverb in
+    // "berapa harga kunyit hari ini", which must remain a refusal.
+    re: /penelusuran (hari ini|harian)|apa yang baru|tiap hari ini|mulai dari mana|bingung (mulai|mau mulai)|belum tahu harus (baca|mulai)/i,
+    text: "Penelusuran Hari Ini: satu resep dan satu tumbuhan dipilih oleh tanggal, dengan keterangan apakah keduanya benar-benar berhubungan.",
+    href: "/telusur",
+    label: "Penelusuran Hari Ini",
+  },
+  {
+    re: /arsip|rujukan|sumber (luar|eksternal)|video (budidaya|pembuatan|panen|dari) (partisipan|petani)|tautan (luar|eksternal)|referensi (luar|tambahan)|pustaka digital|jurnal terbuka|bacaan (tambahan|lanjutan)/i,
+    text: "Arsip Rujukan: tautan yang dikurasi ke lembaga resmi, pustaka terbuka, dan pencarian video — masing-masing dengan alasan dan batasnya.",
+    href: "/arsip",
+    label: "Arsip Rujukan",
+  },
+  {
     re: /media (komunitas|galeri)|galeri|unggah( foto| gambar| video)?|upload|ilustrasi (ai|manual)|video (partisipan|proses|tutorial)|(foto|gambar) (partisipan|komunitas|tanaman)|aset digital|nft/i,
     text: "Media Komunitas: galeri foto, video, dan ilustrasi AI. Semuanya berlabel ilustratif — tidak menaikkan status bukti, dan kreasi AI dilarang di jalur identifikasi.",
     href: "/media",

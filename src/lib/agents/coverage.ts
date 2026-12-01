@@ -256,6 +256,20 @@ export const SURFACES: readonly Surface[] = [
     via: "Niat navigasi pada tampilan/desain/UI/mockup",
   },
   {
+    route: "/telusur",
+    name: "Penelusuran Hari Ini",
+    content: "Satu resep + satu tumbuhan per hari, deterministik, tanpa streak",
+    reach: "terjangkau",
+    via: "Niat navigasi pada 'hari ini', 'apa yang baru', 'tiap hari'",
+  },
+  {
+    route: "/arsip",
+    name: "Arsip Rujukan",
+    content: "Tautan eksternal terkurasi: lembaga, pustaka terbuka, kanal video",
+    reach: "terjangkau",
+    via: "Niat navigasi pada rujukan/video eksternal/sumber luar/pustaka digital",
+  },
+  {
     route: "/media",
     name: "Media Komunitas",
     content: "Galeri foto, video, dan ilustrasi AI dengan aturan pelabelan",

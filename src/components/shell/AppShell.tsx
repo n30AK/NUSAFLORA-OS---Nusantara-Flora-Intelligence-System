@@ -48,6 +48,8 @@ const DRAWER_SECTIONS = [
       { href: "/kingdom", label: "Tujuh Kingdom", desc: "Medika hingga Gulma" },
       { href: "/kontribusi", label: "Kontribusi Pengetahuan", desc: "Kirim lewat tiga gerbang" },
       { href: "/media", label: "Media Komunitas", desc: "Foto, video, ilustrasi AI" },
+      { href: "/arsip", label: "Arsip Rujukan", desc: "Sumber luar, terkurasi" },
+      { href: "/telusur", label: "Penelusuran Hari Ini", desc: "Satu resep, satu tumbuhan" },
     ],
   },
   {
