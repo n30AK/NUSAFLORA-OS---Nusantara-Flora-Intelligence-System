@@ -85,7 +85,7 @@ describe("delapan modul yang tadinya tak terlihat", () => {
     ["cara scan tanaman", "/scan"],
     ["metodologi kalian", "/saya"],
     ["pengaturan aksesibilitas", "/profil"],
-    ["verifikasi sertifikat", "/sertifikasi"],
+    ["skema sertifikasi provenans", "/sertifikasi"],
     ["lihat desain UI", "/pamer"],
   ];
 

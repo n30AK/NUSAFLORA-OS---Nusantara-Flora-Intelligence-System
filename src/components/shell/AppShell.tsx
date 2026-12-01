@@ -47,6 +47,7 @@ const DRAWER_SECTIONS = [
       { href: "/tania", label: "NUSA-TANIA", desc: "Harga & budidaya" },
       { href: "/kingdom", label: "Tujuh Kingdom", desc: "Medika hingga Gulma" },
       { href: "/kontribusi", label: "Kontribusi Pengetahuan", desc: "Kirim lewat tiga gerbang" },
+      { href: "/media", label: "Media Komunitas", desc: "Foto, video, ilustrasi AI" },
     ],
   },
   {

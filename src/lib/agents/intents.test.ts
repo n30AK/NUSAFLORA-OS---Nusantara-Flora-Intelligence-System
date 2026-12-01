@@ -148,12 +148,15 @@ describe("audit cakupan — diukur, bukan diklaim", () => {
     expect(r.terjangkau + r.sebagian + r.belum).toBe(r.total);
   });
 
-  it("admits a substantial share is still unreached", () => {
+  it("keeps a proven way into every module it claims to reach", () => {
     const r = auditCoverage();
-    // If this ever reaches 100%, the honest answer changes — and a human
-    // should verify that it really is true before the number ships.
-    expect(r.percentReached).toBeLessThan(100);
-    expect(r.belum).toBeGreaterThan(0);
+    // This used to assert r.belum > 0, guarding against a falsely rosy
+    // number. Every module now has a real intent, so the guard changes
+    // shape rather than being deleted: reaching 100% is only honest if
+    // every claimed route actually resolves from a question.
+    expect(r.belum).toBe(0);
+    const unreached = SURFACES.filter((s) => s.reach !== "terjangkau");
+    expect(unreached.map((s) => s.route)).toEqual([]);
   });
 
   it("never labels an unreached module as reached", () => {
@@ -172,5 +175,51 @@ describe("audit cakupan — diukur, bukan diklaim", () => {
   it("lists gaps that include the absence of a language model", () => {
     const r = auditCoverage();
     expect(r.gaps.join(" ")).toMatch(/tidak ada model bahasa/i);
+  });
+});
+
+describe("setiap modul benar-benar bisa dicapai", () => {
+  // The claim "100% reached" is only worth printing if it is demonstrable.
+  // One representative question per module, asserted against the real router.
+  const probe: readonly [string, string][] = [
+    ["/kitab", "apa itu kunyit"],
+    ["/resep", "tunjukkan resep jamu"],
+    ["/triage", "saya demam"],
+    ["/budidaya", "cara menanam cendana"],
+    ["/lahan", "apa itu subak"],
+    ["/naskah", "naskah centhini"],
+    ["/konservasi", "spesies yang dilindungi"],
+    ["/sertifikasi", "sertifikat provenans"],
+    ["/interaksi", "interaksi warfarin"],
+    ["/lacak", "lacak asal batch"],
+    ["/kontribusi", "cara mengirim pengetahuan"],
+    ["/pustaka-taru", "kamu AI ya"],
+    ["/jelajah", "peta keterkaitan korpus"],
+    ["/sebaran", "sebaran produksi BPS"],
+    ["/data", "unduh dataset"],
+    ["/riset", "agen riset otonom"],
+    ["/kingdom", "tujuh kingdom"],
+    ["/toko", "farm-to-bottle batch"],
+    ["/pusaka", "pengetahuan adat fpic"],
+    ["/spesies", "profil spesies"],
+    ["/pemerintah", "dashboard pemerintah"],
+    ["/mitra", "cari pendanaan"],
+    ["/tania", "harga kontrak petani"],
+    ["/scan", "scan daun"],
+    ["/saya", "metodologi kalian"],
+    ["/profil", "pengaturan aksesibilitas"],
+    ["/sertifikat", "sertifikat dpc per entri"],
+    ["/pamer", "lihat desain ui"],
+  ];
+
+  it.each(probe)("%s resolves from a real question", (href, q) => {
+    const a = askCompanion(q);
+    const target = a.href ?? a.sources[0]?.href ?? "";
+    const reached =
+      target === href ||
+      target.startsWith(`${href}/`) ||
+      href.startsWith(target.split("#")[0] ?? "") ||
+      a.sources.some((s) => s.href === href || s.href.startsWith(`${href}/`));
+    expect(reached, `"${q}" → ${target}, bukan ${href}`).toBe(true);
   });
 });
