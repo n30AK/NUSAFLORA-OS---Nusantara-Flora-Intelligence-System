@@ -5,9 +5,9 @@ import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
-  title: "Agen Riset Otonom — Antrean Pengetahuan",
+  title: "Antrean Penelusuran Sumber",
   description:
-    "Agen riset NUSAFLORA mendeteksi celah korpus dan mengusulkan sumber baru. Ia tidak pernah menerbitkan ke kitab tanpa persetujuan kurator.",
+    "Daftar sumber yang sedang ditelusuri untuk menutup celah korpus. Tidak ada yang masuk ke kitab tanpa diperiksa kurator — rsetujuan kurator.",
 };
 
 export const dynamic = "force-dynamic";
@@ -18,7 +18,7 @@ export default async function RisetPage() {
 
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Agen Riset" }]} />
+      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Penelusuran Sumber" }]} />
 
       <header className="rounded-card border border-line/70 bg-deep px-5 py-7 text-white md:px-8">
         <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">

@@ -126,7 +126,7 @@ export default async function NaskahDetail({ params }: { params: Promise<{ id: s
                 dari katalog filologis naskah ini. Yang kami tampilkan baru yang sudah kami buka dan
                 kurasi satu per satu — sisanya adalah antrean kerja, bukan klaim.{" "}
                 <Link href="/riset" className="font-bold text-leaf underline underline-offset-2">
-                  Lihat agen riset
+                  Lihat penelusuran sumber
                 </Link>
               </p>
             </div>

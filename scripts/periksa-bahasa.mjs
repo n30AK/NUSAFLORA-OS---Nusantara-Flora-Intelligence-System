@@ -65,7 +65,7 @@ for (const p of PAGES) {
   }
 }
 
-console.log(
+console.info(
   hits === 0
     ? `\nBERSIH · ${checked}/${PAGES.length} halaman · 0 kebocoran proses kerja`
     : `\n${hits} kebocoran pada ${checked} halaman diperiksa`,

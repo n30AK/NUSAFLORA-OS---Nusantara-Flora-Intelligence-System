@@ -133,7 +133,7 @@ export const SOCIAL_INTENTS: readonly SocialIntent[] = [
     text: "Terima kasih. Tetapi yang layak dipuji di sini bukan saya — saya hanya pencari baris. Yang sulit adalah mencatatnya dengan jujur, dan itu kerja kurator.",
     sources: [
       { label: "Registri sitasi", href: "/data" },
-      { label: "Agen riset", href: "/riset" },
+      { label: "Penelusuran sumber", href: "/riset" },
     ],
   },
 

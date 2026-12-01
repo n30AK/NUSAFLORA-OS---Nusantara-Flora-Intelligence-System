@@ -105,8 +105,43 @@ const TERLARANG: readonly { pola: RegExp; kenapa: string }[] = [
     kenapa: "Biaya pembangunan adalah urusan internal. Bila relevan bagi pengguna, sebutkan biaya BAGI MEREKA.",
   },
   {
-    pola: /\b(src\/[\w.-]+\.(ts|tsx|js|css))\b/,
-    kenapa: "Path berkas kode tidak boleh tampil di antarmuka.",
+    pola: /\b(src\/[\w.-]+|docs\/[\w.-]+|[\w-]+\.md)\b/,
+    kenapa: "Path berkas tidak boleh tampil di antarmuka — termasuk nama dokumen internal.",
+  },
+  /*
+   * ── REGISTER, not vocabulary ────────────────────────────────────────
+   * The leaks below are not technical terms. They are sentences that answer
+   * the OWNER'S objections ("is this well built? did you check the licence?")
+   * rather than serve the VISITOR ("what is this plant?"). They read like
+   * meeting notes that were pasted into the page.
+   */
+  {
+    pola: /\b(pekerjaan|proses) yang sedang (berjalan|dikerjakan)\b/i,
+    kenapa: "Status pengerjaan proyek bukan informasi bagi pembaca korpus.",
+  },
+  {
+    pola: /\bsupaya (keputusan|kita|pemilik)\b/i,
+    kenapa: "Kalimat ini berbicara kepada pemilik, bukan kepada pengunjung.",
+  },
+  {
+    pola: /\b(kami|saya) (belum|tidak) (sempat|mampu|membangun|menyelesaikan)\b/i,
+    kenapa: "Pengakuan keterbatasan pengembang, bukan batas pengetahuan korpus.",
+  },
+  {
+    pola: /\b(masih dalam (pengerjaan|pengembangan)|segera hadir|akan datang)\b/i,
+    kenapa: "Janji rilis. Bila belum ada, katakan belum ada — tanpa nada promosi.",
+  },
+  {
+    /* The internal name of a workflow, not something a visitor would ask for. */
+    pola: /\bagen (riset|otonom)\b/i,
+    kenapa: "Kosakata alur kerja internal. Pembaca mencari sumber, bukan 'agen'.",
+  },
+  {
+    /* "berlisensi CC BY 4.0" is NOT design talk — it is the licence the
+       contributor is agreeing to, and removing it would be worse than keeping
+       it. Only asset-kit vocabulary is banned here. */
+    pola: /\b(mockup|PSD)\b|dibangun dengan CSS|berlisensi\b(?! CC BY)/i,
+    kenapa: "Pembicaraan tentang desain dan pendekatan aset adalah argumen internal.",
   },
   {
     pola: /\b(supabase|vercel|github|prisma|next\.js)\b/i,

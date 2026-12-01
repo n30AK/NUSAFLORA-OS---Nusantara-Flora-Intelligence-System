@@ -260,7 +260,7 @@ export const SURFACES: readonly Surface[] = [
     name: "Pamer (Bentuk UI)",
     content: "Representasi layar di dalam bingkai ponsel CSS",
     reach: "terjangkau",
-    via: "Bisa dicapai dengan menyebut tampilan/desain/UI/mockup",
+    via: "Bisa dicapai dengan menyebut tampilan atau layar aplikasi",
   },
   {
     route: "/batas",

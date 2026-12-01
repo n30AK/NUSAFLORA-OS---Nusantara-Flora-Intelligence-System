@@ -108,7 +108,7 @@ export default function KontribusiPage() {
 
       <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">
         <Link href="/riset" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-          Agen riset otonom
+          Penelusuran sumber
         </Link>
         <Link href="/pusaka" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           NUSA-PUSAKA

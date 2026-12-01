@@ -237,7 +237,7 @@ export default function KonservasiPage() {
           Praktik lahan
         </Link>
         <Link href="/riset" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-          Agen riset
+          Penelusuran sumber
         </Link>
       </div>
     </div>

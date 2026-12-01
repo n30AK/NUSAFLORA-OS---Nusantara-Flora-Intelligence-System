@@ -225,7 +225,7 @@ const NAV_INTENTS: readonly {
   },
   {
     re: /riset|agen riset|otonom|antrean (pengetahuan|kurasi)|usulan sumber/i,
-    text: "Agen Riset Otonom: antrean usulan pengetahuan. Ia mengusulkan, tidak pernah menulis ke kitab tanpa kurator.",
+    text: "Antrean Penelusuran Sumber: daftar sumber yang sedang dicari untuk menutup celah korpus. Tidak ada yang masuk ke kitab tanpa diperiksa kurator.",
     href: "/riset",
     label: "Agen Riset",
   },

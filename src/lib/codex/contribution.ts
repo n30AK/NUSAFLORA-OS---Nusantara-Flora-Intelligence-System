@@ -258,7 +258,7 @@ export const SUBMISSION_STAGES = [
   {
     n: "03",
     t: "Dicocokkan dengan literatur",
-    d: "Agen riset mencari publikasi yang relevan. Bila tidak ada, statusnya tetap 'lisan' — dan itu ditulis apa adanya.",
+    d: "Kami menelusuri publikasi yang relevan. Bila tidak ada, statusnya tetap 'lisan' — dan itu ditulis apa adanya.",
   },
   {
     n: "04",

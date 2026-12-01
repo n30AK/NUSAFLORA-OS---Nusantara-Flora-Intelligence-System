@@ -357,7 +357,7 @@ export function auditFlora(floraId: string, drugs: readonly string[] = []): Cons
       hasPeer ? "pass" : "warn",
       hasPeer ? 80 : 45,
       hasPeer
-        ? "Sudah ada sumber sejawat/institusional; agen riset hanya memantau pembaruan."
+        ? "Sudah ada sumber sejawat/institusional; yang tersisa hanyalah pemantauan pembaruan."
         : "Belum ada sumber sejawat; agen riset mengusulkan pencarian literatur (perlu persetujuan kurator).",
       [
         hasPeer

@@ -471,14 +471,13 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
       <section className="rounded-card border border-leaf/25 bg-leaf/5 p-4">
         <h2 className="text-sm font-extrabold text-deep">Masih banyak yang belum terbuka</h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">
-          Serat Centhini disebut memuat 85 resep; kami baru mengurasi sebagian. Serat Kawruh menyebut
-          lebih dari seribu. Kesenjangan ini nyata dan menjadi pekerjaan yang sedang berjalan —
-          sebagian dilakukan oleh{" "}
-          <Link href="/riset" className="font-bold text-leaf underline underline-offset-2">
-            agen riset otonom
-          </Link>
-          , yang mengusulkan sumber baru tetapi tidak pernah menulis ke kitab tanpa persetujuan
-          kurator.
+          Serat Centhini disebut memuat 85 resep dan Serat Kawruh lebih dari seribu. Yang tercantum
+          di sini adalah bagian yang sudah diperiksa — bukan seluruh isinya. Kesenjangan itu
+          sengaja ditampilkan supaya Anda tahu batasnya, dan{" "}
+          <Link href="/pustaka-taru/cakupan" className="font-bold text-leaf underline underline-offset-2">
+            halaman cakupan
+          </Link>{" "}
+          menunjukkan angkanya per naskah.
         </p>
       </section>
     </div>

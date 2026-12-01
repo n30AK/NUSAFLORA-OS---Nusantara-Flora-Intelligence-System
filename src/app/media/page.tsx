@@ -140,7 +140,7 @@ export default function MediaPage() {
         </ul>
         <p className="mt-2 text-[11px] text-muted">
           Kartu di atas adalah contoh tata letak, bukan unggahan. Tidak ada satu pun berkas
-          gambar di halaman ini — kotak gambarnya digambar dengan CSS.
+          gambar di halaman ini — kotak gambarnya hanya bentuk dan warna, tanpa foto.
         </p>
       </section>
 
@@ -171,11 +171,7 @@ export default function MediaPage() {
       <section className="rounded-card border border-warn/40 bg-warn-soft/40 p-3.5">
         <p className="text-[11px] font-extrabold text-deep">Status modul ini</p>
         <p className="mt-1 text-[11px] leading-relaxed text-amber-950">
-          Aturan dan tata letaknya sudah jalan; <strong>unggahan berkas belum</strong>. Menyimpan
-          foto dan video membutuhkan penyimpanan, moderasi manusia, dan alur persetujuan yang
-          belum ada. Halaman ini menampilkan bentuk dan aturannya lebih dulu supaya keputusan
-          itu bisa diambil dengan gambaran yang jelas — bukan sesudah datanya telanjur masuk.
-        </p>
+          Unggahan foto dan video <strong>belum tersedia</strong>. Yang ada di halaman ini adalah aturan dan bentuk tampilannya, supaya Anda dapat menilai sendiri apakah aturan itu masuk akal sebelum berkas apa pun diminta.</p>
       </section>
 
       <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">

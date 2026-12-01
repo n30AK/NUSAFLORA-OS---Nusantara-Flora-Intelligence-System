@@ -10,7 +10,7 @@ import { auditCoverage } from "@/lib/agents/coverage";
 export const metadata: Metadata = {
   title: "Pamer — Layar NUSAFLORA di Ponsel",
   description:
-    "Representasi layar NUSAFLORA OS di dalam bingkai ponsel yang digambar dengan CSS. Bukan tangkapan layar, bukan mockup berlisensi.",
+    "Enam layar NUSAFLORA OS di dalam bingkai ponsel, dengan data korpus yang sebenarnya — bukan gambar statis.",
 };
 
 /**
@@ -36,10 +36,9 @@ export default function PamerPage() {
           Layar NUSAFLORA di ponsel
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Argumen utama aplikasi ini adalah bahwa ia benar-benar adaptif. Halaman ini
-          memperlihatkannya layar demi layar, di dalam bingkai yang{" "}
-          <strong className="text-deep">digambar dengan CSS</strong> — bukan mockup PSD
-          berlisensi.
+          Enam layar aplikasi ini, ditampilkan satu demi satu dengan data korpus yang
+          sebenarnya. Bingkainya bukan foto: ia ikut menyesuaikan lebar layar Anda, jadi
+          yang Anda lihat berperilaku sama seperti aplikasinya.
         </p>
       </header>
 
@@ -254,16 +253,16 @@ export default function PamerPage() {
         </p>
       </section>
 
-      {/* ── Kenapa bukan mockup kit ────────────────────────────────── */}
+      {/* ── Yang Anda lihat di halaman ini ────────────────────────── */}
       <section className="rounded-card border border-line/70 bg-white p-4">
         <h2 className="text-sm font-extrabold text-deep">
-          Kenapa bingkainya digambar sendiri
+          Yang Anda lihat di halaman ini
         </h2>
         <ul className="mt-2 space-y-1.5">
           {[
-            "Sebagian besar contoh desain dari pasar aset melarang karyanya dipakai ulang dalam aplikasi lain. Memakainya berarti membangun di atas izin yang tidak kita miliki.",
-            "Gambar mockup tidak bisa menyesuaikan diri dengan layar pembaca. Bingkai ini ikut mengecil, ikut membesar, dan tetap terbaca oleh pembaca layar.",
-            "Bingkai CSS ini berisi data aplikasi yang sebenarnya, sehingga tidak bisa menua terpisah dari isinya.",
+            "Setiap layar berisi data korpus yang sebenarnya, bukan contoh karangan — angka dan nama tumbuhan di dalamnya sama dengan yang Anda temukan di halaman lainnya.",
+            "Bingkainya mengikuti lebar layar Anda. Coba perkecil jendela: tata letaknya menyesuaikan, bukan mengecil seluruhnya.",
+            "Seluruh bingkai dan isinya dapat dibaca pembaca layar, dan tidak ada gambar yang perlu dimuat.",
           ].map((x) => (
             <li key={x} className="flex gap-1.5 text-[11px] leading-relaxed text-ink/85">
               <span aria-hidden="true" className="text-leaf">
@@ -274,11 +273,8 @@ export default function PamerPage() {
           ))}
         </ul>
         <p className="mt-2 border-t border-line/60 pt-2 text-[11px] text-muted">
-          Kebijakan lengkapnya beserta keputusan yang sudah diambil ada di{" "}
-          <code className="rounded bg-cream px-1 py-0.5 font-mono text-[10px]">
-            docs/ASSETS-LISENSI.md
-          </code>
-          .
+          Ingin melihatnya di perangkat Anda sendiri? Buka aplikasi ini di ponsel — tata
+          letaknya menyesuaikan ukuran layar.
         </p>
       </section>
 

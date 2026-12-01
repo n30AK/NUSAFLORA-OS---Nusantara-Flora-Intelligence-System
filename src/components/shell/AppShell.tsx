@@ -35,7 +35,7 @@ const DRAWER_SECTIONS = [
       { href: "/resep", label: "Resep & Ramuan", desc: "101 resep, dalam & luar" },
       { href: "/budidaya", label: "Cara Budidaya", desc: "19 panduan agronomi bersitasi" },
       { href: "/jelajah", label: "Jelajah Korpus", desc: "Peta graf naskah–resep–flora" },
-      { href: "/riset", label: "Agen Riset Otonom", desc: "Antrean pengetahuan" },
+      { href: "/riset", label: "Penelusuran Sumber", desc: "Antrean usulan sumber" },
       { href: "/interaksi", label: "Cek Interaksi Jamu–Obat", desc: "Warfarin, antihipertensi, dll." },
     ],
   },
