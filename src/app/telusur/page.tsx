@@ -3,7 +3,10 @@ import Link from "next/link";
 import { penelusuranHarian, pertanyaanPenelusuran } from "@/lib/codex/penelusuran";
 import { RECIPES } from "@/lib/codex/recipes";
 import { FLORA } from "@/lib/codex/flora";
+import { BIDIKAN, ATURAN_BIDIKAN, totalDurasi } from "@/lib/codex/storyboard";
+import { AGEN_CATATAN, nilaiMedia } from "@/lib/codex/media-agents";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { StoryboardPanel } from "./StoryboardPanel";
 
 export const metadata: Metadata = {
   title: "Penelusuran Hari Ini",
@@ -110,6 +113,112 @@ export default function TelusurPage() {
             Tanya Pustaka Taru
           </Link>
         </div>
+      </section>
+
+      {/* ── Papan cerita ───────────────────────────────────────── */}
+      <section aria-labelledby="papan" className="space-y-3">
+        <div>
+          <p className="text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
+            Untuk Anda rekam
+          </p>
+          <h2 id="papan" className="mt-1 text-lg font-extrabold text-deep">
+            Tiga bidikan yang kami cari lebih dulu
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-[12px] leading-relaxed text-muted">
+            Total {totalDurasi()} detik untuk ketiganya. Direkam dengan satu ponsel, tanpa
+            lampu khusus. Setiap bidikan menyebut apa yang harus terlihat, kalimat yang bisa
+            dibaca sambil merekam, dan — yang paling penting — apa yang{" "}
+            <em>tidak</em> dibuktikan oleh bidikan itu.
+          </p>
+        </div>
+
+        <StoryboardPanel bidikan={BIDIKAN} />
+
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {ATURAN_BIDIKAN.map((a) => (
+            <li key={a.t} className="rounded-card border border-line/80 bg-white p-2.5">
+              <p className="text-[11px] font-extrabold text-deep">{a.t}</p>
+              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">{a.d}</p>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {/* ── Multi-agen ─────────────────────────────────────────── */}
+      <section aria-labelledby="agen" className="space-y-3">
+        <div>
+          <h2 id="agen" className="text-lg font-extrabold text-deep">
+            Lima penilai yang menyaring kiriman
+          </h2>
+          <p className="mt-1.5 max-w-2xl text-[12px] leading-relaxed text-muted">
+            Setiap kiriman dinilai lima kali, dengan tugas berbeda. Tidak satu pun dari mereka
+            menonton video — dan itu dinyatakan terus terang, bukan disembunyikan.
+          </p>
+        </div>
+
+        <div className="overflow-x-auto">
+          <ul className="grid min-w-[34rem] gap-2 sm:min-w-0 sm:grid-cols-2 lg:grid-cols-3">
+            {nilaiMedia({
+              judul: BIDIKAN[2]!.judul,
+              tautan: "https://www.youtube.com/watch?v=contoh",
+              kontributor: "Contoh",
+              isi: "Meracik wedang jahe dengan takaran dan waktu rebus yang disebutkan.",
+            }).temuan.map((t) => (
+              <li
+                key={t.agen}
+                className={`rounded-card border p-2.5 ${
+                  t.keyakinan === "perlu-ditonton"
+                    ? "border-warn/50 bg-warn-soft/40"
+                    : t.lolos
+                      ? "border-ok/40 bg-ok-soft/25"
+                      : "border-danger/40 bg-danger-soft/30"
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <p className="text-[11px] font-extrabold text-deep">{t.nama}</p>
+                  <span
+                    className={`rounded-pill px-1.5 py-0.5 text-[9px] font-extrabold uppercase ${
+                      t.keyakinan === "perlu-ditonton"
+                        ? "bg-warn/30 text-amber-950"
+                        : t.lolos
+                          ? "bg-ok/25 text-green-950"
+                          : "bg-danger/25 text-red-950"
+                    }`}
+                  >
+                    {t.keyakinan === "perlu-ditonton" ? "Perlu ditonton" : t.lolos ? "Lolos" : "Tolak"}
+                  </span>
+                </div>
+                <p className="mt-1 text-[10.5px] leading-relaxed text-ink/80">{t.pesan}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div className="rounded-card border border-line/70 bg-white p-3">
+          <p className="text-[11px] font-extrabold text-deep">
+            Yang perlu diperjelas soal kata &ldquo;AI&rdquo;
+          </p>
+          <p className="mt-1 text-[11px] leading-relaxed text-ink/85">
+            Kelima penilai ini <strong>bukan model bahasa besar</strong>. Mereka menerapkan
+            aturan tertulis yang sama setiap kali, bisa dibaca, dan bisa diuji — bukan menilai
+            isi rekaman. Alasannya tiga: biaya (aplikasi ini Rp 0), model bahasa menilai dari
+            judul dan cenderung menyetujui yang terdengar bagus, dan gerbang yang tidak bisa
+            diperiksa ulang tidak bisa dipercaya.
+          </p>
+          <p className="mt-1.5 text-[11px] leading-relaxed text-amber-950">
+            Bila kelak ada anggaran untuk model sungguhan, tempatnya{" "}
+            <strong>setelah</strong> lapisan ini — bukan menggantikannya.
+          </p>
+        </div>
+
+        <ul className="grid gap-2 sm:grid-cols-2">
+          {AGEN_CATATAN.map((c) => (
+            <li key={c.t} className="rounded-card border border-line/80 bg-cream/60 p-2.5">
+              <p className="text-[11px] font-extrabold text-deep">{c.t}</p>
+              <p className="mt-0.5 text-[10.5px] leading-relaxed text-muted">{c.d}</p>
+            </li>
+          ))}
+        </ul>
       </section>
 
       {/* ── Kenapa tidak ada streak ─────────────────────────────── */}
