@@ -122,6 +122,35 @@ So the app stopped claiming species. The pipeline is now:
 86 %, and floored at 66 % when the user typed a name that lives inside that
 family. It is never presented as species certainty, because it is not.
 
+### What needs a connection, and what does not
+
+Nothing in the app fetches botanical knowledge from the internet. There is no
+vision API, no model call, and no lookup service. The whole corpus — 19 taxa,
+their signatures, the 15 family profiles, and every trap they carry — is
+compiled into the bundle. `grep` finds no `fetch`, no `https://` and no
+Supabase client anywhere in `scan-engine.ts`, `scan-knowledge.ts`, `vision.ts`
+or `client/image.ts`.
+
+| Step | Needs the network? | Where it runs |
+|---|---|---|
+| Decoding the photo | no | browser (`File` → canvas → pixels) |
+| Measuring 19 leaf features | no | browser (`observeLeaf`) |
+| Ranking the 15 family groups | no | browser (`readPlantOffline`) |
+| Picking the species | no | browser |
+| The ten agents (dose, poison, BPOM, provenance) | **yes** | server (`/api/scan`) |
+
+So the answer to "must the phone be online to scan?" is: **the leaf reading
+does not, the safety examination does.** The two are separated deliberately.
+`readPlantOffline` mirrors `rankFamilies` exactly — a page-load rule applies the
+same weights and thresholds — and a test asserts that both returning the same
+top family and the same score for the same leaf. If the device loses its
+connection *after* a photo was read, the picker still appears, with an honest
+banner saying which part is waiting on the server.
+
+The one genuine gap: there is no service worker. The **page itself** must have
+been loaded once while online; the browser then keeps it in cache. After that,
+losing signal does not lose the leaf reading.
+
 ## 4. Honest limitations (deliberate)
 
 - **Vision matching is not a trained model.** `observeLeaf` + `rankFamilies`

@@ -11,9 +11,68 @@ import { ApiError, apiPost } from "@/lib/client/api";
 import type { ScanAgentResult as AgentResult, ScanResult } from "@/lib/domain/types";
 import { ScanResultView } from "./ScanResultView";
 import { CandidatePicker } from "./CandidatePicker";
-import type { FamilyGuess } from "@/lib/services/scan-engine";
+import { readPlantOffline, type FamilyGuess } from "@/lib/client/offline-scan";
+
+/**
+ * Hasil pembacaan golongan yang hanya hidup di peramban.
+ *
+ * Dipakai ketika pemeriksaan penuh tidak dapat dihubungi. Bentuknya sengaja
+ * dibuat sama dengan jawaban /api/scan supaya layar yang sama dapat
+ * menampilkannya tanpa cabang kode kedua.
+ */
+interface LocalReading {
+  readonly families: readonly FamilyGuess[];
+  readonly confidence: number;
+  readonly basis: string;
+}
 
 type Phase = "idle" | "ready" | "running" | "confirm" | "done" | "error";
+
+/**
+ * Layar pemilihan golongan.
+ *
+ * Dipisahkan dari komponen utama karena komponen utama memegang ref (kamera,
+ * pratinjau). Membaca nilai turunan dari ref saat render membuat React tidak
+ * dapat menjamin urutan pembaruan; di sini semuanya props biasa.
+ */
+function ConfirmScreen({
+  observation,
+  families,
+  drugs,
+  offline,
+  onChoose,
+  onRetry,
+}: {
+  observation: LeafObservation | null;
+  families: readonly FamilyGuess[];
+  drugs: readonly string[];
+  offline: boolean;
+  onChoose: (speciesId: string) => void;
+  onRetry: () => void;
+}) {
+  return (
+    <div className="space-y-4">
+      {offline ? (
+        <p
+          role="status"
+          className="rounded-xl border border-amber-300 bg-warn-soft p-3 text-[12px] leading-relaxed text-amber-950"
+        >
+          <strong>Tidak ada sambungan.</strong> Foto Anda tetap terbaca di perangkat ini —
+          golongan di bawah ini hasil ukuran sungguhan dari fotonya, bukan tebakan. Yang
+          tertunda hanyalah pemeriksaan dosis, racun, dan aturan izin edar; sambungkan kembali
+          lalu periksa ulang untuk melihatnya.
+        </p>
+      ) : null}
+      <CandidatePicker
+        observation={observation}
+        families={families}
+        drugs={drugs}
+        onChoose={onChoose}
+        onRetry={onRetry}
+      />
+    </div>
+  );
+}
 
 /** Jawaban /api/scan — hasil scan ditambah apa yang terbaca dari foto. */
 interface ScanResponse extends ScanResult {
@@ -44,6 +103,9 @@ export function ScanClient() {
   const [activeAgent, setActiveAgent] = useState(-1);
   const [nameQuery, setNameQuery] = useState("");
   const [nameBusy, setNameBusy] = useState(false);
+  const [localReading, setLocalReading] = useState<LocalReading | null>(null);
+  const localReadingRef = useRef<LocalReading | null>(null);
+  const [offline, setOffline] = useState(false);
 
   const cameraRef = useRef<HTMLInputElement | null>(null);
   const galleryRef = useRef<HTMLInputElement | null>(null);
@@ -127,6 +189,8 @@ export function ScanClient() {
     stopLive();
     setPhase("idle");
     setObservation(null);
+    setLocalReading(null);
+    setOffline(false);
     setResponse(null);
     setError(null);
     setActiveAgent(-1);
@@ -175,13 +239,24 @@ export function ScanClient() {
         finishWith(data);
       } catch (err) {
         clearTimers();
+        setActiveAgent(-1);
+        /*
+         * Server tidak terhubung (atau terlalu lama menjawab) dan foto sudah
+         * dibaca di perangkat: tampilkan golongannya sekarang, jangan buang
+         * kerja yang sudah benar. Yang menunggu hanya pemeriksaan agen.
+         */
+        if (err instanceof ApiError && err.code === "NETWORK" && localReadingRef.current) {
+          setLocalReading(localReadingRef.current);
+          setOffline(true);
+          setPhase("confirm");
+          return;
+        }
         setError(
           err instanceof ApiError
             ? err.message
             : "Pemeriksaan gagal. Periksa sambungan lalu coba lagi.",
         );
         setPhase("error");
-        setActiveAgent(-1);
       }
     },
     [clearTimers, finishWith, runPipeline],
@@ -204,6 +279,20 @@ export function ScanClient() {
         setObservation(obs);
         if (obs.usableFeatures === 0) {
           setError(obs.qualityNote);
+        } else {
+          /*
+           * Pembacaan golongan dihitung SAAT INI, di perangkat, sebelum ada
+           * jaringan apa pun. Hasilnya sudah benar walaupun sambungan mati;
+           * yang menunggu hanya pemeriksaan sepuluh agen.
+           */
+          try {
+            const reading = readPlantOffline(obs);
+            localReadingRef.current = reading;
+            setLocalReading(reading);
+          } catch {
+            localReadingRef.current = null;
+            setLocalReading(null);
+          }
         }
       } catch (err) {
         setObservation(null);
@@ -243,6 +332,11 @@ export function ScanClient() {
       setError(observation.qualityNote);
       return;
     }
+    if (!navigator.onLine) {
+      setOffline(true);
+      setPhase("confirm");
+      return;
+    }
     void submit({
       observation,
       hint: hint.trim() ? hint.trim() : undefined,
@@ -253,6 +347,12 @@ export function ScanClient() {
   const runByName = useCallback(async () => {
     const q = nameQuery.trim();
     if (q.length < 2) return;
+    if (!navigator.onLine) {
+      setError(
+        "Pencarian nama memerlukan sambungan, karena pemeriksaan dosis dan racun berjalan di server. Tanpa sambungan, foto daun tetap bisa dibaca menjadi golongan.",
+      );
+      return;
+    }
     setNameBusy(true);
     setError(null);
     void submit({ hint: q, drugs });
@@ -306,16 +406,37 @@ export function ScanClient() {
     );
   }
 
-  if (phase === "confirm" && response) {
-    return (
-      <CandidatePicker
-        observation={response.observation}
-        families={response.families ?? []}
-        drugs={drugs}
-        onChoose={chooseCandidate}
-        onRetry={reset}
-      />
-    );
+  /*
+   * Layar pemilihan golongan — dua jalur, satu tampilan.
+   *
+   *  • daring — daftar golongan datang dari jawaban server
+   *  • luring — daftar golongan dihitung di perangkat dari foto yang sama
+   */
+  if (phase === "confirm") {
+    if (offline) {
+      return localReading ? (
+        <ConfirmScreen
+          observation={observation}
+          families={localReading.families}
+          drugs={drugs}
+          offline
+          onChoose={chooseCandidate}
+          onRetry={reset}
+        />
+      ) : null;
+    }
+    if (response) {
+      return (
+        <ConfirmScreen
+          observation={response.observation}
+          families={response.families ?? []}
+          drugs={drugs}
+          offline={false}
+          onChoose={chooseCandidate}
+          onRetry={reset}
+        />
+      );
+    }
   }
 
   return (
@@ -476,6 +597,15 @@ export function ScanClient() {
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
               {observation.qualityNote}
             </p>
+            {localReading ? (
+              <p className="mt-1.5 rounded-lg bg-ok-soft p-2 text-[11px] leading-relaxed text-green-900">
+                <strong>Terbaca di perangkat ini, tanpa internet:</strong>{" "}
+                {localReading.families[0]?.label} ·{" "}
+                {Math.round((localReading.families[0]?.score ?? 0) * 100)}% cocok. Daftar
+                golongan dan ciri pembedanya sudah tersedia luring; pemeriksaan sepuluh agen
+                memerlukan sambungan.
+              </p>
+            ) : null}
 
             <label className="mt-2 block">
               <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">

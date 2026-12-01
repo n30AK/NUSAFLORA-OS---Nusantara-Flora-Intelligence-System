@@ -5,7 +5,7 @@ import { ScanClient } from "./ScanClient";
 export const metadata: Metadata = {
   title: "Herba-Scan — kenali golongan tanaman Anda",
   description:
-    "Foto daun, bunga, buah, atau rimpang. Aplikasi mengukur bentuk, tepi, dan pertulangan di perangkat Anda, menentukan golongan tumbuhannya, lalu sepuluh pemeriksa menimbang keamanannya.",
+    "Foto daun, bunga, buah, atau rimpang. Bentuk, tepi, dan pertulangan diukur di perangkat Anda tanpa internet, golongan tumbuhannya ditentukan di sana juga, lalu sepuluh pemeriksa menimbang keamanannya.",
 };
 
 export default function ScanPage() {
