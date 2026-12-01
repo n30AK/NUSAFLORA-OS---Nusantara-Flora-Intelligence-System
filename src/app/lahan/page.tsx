@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { FARMING_PRACTICES, getCitations } from "@/lib/codex";
+import { CATEGORY_SLUG, FARMING_PRACTICES, getCitations } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading, TierBadge } from "@/components/codex/CodexUI";
 
@@ -68,13 +68,26 @@ export default function LahanPage() {
         </div>
       </section>
 
-      <div className="flex flex-wrap gap-1.5">
-        {CATEGORIES.map((c) => (
-          <span key={c} className="rounded-pill border border-line bg-white px-3 py-1 text-[11px] font-bold text-deep">
-            {c}
-          </span>
-        ))}
-      </div>
+      <nav aria-label="Kategori praktik" className="rounded-card border border-line/70 bg-white p-3.5">
+        <p className="text-[10px] font-extrabold tracking-[0.16em] text-deep uppercase">
+          Sepuluh kategori · pilih untuk membuka modulnya
+        </p>
+        <ul className="mt-2 flex flex-wrap gap-1.5">
+          {CATEGORIES.map((c) => (
+            <li key={c}>
+              <Link
+                href={`/lahan/kategori/${CATEGORY_SLUG[c] ?? ""}`}
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-pill border border-line bg-white px-3 py-1 text-[11px] font-bold text-deep transition hover:border-leaf/60 hover:bg-cream"
+              >
+                {c}
+                <span aria-hidden="true" className="text-leaf">
+                  →
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
 
       {/* ── Full entries ─────────────────────────────────────────────── */}
       <section aria-labelledby="katalog">

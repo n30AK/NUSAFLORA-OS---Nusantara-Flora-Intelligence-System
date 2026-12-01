@@ -244,7 +244,12 @@ export default async function HomePage() {
 
       <section className="grid gap-3 sm:grid-cols-3">
         <StatTile value={FARMING_PRACTICES.length} label="Praktik lahan" hint="Subak diakui UNESCO" href="/lahan" />
-        <StatTile value={summary.recipes_verified} label="Resep pra-klinis" hint="Sisanya tradisional" href="/resep" />
+        <StatTile
+          value={summary.recipes_verified}
+          label="Resep pra-klinis"
+          hint="Sisanya tradisional"
+          href="/resep/bukti-uji/preclinical"
+        />
         <StatTile value={summary.flora_protected} label="Spesies dilindungi" hint="Ditandai, bukan disembunyikan" href="/kitab" />
       </section>
 

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { TabibVirtual } from "@/components/companion/TabibVirtual";
 
 const PRIMARY_NAV = [
   { href: "/", label: "Beranda", icon: "🏠", exact: true },
@@ -45,11 +46,13 @@ const DRAWER_SECTIONS = [
       { href: "/sebaran", label: "Sebaran & Produksi", desc: "BPS 2022, per provinsi" },
       { href: "/tania", label: "NUSA-TANIA", desc: "Harga & budidaya" },
       { href: "/kingdom", label: "Tujuh Kingdom", desc: "Medika hingga Gulma" },
+      { href: "/kontribusi", label: "Kontribusi Pengetahuan", desc: "Kirim lewat tiga gerbang" },
     ],
   },
   {
     title: "Bukti & Kemitraan",
     items: [
+      { href: "/tabib", label: "Tabib Virtual", desc: "Pendamping teks & suara" },
       { href: "/triage", label: "Triage Gejala", desc: "Tanda bahaya sebelum resep" },
       { href: "/konservasi", label: "Indeks Risiko Konservasi", desc: "Spesies yang bisa hilang" },
       { href: "/toko", label: "Farm-to-Bottle", desc: "Rantai bets & QR kemasan" },
@@ -170,9 +173,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         ) : null}
       </header>
 
-      <main id="konten-utama" className="mx-auto w-full max-w-6xl pb-nav px-4 pt-5 md:pb-12">
+      <main id="konten-utama" className="mx-auto w-full max-w-6xl pb-nav px-4 pt-5 md:pb-24">
         {children}
       </main>
+
+      <TabibVirtual />
 
       <nav
         aria-label="Navigasi bawah"

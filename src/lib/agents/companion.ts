@@ -1,0 +1,236 @@
+/**
+ * NUSAFLORA OS — Tabib Virtual (pendamping).
+ *
+ * ── WHAT THIS IS ───────────────────────────────────────────────────────────
+ * A grounded explainer. You ask about a plant, a recipe, a symptom, or a
+ * section of the app; it answers *only* from the curated corpus, and every
+ * answer names the records it came from.
+ *
+ * ── WHAT THIS IS NOT ───────────────────────────────────────────────────────
+ * It is not a generative model and it never composes a new medical claim.
+ * There is no LLM in this file. Answers are assembled from the corpus by
+ * deterministic matching, which means:
+ *   - it cannot hallucinate a dose, a citation, or a species;
+ *   - it cannot answer a question the corpus has no record for — and it says so;
+ *   - it will never tell you a remedy is safe or effective.
+ *
+ * The trade is deliberate. A fluent model would feel more impressive and would
+ * sometimes invent a contraindication that matters. For a safety-adjacent
+ * domain that trade is not worth it.
+ *
+ * ── VOICE ──────────────────────────────────────────────────────────────────
+ * The browser SpeechSynthesis API reads the same text aloud. Nothing is
+ * generated for audio that was not already vetted as text.
+ */
+
+import { FLORA, FLORA_BY_ID } from "@/lib/codex/flora";
+import { RECIPES, RECIPE_STATS } from "@/lib/codex/recipes";
+import { TRIAGE_NODES, triage } from "./triage";
+import { riskRegister } from "@/lib/codex/risk";
+import { AGRONOMY_BY_ID } from "@/lib/codex/cultivation";
+import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
+
+const manuscriptById = (id: string) => MANUSCRIPTS.find((m) => m.id === id);
+
+export type AnswerKind =
+  | "spesies"
+  | "resep"
+  | "gejala"
+  | "konservasi"
+  | "budidaya"
+  | "navigasi"
+  | "tidak-diketahui";
+
+export interface CompanionSource {
+  readonly label: string;
+  readonly href: string;
+}
+
+export interface CompanionAnswer {
+  readonly kind: AnswerKind;
+  /** Sentence-case answer, safe to read aloud verbatim. */
+  readonly text: string;
+  /** Further lines, each backed by a record. */
+  readonly details: readonly string[];
+  readonly sources: readonly CompanionSource[];
+  readonly href?: string;
+  /** True when the corpus has nothing to say — the honest outcome. */
+  readonly empty: boolean;
+}
+
+const norm = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, " ").replace(/\s+/g, " ").trim();
+
+/** Find a species by common name, local name, or scientific name. */
+function findSpecies(q: string) {
+  const n = norm(q);
+  if (n.length < 3) return undefined;
+  return FLORA.find((f) => {
+    const names = [f.commonName, f.scientificName, ...f.localNames].map(norm);
+    return names.some((name) => n.includes(name) || name.includes(n));
+  });
+}
+
+/** Find a recipe by title or ingredient name. */
+function findRecipes(q: string) {
+  const n = norm(q);
+  return RECIPES.filter(
+    (r) =>
+      norm(r.title).includes(n) ||
+      n.includes(norm(r.title)) ||
+      n.length >= 4 && r.ingredients.some((i) => norm(i.name).includes(n)),
+  ).slice(0, 4);
+}
+
+const NAV_INTENTS: readonly { re: RegExp; text: string; href: string; label: string }[] = [
+  { re: /resep|ramuan|jamu/i, text: "Korpus resep berisi catatan lengkap per naskah.", href: "/resep", label: "Resep & Ramuan" },
+  { re: /budidaya|menanam|tanam|jarak tanam/i, text: "Panduan budidaya agronomi bersitasi untuk setiap spesies.", href: "/budidaya", label: "Cara Budidaya" },
+  { re: /lahan|subak|tumpang sari|sasi|terasering/i, text: "Praktik lahan non-destruktif dengan mekanisme dan metrik.", href: "/lahan", label: "Pengetahuan Lahan" },
+  { re: /sertifik|provenans|ircc|nagoya/i, text: "Sertifikat provenans yang dapat Anda hitung ulang sendiri.", href: "/sertifikasi", label: "Sertifikasi" },
+  { re: /konservasi|kepunahan|iucn|dilindungi/i, text: "Indeks risiko konservasi flora obat.", href: "/konservasi", label: "Konservasi" },
+  { re: /triage|gejala|darurat|bahaya/i, text: "Triage menampilkan tanda bahaya sebelum satu resep pun.", href: "/triage", label: "Triage Gejala" },
+  { re: /interaksi|warfarin|obat/i, text: "Cek interaksi jamu dengan obat medis.", href: "/interaksi", label: "Interaksi" },
+  { re: /naskah|manuskrip|centhini|kawruh/i, text: "Sepuluh naskah Nusantara yang menjadi sumber korpus.", href: "/naskah", label: "Naskah" },
+  { re: /kontribusi|kirim|sumbang/i, text: "Anda dapat mengirim pengetahuan, melewati tiga gerbang kurasi.", href: "/kontribusi", label: "Kontribusi" },
+  { re: /sebaran|produksi|bps/i, text: "Sebaran dan produksi komoditas per provinsi (BPS).", href: "/sebaran", label: "Sebaran" },
+];
+
+export function askCompanion(raw: string): CompanionAnswer {
+  const q = raw.trim();
+  if (q.length < 2) {
+    return {
+      kind: "tidak-diketahui",
+      text: "Tanyakan nama tumbuhan, nama resep, atau keluhan. Misalnya: kunyit, atau demam.",
+      details: [],
+      sources: [],
+      empty: true,
+    };
+  }
+
+  /* 1 · Species — highest confidence path. */
+  const sp = findSpecies(q);
+  if (sp) {
+    const uses = RECIPES.filter((r) => r.ingredients.some((i) => i.floraId === sp.id));
+    const risk = riskRegister().find((r) => r.id === sp.id);
+    const grow = AGRONOMY_BY_ID[sp.id];
+    return {
+      kind: "spesies",
+      text: `${sp.commonName} (${sp.scientificName}), famili ${sp.family}. ${sp.headline}`,
+      details: [
+        `Bagian yang dipakai: ${sp.partsUsed.join(", ")}.`,
+        `Status bukti klaim: ${sp.claimAllowed}`,
+        sp.toxic ? `PERINGATAN: ${sp.contraindications.join("; ")}` : "",
+        uses.length > 0 ? `Dipakai dalam ${uses.length} resep terkurasi.` : "Belum dipakai di resep terkurasi mana pun.",
+        grow ? `Budidaya: ketinggian ${grow.altitude ? `${grow.altitude.min}–${grow.altitude.max} m dpl` : "belum terverifikasi"}, panen ${grow.harvestDays ? `${grow.harvestDays.min}–${grow.harvestDays.max} hari` : "belum terverifikasi"}.` : "",
+        risk ? `Risiko konservasi: pita ${risk.band} (skor ${risk.score}/100, heuristik).` : "",
+      ].filter(Boolean),
+      sources: [
+        { label: `Monograf ${sp.commonName}`, href: `/kitab/${sp.id}` },
+        ...(grow ? [{ label: "Panduan budidaya", href: `/budidaya/${sp.id}` }] : []),
+        { label: "Sertifikat provenans", href: `/sertifikat/cert-${sp.id}` },
+      ],
+      href: `/kitab/${sp.id}`,
+      empty: false,
+    };
+  }
+
+  /* 2 · Symptom — routes to triage, never to a diagnosis. */
+  const node = TRIAGE_NODES.find((n) => n.keywords.some((k) => norm(q).includes(norm(k))));
+  if (node) {
+    const t = triage(node.symptom);
+    return {
+      kind: "gejala",
+      text: `Untuk keluhan "${node.symptom}", ada ${node.redFlags.length} tanda bahaya yang harus diperiksa lebih dulu daripada resep.`,
+      details: [
+        node.redFlags[0] ? `Tanda bahaya pertama: ${node.redFlags[0].sign} — ${node.redFlags[0].action}` : "",
+        t.recipes.length > 0
+          ? `Korpus mencatat ${t.recipes.length} resep untuk keluhan ini; semuanya tradisional, bukan pengobatan.`
+          : "Korpus tidak mencatat resep untuk keluhan ini.",
+        "Ini bukan diagnosis. Bila ada tanda bahaya, hubungi 119.",
+      ].filter(Boolean),
+      sources: [
+        { label: "Triage gejala", href: "/triage" },
+        { label: "Cek interaksi", href: "/interaksi" },
+      ],
+      href: `/triage?g=${encodeURIComponent(node.symptom)}`,
+      empty: false,
+    };
+  }
+
+  /* 3 · Recipe — by title or ingredient. */
+  const rs = findRecipes(q);
+  if (rs.length > 0) {
+    const r = rs[0]!;
+    const m = manuscriptById(r.manuscriptId);
+    return {
+      kind: "resep",
+      text: `${r.title} — ${r.indication}. Tercatat dari ${m?.title ?? "naskah"}.`,
+      details: [
+        `Bahan: ${r.ingredients.map((i) => i.name).join(", ")}.`,
+        `Status bukti: ${r.clinicalStatus === "traditional_only" ? "tradisional saja, belum diuji" : "ada dukungan pra-klinis"}.`,
+        `Provenans: ${r.provenance === "direct_quote" ? "kutipan langsung naskah" : r.provenance === "attributed" ? "atribusi pustaka" : "varian lisan"}.`,
+        rs.length > 1 ? `Ada ${rs.length} resep lain yang menyebut bahan serupa.` : "",
+      ].filter(Boolean),
+      sources: [
+        { label: r.title, href: `/resep/${r.id}` },
+        { label: m?.title ?? "Naskah", href: `/naskah/${r.manuscriptId}` },
+      ],
+      href: `/resep/${r.id}`,
+      empty: false,
+    };
+  }
+
+  /* 4 · Navigation — helps people find the module they need. */
+  const nav = NAV_INTENTS.find((n) => n.re.test(q));
+  if (nav) {
+    return {
+      kind: "navigasi",
+      text: nav.text,
+      details: [],
+      sources: [{ label: nav.label, href: nav.href }],
+      href: nav.href,
+      empty: false,
+    };
+  }
+
+  /* 5 · Honest failure. This is a feature, not an error. */
+  return {
+    kind: "tidak-diketahui",
+    text: "Korpus ini tidak memiliki catatan untuk pertanyaan itu, jadi saya tidak akan menjawabnya.",
+    details: [
+      `Korpus memuat ${FLORA.length} spesies dan ${RECIPE_STATS.total} resep terkurasi — sengaja kecil dan dapat ditelusuri, bukan besar dan tak terperiksa.`,
+      "Saya tidak menyusun jawaban dari model bahasa, sehingga tidak bisa mengarang khasiat atau dosis.",
+    ],
+    sources: [
+      { label: "Telusuri kitab", href: "/kitab" },
+      { label: "Jelajah korpus", href: "/jelajah" },
+    ],
+    empty: true,
+  };
+}
+
+export const COMPANION_DISCLAIMER =
+  "Pendamping ini menjelaskan isi korpus, bukan memberi diagnosis atau resep. Ia tidak menggunakan model bahasa generatif — setiap kalimat berasal dari catatan yang dapat Anda buka sendiri.";
+
+/** Example questions shown as chips, so the empty state is never a dead end. */
+export const COMPANION_PROMPTS: readonly string[] = [
+  "Apa itu kunyit?",
+  "Jampi watuk",
+  "Cara menanam cendana",
+  "Saya demam",
+  "Tumbuhan mana yang berisiko punah?",
+  "Bagaimana cara mengirim pengetahuan?",
+];
+
+/** Species with no recipe link yet — a real gap the companion can point out. */
+export function companionCoverage() {
+  const linked = new Set<string>();
+  for (const r of RECIPES) for (const i of r.ingredients) if (i.floraId) linked.add(i.floraId);
+  return {
+    species: FLORA.length,
+    speciesWithRecipes: linked.size,
+    recipes: RECIPES.length,
+    symptoms: TRIAGE_NODES.length,
+  };
+}
+
+export { FLORA_BY_ID };

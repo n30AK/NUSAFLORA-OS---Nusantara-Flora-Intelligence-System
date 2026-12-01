@@ -45,7 +45,15 @@ export type ResepFilter =
   | { kind: "kategori"; value: RecipeCategory }
   | { kind: "asal"; value: string }
   | { kind: "bukti"; value: RecipeProvenance }
+  /** How far the *evidence* goes — distinct from provenance (where the text came from). */
+  | { kind: "uji"; value: ClinicalStatusFilter }
   | undefined;
+
+export type ClinicalStatusFilter =
+  | "traditional_only"
+  | "preclinical"
+  | "clinical_early"
+  | "clinical_supported";
 
 export interface ResepViewProps {
   readonly filter?: ResepFilter;
@@ -58,6 +66,7 @@ function filterLabel(f: ResepFilter): string {
   if (f.kind === "rute") return `${ROUTE_LABEL[f.value]} (cara pakai)`;
   if (f.kind === "kategori") return `${CATEGORY_LABEL[f.value]} (tujuan)`;
   if (f.kind === "bukti") return PROVENANCE_LABEL[f.value];
+  if (f.kind === "uji") return `${STATUS_COPY[f.value]?.label ?? f.value} (status bukti)`;
   return getManuscript(f.value)?.title ?? f.value;
 }
 
@@ -66,6 +75,7 @@ function applyFilter(f: ResepFilter) {
   if (f.kind === "rute") return RECIPES.filter((r) => r.route === f.value);
   if (f.kind === "kategori") return RECIPES.filter((r) => r.category === f.value);
   if (f.kind === "bukti") return RECIPES.filter((r) => r.provenance === f.value);
+  if (f.kind === "uji") return RECIPES.filter((r) => r.clinicalStatus === f.value);
   return RECIPES.filter((r) => r.manuscriptId === f.value);
 }
 
@@ -76,7 +86,7 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
   // The "Semua" chip points at the canonical index; each other chip at its
   // own real route.
   const isActive = (
-    kind: "rute" | "kategori" | "asal" | "bukti",
+    kind: "rute" | "kategori" | "asal" | "bukti" | "uji",
     value: string,
   ): boolean => filter?.kind === kind && filter.value === value;
 
@@ -121,25 +131,74 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
           </h2>
           <div className="mt-2.5 grid gap-3 text-[12px] leading-relaxed text-ink/85 md:grid-cols-3">
             <p>
-              <strong className="text-deep">{RECIPE_STATS.directQuotes} resep</strong> adalah
-              kutipan langsung: kami sudah membuka naskahnya dan mencatat tembang atau kacanya.
-              Hanya ini yang boleh disebut &ldquo;kutipan naskah&rdquo;.
+              <Link
+                href="/resep?bukti=direct_quote"
+                className="font-extrabold text-deep underline decoration-leaf/40 underline-offset-2 hover:text-leaf"
+              >
+                {RECIPE_STATS.directQuotes} resep
+              </Link>{" "}
+              adalah <strong>kutipan langsung</strong>: kami sudah membuka naskahnya dan mencatat
+              tembang atau kacanya. Hanya ini yang boleh disebut &ldquo;kutipan naskah&rdquo;.
             </p>
             <p>
-              <strong className="text-deep">
+              <Link
+                href="/resep?bukti=attributed"
+                className="font-extrabold text-deep underline decoration-leaf/40 underline-offset-2 hover:text-leaf"
+              >
                 {RECIPES.filter((r) => r.provenance === "attributed").length} resep
-              </strong>{" "}
-              adalah atribusi pustaka: literatur mencatatnya sebagai bagian tradisi naskah itu,
-              tetapi kami belum memeriksa folionya sendiri.
+              </Link>{" "}
+              adalah <strong>atribusi pustaka</strong>: literatur mencatatnya sebagai bagian
+              tradisi naskah itu, tetapi kami belum memeriksa folionya sendiri.
             </p>
             <p>
-              <strong className="text-deep">
+              <Link
+                href="/resep?bukti=regional_variant"
+                className="font-extrabold text-deep underline decoration-leaf/40 underline-offset-2 hover:text-leaf"
+              >
                 {RECIPES.filter((r) => r.provenance === "regional_variant").length} resep
-              </strong>{" "}
-              adalah varian lisan: praktik hidup di wilayah yang sama, diwariskan dari mulut ke
-              mulut, bukan dari halaman.
+              </Link>{" "}
+              adalah <strong>varian lisan</strong>: praktik hidup di wilayah yang sama, diwariskan
+              dari mulut ke mulut, bukan dari halaman.
             </p>
           </div>
+          <div className="mt-3 border-t border-line/60 pt-3">
+            <p className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Sumbu kedua · sejauh mana buktinya
+            </p>
+            <ul className="mt-1.5 grid gap-1.5 sm:grid-cols-2">
+              {(
+                [
+                  ["traditional_only", "tradisional saja"],
+                  ["preclinical", "pra-klinis"],
+                  ["clinical_early", "klinis awal"],
+                  ["clinical_supported", "didukung klinis"],
+                ] as const
+              ).map(([key, label]) => {
+                const n = RECIPES.filter((r) => r.clinicalStatus === key).length;
+                return (
+                  <li key={key}>
+                    <Link
+                      href={`/resep/bukti-uji/${key}`}
+                      className={`flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-[11px] transition ${
+                        n > 0
+                          ? "border-line bg-white text-deep hover:border-leaf/50"
+                          : "border-dashed border-line/60 bg-cream/40 text-muted"
+                      }`}
+                    >
+                      <span className="font-bold">{label}</span>
+                      <span className="font-mono text-[11px] font-extrabold tabular-nums">{n}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+            <p className="mt-2 text-[11px] leading-relaxed text-muted">
+              Provenans berbicara tentang <em>asal teks</em>; status bukti berbicara tentang{" "}
+              <em>kekuatan uji</em>. Sebuah resep bisa merupakan kutipan naskah yang sah sekaligus
+              tidak punya dukungan klinis sama sekali. Menyatukan keduanya akan menyesatkan.
+            </p>
+          </div>
+
           <p className="mt-3 border-t border-line/60 pt-2.5 text-[11px] leading-relaxed text-muted">
             Pemisahan ini disengaja. Naskah adalah artefak sejarah; mengarang nomor kaca untuk resep
             yang belum pernah kami baca akan merusak satu-satunya hal yang membuat korpus ini layak

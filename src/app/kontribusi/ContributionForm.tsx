@@ -1,0 +1,332 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import {
+  evaluateSubmission,
+  GATE_INTRO,
+  type ConsentBasis,
+  type ContributionDraft,
+} from "@/lib/codex/contribution";
+import { FLORA } from "@/lib/codex/flora";
+
+const EMPTY: ContributionDraft = {
+  kind: "resep",
+  title: "",
+  plantLocalName: "",
+  floraId: null,
+  partUsed: "",
+  preparation: "",
+  indication: "",
+  region: "",
+  consent: "sendiri",
+  consentNote: "",
+  sourceNote: "",
+  caveats: "",
+};
+
+const CONSENT_OPTIONS: { id: ConsentBasis; label: string; hint: string }[] = [
+  { id: "sendiri", label: "Praktik keluarga saya", hint: "Anda sendiri yang memakainya" },
+  { id: "penutur-izin", label: "Dari penutur, dengan izin", hint: "Orang tua, dukun, tabib — sudah mengizinkan" },
+  { id: "pustaka", label: "Dari buku atau jurnal", hint: "Sebutkan judul dan penulis" },
+  { id: "komunal", label: "Pengetahuan komunitas/adat", hint: "Harus lewat NUSA-PUSAKA + FPIC" },
+];
+
+export function ContributionForm() {
+  const [form, setForm] = useState<ContributionDraft>(EMPTY);
+  const [submitted, setSubmitted] = useState(false);
+
+  const set = <K extends keyof ContributionDraft>(k: K) => (
+    v: ContributionDraft[K],
+  ) => setForm((f) => ({ ...f, [k]: v }));
+
+  const verdict = useMemo(() => evaluateSubmission(form), [form]);
+  const touched = form.title.length > 0 || form.preparation.length > 0;
+
+  return (
+    <div className="space-y-5">
+      {/* ── Live gate panel ─────────────────────────────────────────── */}
+      <section
+        aria-live="polite"
+        className="rounded-card border border-line/70 bg-white p-4"
+      >
+        <p className="text-[10px] font-extrabold tracking-[0.16em] text-deep uppercase">
+          Tiga gerbang · dinilai sambil Anda menulis
+        </p>
+        <ul className="mt-2.5 space-y-2">
+          {verdict.gates.map((g) => (
+            <li
+              key={g.gate}
+              className={`rounded-xl border p-2.5 ${
+                g.passed
+                  ? g.warnings.length > 0
+                    ? "border-warn/40 bg-warn-soft/40"
+                    : "border-ok/40 bg-ok-soft/40"
+                  : "border-danger/40 bg-danger-soft/40"
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <p className="text-[12px] font-extrabold text-deep">{g.label}</p>
+                <span
+                  className={`rounded-pill px-1.5 py-0.5 text-[9px] font-extrabold uppercase ${
+                    g.passed
+                      ? g.warnings.length > 0
+                        ? "bg-warn text-white"
+                        : "bg-ok text-white"
+                      : "bg-danger text-white"
+                  }`}
+                >
+                  {g.passed ? (g.warnings.length > 0 ? "catatan" : "lolos") : "tertahan"}
+                </span>
+              </div>
+              <p className="mt-0.5 text-[10px] text-muted">{GATE_INTRO[g.gate]}</p>
+              {g.blockers.length > 0 ? (
+                <ul className="mt-1.5 space-y-1">
+                  {g.blockers.map((b) => (
+                    <li key={b} className="flex gap-1.5 text-[11px] leading-snug text-danger">
+                      <span aria-hidden="true">✕</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {g.warnings.length > 0 ? (
+                <ul className="mt-1.5 space-y-1">
+                  {g.warnings.map((w) => (
+                    <li key={w} className="flex gap-1.5 text-[11px] leading-snug text-amber-900">
+                      <span aria-hidden="true">!</span>
+                      <span>{w}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {touched ? (
+          <p
+            className={`mt-2.5 rounded-lg p-2 text-[11px] font-bold leading-snug ${
+              verdict.canQueue ? "bg-ok-soft text-green-900" : "bg-cream text-muted"
+            }`}
+          >
+            {verdict.summary}
+          </p>
+        ) : null}
+      </section>
+
+      {/* ── Form ────────────────────────────────────────────────────── */}
+      <section className="rounded-card border border-line/70 bg-white p-4">
+        <h2 className="text-sm font-extrabold text-deep">Isi pengetahuan Anda</h2>
+        <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+          Tidak ada satu pun kolom yang menjadi bukti. Yang Anda kirim adalah usulan —
+          kurator manusia yang memutuskan.
+        </p>
+
+        <div className="mt-3 space-y-3">
+          <label className="block">
+            <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Jenis kontribusi
+            </span>
+            <select
+              className="nf-input mt-1"
+              value={form.kind}
+              onChange={(e) => set("kind")(e.target.value as ContributionDraft["kind"])}
+            >
+              <option value="resep">Resep / ramuan</option>
+              <option value="budidaya">Cara budidaya</option>
+              <option value="lahan">Praktik lahan</option>
+              <option value="koreksi">Koreksi data yang ada</option>
+              <option value="sumber">Sumber pustaka baru</option>
+            </select>
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Judul
+            </span>
+            <input
+              className="nf-input mt-1"
+              value={form.title}
+              onChange={(e) => set("title")(e.target.value)}
+              placeholder="Jamu kunyit asam untuk nyeri haid"
+              maxLength={140}
+            />
+          </label>
+
+          <div>
+            <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Tumbuhan
+            </span>
+            <select
+              className="nf-input mt-1"
+              value={form.floraId ?? ""}
+              onChange={(e) => set("floraId")(e.target.value || null)}
+            >
+              <option value="">— pilih dari korpus —</option>
+              {FLORA.map((f) => (
+                <option key={f.id} value={f.id}>
+                  {f.commonName} · {f.scientificName}
+                </option>
+              ))}
+            </select>
+            <input
+              className="nf-input mt-1.5"
+              value={form.plantLocalName}
+              onChange={(e) => set("plantLocalName")(e.target.value)}
+              placeholder="Nama lokal bila berbeda (mis. temu ireng)"
+            />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block">
+              <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                Bagian yang dipakai
+              </span>
+              <input
+                className="nf-input mt-1"
+                value={form.partUsed}
+                onChange={(e) => set("partUsed")(e.target.value)}
+                placeholder="rimpang, daun, akar"
+              />
+            </label>
+            <label className="block">
+              <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                Wilayah
+              </span>
+              <input
+                className="nf-input mt-1"
+                value={form.region}
+                onChange={(e) => set("region")(e.target.value)}
+                placeholder="Kediri, Jawa Timur"
+              />
+            </label>
+          </div>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Cara pembuatan
+            </span>
+            <textarea
+              className="nf-input mt-1 min-h-24 py-2"
+              value={form.preparation}
+              onChange={(e) => set("preparation")(e.target.value)}
+              placeholder="Tuliskan jumlah, langkah, dan lama perebusan/pengeringan. Tanpa ini resep tidak dapat diulang maupun diuji."
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Untuk keluhan apa
+            </span>
+            <input
+              className="nf-input mt-1"
+              value={form.indication}
+              onChange={(e) => set("indication")(e.target.value)}
+              placeholder="Nyeri haid ringan"
+            />
+          </label>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Yang TIDAK Anda klaim
+            </span>
+            <textarea
+              className="nf-input mt-1 min-h-16 py-2"
+              value={form.caveats}
+              onChange={(e) => set("caveats")(e.target.value)}
+              placeholder="Belum diuji klinis; tidak untuk ibu hamil; tidak menggantikan obat dokter."
+            />
+          </label>
+
+          {/* Consent */}
+          <fieldset>
+            <legend className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Dasar persetujuan
+            </legend>
+            <ul className="mt-1.5 space-y-1">
+              {CONSENT_OPTIONS.map((o) => (
+                <li key={o.id}>
+                  <label
+                    className={`flex cursor-pointer items-start gap-2 rounded-xl border p-2.5 transition ${
+                      form.consent === o.id ? "border-leaf bg-leaf/5" : "border-line bg-white"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="consent"
+                      checked={form.consent === o.id}
+                      onChange={() => set("consent")(o.id)}
+                      className="mt-0.5"
+                    />
+                    <span className="min-w-0">
+                      <span className="block text-[12px] font-bold text-deep">{o.label}</span>
+                      <span className="block text-[10px] text-muted">{o.hint}</span>
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+
+          <label className="block">
+            <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+              Catatan persetujuan / sumber
+            </span>
+            <input
+              className="nf-input mt-1"
+              value={form.consentNote}
+              onChange={(e) => set("consentNote")(e.target.value)}
+              placeholder="Dari siapa, dan atas dasar apa boleh dibagikan"
+            />
+          </label>
+
+          {form.consent === "pustaka" ? (
+            <label className="block">
+              <span className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                Judul & penulis sumber
+              </span>
+              <input
+                className="nf-input mt-1"
+                value={form.sourceNote}
+                onChange={(e) => set("sourceNote")(e.target.value)}
+                placeholder="Heyne, De Nuttige Planten van Indonesië (1927)"
+              />
+            </label>
+          ) : null}
+
+          <button
+            type="button"
+            disabled={!verdict.canQueue}
+            onClick={() => setSubmitted(true)}
+            className="nf-btn-primary w-full"
+          >
+            {verdict.canQueue ? "Kirim untuk kurasi" : "Perbaiki dulu yang tertahan"}
+          </button>
+
+          {submitted ? (
+            <div className="rounded-xl border-2 border-ok/50 bg-ok-soft p-3">
+              <p className="text-[12px] font-extrabold text-green-900">
+                Masuk antrean kurasi — bukan publikasi
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-green-900/85">
+                Kontribusi Anda belum tampil di korpus dan belum dihitung sebagai pengetahuan.
+                Kurator manusia akan memeriksa identifikasi tumbuhan, kewajaran takaran, dan
+                sumbernya. Bila lolos, ia tampil sebagai <strong>varian lisan</strong> dengan nama
+                Anda — tidak pernah dilabeli &ldquo;terbukti&rdquo;.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setForm(EMPTY);
+                  setSubmitted(false);
+                }}
+                className="mt-2 text-[11px] font-extrabold text-green-900 underline"
+              >
+                Kirim kontribusi lain
+              </button>
+            </div>
+          ) : null}
+        </div>
+      </section>
+    </div>
+  );
+}

@@ -519,3 +519,31 @@ export const FARMING_PRACTICES: readonly FarmingPractice[] = [
 export const PRACTICE_BY_ID: Readonly<Record<string, FarmingPractice>> = Object.fromEntries(
   FARMING_PRACTICES.map((p) => [p.id, p]),
 );
+
+/**
+ * Category slugs for URL routing.
+ *
+ * The category names are Indonesian phrases with spaces ("Irigasi komunal"),
+ * which make poor URL segments. Each maps to a stable ASCII slug so that
+ * /lahan/kategori/irigasi-komunal is bookmarkable and readable.
+ */
+export const CATEGORY_SLUG: Readonly<Record<string, string>> = {
+  "Irigasi komunal": "irigasi-komunal",
+  Agroekologi: "agroekologi",
+  "Konservasi komunal": "konservasi-komunal",
+  "Pengetahuan musim": "pengetahuan-musim",
+  "Konservasi tanah": "konservasi-tanah",
+  "Kesuburan tanah": "kesuburan-tanah",
+  "Perlindungan tanaman": "perlindungan-tanaman",
+  Biodiversitas: "biodiversitas",
+  Agroforestri: "agroforestri",
+  "Konservasi lereng": "konservasi-lereng",
+};
+
+export const SLUG_TO_CATEGORY: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.entries(CATEGORY_SLUG).map(([cat, slug]) => [slug, cat]),
+);
+
+export function practicesInCategory(category: string): readonly FarmingPractice[] {
+  return FARMING_PRACTICES.filter((p) => p.category === category);
+}

@@ -13,7 +13,13 @@ import {
   type Manuscript,
 } from "./manuscripts";
 import { RECIPES, type Recipe } from "./recipes";
-import { FARMING_PRACTICES, type FarmingPractice } from "./farming";
+import {
+  CATEGORY_SLUG,
+  FARMING_PRACTICES,
+  SLUG_TO_CATEGORY,
+  practicesInCategory,
+  type FarmingPractice,
+} from "./farming";
 import { CERTIFICATE_DISCLAIMER, STANDARDS } from "./certification";
 import {
   assessSpecies,
@@ -36,6 +42,9 @@ export {
   MANUSCRIPTS,
   RECIPES,
   FARMING_PRACTICES,
+  CATEGORY_SLUG,
+  SLUG_TO_CATEGORY,
+  practicesInCategory,
   EVIDENCE_TIER_LABEL,
   CLINICAL_LABEL,
   CERTIFICATE_DISCLAIMER,
