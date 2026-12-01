@@ -1,7 +1,7 @@
 import { FLORA_BY_ID, type FloraTaxon } from "@/lib/codex/flora";
 import { CITATION_BY_ID, CLINICAL_LABEL, MANUSCRIPTS, type EvidenceTier } from "@/lib/codex/manuscripts";
 import { RECIPES } from "@/lib/codex/recipes";
-import { FARMING_PRACTICES } from "@/lib/codex/recipes";
+import { FARMING_PRACTICES } from "@/lib/codex/farming";
 import { evaluateSpecies } from "@/lib/services/interaction-service";
 import { getSpecies } from "@/lib/services/species-service";
 import type { RiskLevel } from "@/lib/domain/types";
@@ -30,7 +30,8 @@ export type AgentId =
   | "codex"
   | "cultivation"
   | "literature-lore-guard"
-  | "provenance";
+  | "provenance"
+  | "research";
 
 export type AgentStatus = "pass" | "warn" | "block";
 
@@ -80,6 +81,11 @@ export const AGENT_ROSTER: readonly {
   { id: "cultivation", name: "Budidaya & Konservasi", role: "Kelayakan tanam dan risiko kepunahan" },
   { id: "literature-lore-guard", name: "Penjaga Literatur vs Legenda", role: "Mencegah mitos tampil sebagai fakta medis" },
   { id: "provenance", name: "Provenans & Sertifikasi", role: "Kelengkapan bukti untuk sertifikat digital" },
+  {
+    id: "research",
+    name: "Riset Otonom",
+    role: "Mendeteksi celah korpus dan mengusulkan sitasi — tidak pernah menerbitkan sendiri",
+  },
 ];
 
 const DISCLAIMER =
@@ -337,6 +343,31 @@ export function auditFlora(floraId: string, drugs: readonly string[] = []): Cons
     ),
   );
 
+  // Agent #11: what is still missing, and what would we go and look for?
+  const peerKinds = flora.citationIds
+    .map((c) => CITATION_BY_ID[c]?.kind)
+    .filter(Boolean);
+  const hasPeer = peerKinds.some(
+    (k) => k === "peer_reviewed" || k === "systematic_review" || k === "institutional",
+  );
+  agents.push(
+    agent(
+      "research",
+      hasPeer ? "pass" : "warn",
+      hasPeer ? 80 : 45,
+      hasPeer
+        ? "Sudah ada sumber sejawat/institusional; agen riset hanya memantau pembaruan."
+        : "Belum ada sumber sejawat; agen riset mengusulkan pencarian literatur (perlu persetujuan kurator).",
+      [
+        hasPeer
+          ? "Tidak ada celah mendesak."
+          : `Usulan kueri: "${flora.scientificName} ethnobotany pharmacology"`,
+        "Agen tidak dapat menulis ke korpus; hanya mengusulkan.",
+      ],
+      flora.citationIds,
+    ),
+  );
+
   const evidenceComplete = flora.citationIds.length >= 2 && bestTier <= 3;
   agents.push(
     agent(
@@ -406,6 +437,19 @@ export function auditRecipe(recipeId: string): ConsensusResult {
     agent("cultivation", "pass", 70, "Tidak relevan langsung; bahan dapat dibudidayakan.", [], []),
     agent("literature-lore-guard", bestTier > 2 ? "block" : "pass", bestTier > 2 ? 30 : 85, bestTier > 2 ? "Status tradisional saja: klaim klinis diblokir, ditampilkan sebagai warisan budaya." : "Dukungan literatur memadai untuk ditampilkan.", [`Tier tertinggi: ${bestTier}`], recipe.citationIds),
     agent("provenance", bestTier <= 3 ? "pass" : "warn", bestTier <= 3 ? 88 : 55, "Sertifikat resep dapat diterbitkan dengan label status bukti.", [`${recipe.citationIds.length} sitasi`], []),
+    agent(
+      "research",
+      recipe.provenance === "direct_quote" ? "pass" : "warn",
+      recipe.provenance === "direct_quote" ? 78 : 50,
+      recipe.provenance === "direct_quote"
+        ? "Kutipan sudah terlacak ke lokus naskah."
+        : "Belum ada kutipan langsung; agen riset mengusulkan penelusuran folio.",
+      [
+        recipe.locus ? `Lokus tercatat: ${recipe.locus}` : "Lokus naskah belum tercatat.",
+        "Perubahan hanya lewat persetujuan kurator.",
+      ],
+      recipe.citationIds,
+    ),
   ];
 
   const blocking = agents.filter((a) => a.status === "block").map((a) => a.agentId);

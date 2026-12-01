@@ -4,9 +4,11 @@ import { FLORA } from "@/lib/codex/flora";
 import { RECIPES } from "@/lib/codex/recipes";
 
 describe("multi-agent roster", () => {
-  it("runs ten agents including the literature/lore guard", () => {
-    expect(AGENT_ROSTER).toHaveLength(10);
-    expect(AGENT_ROSTER.map((a) => a.id)).toContain("literature-lore-guard");
+  it("runs eleven agents including the lore guard and the research agent", () => {
+    expect(AGENT_ROSTER).toHaveLength(11);
+    const ids = AGENT_ROSTER.map((a) => a.id);
+    expect(ids).toContain("literature-lore-guard");
+    expect(ids).toContain("research");
   });
 
   it("gives every agent a distinct id and a stated role", () => {
@@ -17,7 +19,7 @@ describe("multi-agent roster", () => {
 
   it("reports corpus stats", () => {
     const stats = agentStats();
-    expect(stats.agents).toBe(10);
+    expect(stats.agents).toBe(11);
     expect(stats.manuscripts).toBeGreaterThanOrEqual(10);
     expect(stats.practices).toBeGreaterThanOrEqual(8);
   });

@@ -10,6 +10,7 @@ import {
 } from "@/lib/codex";
 import { auditRecipe } from "@/lib/agents/orchestrator";
 import { issueRecipeCertificate } from "@/lib/codex/certification";
+import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import {
   SectionHeading,
   TierBadge,
@@ -45,11 +46,13 @@ export default async function ResepDetail({ params }: { params: Promise<{ id: st
 
   return (
     <article className="space-y-6">
-      <nav aria-label="Remah roti" className="text-xs text-muted">
-        <Link href="/resep" className="font-semibold hover:text-leaf">Resep</Link>
-        <span aria-hidden="true" className="mx-1.5">/</span>
-        <span className="text-ink">{recipe.title}</span>
-      </nav>
+      <Breadcrumb
+        items={[
+          { href: "/", label: "Beranda" },
+          { href: "/resep", label: "Resep" },
+          { label: recipe.title },
+        ]}
+      />
 
       <header className="rounded-card border border-line/70 bg-white p-5 md:p-7">
         <div className="flex flex-wrap items-start justify-between gap-3">

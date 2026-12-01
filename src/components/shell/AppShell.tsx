@@ -14,10 +14,12 @@ const PRIMARY_NAV = [
 
 const DESKTOP_NAV = [
   { href: "/kitab", label: "Kitab Obat" },
+  { href: "/triage", label: "Triage" },
   { href: "/naskah", label: "Naskah" },
   { href: "/lahan", label: "Lahan" },
   { href: "/sertifikasi", label: "Sertifikasi" },
   { href: "/mitra", label: "Pendanaan" },
+  { href: "/riset", label: "Riset" },
   { href: "/interaksi", label: "Interaksi" },
 ] as const;
 
@@ -27,7 +29,9 @@ const DRAWER_SECTIONS = [
     items: [
       { href: "/kitab", label: "Kitab Obat — farmakope hidup", desc: "19 spesies, 7 kingdom" },
       { href: "/naskah", label: "Naskah Nusantara", desc: "10 manuskrip, 26 sitasi" },
-      { href: "/resep", label: "Resep & Ramuan", desc: "Dari Serat Centhini dan lainnya" },
+      { href: "/resep", label: "Resep & Ramuan", desc: "101 resep, dalam & luar" },
+      { href: "/jelajah", label: "Jelajah Korpus", desc: "Peta graf naskah–resep–flora" },
+      { href: "/riset", label: "Agen Riset Otonom", desc: "Antrean pengetahuan" },
       { href: "/interaksi", label: "Cek Interaksi Jamu–Obat", desc: "Warfarin, antihipertensi, dll." },
     ],
   },
@@ -42,6 +46,8 @@ const DRAWER_SECTIONS = [
   {
     title: "Bukti & Kemitraan",
     items: [
+      { href: "/triage", label: "Triage Gejala", desc: "Tanda bahaya sebelum resep" },
+      { href: "/konservasi", label: "Indeks Risiko Konservasi", desc: "Spesies yang bisa hilang" },
       { href: "/sertifikasi", label: "Sertifikasi Digital", desc: "IRCC-aligned + GRATK" },
       { href: "/mitra", label: "Direktori Pendanaan", desc: "17 program nyata" },
       { href: "/pusaka", label: "NUSA-PUSAKA", desc: "Perlindungan pengetahuan adat" },

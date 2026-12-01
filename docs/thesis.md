@@ -106,8 +106,10 @@ Setiap simpul memiliki id stabil. Resep `res-jampi-watuk` menunjuk naskah `serat
 | Spesies beracun | Sering dihilangkan | Bervariasi | Ditampilkan dengan label merah |
 | Pengetahuan adat | Tidak disentuh | Diekstraksi | Mode akses, FPIC ditandai |
 | Verifikasi sertifikat | Tidak ada | Tertutup | SHA-256, hitung ulang sendiri |
-| AI | Kotak hitam | Kotak hitam | 10 agen deterministik, kode terbuka |
+| AI | Kotak hitam | Kotak hitam | 11 agen deterministik, kode terbuka |
 | Petani | Pengguna pasif | Pemasok data | Literasi lahan + direktori dana |
+| Keamanan | Resep ditampilkan lebih dulu | Label peringatan kecil | Tanda bahaya mendahului resep, blokir kelompok rentan |
+| Konservasi | Tidak ada | Tidak ada | Indeks risiko + analisis resep yang akan hilang |
 
 Perbedaan yang paling sulit ditiru bukan fiturnya, melainkan **kesediaan untuk tampil kurang lengkap**. Setiap pesaing yang memilih menampilkan 19 spesies alih-alih 30.000 akan tampak lebih kecil — sampai pembaca menyadari bahwa 30.000 itu tidak dapat ditelusuri satu pun.
 
@@ -121,10 +123,15 @@ Perbedaan yang paling sulit ditiru bukan fiturnya, melainkan **kesediaan untuk t
 4. **AI bukan model terlatih.** Sistem agen adalah aturan deterministik, disengaja demi auditabilitas.
 5. **Sertifikat bukan izin.** Hanya otoritas nasional yang dapat menerbitkan IRCC sah.
 6. **Direktori pendanaan bukan kemitraan.** 17 program nyata, tanpa afiliasi, tanpa jaminan.
+7. **Indeks konservasi adalah heuristik, bukan penilaian IUCN.** Ia menyusun prioritas dari kategori publikasi, status hukum, endemisitas, CITES, dan tekanan pemanfaatan. Kategori IUCN resmi tetap berlaku, dan sistem membatasi dirinya agar tidak melaporkan status lebih buruk daripada kategori resminya.
+8. **Sebagian besar korpus belum dapat dilacak ke spesies.** Hanya 11 dari 101 resep yang seluruh bahannya bertaut ke id flora; sisanya menyebut bahan sebagai teks bebas. Ini dinyatakan terbuka di setiap analisis dampak, karena daftar kosong bukan bukti aman.
+9. **Triage bukan diagnosis.** Ia menampilkan tanda bahaya dari pedoman publik dan menyembunyikan resep untuk kelompok rentan; ia tidak menegakkan diagnosis dan tidak menggantikan pemeriksaan.
 
 ---
 
 ## 6. Arah pengembangan
+
+**Fase 3a — dua fitur perintis (sudah berjalan).** *Triage gejala mendahulukan keselamatan*: pohon keputusan yang menampilkan tanda bahaya sebelum satu resep pun, memblokir bayi untuk demam dan ruam, dan mencocokkan hanya resep jalur dalam untuk keluhan sistemik. *Indeks risiko konservasi*: memeringkat flora menurut tekanan kepunahan dan pemanfaatan, lalu menunjukkan resep mana yang hilang bersamanya — pertanyaan yang tidak diajukan aplikasi herbal mana pun. Keduanya dibangun dengan prinsip yang sama: lebih baik menyatakan ketidaktahuan daripada menampilkan angka yang tampak pasti.
 
 **Fase 3 — kedalaman.** Menambah 200 spesies dari FHI Ed. II dengan monograf lengkap; mendigitalkan kutipan halaman-per-halaman dari Serat Centhini jilid III.
 

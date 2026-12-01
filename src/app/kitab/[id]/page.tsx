@@ -12,6 +12,7 @@ import {
 } from "@/lib/codex";
 import { auditFlora } from "@/lib/agents/orchestrator";
 import { issueFloraCertificate } from "@/lib/codex/certification";
+import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import {
   ConservationBadge,
   Prose,
@@ -56,13 +57,13 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
 
   return (
     <article className="space-y-7">
-      <nav aria-label="Remah roti" className="text-xs text-muted">
-        <Link href="/kitab" className="font-semibold hover:text-leaf">
-          Kitab Obat
-        </Link>
-        <span aria-hidden="true" className="mx-1.5">/</span>
-        <span className="text-ink">{flora.commonName}</span>
-      </nav>
+      <Breadcrumb
+        items={[
+          { href: "/", label: "Beranda" },
+          { href: "/kitab", label: "Kitab Obat" },
+          { label: flora.commonName },
+        ]}
+      />
 
       <header className="rounded-card border border-line/70 bg-white p-5 md:p-7">
         <div className="flex flex-wrap items-start justify-between gap-4">

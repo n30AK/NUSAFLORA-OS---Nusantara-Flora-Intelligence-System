@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { FLORA, RECIPES, CERTIFICATE_DISCLAIMER, STANDARDS } from "@/lib/codex";
+import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -24,6 +25,8 @@ const IRCC_FIELDS = [
 export default function SertifikasiPage() {
   return (
     <div className="space-y-7">
+      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Sertifikasi" }]} />
+
       <header className="rounded-card border border-gold/30 bg-deep px-5 py-7 text-white md:px-8 md:py-9">
         <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
           Digital Provenance Certificate

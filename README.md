@@ -164,6 +164,21 @@ A first-class senior persona, not a font-size toggle tacked on:
 
 ---
 
+### 🚨 Symptom triage — safety before remedies
+Most herbal apps put the recipe first and the warning label last, in small type. `/triage` inverts that. You pick a complaint and a patient group; the page shows **red flags first** — non-collapsible, each with what it means, what to do, and the guideline it comes from — and only then the matching corpus recipes. Infants are hard-blocked for fever and rash: no recipe is rendered at all. The snakebite node offers no plant cure, only 119, immobilisation, and antivenom.
+
+The engine is ten deterministic nodes in `src/lib/agents/triage.ts`, not a model. Every node carries a universal 119 flag.
+
+### 🌱 Conservation risk engine — what the kitab would lose
+`/konservasi` asks a question no other Indonesian herbal app asks: *which of these species will be gone first, and which recipes die with them?* It scores each species from its published IUCN category, legal protection, endemism, CITES listing, and harvest pressure (how many curated recipes depend on it), then shows the recipes that would become history.
+
+Two honesty rules are enforced in code and in tests:
+- **The published category is a ceiling.** Pressure points can raise an LC species to `sedang`, never to `kritis` — otherwise the index would misrepresent an IUCN listing. When the ceiling bites, the UI says so in the species' own note.
+- **Coverage is disclosed.** Only 11 of 101 recipes link every ingredient to a species id. The impact list therefore states how much of the corpus it can actually see, because an empty list is a blind spot, not a clean bill of health.
+
+### 🕸 Corpus explorer — the kitab as a graph
+`/jelajah` treats the corpus as edges, not a flat list: manuscript → recipe → species → citation → manuscript. Start from either a manuscript or a species and the graph resolves live, including which other manuscripts share that species.
+
 ## Screens
 
 | Route | Purpose |

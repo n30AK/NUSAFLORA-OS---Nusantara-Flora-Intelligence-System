@@ -12,8 +12,19 @@ import {
   type Citation,
   type Manuscript,
 } from "./manuscripts";
-import { FARMING_PRACTICES, RECIPES, type FarmingPractice, type Recipe } from "./recipes";
+import { RECIPES, type Recipe } from "./recipes";
+import { FARMING_PRACTICES, type FarmingPractice } from "./farming";
 import { CERTIFICATE_DISCLAIMER, STANDARDS } from "./certification";
+import {
+  assessSpecies,
+  lossAnalysis,
+  riskRegister,
+  riskSummary,
+  BAND_LABEL,
+  BAND_COLOR,
+  type RiskBand,
+  type SpeciesRisk,
+} from "./risk";
 import { sbStats, type CodexStats } from "./supabase";
 import type { KingdomId } from "@/lib/domain/types";
 
@@ -29,8 +40,14 @@ export {
   CLINICAL_LABEL,
   CERTIFICATE_DISCLAIMER,
   STANDARDS,
+  assessSpecies,
+  lossAnalysis,
+  riskRegister,
+  riskSummary,
+  BAND_LABEL,
+  BAND_COLOR,
 };
-export type { FloraTaxon, Citation, Manuscript, Recipe, FarmingPractice };
+export type { FloraTaxon, Citation, Manuscript, Recipe, FarmingPractice, RiskBand, SpeciesRisk };
 
 /**
  * Data access for the codex. Pages call these; they never touch Supabase

@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FLORA, FLORA_BY_ID, RECIPES } from "@/lib/codex";
 import {
@@ -10,6 +9,7 @@ import {
   verifyCertificate,
   type DigitalCertificate,
 } from "@/lib/codex/certification";
+import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { TierBadge } from "@/components/codex/CodexUI";
 
 export const revalidate = 3600;
@@ -56,11 +56,15 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
 
   return (
     <article className="space-y-6">
-      <nav aria-label="Remah roti" className="text-xs text-muted no-print">
-        <Link href="/sertifikasi" className="font-semibold hover:text-leaf">Sertifikasi</Link>
-        <span aria-hidden="true" className="mx-1.5">/</span>
-        <span className="text-ink">{cert.certificateNo}</span>
-      </nav>
+      <div className="no-print">
+        <Breadcrumb
+          items={[
+            { href: "/", label: "Beranda" },
+            { href: "/sertifikasi", label: "Sertifikasi" },
+            { label: cert.certificateNo },
+          ]}
+        />
+      </div>
 
       {/* The certificate itself — printable. */}
       <div className="overflow-hidden rounded-card border-2 border-gold/50 bg-white shadow-card">

@@ -5,6 +5,7 @@ import {
   FUNDER_DISCLAIMER,
   type FunderCategory,
 } from "@/lib/codex/funders";
+import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -32,6 +33,8 @@ export default function MitraPage() {
 
   return (
     <div className="space-y-7">
+      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Pendanaan" }]} />
+
       <header className="rounded-card border border-line/70 bg-deep px-5 py-7 text-white md:px-8 md:py-9">
         <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
           Akses pembiayaan

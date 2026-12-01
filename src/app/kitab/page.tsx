@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getCodexSummary, getAllFlora, strongestTier, EVIDENCE_TIER_LABEL } from "@/lib/codex";
+import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import {
   ConservationBadge,
   DataSourceNote,
@@ -28,6 +29,8 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
 
   return (
     <div className="space-y-7">
+      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Kitab Obat" }]} />
+
       <header className="overflow-hidden rounded-card border border-line/70 bg-deep px-5 py-7 text-white md:px-8 md:py-9">
         <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
           Farmakope Hidup · Edisi Digital
