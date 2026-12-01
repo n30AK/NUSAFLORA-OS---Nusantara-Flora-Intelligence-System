@@ -80,6 +80,26 @@ export const ROUTE_LABEL: Readonly<Record<RecipeRoute, string>> = {
   rajah: "Rajah & mantra",
 };
 
+/**
+ * A one-line explanation of what each administration route means in practice.
+ * Used in page metadata so a filtered page is self-describing when it appears
+ * in a search result, and to stop "rajah" being read as a medical route.
+ */
+export const ROUTE_DESCRIPTION: Readonly<Record<RecipeRoute, string>> = {
+  dalam:
+    "Ramuan diminum: dekok, infus, atau seduhan. Ini jalur dengan risiko interaksi obat tertinggi.",
+  luar:
+    "Ramuan dioleskan, ditempel, atau digosokkan: boreh, tapel, param, lulur. Penyerapan sistemik lebih kecil, tetapi iritasi kulit tetap mungkin.",
+  kumur:
+    "Ramuan dipakai untuk berkumur dan dibuang, tidak ditelan. Umumnya untuk keluhan mulut dan tenggorokan.",
+  hirup:
+    "Uap atau asap dihirup. Menyentuh saluran napas langsung, sehingga asma dan alergi perlu kehati-hatian.",
+  mandi:
+    "Rendaman atau mandian. Dipakai untuk pegal, demam, dan perawatan tubuh; konsentrasi bahan menentukan risikonya.",
+  rajah:
+    "Rajah dan mantra: praktik budaya dan spiritual, bukan intervensi medis. Kami mencatatnya sebagai warisan, tidak sebagai pengobatan.",
+};
+
 export const CATEGORY_LABEL: Readonly<Record<RecipeCategory, string>> = {
   "penyakit-dalam": "Penyakit dalam",
   "luka-dan-kulit": "Luka & kulit",

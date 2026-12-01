@@ -17,6 +17,8 @@ const DESKTOP_NAV = [
   { href: "/triage", label: "Triage" },
   { href: "/naskah", label: "Naskah" },
   { href: "/lahan", label: "Lahan" },
+  { href: "/budidaya", label: "Budidaya" },
+  { href: "/sebaran", label: "Sebaran" },
   { href: "/sertifikasi", label: "Sertifikasi" },
   { href: "/mitra", label: "Pendanaan" },
   { href: "/riset", label: "Riset" },
@@ -30,6 +32,7 @@ const DRAWER_SECTIONS = [
       { href: "/kitab", label: "Kitab Obat — farmakope hidup", desc: "19 spesies, 7 kingdom" },
       { href: "/naskah", label: "Naskah Nusantara", desc: "10 manuskrip, 26 sitasi" },
       { href: "/resep", label: "Resep & Ramuan", desc: "101 resep, dalam & luar" },
+      { href: "/budidaya", label: "Cara Budidaya", desc: "6 panduan agronomi bersitasi" },
       { href: "/jelajah", label: "Jelajah Korpus", desc: "Peta graf naskah–resep–flora" },
       { href: "/riset", label: "Agen Riset Otonom", desc: "Antrean pengetahuan" },
       { href: "/interaksi", label: "Cek Interaksi Jamu–Obat", desc: "Warfarin, antihipertensi, dll." },
@@ -39,6 +42,7 @@ const DRAWER_SECTIONS = [
     title: "Petani & Lahan",
     items: [
       { href: "/lahan", label: "Pengetahuan Lahan", desc: "Subak, tumpang sari, sasi" },
+      { href: "/sebaran", label: "Sebaran & Produksi", desc: "BPS 2022, per provinsi" },
       { href: "/tania", label: "NUSA-TANIA", desc: "Harga & budidaya" },
       { href: "/kingdom", label: "Tujuh Kingdom", desc: "Medika hingga Gulma" },
     ],
@@ -52,6 +56,7 @@ const DRAWER_SECTIONS = [
       { href: "/mitra", label: "Direktori Pendanaan", desc: "17 program nyata" },
       { href: "/pusaka", label: "NUSA-PUSAKA", desc: "Perlindungan pengetahuan adat" },
       { href: "/pemerintah", label: "Dashboard Pemerintah", desc: "Data agregat kawasan" },
+      { href: "/data", label: "Data Terbuka", desc: "7 dataset JSON berskema" },
     ],
   },
 ] as const;

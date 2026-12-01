@@ -563,6 +563,75 @@ export const CITATIONS: readonly Citation[] = [
     evidenceTier: 2,
     note: "Indikasi geografis beras Pandanwangi Cianjur",
   },
+  {
+    id: "kementan-pedoman-budidaya-to",
+    kind: "institutional",
+    title: "Pedoman Budidaya, Panen dan Pascapanen Tanaman Obat",
+    author: "Direktorat Jenderal Hortikultura, Kementerian Pertanian RI",
+    publisher: "Kementerian Pertanian RI",
+    evidenceTier: 1,
+    note:
+      "Panduan resmi budidaya tanaman obat: persyaratan tumbuh, jarak tanam, pemupukan, panen, pascapanen",
+  },
+  {
+    id: "bps-biofarmaka-2022",
+    kind: "institutional",
+    title: "Statistik Tanaman Biofarmaka Menurut Provinsi dan Jenis Tanaman, 2022",
+    author: "Badan Pusat Statistik RI",
+    year: 2022,
+    publisher: "BPS",
+    url: "https://www.bps.go.id/id/statistics-table/3/TW5CbGNpOTFNamhoUzFGeGIxWm1TMk5DVlV4Vlp6MDkjMw==/luas-panen-tanaman-biofarmaka-menurut-provinsi-dan-jenis-tanaman--2022.html?year=2022",
+    evidenceTier: 1,
+    note:
+      "Luas panen biofarmaka per provinsi dan komoditas; hanya sebagian baris yang kami ekstrak dan verifikasi",
+  },
+  {
+    id: "balittro-temulawak-sop",
+    kind: "peer_reviewed",
+    title:
+      "Penerapan SOP Budidaya untuk Mendukung Temulawak sebagai Bahan Baku Obat Potensial",
+    author: "Monika Rahardjo",
+    year: 2010,
+    publisher: "Perspektif Vol. 9 No. 2, Balai Penelitian Tanaman Rempah dan Obat",
+    url: "https://repository.pertanian.go.id/server/api/core/bitstreams/7b8cb058-e3fb-4f8e-80f5-f52b8be9069f/content",
+    evidenceTier: 2,
+    note:
+      "Jarak tanam tumpangsari dan monokultur temulawak, dosis pupuk, varietas Cursina 1–3",
+  },
+  {
+    id: "kementan-sop-kunyit-2022",
+    kind: "institutional",
+    title: "Leaflet SOP Budidaya Kunyit",
+    author: "Direktorat Jenderal Hortikultura, Kementerian Pertanian RI",
+    year: 2022,
+    publisher: "Kementerian Pertanian RI",
+    url: "https://hortikultura.pertanian.go.id/wp-content/uploads/2022/12/Leaflet-Kunyit.pdf",
+    evidenceTier: 1,
+    note:
+      "Jarak tanam kunyit, kedalaman tanam, rotasi lahan, umur panen 7–12 bulan",
+  },
+  {
+    id: "balittro-sambiloto",
+    kind: "institutional",
+    title: "Budidaya Tanaman Obat: Sambiloto",
+    author: "Balai Penelitian Tanaman Rempah dan Obat / Cybex Pertanian",
+    publisher: "Kementerian Pertanian RI",
+    url: "http://cybex.pertanian.go.id/mobile/artikel/95972/BUDIDAYA-TANAMAN-OBAT-SAMBILOTO/",
+    evidenceTier: 2,
+    note:
+      "Ketinggian optimum, jarak tanam 25×25 cm, panen 2–3 bulan, produksi 3–3,5 t simplisia/ha",
+  },
+  {
+    id: "umsu-budidaya-rempah",
+    kind: "book",
+    title: "Budidaya Tanaman Obat & Rempah",
+    author: "Muhammad Al Qamari, Dafni Mawar Tarigan",
+    publisher: "UMSU Press",
+    url: "https://repository.stikesbcm.ac.id/id/eprint/488/1/Budidaya-Tanaman-Obat-Rempah_Umsu-Press.pdf",
+    evidenceTier: 3,
+    note:
+      "Kompilasi budidaya jahe, kunyit, temulawak, sambiloto, sirih; data ketinggian dan jarak tanam",
+  },
 ];
 
 export const CITATION_BY_ID: Readonly<Record<string, Citation>> = Object.fromEntries(
