@@ -263,6 +263,13 @@ export const SURFACES: readonly Surface[] = [
     via: "Niat navigasi pada tampilan/desain/UI/mockup",
   },
   {
+    route: "/batas",
+    name: "Batas Penyimpanan",
+    content: "Batas kiriman, larangan data pribadi, retensi, dan batas platform",
+    reach: "terjangkau",
+    via: "Niat navigasi pada batas/kuota/privasi/data pribadi/kebijakan",
+  },
+  {
     route: "/telusur",
     name: "Penelusuran Hari Ini",
     content: "Satu resep + satu tumbuhan per hari, deterministik, tanpa streak",

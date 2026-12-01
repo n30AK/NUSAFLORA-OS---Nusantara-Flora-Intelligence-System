@@ -25,6 +25,8 @@
  * why, and a future curator deserves to see the reasoning.
  */
 
+import { periksaBatas } from "./kuota";
+
 export type SubmissionKind =
   | "resep"
   | "budidaya"
@@ -58,7 +60,7 @@ export interface ContributionDraft {
   readonly caveats: string;
 }
 
-export type GateId = "consent" | "plausibility" | "safety";
+export type GateId = "batas" | "consent" | "plausibility" | "safety";
 
 export interface GateResult {
   readonly gate: GateId;
@@ -96,6 +98,24 @@ const MIN_FOR_PLAUSIBILITY = {
 
 export function evaluateSubmission(d: ContributionDraft): SubmissionVerdict {
   const gates: GateResult[] = [];
+
+  /* ── Gate 0 · limits (shared policy in ./kuota) ──────────────────────
+   * Runs FIRST because a submission that carries an ID number must never
+   * reach the consent gate's free-text notes, where it would be quoted back. */
+  {
+    const v = periksaBatas({
+      judul: d.title,
+      deskripsi: `${d.preparation}\n${d.indication}\n${d.caveats}`,
+      wilayah: d.region,
+    });
+    gates.push({
+      gate: "batas",
+      label: "Batas data",
+      passed: !v.some((x) => x.memblokir),
+      blockers: v.filter((x) => x.memblokir).map((x) => x.pesan),
+      warnings: v.filter((x) => !x.memblokir).map((x) => x.pesan),
+    });
+  }
 
   /* ── Gate 1 · consent ─────────────────────────────────────────────── */
   {
@@ -218,6 +238,7 @@ export function evaluateSubmission(d: ContributionDraft): SubmissionVerdict {
 }
 
 export const GATE_INTRO: Readonly<Record<GateId, string>> = {
+  batas: "Apakah isinya boleh disimpan sama sekali?",
   consent: "Apakah ini milik Anda untuk dibagikan?",
   plausibility: "Apakah cukup jelas untuk diperiksa orang lain?",
   safety: "Apakah ada yang berbahaya di dalamnya?",

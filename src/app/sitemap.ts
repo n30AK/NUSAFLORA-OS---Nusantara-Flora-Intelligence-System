@@ -46,6 +46,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ["/arsip", 0.5],
     ["/telusur", 0.7],
     ["/cari", 0.7],
+    ["/batas", 0.6],
     ["/spesies", 0.8],
     ["/sertifikat", 0.7],
     ["/kontribusi", 0.6],

@@ -17,11 +17,25 @@ const base: ContributionDraft = {
   caveats: "Belum diuji klinis; tidak untuk ibu hamil dan penderita batu empedu.",
 };
 
-describe("contribution — three gates before anything reaches the corpus", () => {
+describe("contribution — four gates before anything reaches the corpus", () => {
+  it("blocks a submission carrying a national ID before any gate sees it", () => {
+    const v = evaluateSubmission({ ...base, preparation: `${base.preparation} NIK 3517012345678901` });
+    expect(v.canQueue).toBe(false);
+    const batas = v.gates.find((g) => g.gate === "batas")!;
+    expect(batas.passed).toBe(false);
+    expect(batas.blockers.join(" ")).toMatch(/NIK|identitas/i);
+  });
+
+  it("runs the data-limit gate first, so banned content never reaches free-text notes", () => {
+    const v = evaluateSubmission({ ...base, title: "x" });
+    expect(v.gates[0]!.gate).toBe("batas");
+  });
+
   it("accepts a complete, consented, safe submission into the queue", () => {
     const v = evaluateSubmission(base);
     expect(v.canQueue).toBe(true);
-    expect(v.gates).toHaveLength(3);
+    expect(v.gates).toHaveLength(4);
+    expect(v.gates.map((g) => g.gate)).toContain("batas");
     expect(v.summary).toMatch(/antrean|kurasi/i);
   });
 

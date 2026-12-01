@@ -262,6 +262,12 @@ const NAV_INTENTS: readonly {
     label: "Penelusuran Hari Ini",
   },
   {
+    re: /batas|kuota|privasi|data pribadi|nik|kebijakan data|berapa (banyak|boleh) (kirim|simpan)|retensi/i,
+    text: "Batas Penyimpanan: apa yang boleh masuk, apa yang dilarang sama sekali, dan berapa lama disimpan. Setiap batas menyebut alasannya.",
+    href: "/batas",
+    label: "Batas Penyimpanan",
+  },
+  {
     re: /\bcari\b|pencarian|telusuri (korpus|semua)|search/i,
     text: "Cari Korpus: pencarian di 19 spesies, 101 resep, dan 10 naskah. Hasilnya menyebutkan di mana kata kunci ditemukan — dan berkata tidak ada bila memang tidak ada.",
     href: "/cari",
