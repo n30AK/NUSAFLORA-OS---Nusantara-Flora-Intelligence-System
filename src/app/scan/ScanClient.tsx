@@ -4,13 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { AGENTS } from "@/lib/services/scan-engine";
-import {
-  HUE_LABEL,
-  SHAPE_LABEL,
-  VENATION_LABEL,
-  observeLeaf,
-  type LeafObservation,
-} from "@/lib/services/vision";
+import { observeLeaf, type LeafObservation } from "@/lib/services/vision";
+import { HUE_LABEL, MARGIN_PROSE, SHAPE_LABEL, VENATION_LABEL } from "./labels";
 import { readImagePixels } from "@/lib/client/image";
 import { ApiError, apiPost } from "@/lib/client/api";
 import type { ScanAgentResult as AgentResult, ScanResult } from "@/lib/domain/types";
@@ -475,7 +470,7 @@ export function ScanClient() {
             <ul className="mt-2 grid grid-cols-2 gap-x-3 gap-y-1 text-[11px] text-muted">
               <li>Bentuk: {SHAPE_LABEL[observation.shape]}</li>
               <li>Pertulangan: {VENATION_LABEL[observation.venation]}</li>
-              <li>Tepi: {observation.marginSmoothness >= 0.78 ? "rata" : "bergerigi"}</li>
+              <li>Tepi: {MARGIN_PROSE(observation.marginSmoothness)}</li>
               <li>Warna daun: {HUE_LABEL[observation.leafHue]}</li>
             </ul>
             <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
