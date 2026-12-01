@@ -1,7 +1,7 @@
-import { SPECIES_DRAFTS, SPECIES_SEED } from "@/lib/domain/species";
+import { SPECIES_CATALOGUE, SPECIES_DRAFTS } from "@/lib/domain/species";
 import type { KingdomId, Species } from "@/lib/domain/types";
 
-const ALL: readonly Species[] = [...SPECIES_SEED, ...SPECIES_DRAFTS];
+const ALL: readonly Species[] = [...SPECIES_CATALOGUE, ...SPECIES_DRAFTS];
 
 /**
  * Public catalogue access.

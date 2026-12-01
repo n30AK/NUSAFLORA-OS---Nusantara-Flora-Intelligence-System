@@ -8,7 +8,7 @@ import {
   scoreSpecies,
   searchSpecies,
 } from "./species-service";
-import { SPECIES_DRAFTS, SPECIES_SEED } from "@/lib/domain/species";
+import { SPECIES_CATALOGUE, SPECIES_DRAFTS, SPECIES_SEED } from "@/lib/domain/species";
 
 describe("normalise", () => {
   it("strips diacritics and case", () => {
@@ -30,7 +30,9 @@ describe("listPublished", () => {
   });
 
   it("curation view includes every record", () => {
-    expect(listForCuration().length).toBe(SPECIES_SEED.length + SPECIES_DRAFTS.length);
+    expect(listForCuration().length).toBe(
+      SPECIES_CATALOGUE.length + SPECIES_DRAFTS.length,
+    );
   });
 });
 
@@ -108,18 +110,29 @@ describe("countByKingdom", () => {
   });
 });
 
-describe("data quality of the seed catalogue", () => {
-  it("every species has unique id and version", () => {
-    const ids = new Set(SPECIES_SEED.map((s) => s.id));
-    expect(ids.size).toBe(SPECIES_SEED.length);
-    for (const s of SPECIES_SEED) expect(s.version).toMatch(/^\d+\.\d+\.\d+$/);
+describe("data quality of the unified catalogue", () => {
+  it("every species has a unique id and a semantic version", () => {
+    const ids = new Set(SPECIES_CATALOGUE.map((s) => s.id));
+    expect(ids.size).toBe(SPECIES_CATALOGUE.length);
+    for (const s of SPECIES_CATALOGUE) expect(s.version).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it("merges the codex into the seed without dropping seed detail", () => {
+    const ids = new Set(SPECIES_CATALOGUE.map((s) => s.id));
+    for (const s of SPECIES_SEED) expect(ids.has(s.id)).toBe(true);
+    expect(SPECIES_CATALOGUE.length).toBeGreaterThan(SPECIES_SEED.length);
+  });
+
+  it("covers all seven kingdoms", () => {
+    const kingdoms = new Set(SPECIES_CATALOGUE.flatMap((s) => s.kingdoms));
+    expect(kingdoms.size).toBe(7);
   });
 
   it("every species declares an image alt text (a11y)", () => {
-    for (const s of SPECIES_SEED) expect(s.imageAlt.length).toBeGreaterThan(10);
+    for (const s of SPECIES_CATALOGUE) expect(s.imageAlt.length).toBeGreaterThan(10);
   });
 
   it("every species lists at least one part used", () => {
-    for (const s of SPECIES_SEED) expect(s.partUsed.length).toBeGreaterThan(0);
+    for (const s of SPECIES_CATALOGUE) expect(s.partUsed.length).toBeGreaterThan(0);
   });
 });

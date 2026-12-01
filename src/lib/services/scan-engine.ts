@@ -2,7 +2,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { getSpecies, listPublished } from "./species-service";
 import { evaluateSpecies, RISK_COPY } from "./interaction-service";
 import type { ScanAgentResult, ScanResult, Species } from "@/lib/domain/types";
-import { SPECIES_SEED } from "@/lib/domain/species";
+import { SPECIES_CATALOGUE } from "@/lib/domain/species";
 
 /**
  * Herba-Scan engine.
@@ -280,7 +280,7 @@ export function performScan(input: ScanInput): ScanResult {
 export function catalogueStats() {
   const published = listPublished();
   return {
-    total: SPECIES_SEED.length,
+    total: SPECIES_CATALOGUE.length,
     published: published.length,
     kingdoms: new Set(published.flatMap((s) => s.kingdoms)).size,
     toxic: published.filter((s) => s.toxicity.isToxic).length,

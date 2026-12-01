@@ -1,3 +1,4 @@
+import { codexSpecies } from "@/lib/codex/interactions";
 import type { Species } from "./types";
 
 /**
@@ -518,3 +519,21 @@ export const SPECIES_DRAFTS: readonly Species[] = [
     imageAlt: "Ilustrasi kecubung wulung dengan akses adat",
   },
 ];
+
+/**
+ * CODEX MERGE — the single public catalogue.
+ *
+ * The eight curated seed records above keep their richer interaction detail.
+ * The Codex layer (src/lib/codex) contributes eleven more species, covering all
+ * seven kingdoms, so that the pharmacopoeia and the scanner never disagree
+ * about what exists. Codex rows are skipped when a seed record already claims
+ * the same species id.
+ */
+const SEED_IDS = new Set(SPECIES_SEED.map((s) => s.id));
+
+export const SPECIES_CATALOGUE: readonly Species[] = Object.freeze([
+  ...SPECIES_SEED,
+  ...codexSpecies().filter((s) => !SEED_IDS.has(s.id)),
+]);
+
+export const CATALOGUE_SIZE = SPECIES_CATALOGUE.length;

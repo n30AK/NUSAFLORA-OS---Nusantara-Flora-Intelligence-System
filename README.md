@@ -1,11 +1,14 @@
 # NUSAFLORA OS — Nusantara Flora Intelligence System
 
-**Satu Kamera Untuk 30.000 Tanaman Indonesia. Dari Kebun Nusantara, Untuk Kesehatan Dunia.**
+**Kitab Obat Nusantara yang tumbuh dari naskah, bukan dari iklan.**
 
-A working, tested reference implementation of the NUSAFLORA OS concept: a
-mobile-first SuperApp for Indonesian flora with a safety-first knowledge base,
-a 7-agent scan pipeline, farm-to-bottle traceability, and an anti-biopiracy
-traditional-knowledge register.
+A working, tested reference implementation of NUSAFLORA OS — a *living
+pharmacopoeia* of Nusantara flora. Every monograph traces back to a manuscript
+and a ranked citation; every traditional recipe keeps its traditional label;
+every certificate can be re-verified with SHA-256.
+
+Live knowledge base: **Supabase** (`emewanoimhpualuegduw`, 30 pre-existing tables
+plus a 9-table codex layer, RLS read-only for the web).
 
 > ⚠️ **Medical disclaimer.** This software provides curated *educational*
 > information. It is not a medical device and does not diagnose. In a poisoning
@@ -23,9 +26,9 @@ npm run dev          # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server on `0.0.0.0:3000` |
-| `npm run build` | Production build (30 routes, static where possible) |
+| `npm run build` | Production build (68 pre-rendered pages) |
 | `npm start` | Serve the production build |
-| `npm test` | 102 vitest unit/integration tests |
+| `npm test` | 167 vitest unit/integration tests |
 | `npm run tokens:check` | 9 design-token pipeline tests + drift check |
 | `npm run lint` | ESLint 9 (flat config), zero warnings tolerated |
 | `npm run typecheck` | `tsc --noEmit`, strict + `noUncheckedIndexedAccess` |
@@ -36,7 +39,69 @@ minute on a laptop.
 
 ---
 
+## The kitab (pharmacopoeia)
+
+Six surfaces, one corpus. Nothing is duplicated and nothing disagrees with
+anything else.
+
+| Route | What it is |
+|---|---|
+| `/kitab` | Pharmacopoeia index — 19 monographs across all 7 kingdoms, filterable |
+| `/kitab/[id]` | Full monograph: morphology, dose, contraindications, manuscript trail, 10-agent audit |
+| `/naskah` | Library of 10 manuscripts with honest notes on disputed dates and counts |
+| `/naskah/[id]` | Manuscript reader: context, custodian, accessible quotes, recipes |
+| `/resep` · `/resep/[id]` | Recipes with explicit evidence status — never upgraded |
+| `/lahan` | 8 indigenous non-destructive farming practices (Subak is UNESCO-inscribed) |
+| `/sertifikasi` · `/sertifikat/[id]` | Digital Provenance Certificate, IRCC-aligned, SHA-256 verifiable |
+| `/mitra` | 17 real funding programmes — no affiliation claimed, Rp 0 commission |
+| `/saya` | Navigation hub + methodology disclosure |
+
+### Corpus
+
+- **19 species** — Acanthaceae to Zingiberaceae, including 4 toxic (Kecubung,
+  Jarak pagar, Pule, Tembakau) and 2 protected (Anggrek bulan, Cendana VU).
+- **10 manuscripts** — Serat Centhini, Serat Kawruh, Serat Primbon Jampi Jawi,
+  Lontar Usada Taru Pramana, Usada Bali corpus, Kitab Tibb, Lontara Pabbura,
+  Garba Sucining Ngarsa, Rumphius, van Reede.
+- **26 citations** across 4 evidence tiers, from Farmakope Herbal Indonesia
+  Ed. II (Tier 1) to Rumphius 1741 (Tier 3) to Sukenti 2002 (Tier 4).
+- **8 recipes** — each carrying its original manuscript reference and mantra
+  where the source has one.
+
+### The rule that shapes everything
+
+> A manuscript quote may be shown as **heritage**. It may carry a **clinical**
+> label only when a Tier 1–2 citation exists.
+
+The ninth of ten agents (`literature-lore-guard`) enforces this and can BLOCK a
+record. When it blocks, the whole consensus becomes `BLOCKED`.
+
+## Digital provenance certificates
+
+`DPC-1.0` binds a subject to its evidence with SHA-256 over a canonical payload.
+
+- Carries **all nine IRCC fields** required by Nagoya Protocol Art. 17(4).
+- States `bukan otoritas nasional` in the issuing-authority field — and that
+  string is inside the hash, so it cannot be quietly removed.
+- `matConfirmed` and `picConfirmed` are `false` until they are actually true.
+- Adds a WIPO GRATK disclosure statement (country of origin + associated TK).
+- Verifiable without trusting us: `curl '/api/certificates/sp-sambiloto?verify=1'`
+  then recompute `sha256(canonicalise(payload))`.
+
+Full spec: **[docs/certification-standard.md](docs/certification-standard.md)**.
+
+## Multi-agent layer
+
+Ten deterministic specialist agents audit each subject: Botani, Fitokimia,
+Farmakologi, Toksikologi, Regulasi, Etnobotani, Kurator Naskah, Budidaya,
+**Penjaga Literatur-vs-Legenda**, Provenans.
+
+Deterministic on purpose — a generative model must never be the last word on a
+medical claim, and a rule-based verdict can be audited line by line.
+`POST /api/agents` with `{ subjectId, drugs: [] }`; `GET /api/agents` for the roster.
+
 ## What actually works
+
 
 ### 🔬 Herba-Scan AI — 7-agent safety pipeline
 
@@ -174,7 +239,7 @@ vitest        102 tests   services, safety invariants, data quality
 node:test       9 tests   design-token compiler + artefact drift
 eslint          0 warnings
 tsc --noEmit    strict, noUncheckedIndexedAccess
-next build      30 routes, SSG for catalogue and batch pages
+next build      68 pre-rendered pages, SSG for monographs, manuscripts, recipes, certificates
 ```
 
 The suite encodes the safety invariants rather than just coverage:
@@ -225,10 +290,18 @@ We would rather ship a small true thing than a big pretend one.
 1. **Vision is not a trained model** (deterministic fingerprint, 62% cap).
 2. **The "blockchain" is a local hash chain** — verifiable, but not on-chain.
    We never claim otherwise in the UI.
-3. **Runtime stores are in memory** and reset on restart. `supabase/migrations`
-   is the production-ready schema, not yet wired into the read path.
-4. **Prices are seeded demo data** in Bapanas format.
-5. **The Flutter client is a reference sketch** and needs a Flutter SDK to run;
+3. **The codex layer is live on Supabase** (`manuscripts`, `citations`,
+   `flora_taxa`, `flora_citations`, `manuscript_recipes`, `farming_practices`,
+   `digital_certificates`, `agent_runs`, `peer_reviews`) with RLS read-only.
+   The app still ships a byte-identical local mirror, so an offline build renders
+   the same corpus. Operational stores (cart, scan log, audit ledger) remain
+   in-memory and reset on restart.
+4. **The certificate is IRCC-*aligned*, not an IRCC.** Only a national authority
+   can issue a real one. `matConfirmed`/`picConfirmed` stay `false`.
+5. **The funding directory is a directory.** 17 real programmes, zero
+   affiliation, zero commission, no guarantee of approval.
+6. **Prices are seeded demo data** in Bapanas format.
+7. **The Flutter client is a reference sketch** and needs a Flutter SDK to run;
    the web app is the deliverable that has been built and verified here.
 
 ---
@@ -238,14 +311,29 @@ We would rather ship a small true thing than a big pretend one.
 ```
 ├── src/                  Next.js app (pages, API, services, tests)
 ├── design-tokens/        tokens.json
-├── docs/                 ARCHITECTURE · API · KNOWLEDGE-BASE · user-flows
+├── docs/                 thesis · certification-standard · design-system
+│                         ARCHITECTURE · API · KNOWLEDGE-BASE · user-flows
 ├── supabase/
-│   ├── migrations/       001 schema · 002 RLS
+│   ├── migrations/       001 schema · 002 RLS · 003 codex layer
 │   └── seed.sql
 ├── flutter_app/          Reference client + generated tokens
 ├── prototype/index.html  Original single-file HTML demo (kept for history)
 └── scripts/              Design-token compiler + tests
 ```
+
+---
+
+## Documentation
+
+| Document | Contents |
+|---|---|
+| [docs/thesis.md](docs/thesis.md) | The argument: why a codex, not a catalogue |
+| [docs/certification-standard.md](docs/certification-standard.md) | DPC-1.0 spec: fields, canonicalisation, hash |
+| [docs/design-system.md](docs/design-system.md) | Colour, type, components, a11y, language rules |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | Layers, data flow, module map |
+| [docs/API.md](docs/API.md) | Endpoint reference with envelopes |
+| [docs/KNOWLEDGE-BASE.md](docs/KNOWLEDGE-BASE.md) | Evidence tiers, curation workflow |
+| [docs/user-flows.md](docs/user-flows.md) | Journeys: petani, peneliti, apoteker |
 
 ---
 
