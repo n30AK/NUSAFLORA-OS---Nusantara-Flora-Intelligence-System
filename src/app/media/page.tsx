@@ -144,49 +144,26 @@ export default function MediaPage() {
         </p>
       </section>
 
-      {/* ── Aset digital, dijelaskan ───────────────────────────────── */}
-      <section aria-labelledby="aset" className="rounded-card border border-line/70 bg-white p-4">
-        <h2 id="aset" className="text-sm font-extrabold text-deep">
-          Soal &ldquo;aset digital&rdquo; dan NFT — penjelasan terus terang
+      {/* ── Kepemilikan karya Anda ────────────────────────────────── */}
+      <section aria-labelledby="kepemilikan" className="rounded-card border border-line/70 bg-white p-4">
+        <h2 id="kepemilikan" className="text-sm font-extrabold text-deep">
+          Karya Anda tetap milik Anda
         </h2>
         <div className="mt-2 space-y-2 text-[12px] leading-relaxed text-ink/85">
           <p>
-            <strong className="text-deep">Apa itu aset digital?</strong> Istilah longgar untuk
-            apa pun yang punya nilai dan hidup dalam bentuk data — foto, video, kode, sertifikat,
-            termasuk koleksi digital. Tidak ada definisi baku.
+            Foto tidak dipindahkan ke sini. Ia tetap di tempat Anda menyimpannya, dan yang
+            dicatat aplikasi ini hanyalah tautan serta nama Anda sebagai pembuatnya.
           </p>
           <p>
-            <strong className="text-deep">Apa itu NFT?</strong> Tanda kepemilikan di rantai blok
-            untuk satu berkas digital. Yang dicatat adalah{" "}
-            <em>bukti siapa pemiliknya</em>, bukan hak cipta atas isinya, dan bukan bahwa isinya
-            otentik. Banyak orang mengira NFT berarti &ldquo;gambar ini asli&rdquo; — tidak.
+            Anda boleh menariknya kapan saja. Bila Anda menghapus fotonya dari tempat asalnya,
+            tautan di sini berhenti bekerja — dan itu konsekuensi yang jujur, bukan kelalaian
+            yang kami sembunyikan.
           </p>
           <p>
-            <strong className="text-deep">Kenapa aplikasi ini tidak memakainya.</strong> Tujuan
-            korpus ini adalah membuat pengetahuan <em>terbuka dan dapat diperiksa</em>. NFT
-            bekerja sebaliknya: ia menciptakan kelangkaan. Menjual akses ke monograf tumbuhan
-            obat akan membuat orang yang paling membutuhkannya — petani, kader kesehatan desa —
-            justru yang paling sulit menjangkaunya. Itu bertabrakan langsung dengan alasan
-            aplikasi ini dibuat.
+            Aplikasi ini <strong className="text-deep">tidak menjual, tidak melelang, dan tidak
+            menerbitkan token kepemilikan</strong> atas karya Anda. Nama Anda tercatat sebagai
+            pembuat, bukan sebagai pemilik yang bisa diperdagangkan.
           </p>
-          <p>
-            <strong className="text-deep">Lalu apa yang bisa jadi &ldquo;aset&rdquo;?</strong>{" "}
-            Yang sudah ada, dan tanpa kelangkaan buatan: data terbuka berlisensi CC BY 4.0,
-            sertifikat provenans yang bisa dihitung ulang siapa pun, dan kredit nama kontributor
-            yang tercatat permanen. Nilainya justru bertambah bila makin banyak yang memakainya —
-            kebalikan dari NFT.
-          </p>
-        </div>
-        <div className="mt-2.5 flex flex-wrap gap-2 border-t border-line/60 pt-2.5">
-          <Link href="/data" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-            Dataset terbuka (CC BY 4.0)
-          </Link>
-          <Link href="/sertifikasi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-            Sertifikat provenans
-          </Link>
-          <Link href="/kontribusi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
-            Kontribusi pengetahuan
-          </Link>
         </div>
       </section>
 

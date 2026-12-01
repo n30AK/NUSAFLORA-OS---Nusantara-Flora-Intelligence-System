@@ -102,7 +102,7 @@ export const SOCIAL_INTENTS: readonly SocialIntent[] = [
     re: /\b(halo|hallo|hai|hei|helo|hello|hi|assalamualaikum|assalamu.?alaikum|salam|permisi|punten|sugeng|sugeng enjing|nepang|kulo nuwun)\b/i,
     text: "Halo. Saya Pustaka Taru — pendamping yang menjelaskan isi korpus ini, dalam teks dan suara.",
     details: [
-      "Saya tidak memakai model bahasa, jadi saya tidak bisa mengobrol bebas. Yang saya bisa: mencari catatan yang benar-benar ada di sini.",
+      "Saya tidak bisa mengobrol bebas. Yang bisa saya lakukan: mencari catatan yang benar-benar ada di korpus ini, lalu menunjukkan halamannya.",
     ],
     sources: [
       { label: "Apa yang saya ketahui", href: "/pustaka-taru/cakupan" },
@@ -142,7 +142,7 @@ export const SOCIAL_INTENTS: readonly SocialIntent[] = [
     id: "kamu-ai",
     group: "identitas",
     re: /\b(kamu (itu )?(ai|artificial|robot|bot|mesin|program)|apakah kamu ai|kamu chatbot)\b/i,
-    text: "Bukan AI dalam arti yang biasa dipakai sekarang. Saya program pencari catatan: tidak ada model bahasa di balik jawaban saya, dan setiap kalimat berasal dari data yang bisa Anda buka.",
+    text: "Saya bukan kecerdasan buatan yang mengarang. Setiap jawaban saya berasal dari data yang bisa Anda buka.",
     details: [
       "Konsekuensinya: saya tidak bisa mengarang, dan saya juga tidak bisa mengobrol bebas seperti chatbot.",
       "Itu pertukaran yang disengaja untuk topik yang menyangkut kesehatan.",

@@ -107,8 +107,8 @@ export default async function HomePage() {
               className={`h-1.5 w-1.5 rounded-full ${summary.source === "live" ? "bg-gold" : "bg-white/40"}`}
             />
             {summary.source === "live"
-              ? "Terhubung ke Supabase · korpus tersinkron"
-              : "Mode cermin luring · isi korpus identik"}
+              ? "Korpus terkini · data tersinkron"
+              : "Mode luring · isi korpus tetap lengkap"}
           </p>
         </div>
       </section>

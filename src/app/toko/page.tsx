@@ -40,7 +40,7 @@ export default function TokoPage() {
             Mekanisme hash-chain-nya nyata dan dapat Anda periksa sendiri, tetapi nama petani,
             laboratorium, dan nomor <strong>NIE/Halal</strong> di dalamnya adalah{" "}
             <strong>contoh</strong> — bukan registrasi BPOM atau sertifikat BPJPH. Produk nyata
-            wajib memiliki NIE yang dapat diverifikasi di basis data resmi BPOM.
+            wajib memiliki NIE yang dapat diverifikasi di laman resmi BPOM.
           </p>
         </div>
 

@@ -58,7 +58,7 @@ export default async function RisetPage() {
             <ul className="mt-1 space-y-1">
               {[
                 "Membaca metadata publik (Crossref, DOI, tahun, terbitan).",
-                "Mendeteksi celah korpus secara deterministik.",
+                "Mendeteksi celah korpus dengan aturan yang selalu sama.",
                 "Mengusulkan tier bukti beserta alasannya.",
                 "Menulis laporan ke antrean untuk ditinjau.",
               ].map((t) => (
@@ -141,7 +141,7 @@ export default async function RisetPage() {
       {/* ── Detected gaps ─────────────────────────────────────────────── */}
       <section aria-labelledby="celah">
         <SectionHeading
-          eyebrow="Deteksi deterministik"
+          eyebrow="Deteksi yang dapat diulang"
           title={`${gaps.length} celah yang bisa ditindaklanjuti`}
           description="Setiap celah menyertakan kueri yang akan dijalankan agen. Tidak ada hasil yang ditampilkan di sini sampai kurator menjalankan peninjauan."
         />

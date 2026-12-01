@@ -9,7 +9,7 @@ import { CompanionChat } from "./CompanionChat";
 export const metadata: Metadata = {
   title: "Pustaka Taru — Pendamping Korpus",
   description:
-    "Pendamping yang menjelaskan isi korpus NUSAFLORA dalam teks dan suara. Berbasis catatan, bukan model bahasa generatif: setiap jawaban menunjuk halaman yang dapat Anda buka sendiri.",
+    "Pendamping yang menjelaskan isi korpus NUSAFLORA dalam teks dan suara. Setiap jawaban menunjuk halaman yang dapat Anda buka sendiri.",
 };
 
 export default function PustakaTaruPage() {
@@ -67,7 +67,7 @@ export default function PustakaTaruPage() {
           <ul className="mt-1.5 space-y-1">
             {[
               "Tidak mendiagnosis, tidak meresepkan, tidak menentukan dosis.",
-              "Tidak menyusun kalimat dari model bahasa generatif — tidak ada LLM di baliknya.",
+              "Tidak menyusun jawaban dari dugaan. Bila korpus tidak memuatnya, pendamping mengatakan tidak tahu dan menunjukkan ke mana harus melihat.",
               "Tidak menjawab bila korpus tidak punya catatan; ia akan mengatakannya.",
               "Tidak mengarang sitasi, angka, atau nama ilmiah.",
               "Tidak menyebut dirinya tabib — kata itu dari bahasa Arab, dan menyiratkan kewenangan medis.",
@@ -91,7 +91,7 @@ export default function PustakaTaruPage() {
         <SectionHeading
           eyebrow="Mesin"
           title="Cara satu jawaban disusun"
-          description="Lima langkah deterministik. Tidak ada langkah yang dapat mengarang."
+          description="Lima langkah yang selalu berjalan sama. Tidak ada langkah yang dapat mengarang."
         />
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {COMPANION_AGENTS.map((a) => (

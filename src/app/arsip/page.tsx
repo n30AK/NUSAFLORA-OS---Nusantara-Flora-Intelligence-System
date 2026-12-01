@@ -100,15 +100,15 @@ export default function ArsipPage() {
         </p>
       </section>
 
-      {/* ── Kenapa tidak menyimpan video sendiri ──────────────────── */}
+      {/* ── Kenapa video ditautkan ─────────────────────────────────── */}
       <section aria-labelledby="biaya">
         <SectionHeading
-          eyebrow="Soal biaya"
+          eyebrow="Keandalan"
           title="Kenapa video ditautkan, bukan disimpan"
-          description="Aplikasi ini dibangun dengan biaya Rp 0, dan itu bukan slogan — ia membentuk setiap keputusan teknis di sini."
+          description="Video bisa dihapus atau dijadikan privat oleh pemiliknya. Tautan hanya berguna selama sumbernya hidup — dan itu lebih jujur daripada mengklaim sesuatu yang tidak bisa kami jamin."
         />
         <h2 id="biaya" className="sr-only">
-          Soal biaya
+          Keandalan
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {ARSIP_ALASAN_TIDAK_MENYIMPAN.map((a) => (
@@ -196,12 +196,12 @@ export default function ArsipPage() {
         <p className="text-[11px] font-extrabold text-deep">Yang perlu Anda tahu</p>
         <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-amber-950">
           <li>
-            <strong>0 dari {stats.total}</strong> tautan di halaman ini belum saya buka satu per
+            <strong>0 dari {stats.total}</strong> tautan di halaman ini belum diperiksa satu per
             satu. Karena itu tidak ada satu pun yang ditandai &ldquo;terverifikasi&rdquo;.
           </li>
           <li>
-            Situs eksternal bisa berubah, pindah, atau mati. Tautan yang mati akan saya perbaiki
-            bila dilaporkan — bukan dengan menghapus diam-diam.
+            Situs eksternal bisa berubah, pindah, atau mati. Tautan yang mati akan diperbaiki
+            bila dilaporkan — bukan dihapus diam-diam.
           </li>
           <li>
             Halaman ini <strong>tidak</strong> memberi restu atas isi situs luar. Ia hanya

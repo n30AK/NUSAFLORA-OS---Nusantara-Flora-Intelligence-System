@@ -214,12 +214,12 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
 
           <section aria-labelledby="agen">
             <SectionHeading
-              eyebrow="Konsensus multi-agen"
-              title="Sepuluh agen yang memeriksa entri ini"
+              eyebrow="Pemeriksaan berlapis"
+              title="Sepuluh pemeriksaan atas entri ini"
               description={audit.disclaimer}
             />
             <h3 id="agen" className="sr-only">
-              Hasil agen
+              Hasil pemeriksaan
             </h3>
             <ul className="space-y-1.5">
               {audit.agents.map((a) => (
@@ -324,9 +324,7 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
 
           <Prose>
             <p className="text-[11px] leading-relaxed text-muted">
-              Monograf ini bagian dari korpus NUSAFLORA. Data flora, naskah, dan sitasi
-              tersimpan di Supabase dengan RLS baca-saja. Perubahan hanya lewat migrasi
-              yang tercatat.
+              Monograf ini bagian dari korpus NUSAFLORA. Setiap pernyataannya dapat dilacak ke naskah atau literatur sumbernya, dan korpus ini hanya-baca: perubahannya tercatat, bukan disunting diam-diam.
             </p>
           </Prose>
         </aside>

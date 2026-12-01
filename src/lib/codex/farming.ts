@@ -238,7 +238,7 @@ export const FARMING_PRACTICES: readonly FarmingPractice[] = [
       "Pengetahuan ini menua bersama generasi yang menghafalnya.",
     ],
     modernRelevance:
-      "Basis data penanda fenologi yang dapat dipadukan dengan prakiraan BMKG modern. Berguna untuk kalender tanam daerah yang lebih presisi daripada rata-rata nasional.",
+      "Catatan penanda fenologi yang dapat dipadukan dengan prakiraan BMKG modern. Berguna untuk kalender tanam daerah yang lebih presisi daripada rata-rata nasional.",
     evidence: "Warisan pengetahuan takbenda yang masih dipakai sebagian petani Jawa.",
     citationIds: ["uu-kebudayaan-5-2017"],
     unesco: false,

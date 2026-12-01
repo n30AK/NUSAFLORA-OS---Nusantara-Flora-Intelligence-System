@@ -97,7 +97,7 @@ export default function DataPage() {
             "Blok provenance: metode, kurator, tanggal, versi skema.",
             "Blok pengecualian: apa yang TIDAK termasuk dalam dataset ini.",
             "Lisensi tertulis: CC BY 4.0 untuk data, MIT untuk kode.",
-            "Tidak ada angka yang dihasilkan model bahasa — semua hasil transkripsi.",
+            "Setiap angka berasal dari transkripsi naskah dan dapat dilacak ke sumbernya.",
           ].map((x) => (
             <li key={x} className="flex gap-2">
               <span aria-hidden="true" className="text-leaf">✓</span>

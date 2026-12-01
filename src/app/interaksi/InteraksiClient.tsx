@@ -279,7 +279,7 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
       ) : null}
 
       <p className="rounded-card border border-line bg-white p-3 text-[11px] leading-relaxed text-muted">
-        Basis data interaksi bersumber dari FHI Edisi II, EMA HMPC, dan tinjauan klinis
+        Daftar interaksi ini bersumber dari FHI Edisi II, EMA HMPC, dan tinjauan klinis
         terpublikasi. Hasil <strong>TIDAK_DIKETAHUI</strong> berarti data belum tersedia —
         bukan berarti aman. Informasi edukasi, bukan pengganti resep dokter (UU 17/2023).
       </p>

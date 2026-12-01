@@ -238,7 +238,7 @@ export default function PamerPage() {
                   <div className="mt-2 rounded-xl border border-dashed border-line bg-cream/60 p-1.5">
                     <p className="text-[7px] leading-snug text-muted">
                       <strong className="text-deep">{cov.percentReached}% modul terjangkau</strong> —
-                      sisanya diakui belum. Tidak ada model bahasa.
+                      sisanya diakui belum. Tidak ada yang dikarang.
                     </p>
                   </div>
                 </div>
@@ -261,8 +261,8 @@ export default function PamerPage() {
         </h2>
         <ul className="mt-2 space-y-1.5">
           {[
-            "Mockup kit dari pasar aset umumnya melarang redistribusi berkas sumbernya — dan repo ini source-available, jadi apa pun yang di-commit akan ikut didistribusikan.",
-            "Mockup PSD adalah alat presentasi statis. Ia tidak bisa menjadi komponen, tidak punya perilaku responsif, dan tidak punya semantik aksesibilitas.",
+            "Sebagian besar contoh desain dari pasar aset melarang karyanya dipakai ulang dalam aplikasi lain. Memakainya berarti membangun di atas izin yang tidak kita miliki.",
+            "Gambar mockup tidak bisa menyesuaikan diri dengan layar pembaca. Bingkai ini ikut mengecil, ikut membesar, dan tetap terbaca oleh pembaca layar.",
             "Bingkai CSS ini berisi data aplikasi yang sebenarnya, sehingga tidak bisa menua terpisah dari isinya.",
           ].map((x) => (
             <li key={x} className="flex gap-1.5 text-[11px] leading-relaxed text-ink/85">

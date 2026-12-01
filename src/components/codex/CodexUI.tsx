@@ -128,8 +128,8 @@ export function DataSourceNote({ source }: { source: "live" | "mirror" }) {
         className={`h-1.5 w-1.5 rounded-full ${source === "live" ? "bg-ok" : "bg-warn"}`}
       />
       {source === "live"
-        ? "Tersinkron dengan basis data Supabase (baca-saja, RLS aktif)."
-        : "Mode cermin luring — korpus lokal identik dengan basis data."}
+        ? "Korpus terkini: data tersinkron dan hanya-baca."
+        : "Mode luring — isi korpus tetap lengkap."}
     </p>
   );
 }

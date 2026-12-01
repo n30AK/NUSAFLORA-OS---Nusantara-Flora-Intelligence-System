@@ -84,7 +84,7 @@ export default function CakupanPage() {
           Artinya: dari {r.total} modul, {r.terjangkau} bisa dicapai lewat pertanyaan biasa.{" "}
           {r.sebagian} hanya tersentuh lewat pencarian umum, dan {r.belum} modul tidak dikenali
           sama sekali — Pustaka Taru bahkan tidak tahu modul itu ada. Angka ini sengaja bisa{" "}
-          <em>turun</em> ketika modul baru ditambahkan tanpa memperbarui niatnya.
+          <em>turun</em> ketika modul baru ditambahkan tanpa disambungkan ke percakapan.
         </p>
       </section>
 
@@ -100,7 +100,7 @@ export default function CakupanPage() {
             { v: corpus.species, l: "Spesies", h: "semua bisa dicari" },
             { v: corpus.recipes, l: "Resep", h: "judul & bahan" },
             { v: corpus.symptoms, l: "Simpul gejala", h: "tanda bahaya" },
-            { v: r.socialIntents, l: "Niat percakapan", h: "sapaan & identitas" },
+            { v: r.socialIntents, l: "Pola sapaan", h: "sapaan & identitas" },
           ].map((x) => (
             <li key={x.l} className="rounded-lg border border-line/60 bg-cream/40 p-2.5">
               <p className="font-mono text-lg font-extrabold text-deep tabular-nums">{x.v}</p>
@@ -224,7 +224,7 @@ export default function CakupanPage() {
         <p className="mt-1 text-[11px] leading-relaxed text-muted">
           Sapaan dijawab hangat lalu <strong>dialihkan ke sesuatu yang nyata</strong>. Tidak ada
           jawaban yang berhenti di &ldquo;halo&rdquo; saja — dan tidak ada basa-basi palsu:
-          ditanya kabar, ia tidak menjawab &ldquo;saya baik&rdquo; karena itu tidak benar.
+          ditanya kabar, ia tidak berpura-pura: jawabannya jujur dan langsung mengarah ke sesuatu yang bisa dibaca.
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {SOCIAL_INTENTS.map((i) => (

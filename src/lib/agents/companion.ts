@@ -480,7 +480,7 @@ export function askCompanion(raw: string): CompanionAnswer {
 }
 
 export const COMPANION_DISCLAIMER =
-  "Pendamping ini menjelaskan isi korpus, bukan memberi diagnosis atau resep. Ia tidak menggunakan model bahasa generatif — setiap kalimat berasal dari catatan yang dapat Anda buka sendiri.";
+  "Pendamping ini menjelaskan isi korpus, bukan memberi diagnosis atau resep. Ia tidak mengarang jawaban — setiap kalimat berasal dari catatan yang dapat Anda buka sendiri.";
 
 /**
  * Example questions shown as chips, so the empty state is never a dead end.
@@ -507,6 +507,12 @@ export function companionCoverage() {
     speciesWithRecipes: linked.size,
     recipes: RECIPES.length,
     symptoms: TRIAGE_NODES.length,
+    manuscripts: MANUSCRIPTS.length,
+    /**
+     * Internal only — how many conversational intents exist. Never shown in
+     * the UI: "niat" is an implementation detail of the matcher, not something
+     * a visitor should have to understand.
+     */
     socialIntents: SOCIAL_INTENTS.length,
   };
 }

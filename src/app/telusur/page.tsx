@@ -199,15 +199,15 @@ export default function TelusurPage() {
             Yang perlu diperjelas soal kata &ldquo;AI&rdquo;
           </p>
           <p className="mt-1 text-[11px] leading-relaxed text-ink/85">
-            Kelima penilai ini <strong>bukan model bahasa besar</strong>. Mereka menerapkan
-            aturan tertulis yang sama setiap kali, bisa dibaca, dan bisa diuji — bukan menilai
-            isi rekaman. Alasannya tiga: biaya (aplikasi ini Rp 0), model bahasa menilai dari
-            judul dan cenderung menyetujui yang terdengar bagus, dan gerbang yang tidak bisa
-            diperiksa ulang tidak bisa dipercaya.
+            Kelima penilai ini menerapkan <strong>aturan yang sama setiap kali</strong> — bisa
+            dibaca, bisa diuji, dan hasilnya dapat diulang. Yang mereka nilai adalah judul,
+            deskripsi, dan tautan; <strong>bukan isi rekaman</strong>. Karena itu tidak satu pun
+            dari mereka berwenang menyetujui: keputusan akhir selalu ada pada orang yang
+            menontonnya utuh.
           </p>
           <p className="mt-1.5 text-[11px] leading-relaxed text-amber-950">
-            Bila kelak ada anggaran untuk model sungguhan, tempatnya{" "}
-            <strong>setelah</strong> lapisan ini — bukan menggantikannya.
+            Ini batas yang kami pilih, bukan kekurangan yang disembunyikan. Penilai yang menilai
+            dari judul bisa menyetujui video yang terdengar bagus tetapi isinya kosong.
           </p>
         </div>
 

@@ -105,27 +105,29 @@ export default async function SayaPage() {
       </section>
 
       <section className="rounded-card border border-line/70 bg-cream/60 p-4">
-        <h2 className="text-sm font-extrabold text-deep">Keterbukaan metode</h2>
+        <h2 className="text-sm font-extrabold text-deep">Cara kerja penilaian</h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-          AI di aplikasi ini adalah <strong className="text-deep">sistem multi-agen deterministik</strong>,
-          bukan model bahasa besar dan bukan model yang dilatih pada gambar. Sepuluh agen
-          memeriksa setiap entri berdasarkan aturan yang dapat dibaca di{" "}
-          <code className="font-mono text-[11px]">src/lib/agents/orchestrator.ts</code>. Input
-          dan keputusan yang sama selalu menghasilkan keluaran yang sama — itulah yang
-          membuatnya dapat diaudit.
+          Setiap entri diperiksa oleh sepuluh pemeriksa dengan keahlian berbeda: botani,
+          fitokimia, farmakologi, toksikologi, regulasi, etnobotani, kurasi naskah, budidaya,
+          penjaga batas antara literatur dan legenda, serta provenans. Hasilnya{" "}
+          <strong className="text-deep">dapat diulang</strong>: entri yang sama selalu memberi
+          penilaian yang sama, sehingga siapa pun bisa memeriksanya kembali.
+        </p>
+        <p className="mt-1.5 text-[11px] leading-relaxed text-amber-950">
+          Penilaian ini bersifat edukasi dan tidak menggantikan diagnosis tenaga kesehatan.
         </p>
         <div className="mt-2.5 flex flex-wrap gap-2">
           <a
             href="/api/agents"
             className="rounded-pill border border-line bg-white px-3 py-1.5 text-[11px] font-extrabold text-deep"
           >
-            Lihat rosters agen (JSON)
+            Daftar pemeriksa (JSON)
           </a>
           <a
             href="/api/codex"
             className="rounded-pill border border-line bg-white px-3 py-1.5 text-[11px] font-extrabold text-deep"
           >
-            API korpus publik
+            Data korpus (JSON)
           </a>
         </div>
       </section>

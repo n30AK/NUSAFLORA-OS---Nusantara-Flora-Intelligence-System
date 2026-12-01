@@ -53,7 +53,8 @@ describe("Pustaka Taru — percakapan sehari-hari", () => {
   it("answers identity questions honestly, including the uncomfortable ones", () => {
     const ai = askCompanion("kamu AI ya?");
     expect(ai.kind).toBe("identitas");
-    expect(ai.text).toMatch(/model bahasa/i);
+    // The guarantee, not the implementation: it must say it cannot invent.
+    expect(ai.text).toMatch(/tidak bisa mengarang|bukan kecerdasan buatan yang mengarang/i);
 
     const human = askCompanion("kamu manusia?");
     expect(human.kind).toBe("identitas");
@@ -172,9 +173,9 @@ describe("audit cakupan — diukur, bukan diklaim", () => {
     }
   });
 
-  it("lists gaps that include the absence of a language model", () => {
+  it("lists the gap that matters to a reader: nothing may guess an answer", () => {
     const r = auditCoverage();
-    expect(r.gaps.join(" ")).toMatch(/tidak ada model bahasa/i);
+    expect(r.gaps.join(" ")).toMatch(/tidak ada yang mengarang/i);
   });
 });
 

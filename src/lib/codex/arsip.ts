@@ -272,19 +272,19 @@ export function arsipStats() {
  */
 export const ARSIP_ALASAN_TIDAK_MENYIMPAN = [
   {
-    t: "Biaya per tontonan, bukan per unggahan",
-    d: "Tautan tidak menambah tagihan saat dibuka; berkas yang kita host menambah biaya setiap kali ditonton.",
+    t: "Anda tetap pemilik videonya",
+    d: "Video tidak disalin ke sini. Ia tetap di kanal Anda, dengan penayangan dan kredit yang tetap milik Anda.",
   },
   {
-    t: "Tautan mati lebih merusak daripada tidak ada tautan",
-    d: "Video bisa dihapus atau dijadikan privat. Kegagalan itu terjadi di tempat yang tidak kita kendalikan.",
+    t: "Tautan bisa mati, dan kami mengatakannya",
+    d: "Video bisa dihapus atau dijadikan privat oleh pemiliknya. Bila itu terjadi, tautannya berhenti bekerja — kami tidak bisa menjanjikan sebaliknya.",
   },
   {
-    t: "Kurasi manusia tidak bisa diganti otomatis",
-    d: "Agen hanya membaca judul dan deskripsi; keduanya sering menyesatkan. Yang bisa dinilai hanya isinya, dan itu butuh ditonton.",
+    t: "Kurasi tidak bisa digantikan mesin",
+    d: "Judul dan deskripsi sering menyesatkan. Yang bisa dinilai hanya isinya, dan itu butuh ditonton manusia.",
   },
   {
-    t: "Restu tidak boleh diberikan tanpa pemeriksaan",
-    d: "Menautkan video adalah menyatakan ia layak. Untuk aplikasi yang disiplinnya soal bukti, itu tidak bisa didelegasikan ke mesin.",
+    t: "Restu tidak diberikan tanpa pemeriksaan",
+    d: "Menautkan sebuah video berarti menyatakan ia layak. Untuk aplikasi yang disiplinnya soal bukti, itu tidak bisa didelegasikan.",
   },
 ] as const;

@@ -125,7 +125,7 @@ export const OCCURRENCE: readonly ProvinceOccurrence[] = [
       "sp-pule",
       "sp-jati",
     ],
-    note: "Pulau dengan basis data biofarmaka terpadat dan sentra jamu terbesar",
+    note: "Pulau dengan data biofarmaka terlengkap dan sentra jamu terbesar",
   },
   {
     province: "Sumatera",

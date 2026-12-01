@@ -87,8 +87,8 @@ export default function ProfilPage() {
           Tentang NUSAFLORA OS
         </h2>
         <p className="mt-1 text-[12px] text-muted">
-          v1.0.0 · Satu kamera untuk 30.000 tanaman Indonesia. Dibangun dengan Next.js, data
-          terkurasi FHI/BPOM/WHO, dan komitmen pada kedaulatan pengetahuan Nusantara.
+          v1.0.0 · Satu aplikasi untuk mengenali tanaman obat Indonesia. Data terkurasi dari
+          FHI, BPOM, dan WHO, dengan komitmen pada kedaulatan pengetahuan Nusantara.
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold text-muted">
           {["UU 17/2023", "UU 27/2022", "UU 33/2014", "UU 11/2013", "CPOTB BPOM", "WHO 2025–2034"].map(

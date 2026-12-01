@@ -163,8 +163,8 @@ export default async function ResepDetail({ params }: { params: Promise<{ id: st
 
           <section aria-labelledby="audit-resep">
             <SectionHeading
-              eyebrow="Audit multi-agen"
-              title="Sepuluh agen menilai resep ini"
+              eyebrow="Pemeriksaan berlapis"
+              title="Sepuluh pemeriksaan atas resep ini"
               description={audit.disclaimer}
             />
             <ul className="grid gap-1.5 sm:grid-cols-2">

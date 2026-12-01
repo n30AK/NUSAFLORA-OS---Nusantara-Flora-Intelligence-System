@@ -64,7 +64,7 @@ export default function MitraPage() {
           </div>
           <div>
             <dt className="text-[9px] font-extrabold tracking-wide text-muted uppercase">Komisi</dt>
-            <dd className="text-[12px] font-bold text-deep">Tidak ada, Rp 0</dd>
+            <dd className="text-[12px] font-bold text-deep">Tidak ada biaya</dd>
           </div>
           <div>
             <dt className="text-[9px] font-extrabold tracking-wide text-muted uppercase">Jaminan lolos</dt>

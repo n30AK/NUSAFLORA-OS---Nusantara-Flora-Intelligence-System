@@ -89,8 +89,9 @@ export const AGENT_ROSTER: readonly {
 ];
 
 const DISCLAIMER =
-  "Konsensus dihasilkan oleh sepuluh agen deterministik atas korpus terkurasi. " +
-  "Hasil bersifat edukasi dan tidak menggantikan diagnosis tenaga kesehatan.";
+  "Penilaian ini dihasilkan oleh sepuluh pemeriksaan berlapis atas korpus terkurasi, " +
+  "dan dapat diulang dengan hasil yang sama. Hasil bersifat edukasi dan tidak " +
+  "menggantikan diagnosis tenaga kesehatan.";
 
 /** Very small, curated phytochemistry map (documented classes only). */
 const PHYTOCHEMISTRY: Record<string, readonly string[]> = {

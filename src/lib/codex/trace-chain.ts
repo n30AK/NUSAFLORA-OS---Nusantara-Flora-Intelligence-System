@@ -223,7 +223,7 @@ export const STAGES: readonly StageDefinition[] = [
     why: "NIE membuktikan produk telah dievaluasi keamanan dan mutunya. Sertifikat halal membuktikan rantai bahan dan prosesnya sesuai syariat. Keduanya diterbitkan otoritas, bukan oleh aplikasi.",
     requirements: [
       {
-        evidence: "Nomor Izin Edar (NIE) yang dapat diverifikasi di basis data BPOM",
+        evidence: "Nomor Izin Edar (NIE) yang dapat diverifikasi di laman resmi BPOM",
         document: "Sertifikat NIE",
         accountable: "BPOM RI",
         failureMode: "NIE palsu atau kedaluwarsa adalah pelanggaran pidana, bukan sekadar cacat administratif.",

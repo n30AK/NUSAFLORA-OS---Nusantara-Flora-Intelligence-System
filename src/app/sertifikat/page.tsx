@@ -166,7 +166,7 @@ export default function SertifikatIndexPage() {
             sertifikat diterbitkan. Ia tidak membuktikan klaim khasiat di dalamnya benar.
           </li>
           <li>
-            Nomor sertifikat dibuat deterministik dari subjeknya, bukan nomor urut pendaftaran.
+            Nomor sertifikat diturunkan dari isi entrinya, bukan dari nomor urut pendaftaran.
             Tidak ada nomor NIE atau nomor halal yang dipalsukan di sini.
           </li>
         </ul>

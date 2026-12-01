@@ -178,9 +178,10 @@ export default function BatasPage() {
           ))}
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          Foto dan video masuk sebagai tautan, bukan berkas. Ini keputusan yang sama yang
-          membuat aplikasi bertahan di Rp 0: tidak ada tagihan penyimpanan, tidak ada tagihan
-          transfer, dan bila kelak berkas sungguhan diizinkan, batasnya{" "}
+          Foto dan video masuk sebagai tautan, bukan berkas. Konsekuensinya nyata dan perlu
+          Anda tahu: <strong className="text-deep">tautan bisa mati</strong> bila pembuatnya
+          menghapus videonya, dan kami tidak bisa menjanjikan sebaliknya. Bila kelak berkas
+          sungguhan diizinkan, batasnya{" "}
           <strong className="text-deep">
             {(BATAS_MEDIA.fotoBilaKelakBerkas / 1024 / 1024).toFixed(0)} MB per foto
           </strong>{" "}

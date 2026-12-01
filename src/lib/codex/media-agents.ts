@@ -214,6 +214,6 @@ export const AGEN_CATATAN = [
   },
   {
     t: "Bisa diperiksa ulang",
-    d: "Aturannya tertulis dan hasilnya deterministik: kiriman yang sama selalu memberi keputusan yang sama, sehingga siapa pun bisa memeriksanya.",
+    d: "Aturannya tertulis dan dapat diulang: kiriman yang sama selalu memberi keputusan yang sama, sehingga siapa pun bisa memeriksanya.",
   },
 ] as const;
