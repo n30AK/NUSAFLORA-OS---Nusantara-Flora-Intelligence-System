@@ -21,6 +21,7 @@
  */
 
 import type { ReactNode } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 export interface HeaderStat {
@@ -32,6 +33,23 @@ export interface HeaderStat {
   readonly href?: string;
 }
 
+/**
+ * Berkas hero yang tersedia. Daftar ini sengaja ditulis tangan: satu berkas
+ * yang hilang akan menjadi galat TypeScript di halaman pemakainya, bukan latar
+ * kosong yang tidak disadari siapa pun.
+ */
+const HERO = {
+  kitab: "/img/hero/kitab.svg",
+  naskah: "/img/hero/naskah.svg",
+  resep: "/img/hero/resep.svg",
+  lahan: "/img/hero/lahan.svg",
+  konservasi: "/img/hero/konservasi.svg",
+  interaksi: "/img/hero/interaksi.svg",
+  riset: "/img/hero/riset.svg",
+  data: "/img/hero/data.svg",
+  default: "/img/hero/default.svg",
+} as const;
+
 export function ModuleHeader({
   eyebrow,
   title,
@@ -40,6 +58,7 @@ export function ModuleHeader({
   action,
   breadcrumb,
   tone = "deep",
+  hero,
 }: {
   eyebrow: string;
   title: string;
@@ -53,14 +72,52 @@ export function ModuleHeader({
    * (indeks risiko kepunahan) — warna bukan hiasan, melainkan pembeda makna.
    */
   tone?: "deep" | "danger";
+  /**
+   * Ilustrasi latar, dipilih dari `public/img/hero/`.
+   *
+   * ── MENGAPA PROP, BUKAN GAMBAR OTOMATIS ────────────────────────────────
+   * Awalnya sempat terpikir memetakan nama rute ke nama berkas secara
+   * otomatis. Itu akan gagal diam-diam: rute yang tidak ada di peta mendapat
+   * latar kosong tanpa ada yang memberi tahu, dan tidak ada uji yang bisa
+   * menangkapnya karena berkasnya memang ada. Prop eksplisit memaksa setiap
+   * halaman menyebut pilihannya sendiri.
+   *
+   * Ilustrasi ini SUASANA MODUL, bukan identitas tumbuhan. Ia tidak pernah
+   * dipakai untuk pengenalan spesies — lihat docs/ASSETS-LISENSI.md.
+   */
+  hero?: keyof typeof HERO;
 }) {
   return (
     <header
-      className={`nf-header-deep overflow-hidden rounded-card border px-5 py-6 text-white md:px-9 md:py-8 ${
-        tone === "danger" ? "border-danger/40 bg-deep" : "border-line/60 bg-deep"
+      className={`relative isolate nf-header-deep overflow-hidden rounded-card border px-5 py-6 text-white md:px-9 md:py-8 ${
+        tone === "danger"
+          ? "border-danger/40 bg-deep"
+          : "border-line/60 bg-deep"
       }`}
     >
-      {breadcrumb ? <div className="mb-3 text-white/60">{breadcrumb}</div> : null}
+      {/*
+        Ilustrasi latar. `aria-hidden` karena gambar ini tidak membawa
+        informasi yang tidak sudah ada di judul — pembaca layar tidak perlu
+        mendengarkannya. `-z-10` menaruhnya di bawah teks, dan lapisan gradien
+        di atasnya menjaga kontras teks tetap terhadap hijau tua, bukan
+        terhadap bagian terang ilustrasinya.
+      */}
+      <Image
+        src={HERO[hero ?? "default"]}
+        alt=""
+        aria-hidden="true"
+        fill
+        sizes="(min-width: 1024px) 60rem, 100vw"
+        className="-z-20 object-cover object-right opacity-90"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 -z-10 bg-gradient-to-r from-deep/92 via-deep/55 to-transparent"
+      />
+
+      {breadcrumb ? (
+        <div className="relative mb-3 text-white/60">{breadcrumb}</div>
+      ) : null}
 
       <p
         className={`text-[10px] font-extrabold tracking-[0.3em] uppercase ${
@@ -75,7 +132,9 @@ export function ModuleHeader({
       </h1>
 
       {children ? (
-        <div className="mt-3 max-w-2xl text-[0.92rem] leading-relaxed text-white/75">{children}</div>
+        <div className="mt-3 max-w-2xl text-[0.92rem] leading-relaxed text-white/75">
+          {children}
+        </div>
       ) : null}
 
       {stats && stats.length > 0 ? (
@@ -105,14 +164,20 @@ export function ModuleHeader({
               {/* Seluruh kartu menjadi sasaran klik tanpa membuat <a> menjadi
                   anak langsung <dl>, yang tidak sah menurut spesifikasi. */}
               {st.href ? (
-                <Link href={st.href} className="absolute inset-0 rounded-xl" aria-label={`${st.label}: ${st.value}`} />
+                <Link
+                  href={st.href}
+                  className="absolute inset-0 rounded-xl"
+                  aria-label={`${st.label}: ${st.value}`}
+                />
               ) : null}
             </div>
           ))}
         </dl>
       ) : null}
 
-      {action ? <div className="mt-5 flex flex-wrap gap-2">{action}</div> : null}
+      {action ? (
+        <div className="mt-5 flex flex-wrap gap-2">{action}</div>
+      ) : null}
     </header>
   );
 }

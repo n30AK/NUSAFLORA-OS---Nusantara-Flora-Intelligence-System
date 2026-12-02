@@ -10,8 +10,7 @@ import { FLORA } from "@/lib/codex/flora";
 
 export const metadata: Metadata = {
   title: "Profil Spesies — 19 Tumbuhan Obat Nusantara",
-  description:
-    `Daftar lengkap ${FLORA.length} spesies dalam korpus: nama ilmiah, famili, status konservasi, jumlah resep yang memakainya, dan tautan ke monograf.`,
+  description: `Daftar lengkap ${FLORA.length} spesies dalam korpus: nama ilmiah, famili, status konservasi, jumlah resep yang memakainya, dan tautan ke monograf.`,
 };
 
 export default function SpesiesIndexPage() {
@@ -21,13 +20,16 @@ export default function SpesiesIndexPage() {
   const resepPer = new Map<string, number>();
   for (const r of RECIPES) {
     for (const b of r.ingredients) {
-      if (b.floraId) resepPer.set(b.floraId, (resepPer.get(b.floraId) ?? 0) + 1);
+      if (b.floraId)
+        resepPer.set(b.floraId, (resepPer.get(b.floraId) ?? 0) + 1);
     }
   }
 
   const denganResep = flora.filter((f) => (resepPer.get(f.id) ?? 0) > 0).length;
   const dilindungi = flora.filter((f) => f.protectedId).length;
-  const terancam = flora.filter((f) => ["NT", "VU", "EN", "CR"].includes(f.conservation)).length;
+  const terancam = flora.filter((f) =>
+    ["NT", "VU", "EN", "CR"].includes(f.conservation),
+  ).length;
 
   /* Dikelompokkan menurut famili supaya hubungan kekerabatan terlihat. */
   const famili = [...new Set(flora.map((f) => f.family))].sort();
@@ -40,14 +42,21 @@ export default function SpesiesIndexPage() {
 
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Profil Spesies" }]} />
+      <Breadcrumb
+        items={[{ href: "/", label: "Beranda" }, { label: "Profil Spesies" }]}
+      />
 
       <ModuleHeader
+        hero="kitab"
         eyebrow="Indeks taksonomi"
         title="Profil spesies"
         stats={[
           { value: flora.length, label: "Spesies", hint: "dalam korpus" },
-          { value: denganResep, label: "Dipakai resep", hint: "bersitasi naskah" },
+          {
+            value: denganResep,
+            label: "Dipakai resep",
+            hint: "bersitasi naskah",
+          },
           {
             value: dilindungi,
             label: "Dilindungi",
@@ -62,9 +71,10 @@ export default function SpesiesIndexPage() {
           },
         ]}
       >
-        Untuk tiap spesies: famili, status konservasi, berapa resep memakainya, dan pintu ke
-        monograf lengkapnya. Ilustrasi daun digambar dari deskripsi morfologi di korpus — dan
-        bila deskripsi itu tidak ada, tidak ada gambar.
+        Untuk tiap spesies: famili, status konservasi, berapa resep memakainya,
+        dan pintu ke monograf lengkapnya. Ilustrasi daun digambar dari deskripsi
+        morfologi di korpus — dan bila deskripsi itu tidak ada, tidak ada
+        gambar.
       </ModuleHeader>
 
       <section aria-labelledby="daftar">
@@ -123,7 +133,9 @@ export default function SpesiesIndexPage() {
                           <div className="mt-auto flex flex-wrap gap-1 pt-1.5">
                             <span
                               className={`rounded-pill px-1.5 py-0.5 text-[9px] font-extrabold ${
-                                n > 0 ? "bg-leaf/12 text-leaf" : "bg-cream text-muted"
+                                n > 0
+                                  ? "bg-leaf/12 text-leaf"
+                                  : "bg-cream text-muted"
                               }`}
                             >
                               {n > 0 ? `${n} resep` : "belum ada resep"}
@@ -149,11 +161,14 @@ export default function SpesiesIndexPage() {
       </section>
 
       <section className="rounded-card border border-line/70 bg-cream/60 p-3.5">
-        <p className="text-[11px] font-extrabold text-deep">Tentang tingkat bukti</p>
+        <p className="text-[11px] font-extrabold text-deep">
+          Tentang tingkat bukti
+        </p>
         <p className="mt-1 text-[11px] leading-relaxed text-muted">
-          Setiap monograf menyebut tingkat buktinya secara eksplisit. Label yang dipakai:{" "}
-          {Object.values(EVIDENCE_TIER_LABEL).join(" · ")}. Tidak ada tingkat yang dinaikkan
-          karena sebuah tumbuhan banyak dipakai — popularitas bukan bukti.
+          Setiap monograf menyebut tingkat buktinya secara eksplisit. Label yang
+          dipakai: {Object.values(EVIDENCE_TIER_LABEL).join(" · ")}. Tidak ada
+          tingkat yang dinaikkan karena sebuah tumbuhan banyak dipakai —
+          popularitas bukan bukti.
         </p>
       </section>
 
@@ -161,7 +176,10 @@ export default function SpesiesIndexPage() {
         <Link href="/kitab" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Kitab (filter kingdom)
         </Link>
-        <Link href="/konservasi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/konservasi"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Indeks konservasi
         </Link>
         <Link href="/jelajah" className="nf-btn-ghost min-h-10 px-3.5 text-xs">

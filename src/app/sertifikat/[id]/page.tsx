@@ -29,7 +29,8 @@ const EPOCH = new Date("2026-12-01T00:00:00.000Z");
 function buildCertificate(certId: string): DigitalCertificate | null {
   const key = certId.replace(/^cert-/, "");
   if (FLORA_BY_ID[key]) return issueFloraCertificate(key, EPOCH);
-  if (RECIPES.some((r) => r.id === key)) return issueRecipeCertificate(key, EPOCH);
+  if (RECIPES.some((r) => r.id === key))
+    return issueRecipeCertificate(key, EPOCH);
   return null;
 }
 
@@ -47,7 +48,11 @@ export async function generateMetadata({
   };
 }
 
-export default async function CertificatePage({ params }: { params: Promise<{ id: string }> }) {
+export default async function CertificatePage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const cert = buildCertificate(id);
   if (!cert) notFound();
@@ -78,10 +83,14 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
               <h1 className="mt-1.5 text-xl font-extrabold leading-tight md:text-2xl">
                 Digital Provenance Certificate
               </h1>
-              <p className="text-[11px] text-white/60">Bukti provenans digital · Bukan izin resmi negara</p>
+              <p className="text-[11px] text-white/60">
+                Bukti provenans digital · Bukan izin resmi negara
+              </p>
             </div>
             <div className="text-right">
-              <p className="font-mono text-sm font-bold tracking-wide text-teal-deep">{cert.certificateNo}</p>
+              <p className="font-mono text-sm font-bold tracking-wide text-teal-deep">
+                {cert.certificateNo}
+              </p>
               <p className="mt-0.5 text-[10px] text-white/60">
                 {new Date(cert.issuedAt).toLocaleDateString("id-ID", {
                   day: "numeric",
@@ -97,9 +106,13 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
           <p className="text-[10px] font-extrabold tracking-[0.2em] text-muted uppercase">
             Subjek sertifikat
           </p>
-          <p className="mt-1 text-lg font-extrabold leading-tight text-deep">{cert.subject.label}</p>
+          <p className="mt-1 text-lg font-extrabold leading-tight text-deep">
+            {cert.subject.label}
+          </p>
           <p className="text-xs text-muted">
-            {cert.subject.kind === "flora" ? "Spesies flora" : "Resep tradisional"}
+            {cert.subject.kind === "flora"
+              ? "Spesies flora"
+              : "Resep tradisional"}
             {cert.subject.region ? ` · ${cert.subject.region}` : ""}
           </p>
 
@@ -114,13 +127,29 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
               { k: "d · Pengenal unik", v: cert.ircc.uniqueIdentifier },
               { k: "e · Pemegang PIC", v: cert.ircc.picHolder },
               { k: "f · Materi yang dicakup", v: cert.ircc.subjectMatter },
-              { k: "g · MAT dikonfirmasi", v: cert.ircc.matConfirmed ? "Ya" : "Belum" },
-              { k: "h · PIC dikonfirmasi", v: cert.ircc.picConfirmed ? "Ya" : "Belum" },
-              { k: "i · Jenis penggunaan", v: cert.ircc.useType === "both" ? "Komersial & non-komersial" : cert.ircc.useType },
+              {
+                k: "g · MAT dikonfirmasi",
+                v: cert.ircc.matConfirmed ? "Ya" : "Belum",
+              },
+              {
+                k: "h · PIC dikonfirmasi",
+                v: cert.ircc.picConfirmed ? "Ya" : "Belum",
+              },
+              {
+                k: "i · Jenis penggunaan",
+                v:
+                  cert.ircc.useType === "both"
+                    ? "Komersial & non-komersial"
+                    : cert.ircc.useType,
+              },
             ].map((f) => (
               <div key={f.k} className="border-l-2 border-gold/40 pl-2.5">
-                <dt className="text-[9px] font-extrabold tracking-wide text-muted uppercase">{f.k}</dt>
-                <dd className="mt-0.5 text-[12px] font-semibold leading-snug text-ink">{f.v}</dd>
+                <dt className="text-[9px] font-extrabold tracking-wide text-muted uppercase">
+                  {f.k}
+                </dt>
+                <dd className="mt-0.5 text-[12px] font-semibold leading-snug text-ink">
+                  {f.v}
+                </dd>
               </div>
             ))}
           </dl>
@@ -138,16 +167,23 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
           </h2>
           <ul className="mt-2 space-y-1.5">
             {cert.evidence.map((e) => (
-              <li key={e.citationId} className="flex items-start justify-between gap-2">
+              <li
+                key={e.citationId}
+                className="flex items-start justify-between gap-2"
+              >
                 <span className="min-w-0 text-[12px] leading-snug text-ink/85">
                   {e.title}
-                  {e.year ? <span className="text-muted"> ({e.year})</span> : null}
+                  {e.year ? (
+                    <span className="text-muted"> ({e.year})</span>
+                  ) : null}
                 </span>
                 <TierBadge tier={e.evidenceTier} />
               </li>
             ))}
             {cert.evidence.length === 0 ? (
-              <li className="text-[12px] text-muted">Belum ada sitasi terlampir.</li>
+              <li className="text-[12px] text-muted">
+                Belum ada sitasi terlampir.
+              </li>
             ) : null}
           </ul>
 
@@ -158,7 +194,10 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
               </p>
               <ul className="mt-1 space-y-1">
                 {cert.warnings.map((w) => (
-                  <li key={w} className="flex gap-1.5 text-[12px] leading-snug text-deep">
+                  <li
+                    key={w}
+                    className="flex gap-1.5 text-[12px] leading-snug text-deep"
+                  >
                     <span aria-hidden="true">•</span>
                     <span>{w}</span>
                   </li>
@@ -189,32 +228,85 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
             </p>
           </div>
 
-          <p className="mt-4 text-[10px] leading-relaxed text-muted">{cert.disclaimer}</p>
+          <p className="mt-4 text-[10px] leading-relaxed text-muted">
+            {cert.disclaimer}
+          </p>
         </div>
       </div>
 
       {/* ── Related modules for this specific subject ─────────────── */}
-      <nav aria-label="Modul terkait subjek" className="no-print rounded-card border border-line/70 bg-cream/60 p-4">
+      <nav
+        aria-label="Modul terkait subjek"
+        className="no-print rounded-card border border-line/70 bg-cream/60 p-4"
+      >
         <h2 className="text-[10px] font-extrabold tracking-[0.16em] text-deep uppercase">
           Lanjutkan ke modul lain untuk subjek ini
         </h2>
         <ul className="mt-2.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {(cert.subject.kind === "flora"
             ? [
-                { href: `/kitab/${cert.subject.id}`, label: "Monograf lengkap", desc: "Dosis, kontraindikasi, bukti" },
-                { href: `/budidaya/${cert.subject.id}`, label: "Cara budidaya", desc: "Jarak tanam, panen, sumber" },
-                { href: `/spesies/${cert.subject.id}`, label: "Profil spesies", desc: "Taksonomi & sebaran" },
-                { href: `/resep/asal/${cert.subject.id}`, label: "Resep terkait", desc: "Ramuan yang memakainya" },
-                { href: `/konservasi`, label: "Status konservasi", desc: "Risiko & perlindungan" },
-                { href: "/sertifikasi", label: "Semua sertifikat", desc: "Kembali ke daftar" },
+                {
+                  href: `/kitab/${cert.subject.id}`,
+                  label: "Monograf lengkap",
+                  desc: "Dosis, kontraindikasi, bukti",
+                },
+                {
+                  href: `/budidaya/${cert.subject.id}`,
+                  label: "Cara budidaya",
+                  desc: "Jarak tanam, panen, sumber",
+                },
+                {
+                  href: `/spesies/${cert.subject.id}`,
+                  label: "Profil spesies",
+                  desc: "Taksonomi & sebaran",
+                },
+                {
+                  href: `/resep/asal/${cert.subject.id}`,
+                  label: "Resep terkait",
+                  desc: "Ramuan yang memakainya",
+                },
+                {
+                  href: `/konservasi`,
+                  label: "Status konservasi",
+                  desc: "Risiko & perlindungan",
+                },
+                {
+                  href: "/sertifikasi",
+                  label: "Semua sertifikat",
+                  desc: "Kembali ke daftar",
+                },
               ]
             : [
-                { href: `/resep/${cert.subject.id}`, label: "Resep lengkap", desc: "Bahan, cara, dosis" },
-                { href: `/naskah`, label: "Naskah asal", desc: "Sumber ramuan ini" },
-                { href: `/triage`, label: "Triage gejala", desc: "Tanda bahaya & keluhan" },
-                { href: "/resep", label: "Semua resep", desc: "Telusuri korpus" },
-                { href: "/konservasi", label: "Flora berisiko", desc: "Bahan yang bisa hilang" },
-                { href: "/sertifikasi", label: "Semua sertifikat", desc: "Kembali ke daftar" },
+                {
+                  href: `/resep/${cert.subject.id}`,
+                  label: "Resep lengkap",
+                  desc: "Bahan, cara, dosis",
+                },
+                {
+                  href: `/naskah`,
+                  label: "Naskah asal",
+                  desc: "Sumber ramuan ini",
+                },
+                {
+                  href: `/triage`,
+                  label: "Triage gejala",
+                  desc: "Tanda bahaya & keluhan",
+                },
+                {
+                  href: "/resep",
+                  label: "Semua resep",
+                  desc: "Telusuri korpus",
+                },
+                {
+                  href: "/konservasi",
+                  label: "Flora berisiko",
+                  desc: "Bahan yang bisa hilang",
+                },
+                {
+                  href: "/sertifikasi",
+                  label: "Semua sertifikat",
+                  desc: "Kembali ke daftar",
+                },
               ]
           ).map((l) => (
             <li key={l.href}>
@@ -233,18 +325,26 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
       </nav>
 
       <div className="no-print grid gap-4 lg:grid-cols-2">
-        <section aria-labelledby="verifikasi" className="rounded-card border border-line/70 bg-white p-4">
+        <section
+          aria-labelledby="verifikasi"
+          className="rounded-card border border-line/70 bg-white p-4"
+        >
           <h2 id="verifikasi" className="text-sm font-extrabold text-deep">
             Cara memverifikasi sendiri
           </h2>
           <ol className="mt-2 space-y-2">
             {[
-              "Unduh payload JSON lewat endpoint /api/certificates/" + cert.subject.id + ".",
+              "Unduh payload JSON lewat endpoint /api/certificates/" +
+                cert.subject.id +
+                ".",
               "Kanonikalisasi: urutkan kunci objek secara alfabetis, hapus field contentHash dan verifyPath.",
               "Hitung SHA-256 atas string JSON kanonik tersebut.",
               "Bandingkan dengan contentHash di halaman ini. Jika sama, sertifikat tidak diubah.",
             ].map((s, i) => (
-              <li key={s} className="flex gap-2 text-[12px] leading-relaxed text-ink/85">
+              <li
+                key={s}
+                className="flex gap-2 text-[12px] leading-relaxed text-ink/85"
+              >
                 <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full bg-deep font-mono text-[10px] font-bold text-white">
                   {i + 1}
                 </span>
@@ -260,14 +360,22 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
           </a>
         </section>
 
-        <section aria-labelledby="standar-sert" className="rounded-card border border-line/70 bg-white p-4">
+        <section
+          aria-labelledby="standar-sert"
+          className="rounded-card border border-line/70 bg-white p-4"
+        >
           <h2 id="standar-sert" className="text-sm font-extrabold text-deep">
             Standar yang dirujuk
           </h2>
           <ul className="mt-2 space-y-1.5">
             {cert.standards.map((s) => (
-              <li key={s} className="flex gap-2 text-[12px] leading-snug text-ink/85">
-                <span aria-hidden="true" className="text-leaf">✓</span>
+              <li
+                key={s}
+                className="flex gap-2 text-[12px] leading-snug text-ink/85"
+              >
+                <span aria-hidden="true" className="text-leaf">
+                  ✓
+                </span>
                 {s}
               </li>
             ))}
@@ -281,14 +389,17 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
             </pre>
           </details>
           <p className="mt-3 text-[11px] leading-relaxed text-muted">
-            Standar rujukan versi {cert.standards.length} butir. Semua nama standar di atas
-            nyata dan dapat diperiksa di sumber resminya.
+            Standar rujukan versi {cert.standards.length} butir. Semua nama
+            standar di atas nyata dan dapat diperiksa di sumber resminya.
           </p>
         </section>
       </div>
 
       <div className="no-print flex flex-wrap gap-2 border-t border-line/60 pt-4">
-        <Link href="/sertifikasi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/sertifikasi"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           ← Semua sertifikat
         </Link>
         <Link

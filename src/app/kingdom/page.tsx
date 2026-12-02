@@ -7,7 +7,8 @@ import { ModuleHeader } from "@/components/codex/ModuleHeader";
 
 export const metadata: Metadata = {
   title: "7 Kingdom Nusantara",
-  description: "Jelajahi tujuh kingdom flora Nusantara beserta modul dan contoh spesiesnya.",
+  description:
+    "Jelajahi tujuh kingdom flora Nusantara beserta modul dan contoh spesiesnya.",
 };
 
 export default function KingdomIndexPage() {
@@ -16,10 +17,15 @@ export default function KingdomIndexPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
+        hero="kitab"
         eyebrow="Taksonomi fungsional"
         title="7 Kingdom Nusantara"
         stats={[
-          { value: KINGDOMS.length, label: "Kingdom", hint: "bukan taksonomi botani" },
+          {
+            value: KINGDOMS.length,
+            label: "Kingdom",
+            hint: "bukan taksonomi botani",
+          },
           {
             value: KINGDOMS.reduce((n, k) => n + (counts[k.id] ?? 0), 0),
             label: "Keanggotaan",
@@ -29,8 +35,9 @@ export default function KingdomIndexPage() {
           { value: 7, label: "Jalur regulasi", hint: "berbeda per kingdom" },
         ]}
       >
-        Taksonomi fungsional NUSAFLORA OS. Setiap kingdom membawa modul, standar keamanan,
-        dan jalur regulasinya sendiri — dari dosis FHI sampai legalitas kayu.
+        Taksonomi fungsional NUSAFLORA OS. Setiap kingdom membawa modul, standar
+        keamanan, dan jalur regulasinya sendiri — dari dosis FHI sampai
+        legalitas kayu.
       </ModuleHeader>
 
       <ul className="space-y-3">
@@ -64,7 +71,8 @@ export default function KingdomIndexPage() {
                   ))}
                 </ul>
                 <p className="mt-2 text-[12px] text-muted">
-                  <span className="font-bold text-deep">Contoh:</span> {k.examples.join(" · ")}
+                  <span className="font-bold text-deep">Contoh:</span>{" "}
+                  {k.examples.join(" · ")}
                 </p>
               </div>
             </Link>
@@ -75,8 +83,9 @@ export default function KingdomIndexPage() {
       <aside className="rounded-card border border-gold/50 bg-[#FBF7EC] p-4 text-[12px] text-amber-950">
         <p className="font-extrabold">Cara data masuk ke kingdom</p>
         <p className="mt-1">
-          Setiap entri melewati siklus <em>draft → in_review → verified → published</em>.
-          Entri kerajaan sakral tidak dipublikasikan tanpa FPIC eksplisit dari pemegang
+          Setiap entri melewati siklus{" "}
+          <em>draft → in_review → verified → published</em>. Entri kerajaan
+          sakral tidak dipublikasikan tanpa FPIC eksplisit dari pemegang
           pengetahuan (lihat NUSA-PUSAKA).
         </p>
       </aside>

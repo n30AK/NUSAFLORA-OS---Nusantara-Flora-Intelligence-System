@@ -10,7 +10,11 @@ export function generateStaticParams() {
   return Object.keys(RECIPE_STATS.byManuscript).map((sumber) => ({ sumber }));
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
   const { sumber } = await params;
   const m = getManuscript(sumber);
   if (!m) return { title: "Naskah tidak dikenal" };

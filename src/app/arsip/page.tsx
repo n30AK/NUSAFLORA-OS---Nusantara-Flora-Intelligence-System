@@ -19,7 +19,12 @@ export const metadata: Metadata = {
     "Rujukan eksternal yang dikurasi: lembaga resmi, pustaka terbuka, dan kanal video. Setiap tautan menyebut alasannya dan batasnya.",
 };
 
-const ORDER: readonly ArsipTipe[] = ["lembaga", "pustaka-digital", "bacaan", "video"];
+const ORDER: readonly ArsipTipe[] = [
+  "lembaga",
+  "pustaka-digital",
+  "bacaan",
+  "video",
+];
 
 export default function ArsipPage() {
   const stats = arsipStats();
@@ -27,21 +32,40 @@ export default function ArsipPage() {
 
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Arsip Rujukan" }]} />
+      <Breadcrumb
+        items={[{ href: "/", label: "Beranda" }, { label: "Arsip Rujukan" }]}
+      />
 
       <ModuleHeader
+        hero="default"
         eyebrow="Rujukan eksternal"
         title="Arsip rujukan: ke mana mencari lebih jauh"
         stats={[
-          { value: arsipStats().total, label: "Rujukan", hint: "satu per satu" },
-          { value: arsipStats().resmi, label: "Lembaga resmi", hint: "bukan blog" },
-          { value: arsipStats().diperiksa, label: "Sudah ditengok", hint: "belum satu pun — menyusul" },
-          { value: arsipStats().videoSpesifik, label: "Video spesifik", hint: "bukan hasil pencarian" },
+          {
+            value: arsipStats().total,
+            label: "Rujukan",
+            hint: "satu per satu",
+          },
+          {
+            value: arsipStats().resmi,
+            label: "Lembaga resmi",
+            hint: "bukan blog",
+          },
+          {
+            value: arsipStats().diperiksa,
+            label: "Sudah ditengok",
+            hint: "belum satu pun — menyusul",
+          },
+          {
+            value: arsipStats().videoSpesifik,
+            label: "Video spesifik",
+            hint: "bukan hasil pencarian",
+          },
         ]}
       >
-        Korpus ini sengaja tidak mengklaim tahu segalanya. Halaman ini menunjukkan tempat
-        mencarinya — dan untuk setiap tautan, menyebutkan <em>alasannya</em> serta{" "}
-        <em>apa yang tidak diberikan</em> tautan itu.
+        Korpus ini sengaja tidak mengklaim tahu segalanya. Halaman ini
+        menunjukkan tempat mencarinya — dan untuk setiap tautan, menyebutkan{" "}
+        <em>alasannya</em> serta <em>apa yang tidak diberikan</em> tautan itu.
       </ModuleHeader>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -51,7 +75,10 @@ export default function ArsipPage() {
           { k: "Video tersimpan", v: 0 },
           { k: "Slot video", v: `${vid.terisi}/${vid.max}` },
         ].map((s) => (
-          <div key={s.k} className="rounded-card border border-line/80 bg-white p-2.5 text-center">
+          <div
+            key={s.k}
+            className="rounded-card border border-line/80 bg-white p-2.5 text-center"
+          >
             <p className="text-lg font-extrabold text-deep">{s.v}</p>
             <p className="text-[10px] font-bold text-muted uppercase">{s.k}</p>
           </div>
@@ -59,15 +86,19 @@ export default function ArsipPage() {
       </div>
 
       {/* ── Slot video komunitas ─────────────────────────────────── */}
-      <section aria-labelledby="slot" className="rounded-card border-2 border-dashed border-leaf/40 bg-leaf/[0.03] p-4">
+      <section
+        aria-labelledby="slot"
+        className="rounded-card border-2 border-dashed border-leaf/40 bg-leaf/[0.03] p-4"
+      >
         <h2 id="slot" className="text-sm font-extrabold text-deep">
           Enam slot video komunitas
         </h2>
         <p className="mt-1 max-w-2xl text-[12px] leading-relaxed text-muted">
-          Video budidaya, pembuatan jamu, dan proses panen dari partisipan. Video{" "}
-          <strong className="text-deep">tidak diunggah ke sini</strong> — Anda menempelkan
-          tautan ke video yang sudah ada di kanal Anda. Kurator menontonnya utuh lebih dulu;
-          setelah itu baru tayang, dengan nama Anda tetap tercantum.
+          Video budidaya, pembuatan jamu, dan proses panen dari partisipan.
+          Video <strong className="text-deep">tidak diunggah ke sini</strong> —
+          Anda menempelkan tautan ke video yang sudah ada di kanal Anda. Kurator
+          menontonnya utuh lebih dulu; setelah itu baru tayang, dengan nama Anda
+          tetap tercantum.
         </p>
 
         <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -91,15 +122,21 @@ export default function ArsipPage() {
 
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {VIDEO_ATURAN.map((a) => (
-            <div key={a.t} className="rounded-card border border-line/60 bg-white p-2.5">
+            <div
+              key={a.t}
+              className="rounded-card border border-line/60 bg-white p-2.5"
+            >
               <p className="text-[11px] font-extrabold text-deep">{a.t}</p>
-              <p className="mt-0.5 text-[10px] leading-relaxed text-muted">{a.d}</p>
+              <p className="mt-0.5 text-[10px] leading-relaxed text-muted">
+                {a.d}
+              </p>
             </div>
           ))}
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-amber-950">
-          <strong>Kenapa kosong:</strong> tidak ada video yang ditempelkan tanpa ditonton
-          manusia. Slot kosong ditampilkan sebagai kosong — bukan diisi contoh karangan.
+          <strong>Kenapa kosong:</strong> tidak ada video yang ditempelkan tanpa
+          ditonton manusia. Slot kosong ditampilkan sebagai kosong — bukan diisi
+          contoh karangan.
         </p>
       </section>
 
@@ -115,9 +152,14 @@ export default function ArsipPage() {
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {ARSIP_ALASAN_TIDAK_MENYIMPAN.map((a) => (
-            <li key={a.t} className="rounded-card border border-line/80 bg-white p-3">
+            <li
+              key={a.t}
+              className="rounded-card border border-line/80 bg-white p-3"
+            >
               <p className="text-[12px] font-extrabold text-deep">{a.t}</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">{a.d}</p>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                {a.d}
+              </p>
             </li>
           ))}
         </ul>
@@ -143,11 +185,18 @@ export default function ArsipPage() {
             </h2>
             <ul className="space-y-2">
               {items.map((e) => (
-                <li key={e.id} className="rounded-card border border-line/80 bg-white p-3">
+                <li
+                  key={e.id}
+                  className="rounded-card border border-line/80 bg-white p-3"
+                >
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[13px] font-extrabold text-deep">{e.judul}</p>
-                      <p className="text-[10px] font-bold text-muted">{e.penerbit}</p>
+                      <p className="text-[13px] font-extrabold text-deep">
+                        {e.judul}
+                      </p>
+                      <p className="text-[10px] font-bold text-muted">
+                        {e.penerbit}
+                      </p>
                     </div>
                     <span
                       className={`shrink-0 rounded-pill px-2 py-0.5 text-[9px] font-extrabold uppercase ${
@@ -159,10 +208,14 @@ export default function ArsipPage() {
                       {e.jenis === "resmi" ? "Lembaga" : "Komunitas"}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[11px] leading-relaxed text-ink/85">{e.isi}</p>
+                  <p className="mt-1.5 text-[11px] leading-relaxed text-ink/85">
+                    {e.isi}
+                  </p>
                   <div className="mt-2 space-y-1 border-t border-line/50 pt-1.5">
                     <p className="text-[11px] leading-relaxed text-ink/85">
-                      <span className="font-extrabold text-leaf">Kenapa ditautkan: </span>
+                      <span className="font-extrabold text-leaf">
+                        Kenapa ditautkan:{" "}
+                      </span>
                       {e.alasan}
                     </p>
                     <p className="text-[11px] leading-relaxed text-amber-950">
@@ -182,7 +235,11 @@ export default function ArsipPage() {
                       </a>
                     )}
                     {e.terkait.map((r) => (
-                      <Link key={r} href={r} className="nf-btn-ghost min-h-8 px-2.5 text-[10px]">
+                      <Link
+                        key={r}
+                        href={r}
+                        className="nf-btn-ghost min-h-8 px-2.5 text-[10px]"
+                      >
                         {r}
                       </Link>
                     ))}
@@ -196,19 +253,22 @@ export default function ArsipPage() {
 
       {/* ── Status kejujuran ─────────────────────────────────────── */}
       <section className="rounded-card border border-warn/40 bg-warn-soft/40 p-3.5">
-        <p className="text-[11px] font-extrabold text-deep">Yang perlu Anda tahu</p>
+        <p className="text-[11px] font-extrabold text-deep">
+          Yang perlu Anda tahu
+        </p>
         <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-amber-950">
           <li>
-            <strong>0 dari {stats.total}</strong> tautan di halaman ini belum diperiksa satu per
-            satu. Karena itu tidak ada satu pun yang ditandai &ldquo;terverifikasi&rdquo;.
+            <strong>0 dari {stats.total}</strong> tautan di halaman ini belum
+            diperiksa satu per satu. Karena itu tidak ada satu pun yang ditandai
+            &ldquo;terverifikasi&rdquo;.
           </li>
           <li>
-            Situs eksternal bisa berubah, pindah, atau mati. Tautan yang mati akan diperbaiki
-            bila dilaporkan — bukan dihapus diam-diam.
+            Situs eksternal bisa berubah, pindah, atau mati. Tautan yang mati
+            akan diperbaiki bila dilaporkan — bukan dihapus diam-diam.
           </li>
           <li>
-            Halaman ini <strong>tidak</strong> memberi restu atas isi situs luar. Ia hanya
-            menyatakan ke mana harus melihat lebih jauh.
+            Halaman ini <strong>tidak</strong> memberi restu atas isi situs
+            luar. Ia hanya menyatakan ke mana harus melihat lebih jauh.
           </li>
         </ul>
       </section>

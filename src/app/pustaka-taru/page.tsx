@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { companionCoverage, COMPANION_DISCLAIMER } from "@/lib/agents/companion";
+import {
+  companionCoverage,
+  COMPANION_DISCLAIMER,
+} from "@/lib/agents/companion";
 import { COMPANION_AGENTS } from "@/lib/agents/companion-agents";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
@@ -20,25 +23,40 @@ export default function PustakaTaruPage() {
   return (
     <div className="space-y-7">
       <Breadcrumb
-        items={[
-          { href: "/", label: "Beranda" },
-          { label: "Pustaka Taru" },
-        ]}
+        items={[{ href: "/", label: "Beranda" }, { label: "Pustaka Taru" }]}
       />
 
       <ModuleHeader
+        hero="default"
         eyebrow="Pendamping"
         title="Pustaka Taru"
         stats={[
-          { value: COMPANION_AGENTS.length, label: "Agen", hint: "satu tugas masing-masing" },
-          { value: companionCoverage().species, label: "Spesies", hint: "dikenali" },
-          { value: companionCoverage().recipes, label: "Resep", hint: "dikutip langsung" },
-          { value: "0", label: "Jawaban karangan", hint: "tidak ada di luar korpus" },
+          {
+            value: COMPANION_AGENTS.length,
+            label: "Agen",
+            hint: "satu tugas masing-masing",
+          },
+          {
+            value: companionCoverage().species,
+            label: "Spesies",
+            hint: "dikenali",
+          },
+          {
+            value: companionCoverage().recipes,
+            label: "Resep",
+            hint: "dikutip langsung",
+          },
+          {
+            value: "0",
+            label: "Jawaban karangan",
+            hint: "tidak ada di luar korpus",
+          },
         ]}
       >
-        Ia menemani Anda di setiap modul — buka panelnya dari tombol di kanan bawah pada
-        halaman mana pun. Tanyakan nama tumbuhan, nama resep, atau keluhan; jawabannya
-        dikutip dari korpus dan dapat Anda baca sendiri dalam suara.
+        Ia menemani Anda di setiap modul — buka panelnya dari tombol di kanan
+        bawah pada halaman mana pun. Tanyakan nama tumbuhan, nama resep, atau
+        keluhan; jawabannya dikutip dari korpus dan dapat Anda baca sendiri
+        dalam suara.
       </ModuleHeader>
 
       {/* ── The honesty box: what it is and what it is not ──────────── */}
@@ -54,7 +72,10 @@ export default function PustakaTaruPage() {
               "Menunjuk halaman sumber setiap jawaban — Anda dapat memeriksa sendiri.",
               "Membacakan jawaban dengan suara browser, dalam Bahasa Indonesia.",
             ].map((x) => (
-              <li key={x} className="flex gap-1.5 text-[11px] leading-relaxed text-green-950">
+              <li
+                key={x}
+                className="flex gap-1.5 text-[11px] leading-relaxed text-green-950"
+              >
                 <span aria-hidden="true" className="text-ok">
                   ✓
                 </span>
@@ -75,7 +96,10 @@ export default function PustakaTaruPage() {
               "Tidak mengarang sitasi, angka, atau nama ilmiah.",
               "Tidak menyebut dirinya tabib — kata itu dari bahasa Arab, dan menyiratkan kewenangan medis.",
             ].map((x) => (
-              <li key={x} className="flex gap-1.5 text-[11px] leading-relaxed text-muted">
+              <li
+                key={x}
+                className="flex gap-1.5 text-[11px] leading-relaxed text-muted"
+              >
                 <span aria-hidden="true">·</span>
                 <span>{x}</span>
               </li>
@@ -98,19 +122,31 @@ export default function PustakaTaruPage() {
         />
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {COMPANION_AGENTS.map((a) => (
-            <li key={a.n} className="rounded-card border border-line/80 bg-white p-3">
-              <p className="font-mono text-[10px] font-extrabold text-teal-deep">{a.n}</p>
-              <p className="mt-0.5 text-[12px] font-extrabold text-deep">{a.t}</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">{a.d}</p>
+            <li
+              key={a.n}
+              className="rounded-card border border-line/80 bg-white p-3"
+            >
+              <p className="font-mono text-[10px] font-extrabold text-teal-deep">
+                {a.n}
+              </p>
+              <p className="mt-0.5 text-[12px] font-extrabold text-deep">
+                {a.t}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                {a.d}
+              </p>
             </li>
           ))}
         </ol>
       </section>
 
       <div className="rounded-card border-l-4 border-warn bg-warn-soft/40 p-3.5">
-        <p className="text-[11px] leading-relaxed text-amber-950">{COMPANION_DISCLAIMER}</p>
+        <p className="text-[11px] leading-relaxed text-amber-950">
+          {COMPANION_DISCLAIMER}
+        </p>
         <p className="mt-1 text-[11px] font-extrabold text-amber-950">
-          Bila ada tanda bahaya — kejang, sesak, perdarahan, tidak sadar — hubungi{" "}
+          Bila ada tanda bahaya — kejang, sesak, perdarahan, tidak sadar —
+          hubungi{" "}
           <a href="tel:119" className="underline">
             119
           </a>{" "}
@@ -128,13 +164,22 @@ export default function PustakaTaruPage() {
         <Link href="/resep" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Resep & ramuan
         </Link>
-        <Link href="/pustaka-taru/cakupan" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/pustaka-taru/cakupan"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Hitung cakupan
         </Link>
-        <Link href="/pustaka-taru/istilah" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/pustaka-taru/istilah"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Sebutan pengobat Nusantara
         </Link>
-        <Link href="/kontribusi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/kontribusi"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Kirim pengetahuan
         </Link>
       </div>

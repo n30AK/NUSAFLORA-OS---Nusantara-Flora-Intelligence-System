@@ -1,7 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { getCodexSummary, MANUSCRIPTS, RECIPES, FARMING_PRACTICES } from "@/lib/codex";
+import {
+  getCodexSummary,
+  MANUSCRIPTS,
+  RECIPES,
+  FARMING_PRACTICES,
+} from "@/lib/codex";
 import { DataSourceNote, StatTile } from "@/components/codex/CodexUI";
 import { Icon, type IconName } from "@/components/brand/Icon";
 
@@ -11,7 +16,13 @@ export const metadata: Metadata = {
     "Farmakope hidup flora Nusantara: monograf spesies, naskah kuno, resep tradisional dengan status bukti, sertifikat provenans IRCC-aligned, dan direktori pendanaan.",
 };
 
-const PILLARS: readonly { href: string; icon: IconName; title: string; desc: string; cta: string }[] = [
+const PILLARS: readonly {
+  href: string;
+  icon: IconName;
+  title: string;
+  desc: string;
+  cta: string;
+}[] = [
   {
     href: "/kitab",
     icon: "kitab",
@@ -96,18 +107,23 @@ export default async function HomePage() {
 
         <div className="relative px-5 py-10 md:px-11 md:py-16">
           <p className="inline-flex items-center gap-2 rounded-pill border border-gold/35 bg-deep/60 px-3 py-1 text-[10px] font-extrabold tracking-[0.24em] text-teal-deep uppercase backdrop-blur">
-            <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 rounded-full bg-gold"
+            />
             Nusantara Flora Intelligence System
           </p>
 
           <h1 className="mt-4 max-w-[17ch] text-balance text-[2rem] font-extrabold leading-[1.08] tracking-[-0.02em] md:max-w-[20ch] md:text-[3.05rem]">
-            Kitab obat yang tumbuh dari naskah, <span className="text-teal-deep">bukan dari iklan.</span>
+            Kitab obat yang tumbuh dari naskah,{" "}
+            <span className="text-teal-deep">bukan dari iklan.</span>
           </h1>
 
           <p className="mt-4 max-w-xl text-[0.94rem] leading-relaxed text-white/78 md:text-[1rem]">
-            Setiap tumbuhan obat Nusantara ditelusuri sampai naskah asalnya dan literatur
-            ilmiahnya. Setiap klaim dibatasi oleh bukti yang ada. Setiap resep menyebut
-            bahwa ia belum diuji klinis — karena memang belum.
+            Setiap tumbuhan obat Nusantara ditelusuri sampai naskah asalnya dan
+            literatur ilmiahnya. Setiap klaim dibatasi oleh bukti yang ada.
+            Setiap resep menyebut bahwa ia belum diuji klinis — karena memang
+            belum.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-2.5">
@@ -129,18 +145,29 @@ export default async function HomePage() {
                 aria-hidden="true"
                 className={`h-1.5 w-1.5 rounded-full ${summary.source === "live" ? "bg-gold" : "bg-white/40"}`}
               />
-              {summary.source === "live" ? "Korpus terkini · tersinkron" : "Mode luring · korpus lengkap"}
+              {summary.source === "live"
+                ? "Korpus terkini · tersinkron"
+                : "Mode luring · korpus lengkap"}
             </span>
-            <span aria-hidden="true" className="hidden h-3 w-px bg-white/20 sm:block" />
+            <span
+              aria-hidden="true"
+              className="hidden h-3 w-px bg-white/20 sm:block"
+            />
             <span>Tidak ada klaim tanpa sitasi</span>
-            <span aria-hidden="true" className="hidden h-3 w-px bg-white/20 sm:block" />
+            <span
+              aria-hidden="true"
+              className="hidden h-3 w-px bg-white/20 sm:block"
+            />
             <span>Bukan nasihat medis</span>
           </p>
         </div>
       </section>
 
       {/* Pita angka — dipisah dari hero supaya terbaca sebagai bukti, bukan hiasan. */}
-      <section aria-label="Isi korpus" className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line/70 bg-line/60 sm:grid-cols-4">
+      <section
+        aria-label="Isi korpus"
+        className="grid grid-cols-2 gap-px overflow-hidden rounded-card border border-line/70 bg-line/60 sm:grid-cols-4"
+      >
         {[
           { v: summary.flora, l: "Monograf spesies", s: "satu per satu" },
           { v: summary.manuscripts, l: "Naskah sumber", s: "dengan kustodian" },
@@ -151,7 +178,9 @@ export default async function HomePage() {
             <p className="font-mono text-[1.7rem] font-extrabold leading-none tabular-nums text-deep md:text-[2rem]">
               {st.v}
             </p>
-            <p className="mt-1.5 text-[11px] font-extrabold tracking-wide text-ink uppercase">{st.l}</p>
+            <p className="mt-1.5 text-[11px] font-extrabold tracking-wide text-ink uppercase">
+              {st.l}
+            </p>
             <p className="mt-0.5 text-[10px] text-muted">{st.s}</p>
           </div>
         ))}
@@ -164,7 +193,8 @@ export default async function HomePage() {
               Enam pintu masuk
             </h2>
             <p className="text-[13px] text-muted">
-              Semua menghadap korpus yang sama — tidak ada data yang berbeda antarpintu.
+              Semua menghadap korpus yang sama — tidak ada data yang berbeda
+              antarpintu.
             </p>
           </div>
         </div>
@@ -183,10 +213,15 @@ export default async function HomePage() {
                 <h3 className="mt-2.5 text-[15px] font-extrabold text-deep group-hover:text-leaf">
                   {p.title}
                 </h3>
-                <p className="mt-1 text-[12px] leading-relaxed text-muted">{p.desc}</p>
+                <p className="mt-1 text-[12px] leading-relaxed text-muted">
+                  {p.desc}
+                </p>
                 <span className="mt-auto flex items-center gap-1 pt-3.5 text-[11px] font-extrabold tracking-wide text-leaf uppercase">
                   {p.cta}
-                  <span aria-hidden="true" className="transition group-hover:translate-x-0.5">
+                  <span
+                    aria-hidden="true"
+                    className="transition group-hover:translate-x-0.5"
+                  >
                     →
                   </span>
                 </span>
@@ -218,7 +253,8 @@ export default async function HomePage() {
               className="absolute inset-0 bg-gradient-to-t from-deep/55 via-transparent to-transparent"
             />
             <p className="absolute bottom-3 left-3 right-3 rounded-xl bg-deep/80 px-3 py-2 text-[10px] font-bold leading-snug text-white/85 backdrop-blur">
-              Ilustrasi suasana kerja herbarium. Bukan foto spesimen dalam korpus.
+              Ilustrasi suasana kerja herbarium. Bukan foto spesimen dalam
+              korpus.
             </p>
           </div>
 
@@ -226,12 +262,15 @@ export default async function HomePage() {
             <p className="text-[10px] font-extrabold tracking-[0.22em] text-leaf uppercase">
               Cara kerja
             </p>
-            <h2 id="metode" className="mt-2 text-balance text-2xl font-extrabold leading-tight text-deep md:text-[1.7rem]">
+            <h2
+              id="metode"
+              className="mt-2 text-balance text-2xl font-extrabold leading-tight text-deep md:text-[1.7rem]"
+            >
               Tiga hal yang membuat angka di sini bisa dipercaya
             </h2>
             <p className="mt-2 text-[13px] leading-relaxed text-muted">
-              Bukan karena korpusnya besar — justru karena kecil. Yang dijaga adalah
-              hubungan antara satu kalimat dan satu sumber.
+              Bukan karena korpusnya besar — justru karena kecil. Yang dijaga
+              adalah hubungan antara satu kalimat dan satu sumber.
             </p>
 
             <ul className="mt-5 space-y-4">
@@ -257,8 +296,12 @@ export default async function HomePage() {
                     <Icon name={row.icon} size={18} />
                   </span>
                   <div>
-                    <p className="text-[13px] font-extrabold text-deep">{row.t}</p>
-                    <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{row.d}</p>
+                    <p className="text-[13px] font-extrabold text-deep">
+                      {row.t}
+                    </p>
+                    <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                      {row.d}
+                    </p>
                   </div>
                 </li>
               ))}
@@ -275,7 +318,10 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section aria-labelledby="prinsip" className="rounded-card border border-line/70 bg-cream/70 p-5">
+      <section
+        aria-labelledby="prinsip"
+        className="rounded-card border border-line/70 bg-cream/70 p-5"
+      >
         <h2 id="prinsip" className="text-sm font-extrabold text-deep">
           Empat aturan yang tidak kami langgar
         </h2>
@@ -303,10 +349,14 @@ export default async function HomePage() {
             },
           ].map((r) => (
             <li key={r.n} className="flex gap-3">
-              <span className="font-mono text-xs font-extrabold text-teal-deep">{r.n}</span>
+              <span className="font-mono text-xs font-extrabold text-teal-deep">
+                {r.n}
+              </span>
               <div>
                 <p className="text-[13px] font-extrabold text-deep">{r.t}</p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{r.d}</p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                  {r.d}
+                </p>
               </div>
             </li>
           ))}
@@ -335,8 +385,12 @@ export default async function HomePage() {
                 <h3 className="mt-1 text-[14px] font-extrabold leading-snug text-deep group-hover:text-leaf">
                   {m.title}
                 </h3>
-                <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted">{m.summary}</p>
-                <p className="mt-auto pt-2 text-[10px] font-bold text-muted">{m.originRegion}</p>
+                <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-muted">
+                  {m.summary}
+                </p>
+                <p className="mt-auto pt-2 text-[10px] font-bold text-muted">
+                  {m.originRegion}
+                </p>
               </Link>
             </li>
           ))}
@@ -359,10 +413,14 @@ export default async function HomePage() {
                 href={`/resep/${r.id}`}
                 className="nf-lift group block h-full rounded-card border border-line/80 bg-white p-3.5"
               >
-                <h3 className="text-[14px] font-extrabold text-deep group-hover:text-leaf">{r.title}</h3>
+                <h3 className="text-[14px] font-extrabold text-deep group-hover:text-leaf">
+                  {r.title}
+                </h3>
                 <p className="mt-0.5 text-[11px] text-muted">{r.indication}</p>
                 <span className="mt-2 inline-block nf-badge bg-line/50 text-deep">
-                  {r.clinicalStatus === "traditional_only" ? "Tradisional" : "Pra-klinis"}
+                  {r.clinicalStatus === "traditional_only"
+                    ? "Tradisional"
+                    : "Pra-klinis"}
                 </span>
               </Link>
             </li>
@@ -371,14 +429,24 @@ export default async function HomePage() {
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <StatTile value={FARMING_PRACTICES.length} label="Praktik lahan" hint="Subak diakui UNESCO" href="/lahan" />
+        <StatTile
+          value={FARMING_PRACTICES.length}
+          label="Praktik lahan"
+          hint="Subak diakui UNESCO"
+          href="/lahan"
+        />
         <StatTile
           value={summary.recipes_verified}
           label="Resep pra-klinis"
           hint="Sisanya tradisional"
           href="/resep/bukti-uji/preclinical"
         />
-        <StatTile value={summary.flora_protected} label="Spesies dilindungi" hint="Ditandai, bukan disembunyikan" href="/kitab" />
+        <StatTile
+          value={summary.flora_protected}
+          label="Spesies dilindungi"
+          hint="Ditandai, bukan disembunyikan"
+          href="/kitab"
+        />
       </section>
 
       {/* ══ AJAKAN ══════════════════════════════════════════════════════════
@@ -393,20 +461,27 @@ export default async function HomePage() {
           sizes="(max-width: 1024px) 100vw, 1100px"
           className="object-cover opacity-45"
         />
-        <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-r from-deep via-deep/85 to-deep/40" />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-deep via-deep/85 to-deep/40"
+        />
         <div className="relative grid gap-5 px-5 py-8 md:grid-cols-[1.4fr_auto] md:items-center md:px-10 md:py-10">
           <div>
             <h2 className="text-balance text-xl font-extrabold leading-tight md:text-2xl">
-              Mulai dari satu spesies. Lihat sendiri bagaimana sumbernya disusun.
+              Mulai dari satu spesies. Lihat sendiri bagaimana sumbernya
+              disusun.
             </h2>
             <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-white/70">
-              Monograf kunyit memuat {turmericRecipes} resep, dosis, kontraindikasi, dan
-              setiap sitasi yang menyokongnya. Itu contoh tercepat untuk menilai apakah
-              korpus ini layak Anda percaya.
+              Monograf kunyit memuat {turmericRecipes} resep, dosis,
+              kontraindikasi, dan setiap sitasi yang menyokongnya. Itu contoh
+              tercepat untuk menilai apakah korpus ini layak Anda percaya.
             </p>
           </div>
           <div className="flex flex-wrap gap-2.5">
-            <Link href="/spesies/sp-kunyit" className="nf-btn-gold min-h-12 px-5">
+            <Link
+              href="/spesies/sp-kunyit"
+              className="nf-btn-gold min-h-12 px-5"
+            >
               Baca monograf kunyit
             </Link>
             <Link
@@ -422,7 +497,10 @@ export default async function HomePage() {
       <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-4">
         <DataSourceNote source={summary.source} />
         <p className="text-[11px] text-muted">
-          Darurat keracunan: <a href="tel:119" className="font-bold text-danger underline">119</a>
+          Darurat keracunan:{" "}
+          <a href="tel:119" className="font-bold text-danger underline">
+            119
+          </a>
         </p>
       </div>
     </div>

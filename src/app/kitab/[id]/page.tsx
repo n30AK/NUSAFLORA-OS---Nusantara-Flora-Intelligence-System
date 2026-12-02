@@ -47,7 +47,11 @@ export async function generateMetadata({
   };
 }
 
-export default async function MonographPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function MonographPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
   const { id } = await params;
   const flora = getFlora(id);
   if (!flora) notFound();
@@ -80,56 +84,75 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
 
       <header className="nf-header-deep overflow-hidden rounded-card border border-line/70 bg-white p-5 md:p-7">
         <div className="grid items-start gap-5 md:grid-cols-[1fr_auto]">
-        <div className="min-w-0">
-        <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="text-2xl font-extrabold leading-tight text-deep md:text-3xl">
-              {flora.commonName}
-            </h1>
-            <p className="mt-0.5 font-serif text-base italic text-muted">
-              {flora.scientificName}
-            </p>
-            <p className="mt-1 text-xs text-muted">
-              {flora.family} · {flora.genus} · {flora.lifeForm}
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-2">
-            <VerdictPill verdict={audit.verdict} />
-            <span className="font-mono text-[10px] text-muted">
-              {audit.agents.length} agen · keyakinan {(audit.confidence * 100).toFixed(0)}%
-            </span>
-          </div>
-        </div>
+            <div className="flex flex-wrap items-start justify-between gap-4">
+              <div className="min-w-0">
+                <h1 className="text-2xl font-extrabold leading-tight text-deep md:text-3xl">
+                  {flora.commonName}
+                </h1>
+                <p className="mt-0.5 font-serif text-base italic text-muted">
+                  {flora.scientificName}
+                </p>
+                <p className="mt-1 text-xs text-muted">
+                  {flora.family} · {flora.genus} · {flora.lifeForm}
+                </p>
+              </div>
+              <div className="flex flex-col items-end gap-2">
+                <VerdictPill verdict={audit.verdict} />
+                <span className="font-mono text-[10px] text-muted">
+                  {audit.agents.length} agen · keyakinan{" "}
+                  {(audit.confidence * 100).toFixed(0)}%
+                </span>
+              </div>
+            </div>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          <TierBadge tier={tier} label={EVIDENCE_TIER_LABEL[tier as 1]} />
-          <ConservationBadge code={flora.conservation} />
-          {flora.toxic ? <span className="nf-badge bg-danger text-white">Beracun</span> : null}
-          {flora.protectedId ? <span className="nf-badge bg-deep text-teal-deep">Dilindungi Indonesia</span> : null}
-          {flora.endemic ? <span className="nf-badge bg-gold-soft text-deep">Endemik</span> : null}
-          {flora.kingdoms.map((k) => (
-            <span key={k} className="nf-badge bg-line/50 text-deep">
-              {k}
-            </span>
-          ))}
-        </div>
-        </div>
-
-        {flora.toxic ? (
-          <div role="alert" className="mt-4 rounded-xl border border-danger/40 bg-danger-soft p-3">
-            <p className="text-sm font-extrabold text-danger">Peringatan toksikologi</p>
-            <p className="mt-1 text-[13px] leading-relaxed text-danger/90">
-              {flora.contraindications.join(". ")}. Interaksi: {flora.interactionSummary}
-            </p>
-            <Link href="/interaksi" className="mt-2 inline-block text-xs font-extrabold text-danger underline">
-              Periksa interaksi obat →
-            </Link>
+            <div className="mt-4 flex flex-wrap gap-1.5">
+              <TierBadge tier={tier} label={EVIDENCE_TIER_LABEL[tier as 1]} />
+              <ConservationBadge code={flora.conservation} />
+              {flora.toxic ? (
+                <span className="nf-badge bg-danger text-white">Beracun</span>
+              ) : null}
+              {flora.protectedId ? (
+                <span className="nf-badge bg-deep text-teal-deep">
+                  Dilindungi Indonesia
+                </span>
+              ) : null}
+              {flora.endemic ? (
+                <span className="nf-badge bg-gold-soft text-deep">Endemik</span>
+              ) : null}
+              {flora.kingdoms.map((k) => (
+                <span key={k} className="nf-badge bg-line/50 text-deep">
+                  {k}
+                </span>
+              ))}
+            </div>
           </div>
-        ) : null}
 
-        <p className="mt-4 rounded-xl bg-cream px-3 py-2.5 text-[13px] leading-relaxed text-ink/85">
-          <strong className="text-deep">Klaim yang diizinkan:</strong> {flora.claimAllowed}
-        </p>
+          {flora.toxic ? (
+            <div
+              role="alert"
+              className="mt-4 rounded-xl border border-danger/40 bg-danger-soft p-3"
+            >
+              <p className="text-sm font-extrabold text-danger">
+                Peringatan toksikologi
+              </p>
+              <p className="mt-1 text-[13px] leading-relaxed text-danger/90">
+                {flora.contraindications.join(". ")}. Interaksi:{" "}
+                {flora.interactionSummary}
+              </p>
+              <Link
+                href="/interaksi"
+                className="mt-2 inline-block text-xs font-extrabold text-danger underline"
+              >
+                Periksa interaksi obat →
+              </Link>
+            </div>
+          ) : null}
+
+          <p className="mt-4 rounded-xl bg-cream px-3 py-2.5 text-[13px] leading-relaxed text-ink/85">
+            <strong className="text-deep">Klaim yang diizinkan:</strong>{" "}
+            {flora.claimAllowed}
+          </p>
         </div>
 
         {/* Ciri daun, digambar dari data morfologi. Bukan foto, dan tidak
@@ -156,24 +179,37 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">
         <div className="space-y-6">
           <section aria-labelledby="penggunaan">
-            <SectionHeading eyebrow="Penggunaan" title="Bagian, olahan, dan dosis" />
+            <SectionHeading
+              eyebrow="Penggunaan"
+              title="Bagian, olahan, dan dosis"
+            />
             <div className="overflow-hidden rounded-card border border-line/70">
               <table className="w-full text-left text-[13px]">
                 <tbody className="divide-y divide-line/60">
                   <tr className="block sm:table-row">
-                    <th scope="row" className="nf-throw">Bagian</th>
+                    <th scope="row" className="nf-throw">
+                      Bagian
+                    </th>
                     <td className="nf-tdrow">{flora.partsUsed.join(", ")}</td>
                   </tr>
                   <tr className="block sm:table-row">
-                    <th scope="row" className="nf-throw">Olahan</th>
-                    <td className="nf-tdrow">{flora.preparations.join(", ")}</td>
+                    <th scope="row" className="nf-throw">
+                      Olahan
+                    </th>
+                    <td className="nf-tdrow">
+                      {flora.preparations.join(", ")}
+                    </td>
                   </tr>
                   <tr className="block sm:table-row">
-                    <th scope="row" className="nf-throw">Dosis</th>
+                    <th scope="row" className="nf-throw">
+                      Dosis
+                    </th>
                     <td className="nf-tdrow">{flora.doseNote}</td>
                   </tr>
                   <tr className="block sm:table-row">
-                    <th scope="row" className="nf-throw">Kontraindikasi</th>
+                    <th scope="row" className="nf-throw">
+                      Kontraindikasi
+                    </th>
                     <td className="nf-tdrow">
                       {flora.contraindications.length > 0
                         ? flora.contraindications.join(" · ")
@@ -181,7 +217,9 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
                     </td>
                   </tr>
                   <tr className="block sm:table-row">
-                    <th scope="row" className="nf-throw">Interaksi</th>
+                    <th scope="row" className="nf-throw">
+                      Interaksi
+                    </th>
                     <td className="nf-tdrow">{flora.interactionSummary}</td>
                   </tr>
                 </tbody>
@@ -194,19 +232,34 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
             <dl className="grid gap-2 sm:grid-cols-2">
               {Object.entries(flora.morphology).map(([key, value]) =>
                 value ? (
-                  <div key={key} className="rounded-xl border border-line/70 bg-white p-3">
-                    <dt className="text-[10px] font-extrabold tracking-wide text-muted uppercase">{key}</dt>
-                    <dd className="mt-0.5 text-[13px] leading-snug text-ink/85">{value}</dd>
+                  <div
+                    key={key}
+                    className="rounded-xl border border-line/70 bg-white p-3"
+                  >
+                    <dt className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                      {key}
+                    </dt>
+                    <dd className="mt-0.5 text-[13px] leading-snug text-ink/85">
+                      {value}
+                    </dd>
                   </div>
                 ) : null,
               )}
               <div className="rounded-xl border border-line/70 bg-white p-3">
-                <dt className="text-[10px] font-extrabold tracking-wide text-muted uppercase">Sebaran</dt>
-                <dd className="mt-0.5 text-[13px] leading-snug text-ink/85">{flora.distribution.join(", ")}</dd>
+                <dt className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                  Sebaran
+                </dt>
+                <dd className="mt-0.5 text-[13px] leading-snug text-ink/85">
+                  {flora.distribution.join(", ")}
+                </dd>
               </div>
               <div className="rounded-xl border border-line/70 bg-white p-3">
-                <dt className="text-[10px] font-extrabold tracking-wide text-muted uppercase">Habitat</dt>
-                <dd className="mt-0.5 text-[13px] leading-snug text-ink/85">{flora.habitat}</dd>
+                <dt className="text-[10px] font-extrabold tracking-wide text-muted uppercase">
+                  Habitat
+                </dt>
+                <dd className="mt-0.5 text-[13px] leading-snug text-ink/85">
+                  {flora.habitat}
+                </dd>
               </div>
             </dl>
           </section>
@@ -229,17 +282,24 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
                       >
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0">
-                            <p className="text-sm font-extrabold text-deep">{r.title}</p>
+                            <p className="text-sm font-extrabold text-deep">
+                              {r.title}
+                            </p>
                             <p className="truncate text-xs text-muted">
                               {m?.title} · {r.regionalContext}
                             </p>
                           </div>
                           <span className="nf-badge shrink-0 bg-line/50 text-deep">
-                            {r.clinicalStatus === "traditional_only" ? "Tradisional" : "Pra-klinis"}
+                            {r.clinicalStatus === "traditional_only"
+                              ? "Tradisional"
+                              : "Pra-klinis"}
                           </span>
                         </div>
                         <p className="mt-1.5 text-[13px] text-ink/80">
-                          <strong className="font-bold text-deep">Indikasi:</strong> {r.indication}
+                          <strong className="font-bold text-deep">
+                            Indikasi:
+                          </strong>{" "}
+                          {r.indication}
                         </p>
                       </Link>
                     </li>
@@ -266,7 +326,9 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
-                      <p className="text-[13px] font-extrabold text-deep">{a.name}</p>
+                      <p className="text-[13px] font-extrabold text-deep">
+                        {a.name}
+                      </p>
                       <p className="text-[11px] text-muted">{a.role}</p>
                     </div>
                     <span
@@ -278,15 +340,26 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
                             : "bg-danger text-white"
                       }`}
                     >
-                      {a.status === "pass" ? "Lolos" : a.status === "warn" ? "Catatan" : "Blokir"}
+                      {a.status === "pass"
+                        ? "Lolos"
+                        : a.status === "warn"
+                          ? "Catatan"
+                          : "Blokir"}
                     </span>
                   </div>
-                  <p className="mt-1.5 text-[12px] leading-snug text-ink/80">{a.summary}</p>
+                  <p className="mt-1.5 text-[12px] leading-snug text-ink/80">
+                    {a.summary}
+                  </p>
                   {a.findings.length > 0 ? (
                     <ul className="mt-1.5 space-y-0.5">
                       {a.findings.slice(0, 3).map((f) => (
-                        <li key={f} className="flex gap-1.5 text-[11px] leading-snug text-muted">
-                          <span aria-hidden="true" className="text-leaf">—</span>
+                        <li
+                          key={f}
+                          className="flex gap-1.5 text-[11px] leading-snug text-muted"
+                        >
+                          <span aria-hidden="true" className="text-leaf">
+                            —
+                          </span>
                           <span>{f}</span>
                         </li>
                       ))}
@@ -299,39 +372,61 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
         </div>
 
         <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-          <section aria-labelledby="sitasi" className="rounded-card border border-line/70 bg-white p-4">
-            <h2 id="sitasi" className="text-[11px] font-extrabold tracking-[0.16em] text-leaf uppercase">
+          <section
+            aria-labelledby="sitasi"
+            className="rounded-card border border-line/70 bg-white p-4"
+          >
+            <h2
+              id="sitasi"
+              className="text-[11px] font-extrabold tracking-[0.16em] text-leaf uppercase"
+            >
               Sitasi & sumber
             </h2>
             <ul className="mt-2.5 space-y-2.5">
               {citations.map((c) => (
                 <li key={c.id} className="border-l-2 border-line pl-2.5">
                   <div className="flex items-start justify-between gap-1.5">
-                    <p className="text-[12px] font-bold leading-snug text-deep">{c.title}</p>
+                    <p className="text-[12px] font-bold leading-snug text-deep">
+                      {c.title}
+                    </p>
                     <TierBadge tier={c.evidenceTier} />
                   </div>
                   <p className="mt-0.5 text-[11px] text-muted">
-                    {[c.author, c.year, c.publisher].filter(Boolean).join(" · ")}
+                    {[c.author, c.year, c.publisher]
+                      .filter(Boolean)
+                      .join(" · ")}
                   </p>
-                  {c.note ? <p className="mt-0.5 text-[11px] text-muted/85">{c.note}</p> : null}
+                  {c.note ? (
+                    <p className="mt-0.5 text-[11px] text-muted/85">{c.note}</p>
+                  ) : null}
                 </li>
               ))}
               {citations.length === 0 ? (
-                <li className="text-xs text-muted">Belum ada sitasi terkurasi.</li>
+                <li className="text-xs text-muted">
+                  Belum ada sitasi terkurasi.
+                </li>
               ) : null}
             </ul>
           </section>
 
           {manuscripts.length > 0 ? (
-            <section aria-labelledby="naskah-sumber" className="rounded-card border border-line/70 bg-white p-4">
-              <h2 id="naskah-sumber" className="text-[11px] font-extrabold tracking-[0.16em] text-leaf uppercase">
+            <section
+              aria-labelledby="naskah-sumber"
+              className="rounded-card border border-line/70 bg-white p-4"
+            >
+              <h2
+                id="naskah-sumber"
+                className="text-[11px] font-extrabold tracking-[0.16em] text-leaf uppercase"
+              >
                 Naskah sumber
               </h2>
               <ul className="mt-2.5 space-y-2">
                 {manuscripts.map((m) => (
                   <li key={m.id}>
                     <Link href={`/naskah/${m.id}`} className="group block">
-                      <p className="text-[12px] font-bold text-deep group-hover:text-leaf">{m.title}</p>
+                      <p className="text-[12px] font-bold text-deep group-hover:text-leaf">
+                        {m.title}
+                      </p>
                       <p className="text-[11px] text-muted">
                         {m.era} · {m.language}
                       </p>
@@ -347,10 +442,12 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
               Sertifikat provenans
             </h2>
             <p className="mt-1.5 text-[12px] leading-snug text-ink/80">
-              Memuat 9 field minimum IRCC Nagoya dan pernyataan GRATK. Dapat diverifikasi
-              dengan menghitung ulang SHA-256.
+              Memuat 9 field minimum IRCC Nagoya dan pernyataan GRATK. Dapat
+              diverifikasi dengan menghitung ulang SHA-256.
             </p>
-            <p className="mt-2 font-mono text-[10px] break-all text-muted">{cert.certificateNo}</p>
+            <p className="mt-2 font-mono text-[10px] break-all text-muted">
+              {cert.certificateNo}
+            </p>
             <Link
               href={`/sertifikat/${cert.id}`}
               className="mt-2 inline-flex text-xs font-extrabold text-leaf underline underline-offset-2"
@@ -361,7 +458,9 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
 
           <Prose>
             <p className="text-[11px] leading-relaxed text-muted">
-              Monograf ini bagian dari korpus NUSAFLORA. Setiap pernyataannya dapat dilacak ke naskah atau literatur sumbernya, dan korpus ini hanya-baca: perubahannya tercatat, bukan disunting diam-diam.
+              Monograf ini bagian dari korpus NUSAFLORA. Setiap pernyataannya
+              dapat dilacak ke naskah atau literatur sumbernya, dan korpus ini
+              hanya-baca: perubahannya tercatat, bukan disunting diam-diam.
             </p>
           </Prose>
         </aside>

@@ -1,17 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ResepView } from "@/components/codex/ResepView";
-import { CATEGORY_LABEL, RECIPE_STATS, type RecipeCategory } from "@/lib/codex/recipes";
+import {
+  CATEGORY_LABEL,
+  RECIPE_STATS,
+  type RecipeCategory,
+} from "@/lib/codex/recipes";
 
 type Params = Promise<{ kat: string }>;
 
 const VALID = Object.keys(CATEGORY_LABEL) as RecipeCategory[];
 
 export function generateStaticParams() {
-  return VALID.filter((k) => (RECIPE_STATS.byCategory[k] ?? 0) > 0).map((kat) => ({ kat }));
+  return VALID.filter((k) => (RECIPE_STATS.byCategory[k] ?? 0) > 0).map(
+    (kat) => ({ kat }),
+  );
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
   const { kat } = await params;
   const label = CATEGORY_LABEL[kat as RecipeCategory];
   if (!label) return { title: "Tujuan tidak dikenal" };
@@ -22,7 +32,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ResepKategoriPage({ params }: { params: Params }) {
+export default async function ResepKategoriPage({
+  params,
+}: {
+  params: Params;
+}) {
   const { kat } = await params;
   if (!VALID.includes(kat as RecipeCategory)) notFound();
   const k = kat as RecipeCategory;

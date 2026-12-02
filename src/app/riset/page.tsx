@@ -19,13 +19,23 @@ export default async function RisetPage() {
 
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Penelusuran Sumber" }]} />
+      <Breadcrumb
+        items={[
+          { href: "/", label: "Beranda" },
+          { label: "Penelusuran Sumber" },
+        ]}
+      />
 
       <ModuleHeader
+        hero="riset"
         eyebrow="Agen ke-11"
         title="Riset otonom, penerbitan manual"
         stats={[
-          { value: completeness.totalCurated, label: "Resep terkurasi", hint: "siap dikutip" },
+          {
+            value: completeness.totalCurated,
+            label: "Resep terkurasi",
+            hint: "siap dikutip",
+          },
           {
             value: completeness.totalDocumented.toLocaleString("id-ID"),
             label: "Terdokumentasi",
@@ -39,19 +49,24 @@ export default async function RisetPage() {
           { value: gaps.length, label: "Celah", hint: "terdeteksi" },
         ]}
       >
-        Agen ini mencari literatur baru secara mandiri saat online, mengurutkannya menurut
-        relevansi, dan menaruhnya di antrean. Kurator manusia yang memutuskan. Itulah sebabnya
-        kitab ini bisa dikutip.
+        Agen ini mencari literatur baru secara mandiri saat online,
+        mengurutkannya menurut relevansi, dan menaruhnya di antrean. Kurator
+        manusia yang memutuskan. Itulah sebabnya kitab ini bisa dikutip.
       </ModuleHeader>
 
       {/* ── The boundary, stated first ────────────────────────────────── */}
-      <section aria-labelledby="batas" className="rounded-card border-2 border-gold/40 bg-gold-soft/20 p-4">
+      <section
+        aria-labelledby="batas"
+        className="rounded-card border-2 border-gold/40 bg-gold-soft/20 p-4"
+      >
         <h2 id="batas" className="text-sm font-extrabold text-deep">
           Batas kewenangan agen — baca ini dulu
         </h2>
         <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
           <div>
-            <p className="text-[10px] font-extrabold tracking-wide text-ok uppercase">Yang boleh</p>
+            <p className="text-[10px] font-extrabold tracking-wide text-ok uppercase">
+              Yang boleh
+            </p>
             <ul className="mt-1 space-y-1">
               {[
                 "Membaca metadata publik (Crossref, DOI, tahun, terbitan).",
@@ -59,8 +74,13 @@ export default async function RisetPage() {
                 "Mengusulkan tier bukti beserta alasannya.",
                 "Menulis laporan ke antrean untuk ditinjau.",
               ].map((t) => (
-                <li key={t} className="flex gap-1.5 text-[12px] leading-snug text-ink/85">
-                  <span aria-hidden="true" className="text-ok">✓</span>
+                <li
+                  key={t}
+                  className="flex gap-1.5 text-[12px] leading-snug text-ink/85"
+                >
+                  <span aria-hidden="true" className="text-ok">
+                    ✓
+                  </span>
                   {t}
                 </li>
               ))}
@@ -77,8 +97,13 @@ export default async function RisetPage() {
                 "Menerbitkan sitasi tanpa persetujuan kurator.",
                 "Mengarang hasil ketika koneksi gagal.",
               ].map((t) => (
-                <li key={t} className="flex gap-1.5 text-[12px] leading-snug text-ink/85">
-                  <span aria-hidden="true" className="text-danger">✕</span>
+                <li
+                  key={t}
+                  className="flex gap-1.5 text-[12px] leading-snug text-ink/85"
+                >
+                  <span aria-hidden="true" className="text-danger">
+                    ✕
+                  </span>
                   {t}
                 </li>
               ))}
@@ -94,13 +119,18 @@ export default async function RisetPage() {
           title="Kelengkapan tiap kitab"
           description="Angka kiri adalah yang sudah kami buka dan kurasi. Angka kanan adalah yang disebut katalog naskah. Selisihnya adalah pekerjaan yang belum selesai — ditampilkan terbuka."
         />
-        <h2 id="kelengkapan" className="sr-only">Kelengkapan naskah</h2>
+        <h2 id="kelengkapan" className="sr-only">
+          Kelengkapan naskah
+        </h2>
         <ul className="space-y-2">
           {completeness.manuscripts
             .filter((m) => m.documented > 0 || m.curated > 0)
             .sort((a, b) => (b.pct ?? 0) - (a.pct ?? 0))
             .map((m) => (
-              <li key={m.id} className="rounded-xl border border-line/80 bg-white p-3">
+              <li
+                key={m.id}
+                className="rounded-xl border border-line/80 bg-white p-3"
+              >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <Link
                     href={`/naskah/${m.id}`}
@@ -124,7 +154,11 @@ export default async function RisetPage() {
                   >
                     <div
                       className={`h-full rounded-full ${
-                        (m.pct ?? 0) >= 50 ? "bg-ok" : (m.pct ?? 0) >= 15 ? "bg-warn" : "bg-danger"
+                        (m.pct ?? 0) >= 50
+                          ? "bg-ok"
+                          : (m.pct ?? 0) >= 15
+                            ? "bg-warn"
+                            : "bg-danger"
                       }`}
                       style={{ width: `${Math.max(m.pct ?? 0, 0.5)}%` }}
                     />
@@ -142,14 +176,23 @@ export default async function RisetPage() {
           title={`${gaps.length} celah yang bisa ditindaklanjuti`}
           description="Setiap celah menyertakan kueri yang akan dijalankan agen. Tidak ada hasil yang ditampilkan di sini sampai kurator menjalankan peninjauan."
         />
-        <h2 id="celah" className="sr-only">Daftar celah</h2>
+        <h2 id="celah" className="sr-only">
+          Daftar celah
+        </h2>
         <ul className="space-y-2">
           {gaps.map((g) => (
-            <li key={`${g.kind}-${g.subject}`} className="rounded-xl border border-line/80 bg-white p-3">
+            <li
+              key={`${g.kind}-${g.subject}`}
+              className="rounded-xl border border-line/80 bg-white p-3"
+            >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[13px] font-extrabold text-deep">{g.label}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-muted">{g.why}</p>
+                  <p className="text-[13px] font-extrabold text-deep">
+                    {g.label}
+                  </p>
+                  <p className="mt-0.5 text-[11px] leading-snug text-muted">
+                    {g.why}
+                  </p>
                 </div>
                 <span className="nf-badge shrink-0 bg-line/50 text-deep">
                   {g.kind === "species_without_peer_review"
@@ -166,16 +209,20 @@ export default async function RisetPage() {
       </section>
 
       {/* ── How to run it ─────────────────────────────────────────────── */}
-      <section aria-labelledby="menjalankan" className="rounded-card border border-line/70 bg-white p-4">
+      <section
+        aria-labelledby="menjalankan"
+        className="rounded-card border border-line/70 bg-white p-4"
+      >
         <h2 id="menjalankan" className="text-sm font-extrabold text-deep">
           Menjalankan agen
         </h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-          Agen berjalan saat diminta, bukan sebagai proses latar yang terus menghabiskan kuota.
-          Endpoint-nya mengembalikan proposal; tidak ada yang menyentuh korpus.
+          Agen berjalan saat diminta, bukan sebagai proses latar yang terus
+          menghabiskan kuota. Endpoint-nya mengembalikan proposal; tidak ada
+          yang menyentuh korpus.
         </p>
         <pre className="mt-2 overflow-x-auto rounded-lg bg-deep p-3 text-[10px] leading-relaxed text-white/80">
-{`# jalankan deteksi celah + pencarian literatur
+          {`# jalankan deteksi celah + pencarian literatur
 curl -X POST /api/research -H 'Content-Type: application/json' \\
      -d '{"online": false, "maxGaps": 5}'
 

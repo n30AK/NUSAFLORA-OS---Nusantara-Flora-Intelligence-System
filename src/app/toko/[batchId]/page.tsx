@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { TRACE_BATCHES, getBatch, shortHash } from "@/lib/services/trace-service";
+import {
+  TRACE_BATCHES,
+  getBatch,
+  shortHash,
+} from "@/lib/services/trace-service";
 
 interface Props {
   params: Promise<{ batchId: string }>;
@@ -57,15 +61,19 @@ export default async function BatchPublicPage({ params }: Props) {
             batch.integrity.valid ? "bg-ok text-white" : "bg-danger text-white"
           }`}
         >
-          {batch.integrity.valid ? "✓ Rantai bukti utuh" : "✗ Rantai bukti rusak"}
+          {batch.integrity.valid
+            ? "✓ Rantai bukti utuh"
+            : "✗ Rantai bukti rusak"}
         </p>
       </header>
 
       <div className="rounded-xl border-2 border-warn/40 bg-warn-soft/50 px-3.5 py-2.5">
-        <p className="text-[11px] font-extrabold text-amber-950">ⓘ Bets ilustratif</p>
+        <p className="text-[11px] font-extrabold text-amber-950">
+          ⓘ Bets ilustratif
+        </p>
         <p className="mt-0.5 text-[11px] leading-relaxed text-amber-950/85">
-          Rantai hash dapat diperiksa, tetapi identitas petani dan nomor NIE/Halal adalah
-          contoh, bukan registrasi resmi.
+          Rantai hash dapat diperiksa, tetapi identitas petani dan nomor
+          NIE/Halal adalah contoh, bukan registrasi resmi.
         </p>
       </div>
 
@@ -94,10 +102,14 @@ export default async function BatchPublicPage({ params }: Props) {
       <aside className="rounded-card border border-line bg-white p-3 text-[11px] leading-relaxed text-muted">
         <p className="font-bold text-deep">Cara membaca halaman ini</p>
         <p className="mt-1">
-          Setiap pasangan hash (<em>sebelum → sesudah</em>) dapat dihitung ulang dari data
-          langkah. Bila ada satu karakter data yang diubah, semua hash setelahnya akan
-          berubah — sehingga pemalsuan terdeteksi otomatis. Bukti mentah tersedia di{" "}
-          <code className="rounded bg-cream px-1">/api/trace/{batch.batchId}</code>.
+          Setiap pasangan hash (<em>sebelum → sesudah</em>) dapat dihitung ulang
+          dari data langkah. Bila ada satu karakter data yang diubah, semua hash
+          setelahnya akan berubah — sehingga pemalsuan terdeteksi otomatis.
+          Bukti mentah tersedia di{" "}
+          <code className="rounded bg-cream px-1">
+            /api/trace/{batch.batchId}
+          </code>
+          .
         </p>
       </aside>
 

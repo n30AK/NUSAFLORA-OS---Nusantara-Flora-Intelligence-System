@@ -26,35 +26,50 @@ export default function TokoPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
+        hero="resep"
         eyebrow="Farm-to-Bottle"
         title="Setiap botol membawa rantai bukti"
         stats={[
           { value: listBatches().length, label: "Batch", hint: "bisa dilacak" },
           { value: 7, label: "Tahap", hint: "petani ke rak" },
-          { value: listBatches().filter((b) => b.integrity.valid).length, label: "Rantai sah", hint: "hash cocok" },
+          {
+            value: listBatches().filter((b) => b.integrity.valid).length,
+            label: "Rantai sah",
+            hint: "hash cocok",
+          },
           { value: "NIE", label: "Izin edar", hint: "dicatat, bukan diklaim" },
         ]}
       >
-        Setiap botol membawa rantai bukti: petani, lahan, panen, uji lab, produksi CPOTB,
-        sertifikasi NIE & Halal, sampai rak. Setiap langkah di-hash dan saling terikat —
-        mengubah satu data masa lalu akan mematahkan seluruh rantai.
+        Setiap botol membawa rantai bukti: petani, lahan, panen, uji lab,
+        produksi CPOTB, sertifikasi NIE & Halal, sampai rak. Setiap langkah
+        di-hash dan saling terikat — mengubah satu data masa lalu akan
+        mematahkan seluruh rantai.
       </ModuleHeader>
 
-      <section aria-label="Prinsip verifikasi" className="grid gap-2 sm:grid-cols-3">
+      <section
+        aria-label="Prinsip verifikasi"
+        className="grid gap-2 sm:grid-cols-3"
+      >
         <div className="rounded-card border border-line bg-white p-3">
-          <p className="text-[11px] font-bold tracking-wide text-leaf uppercase">Hash-chain</p>
+          <p className="text-[11px] font-bold tracking-wide text-leaf uppercase">
+            Hash-chain
+          </p>
           <p className="mt-0.5 text-[12px] text-muted">
             SHA-256 berantai: hash tiap langkah memuat hash langkah sebelumnya.
           </p>
         </div>
         <div className="rounded-card border border-line bg-white p-3">
-          <p className="text-[11px] font-bold tracking-wide text-leaf uppercase">QR botol</p>
+          <p className="text-[11px] font-bold tracking-wide text-leaf uppercase">
+            QR botol
+          </p>
           <p className="mt-0.5 text-[12px] text-muted">
             QR di kemasan membuka halaman ini dan rantai batch yang sama.
           </p>
         </div>
         <div className="rounded-card border border-line bg-white p-3">
-          <p className="text-[11px] font-bold tracking-wide text-leaf uppercase">CPOTB</p>
+          <p className="text-[11px] font-bold tracking-wide text-leaf uppercase">
+            CPOTB
+          </p>
           <p className="mt-0.5 text-[12px] text-muted">
             Produk tanpa NIE dan sertifikat CPOTB tidak boleh masuk katalog.
           </p>
@@ -66,10 +81,12 @@ export default function TokoPage() {
           <li key={b.batchId} className="nf-card">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
-                <h2 className="text-base font-extrabold text-deep">{b.productName}</h2>
+                <h2 className="text-base font-extrabold text-deep">
+                  {b.productName}
+                </h2>
                 <p className="text-[12px] text-muted">
-                  Batch <span className="font-mono font-bold">{b.batchId}</span> · {b.nie} ·{" "}
-                  {b.halalId}
+                  Batch <span className="font-mono font-bold">{b.batchId}</span>{" "}
+                  · {b.nie} · {b.halalId}
                 </p>
               </div>
               <span
@@ -81,7 +98,10 @@ export default function TokoPage() {
 
             <ol className="mt-3 flex flex-wrap gap-1 text-[10px] font-bold text-muted">
               {b.steps.map((s) => (
-                <li key={s.stage} className="rounded-pill border border-line px-2 py-0.5">
+                <li
+                  key={s.stage}
+                  className="rounded-pill border border-line px-2 py-0.5"
+                >
                   {STAGE_LABEL[s.stage] ?? s.stage}
                 </li>
               ))}
@@ -93,10 +113,12 @@ export default function TokoPage() {
       </ul>
 
       <section className="rounded-card border border-gold/50 bg-[#FBF7EC] p-4">
-        <h2 className="text-sm font-extrabold text-amber-950">Coba verifikasi sendiri</h2>
+        <h2 className="text-sm font-extrabold text-amber-950">
+          Coba verifikasi sendiri
+        </h2>
         <p className="mt-1 text-[12px] text-amber-950">
-          Unduh bukti integritas batch dalam format JSON untuk diperiksa ulang secara
-          independen, atau buka QR yang tercetak pada kemasan.
+          Unduh bukti integritas batch dalam format JSON untuk diperiksa ulang
+          secara independen, atau buka QR yang tercetak pada kemasan.
         </p>
         <div className="mt-2 flex flex-wrap gap-2">
           <Link
@@ -116,7 +138,10 @@ export default function TokoPage() {
         <Link href="/lacak" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Tujuh tahap rantai bukti
         </Link>
-        <Link href="/sertifikasi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/sertifikasi"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Sertifikasi provenans
         </Link>
         <Link href="/" className="nf-btn-ghost min-h-10 px-3.5 text-xs">

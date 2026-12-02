@@ -33,23 +33,33 @@ export default function LacakPage() {
       />
 
       <ModuleHeader
+        hero="default"
         eyebrow="Rantai bukti · 7 tahap"
         title="Lacak asal, tahap demi tahap"
         stats={[
           { value: 7, label: "Tahap", hint: "petani ke rak" },
           { value: p.tercakup, label: "Tercakup penuh", hint: "oleh aplikasi" },
           { value: p.sebagian, label: "Sebagian", hint: "hanya tersentuh" },
-          { value: p["di luar cakupan"], label: "Di luar cakupan", hint: "dinyatakan terbuka" },
+          {
+            value: p["di luar cakupan"],
+            label: "Di luar cakupan",
+            hint: "dinyatakan terbuka",
+          },
         ]}
       >
-        Rantai dari petani ke rak terdiri dari tujuh tahap. Untuk setiap tahap, halaman ini
-        menyebutkan bukti yang harus ada, dokumen yang benar-benar diminta regulator, siapa
-        yang bertanggung jawab, dan bagaimana catatan itu biasanya gagal.
+        Rantai dari petani ke rak terdiri dari tujuh tahap. Untuk setiap tahap,
+        halaman ini menyebutkan bukti yang harus ada, dokumen yang benar-benar
+        diminta regulator, siapa yang bertanggung jawab, dan bagaimana catatan
+        itu biasanya gagal.
       </ModuleHeader>
 
       <div className="rounded-card border-2 border-warn/40 bg-warn-soft/40 p-4">
-        <p className="text-[12px] font-extrabold text-deep">Baca ini sebelum menelusuri</p>
-        <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">{CHAIN_CAVEAT}</p>
+        <p className="text-[12px] font-extrabold text-deep">
+          Baca ini sebelum menelusuri
+        </p>
+        <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">
+          {CHAIN_CAVEAT}
+        </p>
       </div>
 
       {/* ── Vertical chain ──────────────────────────────────────────── */}
@@ -59,7 +69,9 @@ export default function LacakPage() {
           title="Tujuh tahap, dari hulu ke hilir"
           description="Buka tiap tahap untuk melihat bukti, dokumen, penanggung jawab, dan titik gagalnya."
         />
-        <h2 id="tahapan" className="sr-only">Tahapan</h2>
+        <h2 id="tahapan" className="sr-only">
+          Tahapan
+        </h2>
 
         <ol className="relative space-y-2.5">
           {STAGES.map((s, i) => (
@@ -83,7 +95,9 @@ export default function LacakPage() {
                       <span className="font-mono text-[10px] font-extrabold text-teal-deep">
                         {String(s.order).padStart(2, "0")}
                       </span>
-                      <span className="text-[13px] font-extrabold text-deep">{s.label}</span>
+                      <span className="text-[13px] font-extrabold text-deep">
+                        {s.label}
+                      </span>
                       <span
                         className={`rounded-pill px-1.5 py-0.5 text-[8px] font-extrabold uppercase ${STATUS_STYLE[s.status]}`}
                       >
@@ -98,7 +112,10 @@ export default function LacakPage() {
 
                 <div className="border-t border-line/60 px-3.5 pb-3.5 pt-3">
                   <p className="rounded-lg bg-cream/70 p-2.5 text-[11px] leading-relaxed text-ink/85">
-                    <strong className="text-deep">Mengapa tahap ini ada:</strong> {s.why}
+                    <strong className="text-deep">
+                      Mengapa tahap ini ada:
+                    </strong>{" "}
+                    {s.why}
                   </p>
 
                   <p className="mt-3 text-[9px] font-extrabold tracking-wide text-muted uppercase">
@@ -106,20 +123,31 @@ export default function LacakPage() {
                   </p>
                   <ul className="mt-1.5 space-y-2">
                     {s.requirements.map((r) => (
-                      <li key={r.evidence} className="rounded-lg border border-line/60 p-2.5">
-                        <p className="text-[11px] font-bold leading-snug text-deep">{r.evidence}</p>
+                      <li
+                        key={r.evidence}
+                        className="rounded-lg border border-line/60 p-2.5"
+                      >
+                        <p className="text-[11px] font-bold leading-snug text-deep">
+                          {r.evidence}
+                        </p>
                         <dl className="mt-1 grid gap-1 text-[10px] sm:grid-cols-3">
                           <div>
                             <dt className="text-muted">Dokumen</dt>
-                            <dd className="font-semibold text-ink/85">{r.document}</dd>
+                            <dd className="font-semibold text-ink/85">
+                              {r.document}
+                            </dd>
                           </div>
                           <div>
                             <dt className="text-muted">Penanggung jawab</dt>
-                            <dd className="font-semibold text-ink/85">{r.accountable}</dd>
+                            <dd className="font-semibold text-ink/85">
+                              {r.accountable}
+                            </dd>
                           </div>
                           <div>
                             <dt className="text-muted">Titik gagal</dt>
-                            <dd className="font-semibold text-danger/90">{r.failureMode}</dd>
+                            <dd className="font-semibold text-danger/90">
+                              {r.failureMode}
+                            </dd>
                           </div>
                         </dl>
                       </li>
@@ -159,11 +187,18 @@ export default function LacakPage() {
           title={`${batches.length} rantai bets ilustratif`}
           description="Data ini contoh untuk memperagakan mekanisme hash-chain — bukan catatan produksi nyata."
         />
-        <h2 id="bets" className="sr-only">Bets</h2>
+        <h2 id="bets" className="sr-only">
+          Bets
+        </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {batches.map((b) => (
-            <li key={b.batchId} className="rounded-card border border-line/80 bg-white p-3.5">
-              <p className="text-[13px] font-extrabold text-deep">{b.productName}</p>
+            <li
+              key={b.batchId}
+              className="rounded-card border border-line/80 bg-white p-3.5"
+            >
+              <p className="text-[13px] font-extrabold text-deep">
+                {b.productName}
+              </p>
               <p className="mt-0.5 font-mono text-[10px] text-muted">
                 {b.batchId} · {b.steps.length} langkah
               </p>
@@ -182,7 +217,10 @@ export default function LacakPage() {
         <Link href="/toko" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           ← Farm-to-Bottle
         </Link>
-        <Link href="/sertifikasi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/sertifikasi"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Sertifikasi provenans
         </Link>
         <Link href="/data" className="nf-btn-ghost min-h-10 px-3.5 text-xs">

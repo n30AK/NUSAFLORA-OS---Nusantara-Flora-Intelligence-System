@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCodexSummary, MANUSCRIPTS, RECIPES, getCitations } from "@/lib/codex";
+import {
+  getCodexSummary,
+  MANUSCRIPTS,
+  RECIPES,
+  getCitations,
+} from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import {
@@ -26,13 +31,19 @@ const KIND_LABEL: Record<string, string> = {
 
 export default async function NaskahPage() {
   const summary = await getCodexSummary();
-  const totalRecipes = MANUSCRIPTS.reduce((sum, m) => sum + (m.recipeCount ?? 0), 0);
+  const totalRecipes = MANUSCRIPTS.reduce(
+    (sum, m) => sum + (m.recipeCount ?? 0),
+    0,
+  );
 
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Naskah" }]} />
+      <Breadcrumb
+        items={[{ href: "/", label: "Beranda" }, { label: "Naskah" }]}
+      />
 
       <ModuleHeader
+        hero="naskah"
         eyebrow="Perpustakaan naskah"
         title="Sepuluh naskah, seribu tahun pengetahuan"
         stats={[
@@ -51,10 +62,11 @@ export default async function NaskahPage() {
           { value: summary.citations, label: "Sitasi", hint: "pendukung" },
         ]}
       >
-        Dari Serat Centhini yang ditulis di Surakarta hingga lontar usada Bali dan herbarium
-        Rumphius di Ambon. Kami menampilkan kutipan dengan hormat — termasuk pengakuan atas
-        naskah yang masih dianggap sakral dan tidak boleh dibaca bebas. Tautan digitalisasi
-        hanya ditampilkan bila menunjuk naskahnya, bukan beranda perpustakaan.
+        Dari Serat Centhini yang ditulis di Surakarta hingga lontar usada Bali
+        dan herbarium Rumphius di Ambon. Kami menampilkan kutipan dengan hormat
+        — termasuk pengakuan atas naskah yang masih dianggap sakral dan tidak
+        boleh dibaca bebas. Tautan digitalisasi hanya ditampilkan bila menunjuk
+        naskahnya, bukan beranda perpustakaan.
       </ModuleHeader>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -90,20 +102,28 @@ export default async function NaskahPage() {
                       {KIND_LABEL[m.kind] ?? m.kind}
                     </span>
                     {m.digitized ? (
-                      <span className="nf-badge bg-ok-soft text-ok">Digital</span>
+                      <span className="nf-badge bg-ok-soft text-ok">
+                        Digital
+                      </span>
                     ) : (
-                      <span className="nf-badge bg-warn-soft text-warn">Terbatas</span>
+                      <span className="nf-badge bg-warn-soft text-warn">
+                        Terbatas
+                      </span>
                     )}
                   </div>
                   <p className="mt-1 text-xs text-muted">
                     {m.era}
-                    {m.yearApprox ? ` · ± ${m.yearApprox}` : ""} · {m.language} ·{" "}
-                    {m.originRegion}
+                    {m.yearApprox ? ` · ± ${m.yearApprox}` : ""} · {m.language}{" "}
+                    · {m.originRegion}
                   </p>
-                  <p className="mt-2 text-[13px] leading-relaxed text-ink/80">{m.summary}</p>
+                  <p className="mt-2 text-[13px] leading-relaxed text-ink/80">
+                    {m.summary}
+                  </p>
                   <p className="mt-2 text-[11px] text-muted">
-                    <span className="font-bold text-deep">Kustodian:</span> {m.custodian} ·{" "}
-                    <span className="font-bold text-deep">Akses:</span> {m.accessNote}
+                    <span className="font-bold text-deep">Kustodian:</span>{" "}
+                    {m.custodian} ·{" "}
+                    <span className="font-bold text-deep">Akses:</span>{" "}
+                    {m.accessNote}
                   </p>
                 </div>
                 <div className="shrink-0 text-left sm:text-right">
@@ -112,13 +132,17 @@ export default async function NaskahPage() {
                       {m.recipeCount.toLocaleString("id-ID")}
                     </p>
                   ) : (
-                    <p className="font-mono text-lg font-extrabold text-muted">—</p>
+                    <p className="font-mono text-lg font-extrabold text-muted">
+                      —
+                    </p>
                   )}
                   <p className="text-[10px] font-bold tracking-wide text-muted uppercase">
                     resep disebut
                   </p>
                   {cited > 0 ? (
-                    <p className="mt-1 text-[11px] font-bold text-teal-deep">{cited} terkutip di sini</p>
+                    <p className="mt-1 text-[11px] font-bold text-teal-deep">
+                      {cited} terkutip di sini
+                    </p>
                   ) : null}
                 </div>
               </Link>
@@ -155,19 +179,34 @@ export default async function NaskahPage() {
               d: "Rumphius dan van Reede adalah sumber botani penting, tetapi juga produk kolonialisme. Dicatat sebagai Tier 3, bukan otoritas tunggal.",
             },
           ].map((n) => (
-            <details key={n.t} className="rounded-xl border border-line/70 bg-white p-3">
+            <details
+              key={n.t}
+              className="rounded-xl border border-line/70 bg-white p-3"
+            >
               <summary className="cursor-pointer text-[13px] font-extrabold text-deep">
                 {n.t}
               </summary>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-ink/80">{n.d}</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-ink/80">
+                {n.d}
+              </p>
             </details>
           ))}
         </div>
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <StatTile value={summary.recipes} label="Resep terkurasi" hint="Bisa dibaca per naskah" href="/resep" />
-        <StatTile value={summary.flora} label="Spesies tertaut" hint="Setiap resep terhubung ke monograf" href="/kitab" />
+        <StatTile
+          value={summary.recipes}
+          label="Resep terkurasi"
+          hint="Bisa dibaca per naskah"
+          href="/resep"
+        />
+        <StatTile
+          value={summary.flora}
+          label="Spesies tertaut"
+          hint="Setiap resep terhubung ke monograf"
+          href="/kitab"
+        />
         <StatTile
           value={getCitations(["sukenti-2002", "utami-2019"]).length}
           label="Kajian etnobotani"

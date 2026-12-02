@@ -96,6 +96,7 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
       <Breadcrumb items={crumbs} />
 
       <ModuleHeader
+        hero="resep"
         eyebrow="Warisan tertulis"
         title={isFiltered ? filterLabel(filter) : "Resep & Ramuan Nusantara"}
         stats={

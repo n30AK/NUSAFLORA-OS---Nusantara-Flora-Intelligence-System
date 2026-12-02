@@ -1,5 +1,7 @@
 "use client";
 
+import { DRUG_GROUPS, DRUG_PRESETS } from "@/lib/domain/drug-groups";
+
 import { useCallback, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -26,15 +28,20 @@ interface TriageItem extends Verdict {
   matchedSpecies: string[];
 }
 
-export const DRUG_PRESETS = [
-  "Warfarin (Pengencer Darah)",
-  "Amlodipin (Darah Tinggi)",
-  "Metformin (Diabetes)",
-  "Paracetamol",
-  "Aspirin",
-  "Clopidogrel",
-];
-
+/**
+ * Obat resep yang paling sering ditanyakan dalam kaitannya dengan jamu.
+ *
+ * ── MENGAPA DAFTAR INI PANJANG, DAN MENGAPA DIKELOMPOKKAN ─────────────────
+ * Versi sebelumnya berisi enam obat tanpa pengelompokan. Enam terlalu sedikit:
+ * pengguna yang minum obat jantung, pengencer darah, atau obat tidur hampir
+ * selalu tidak menemukan obatnya, lalu berhenti memeriksa — padahal justru
+ * merekalah yang paling perlu peringatan.
+ *
+ * Sekarang dikelompokkan menurut golongan terapi, karena orang mengenali
+ * obatnya lewat penyakitnya ("obat darah tinggi saya"), bukan lewat nama
+ * generiknya. Daftar ini BUKAN daftar lengkap obat dunia — ia pintu masuk yang
+ * lebih sering kena, dan kolom "Obat lain" tetap menerima nama apa pun.
+ */
 export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
   const params = useSearchParams();
   const initial = params.get("species");
@@ -50,7 +57,9 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
   const [error, setError] = useState<string | null>(null);
 
   const toggle = (list: string[], value: string, max: number) =>
-    list.includes(value) ? list.filter((v) => v !== value) : [...list, value].slice(0, max);
+    list.includes(value)
+      ? list.filter((v) => v !== value)
+      : [...list, value].slice(0, max);
 
   const addCustom = () => {
     const v = custom.trim();
@@ -76,7 +85,10 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
       if (mode === "species") {
         const results = await Promise.all(
           selected.map((id) =>
-            apiPost<{ verdict: Verdict }>("/api/interactions", { speciesId: id, drugs }),
+            apiPost<{ verdict: Verdict }>("/api/interactions", {
+              speciesId: id,
+              drugs,
+            }),
           ),
         );
         const worst = results
@@ -84,11 +96,16 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
           .sort((a, b) => rank(b.level) - rank(a.level))[0]!;
         setVerdict(worst);
       } else {
-        const data = await apiPost<{ results: TriageItem[] }>("/api/interactions", { drugs });
+        const data = await apiPost<{ results: TriageItem[] }>(
+          "/api/interactions",
+          { drugs },
+        );
         setTriage(data.results);
       }
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : "Gagal memeriksa interaksi.");
+      setError(
+        err instanceof ApiError ? err.message : "Gagal memeriksa interaksi.",
+      );
     } finally {
       setLoading(false);
     }
@@ -96,14 +113,15 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
 
   return (
     <div className="space-y-4">
-
       <div className="nf-card bg-danger-soft border-danger/40">
         <p className="text-[12px] font-extrabold text-red-900">
-          Darurat? Jika terjadi perdarahan, sesak, atau pingsan setelah minum herbal + obat:
+          Darurat? Jika terjadi perdarahan, sesak, atau pingsan setelah minum
+          herbal + obat:
         </p>
         <p className="mt-1 text-[12px] text-red-900">
-          Hubungi <strong>119</strong> atau datang ke IGD terdekat. Untuk keracunan tanaman,
-          bawa sisa bahan. SIKER Kemenkes: 021-522-4946 (24 jam).
+          Hubungi <strong>119</strong> atau datang ke IGD terdekat. Untuk
+          keracunan tanaman, bawa sisa bahan. SIKER Kemenkes: 021-522-4946 (24
+          jam).
         </p>
       </div>
 
@@ -111,28 +129,49 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
         <h2 id="obat-saya" className="text-sm font-extrabold text-deep">
           1. Obat dokter Anda
         </h2>
-        <ul className="mt-2 flex flex-wrap gap-1.5">
-          {DRUG_PRESETS.map((d) => {
-            const active = drugs.includes(d);
-            return (
-              <li key={d}>
-                <button
-                  type="button"
-                  onClick={() => setDrugs((cur) => toggle(cur, d, 8))}
-                  aria-pressed={active}
-                  className={`rounded-pill border px-2.5 py-1.5 text-[12px] font-bold transition ${
-                    active
-                      ? "border-danger bg-danger-soft text-red-900"
-                      : "border-line bg-white text-deep hover:border-leaf/40"
-                  }`}
-                >
-                  {active ? "✓ " : "+ "}
-                  {d}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        <p className="mt-1 text-[11px] leading-relaxed text-muted">
+          Pilih semua yang sedang Anda minum. {DRUG_PRESETS.length} obat
+          tersering, dikelompokkan menurut golongan — atau tulis sendiri di
+          kolom paling bawah.
+        </p>
+
+        {/*
+          Dikelompokkan, bukan satu daftar panjang. Tiga puluh enam tombol
+          berderet tanpa judul lebih sulit dipindai daripada delapan kelompok
+          kecil: orang mencari lewat penyakitnya ("obat darah tinggi saya"),
+          bukan lewat nama generik yang belum tentu ia hafal.
+        */}
+        <div className="mt-3 space-y-3">
+          {DRUG_GROUPS.map((g) => (
+            <div key={g.grup}>
+              <p className="text-[10px] font-extrabold tracking-[0.14em] text-muted uppercase">
+                {g.grup}
+              </p>
+              <ul className="mt-1.5 flex flex-wrap gap-1.5">
+                {g.obat.map((d) => {
+                  const active = drugs.includes(d);
+                  return (
+                    <li key={d}>
+                      <button
+                        type="button"
+                        onClick={() => setDrugs((cur) => toggle(cur, d, 8))}
+                        aria-pressed={active}
+                        className={`rounded-pill border px-2.5 py-1.5 text-[12px] font-bold transition ${
+                          active
+                            ? "border-danger bg-danger-soft text-red-900"
+                            : "border-line bg-white text-deep hover:border-leaf/40"
+                        }`}
+                      >
+                        {active ? "✓ " : "+ "}
+                        {d}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
         <div className="mt-2 flex gap-2">
           <label htmlFor="obat-custom" className="sr-only">
             Nama obat lain
@@ -151,7 +190,11 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
             }}
             maxLength={60}
           />
-          <button type="button" className="nf-btn-ghost shrink-0 px-3" onClick={addCustom}>
+          <button
+            type="button"
+            className="nf-btn-ghost shrink-0 px-3"
+            onClick={addCustom}
+          >
             Tambah
           </button>
         </div>
@@ -180,7 +223,9 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
             aria-selected={mode === "species"}
             onClick={() => setMode("species")}
             className={`flex-1 rounded-lg px-3 py-1.5 text-[12px] font-bold ${
-              mode === "species" ? "bg-white text-deep shadow-card" : "text-muted"
+              mode === "species"
+                ? "bg-white text-deep shadow-card"
+                : "text-muted"
             }`}
           >
             Pilih herbal
@@ -191,7 +236,9 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
             aria-selected={mode === "catalogue"}
             onClick={() => setMode("catalogue")}
             className={`flex-1 rounded-lg px-3 py-1.5 text-[12px] font-bold ${
-              mode === "catalogue" ? "bg-white text-deep shadow-card" : "text-muted"
+              mode === "catalogue"
+                ? "bg-white text-deep shadow-card"
+                : "text-muted"
             }`}
           >
             Periksa seluruh katalog
@@ -209,7 +256,9 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
                     onClick={() => setSelected((cur) => toggle(cur, s.id, 4))}
                     aria-pressed={active}
                     className={`w-full rounded-xl border px-2.5 py-2 text-left transition ${
-                      active ? "border-leaf bg-ok-soft" : "border-line bg-white hover:border-leaf/40"
+                      active
+                        ? "border-leaf bg-ok-soft"
+                        : "border-line bg-white hover:border-leaf/40"
                     }`}
                   >
                     <span className="block text-[12px] font-extrabold text-deep">
@@ -231,18 +280,26 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
           </ul>
         ) : (
           <p className="mt-2 text-[12px] text-muted">
-            Sistem akan memeriksa semua herbal published terhadap obat Anda dan menampilkan
-            yang berisiko KUNING atau MERAH saja.
+            Sistem akan memeriksa semua herbal published terhadap obat Anda dan
+            menampilkan yang berisiko KUNING atau MERAH saja.
           </p>
         )}
       </section>
 
-      <button type="button" onClick={check} disabled={loading} className="nf-btn-danger w-full">
+      <button
+        type="button"
+        onClick={check}
+        disabled={loading}
+        className="nf-btn-danger w-full"
+      >
         {loading ? "Memeriksa…" : "🩺 Periksa interaksi"}
       </button>
 
       {error ? (
-        <p role="alert" className="rounded-xl bg-danger-soft p-3 text-[13px] font-semibold text-red-900">
+        <p
+          role="alert"
+          className="rounded-xl bg-danger-soft p-3 text-[13px] font-semibold text-red-900"
+        >
           {error}
         </p>
       ) : null}
@@ -259,22 +316,28 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
               <div className="flex items-center justify-between gap-2">
                 <p className="text-[13px] font-extrabold text-deep">
                   {t.matchedSpecies
-                    .map((id) => species.find((s) => s.id === id)?.commonName ?? id)
+                    .map(
+                      (id) =>
+                        species.find((s) => s.id === id)?.commonName ?? id,
+                    )
                     .join(", ")}
                 </p>
                 <RiskBadge level={t.level} />
               </div>
               <p className="mt-1 text-[12px] text-muted">{t.detail}</p>
-              <p className="mt-1 text-[11px] font-semibold text-deep">{t.action}</p>
+              <p className="mt-1 text-[11px] font-semibold text-deep">
+                {t.action}
+              </p>
             </div>
           ))}
         </section>
       ) : null}
 
       <p className="rounded-card border border-line bg-white p-3 text-[11px] leading-relaxed text-muted">
-        Daftar interaksi ini bersumber dari FHI Edisi II, EMA HMPC, dan tinjauan klinis
-        terpublikasi. Hasil <strong>TIDAK_DIKETAHUI</strong> berarti data belum tersedia —
-        bukan berarti aman. Informasi edukasi, bukan pengganti resep dokter (UU 17/2023).
+        Daftar interaksi ini bersumber dari FHI Edisi II, EMA HMPC, dan tinjauan
+        klinis terpublikasi. Hasil <strong>TIDAK_DIKETAHUI</strong> berarti data
+        belum tersedia — bukan berarti aman. Informasi edukasi, bukan pengganti
+        resep dokter (UU 17/2023).
       </p>
 
       <Link href="/scan" className="nf-btn-ghost w-full">
@@ -298,15 +361,23 @@ function VerdictCard({ verdict }: { verdict: Verdict }) {
           ? "border-ok bg-ok-soft"
           : "border-line bg-cream";
   return (
-    <section aria-live="polite" className={`rounded-card border-2 p-4 ${tone}`} role="alert">
+    <section
+      aria-live="polite"
+      className={`rounded-card border-2 p-4 ${tone}`}
+      role="alert"
+    >
       <RiskBadge level={verdict.level} />
-      <h2 className="mt-2 text-base font-extrabold text-deep">{verdict.headline}</h2>
+      <h2 className="mt-2 text-base font-extrabold text-deep">
+        {verdict.headline}
+      </h2>
       <p className="mt-1 text-[13px] text-ink">{verdict.detail}</p>
       <p className="mt-2 rounded-xl bg-white/70 p-2 text-[12px] font-semibold text-deep">
         {verdict.action}
       </p>
       {verdict.citations.length > 0 ? (
-        <p className="mt-2 text-[10px] text-muted">Sitasi: {verdict.citations.join(", ")}</p>
+        <p className="mt-2 text-[10px] text-muted">
+          Sitasi: {verdict.citations.join(", ")}
+        </p>
       ) : null}
       <p className="mt-1 text-[10px] text-muted">{verdict.advisory}</p>
     </section>

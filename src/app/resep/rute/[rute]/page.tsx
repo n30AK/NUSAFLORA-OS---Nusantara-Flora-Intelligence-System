@@ -13,10 +13,16 @@ type Params = Promise<{ rute: string }>;
 const VALID = Object.keys(ROUTE_LABEL) as RecipeRoute[];
 
 export function generateStaticParams() {
-  return VALID.filter((r) => (RECIPE_STATS.byRoute[r] ?? 0) > 0).map((rute) => ({ rute }));
+  return VALID.filter((r) => (RECIPE_STATS.byRoute[r] ?? 0) > 0).map(
+    (rute) => ({ rute }),
+  );
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
   const { rute } = await params;
   const label = ROUTE_LABEL[rute as RecipeRoute];
   if (!label) return { title: "Cara pakai tidak dikenal" };
