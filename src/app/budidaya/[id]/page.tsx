@@ -5,6 +5,7 @@ import { AGRONOMY, AGRONOMY_BY_ID, pestGuidesFor } from "@/lib/codex/cultivation
 import { FLORA_BY_ID } from "@/lib/codex/flora";
 import { CITATION_BY_ID } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { TierBadge } from "@/components/codex/CodexUI";
 import { PestFigureIcon } from "@/components/codex/PestFigure";
 import { SourceLink } from "@/components/codex/SourceLink";
@@ -60,41 +61,29 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
         ]}
       />
 
-      <header className="rounded-card border border-line/80 bg-white px-5 py-6 md:px-7">
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Panduan budidaya
-        </p>
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-              {f.commonName}
-            </h1>
-            <p className="mt-0.5 text-[13px] italic text-muted">{f.scientificName}</p>
-          </div>
-          <span className={`nf-badge ${DIFF_STYLE[a.difficulty]}`}>
+      <ModuleHeader
+        eyebrow="Panduan budidaya"
+        title={f.commonName}
+        action={
+          <span className={`rounded-pill px-3 py-1 text-[11px] font-extrabold ${DIFF_STYLE[a.difficulty]}`}>
             Tingkat: {a.difficulty}
           </span>
-        </div>
-        <p className="mt-3 max-w-2xl text-[13px] leading-relaxed text-ink/85">{a.light}</p>
-
-        {a.doNotCultivate ? (
-          <div
-            role="alert"
-            className="mt-4 rounded-xl border-2 border-danger/50 bg-danger-soft px-3.5 py-3"
-          >
-            <p className="text-[11px] font-extrabold tracking-wide text-danger uppercase">
-              ⛔ Jangan dibudidayakan
-            </p>
-            <p className="mt-1 text-[12px] leading-relaxed text-ink/85">
-              {a.doNotCultivate.reason}
-            </p>
-            <p className="mt-1 text-[11px] leading-relaxed text-muted">
-              Halaman ini tetap disediakan agar Anda dapat <em>mengenali dan mengendalikannya</em>,
-              bukan untuk menanamnya.
-            </p>
-          </div>
-        ) : null}
-      </header>
+        }
+        stats={[
+          { value: a.difficulty, label: "Tingkat", hint: "menurut pedoman" },
+          {
+            value: a.harvestDays
+              ? `${Math.round(a.harvestDays.min / 30)}–${Math.round(a.harvestDays.max / 30)} bln`
+              : "—",
+            label: "Panen",
+            hint: "sejak tanam",
+          },
+          { value: a.pests.length, label: "Gangguan", hint: "hama & penyakit terdata" },
+          { value: a.propagation.length, label: "Cara perbanyak", hint: "dari pedoman" },
+        ]}
+      >
+        <span className="italic">{f.scientificName}</span> — {a.light}
+      </ModuleHeader>
 
       {a.doNotCultivate ? (
         <section

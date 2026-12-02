@@ -89,7 +89,10 @@ export default async function NaskahDetail({ params }: { params: Promise<{ id: s
               { l: "Bahasa / aksara", v: `${manuscript.language} · ${manuscript.script}` },
               { l: "Kustodian", v: manuscript.custodian },
             ].map((x) => (
-              <div key={x.l}>
+              <div
+                key={x.l}
+                className="rounded-xl border border-white/12 bg-white/[0.06] px-3 py-2"
+              >
                 <dt className="text-[9px] font-extrabold tracking-wide text-white/45 uppercase">{x.l}</dt>
                 <dd className="mt-0.5 text-[12px] font-semibold leading-snug text-white/90">{x.v}</dd>
               </div>

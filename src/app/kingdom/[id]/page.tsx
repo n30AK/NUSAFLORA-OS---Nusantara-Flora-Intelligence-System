@@ -16,6 +16,7 @@ function isKingdomId(id: string): id is KingdomId {
   return KINGDOMS.some((k) => k.id === id);
 }
 
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 export function generateStaticParams() {
   return KINGDOMS.map((k) => ({ id: k.id }));
 }
@@ -44,26 +45,28 @@ export default async function KingdomDetailPage({ params }: Props) {
         / <span className="font-semibold text-deep">{kingdom.name}</span>
       </nav>
 
-      <header className="nf-card bg-gradient-to-br from-deep to-leaf text-white">
-        <p className="text-[11px] font-bold tracking-[0.18em] text-gold uppercase">
-          Kingdom {kingdom.order} dari 7
-        </p>
-        <h1 className="mt-1 flex items-center gap-2 text-2xl font-extrabold">
-          <Icon name={kingdom.id as IconName} size={18} className="inline align-[-3px] text-leaf" />{" "}
-          {kingdom.name}
-        </h1>
-        <p className="mt-1 text-[13px] text-white/85">{kingdom.tagline}</p>
-        <ul className="mt-3 flex flex-wrap gap-1.5">
+      <ModuleHeader
+        eyebrow={`Kingdom ${kingdom.order} dari 7`}
+        title={kingdom.name}
+        stats={[
+          { value: species.length, label: "Spesies", hint: "terbit di kingdom ini" },
+          { value: kingdom.modules.length, label: "Modul", hint: "yang dibawa" },
+          { value: kingdom.order, label: "Urutan", hint: "dalam tujuh kingdom" },
+          { value: KINGDOMS.length, label: "Total kingdom", hint: "taksonomi fungsional" },
+        ]}
+      >
+        {kingdom.tagline}
+        <span className="mt-2 flex flex-wrap gap-1.5">
           {kingdom.modules.map((m) => (
-            <li
+            <span
               key={m}
-              className="rounded-pill border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold"
+              className="rounded-pill border border-white/25 bg-white/10 px-2.5 py-1 text-[11px] font-semibold text-white/90"
             >
               {m}
-            </li>
+            </span>
           ))}
-        </ul>
-      </header>
+        </span>
+      </ModuleHeader>
 
       <section aria-labelledby="spesies">
         <SectionHeader

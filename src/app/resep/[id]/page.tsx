@@ -11,6 +11,8 @@ import {
 import { auditRecipe } from "@/lib/agents/orchestrator";
 import { issueRecipeCertificate } from "@/lib/codex/certification";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { LeafFigure, leafFromDomainSignature, readLeafSignature } from "@/components/codex/LeafFigure";
+import { getSpecies } from "@/lib/services/species-service";
 import {
   SectionHeading,
   TierBadge,
@@ -44,6 +46,16 @@ export default async function ResepDetail({ params }: { params: Promise<{ id: st
   const citations = getCitations(recipe.citationIds);
   const cert = issueRecipeCertificate(recipe.id);
 
+  /*
+   * Daun tanaman utama resep ini — "bahan yang bisa dilihat". Diambil dari
+   * bahan pertama yang punya data morfologi, karena tidak semua bahan adalah
+   * tanaman yang terdaftar di korpus (mis. gula aren, air).
+   */
+  const utama = recipe.ingredients.find((ing) => ing.floraId && FLORA_BY_ID[ing.floraId]);
+  const taxon = utama?.floraId ? FLORA_BY_ID[utama.floraId] : undefined;
+  const domainLeaf = utama?.floraId ? getSpecies(utama.floraId)?.leafSignature : undefined;
+  const leaf = readLeafSignature(taxon?.morphology.leaf) ?? (domainLeaf ? leafFromDomainSignature(domainLeaf) : null);
+
   return (
     <article className="space-y-6">
       <Breadcrumb
@@ -73,7 +85,21 @@ export default async function ResepDetail({ params }: { params: Promise<{ id: st
               </p>
             ) : null}
           </div>
-          <VerdictPill verdict={audit.verdict} />
+          <div className="flex shrink-0 flex-col items-center gap-1.5">
+            <VerdictPill verdict={audit.verdict} />
+            {leaf && taxon ? (
+              <Link
+                href={`/kitab/${taxon.id}`}
+                className="hidden rounded-xl border border-line/70 bg-gradient-to-b from-cream to-white px-2 pb-1 pt-2 transition hover:border-leaf/50 sm:block"
+                title={`Ciri daun ${taxon.commonName}`}
+              >
+                <LeafFigure signature={leaf} size={84} />
+                <span className="mt-0.5 block w-[84px] text-center text-[9px] font-extrabold tracking-wide text-leaf uppercase">
+                  {taxon.commonName}
+                </span>
+              </Link>
+            ) : null}
+          </div>
         </div>
 
         {recipe.mantra ? (
