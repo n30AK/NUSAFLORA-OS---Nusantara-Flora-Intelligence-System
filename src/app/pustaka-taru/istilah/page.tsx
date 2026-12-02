@@ -119,7 +119,7 @@ export default function IstilahPengobatPage() {
         <h2 className="text-[12px] font-extrabold text-deep">Batas halaman ini</h2>
         <ul className="mt-1.5 space-y-1.5">
           {[
-            "Ini bukan bagian dari registri 46 sitasi Codex. Setiap entri menyebut sumbernya, tetapi belum melalui pemeriksaan satu per satu yang sama dengan monograf.",
+            "Ini bukan bagian dari registri sitasi Codex. Setiap entri menyebut sumbernya, tetapi belum melalui pemeriksaan satu per satu yang sama dengan monograf.",
             "Peran-peran ini tidak setara dengan dokter. Sebagian besar mencampur ramuan, ritual, dan kepercayaan; memisahkannya menjadi 'ahli herbal murni' akan memutarbalikkan apa yang sebenarnya mereka lakukan.",
             "Daftar ini tidak lengkap. Nusantara punya ratusan sebutan lokal — dukun, datu, bissu, sando, dll. — dan kami tidak mengklaim sudah menuntaskannya.",
           ].map((x) => (

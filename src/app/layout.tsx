@@ -3,6 +3,7 @@ import "@fontsource-variable/plus-jakarta-sans";
 import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
+import { navCounts } from "@/lib/nav-counts";
 
 export const metadata: Metadata = {
   title: {
@@ -51,7 +52,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Lompat ke konten utama
         </a>
         <PreferencesProvider>
-          <AppShell>{children}</AppShell>
+          <AppShell counts={navCounts()}>{children}</AppShell>
         </PreferencesProvider>
       </body>
     </html>

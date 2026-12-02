@@ -5,7 +5,7 @@ import type { RecipeCategory, RecipeProvenance, RecipeRoute } from "@/lib/codex/
 export const metadata: Metadata = {
   title: "Resep & Ramuan — Kitab Nusantara",
   description:
-    "101 resep terkurasi dari sepuluh naskah Nusantara: obat dalam, obat luar, kumur, uap, rendaman, dan rajah — dengan label provenans dan status bukti.",
+    "Resep terkurasi dari naskah Nusantara: obat dalam, obat luar, kumur, uap, rendaman, dan rajah — dengan label provenans dan status bukti.",
 };
 
 type SearchParams = Promise<{

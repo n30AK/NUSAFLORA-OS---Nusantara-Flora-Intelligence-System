@@ -6,6 +6,7 @@ import { searchSpecies } from "@/lib/services/species-service";
 import type { KingdomId } from "@/lib/domain/types";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { EmptyState, SectionHeader } from "@/components/ui/Cards";
+import { Icon, type IconName } from "@/components/brand/Icon";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -48,7 +49,8 @@ export default async function KingdomDetailPage({ params }: Props) {
           Kingdom {kingdom.order} dari 7
         </p>
         <h1 className="mt-1 flex items-center gap-2 text-2xl font-extrabold">
-          <span aria-hidden="true">{kingdom.emoji}</span> {kingdom.name}
+          <Icon name={kingdom.id as IconName} size={18} className="inline align-[-3px] text-leaf" />{" "}
+          {kingdom.name}
         </h1>
         <p className="mt-1 text-[13px] text-white/85">{kingdom.tagline}</p>
         <ul className="mt-3 flex flex-wrap gap-1.5">
@@ -120,9 +122,10 @@ export default async function KingdomDetailPage({ params }: Props) {
             <li key={k.id}>
               <Link
                 href={`/kingdom/${k.id}`}
-                className="rounded-pill border border-line bg-white px-3 py-1.5 text-[12px] font-bold text-deep hover:border-leaf/40"
+                className="flex items-center gap-1.5 rounded-pill border border-line bg-white px-3 py-1.5 text-[12px] font-bold text-deep hover:border-leaf/40"
               >
-                {k.emoji} {k.name.replace("Flora ", "")}
+                <Icon name={k.id as IconName} size={15} className="text-leaf" />
+                {k.name.replace("Flora ", "")}
               </Link>
             </li>
           ))}

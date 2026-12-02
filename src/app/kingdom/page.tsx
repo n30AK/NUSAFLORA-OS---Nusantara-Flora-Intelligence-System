@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { KINGDOMS } from "@/lib/domain/kingdoms";
 import { countByKingdom } from "@/lib/services/species-service";
+import { Icon, type IconName } from "@/components/brand/Icon";
 
 export const metadata: Metadata = {
   title: "7 Kingdom Nusantara",
@@ -28,11 +29,8 @@ export default function KingdomIndexPage() {
               href={`/kingdom/${k.id}`}
               className="nf-card flex items-start gap-3 transition hover:border-leaf/40"
             >
-              <span
-                aria-hidden="true"
-                className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-cream text-2xl"
-              >
-                {k.emoji}
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-cream text-leaf">
+                <Icon name={k.id as IconName} size={24} />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">

@@ -6,6 +6,7 @@ import { RECIPES } from "@/lib/codex/recipes";
 import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
 import { CULTIVATION_STATS } from "@/lib/codex/cultivation";
 import { DISTRIBUTION_STATS } from "@/lib/codex/distribution";
+import { riskRegister } from "@/lib/codex/risk";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
@@ -14,6 +15,8 @@ export const metadata: Metadata = {
   description:
     "Ekspor korpus NUSAFLORA dalam format JSON berskema, untuk kementerian, BRIN, peneliti, dan peninjau internasional. Setiap dataset membawa blok provenans dan pengecualian.",
 };
+
+const RISK_ROWS = riskRegister().length;
 
 const DATASETS = [
   {
@@ -37,8 +40,8 @@ const DATASETS = [
   {
     id: "citations",
     title: "Sitasi",
-    desc: "36 sitasi bertingkat: regulasi, monografi, kajian sejawat, etnobotani.",
-    n: "36",
+    desc: `${CODEX_TOTALS.citations} sitasi bertingkat: regulasi, monografi, kajian sejawat, etnobotani.`,
+    n: `${CODEX_TOTALS.citations}`,
   },
   {
     id: "cultivation",
@@ -55,8 +58,8 @@ const DATASETS = [
   {
     id: "risk",
     title: "Risiko konservasi",
-    desc: "19 skor tekanan dengan rincian faktor; dibatasi kategori IUCN resmi.",
-    n: "19",
+    desc: `${RISK_ROWS} skor tekanan dengan rincian faktor; dibatasi kategori IUCN resmi.`,
+    n: `${RISK_ROWS}`,
   },
 ];
 

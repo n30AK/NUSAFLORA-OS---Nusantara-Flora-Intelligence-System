@@ -2,12 +2,37 @@
 
 _Monorepo layout, runtime layers, and the safety invariants the code enforces._
 
+## 0. Navigation is data, not markup
+
+`src/lib/nav.ts` is the only place a destination is declared. It holds five
+groups (Rujukan & Ilmu, Lahan & Petani, Bukti & Kemitraan, Jaga & Tanya,
+Akun & Tampilan), the five-item mobile bottom bar, and the `activeIn()`
+matcher. `AppShell`, `SidebarMenu`, `/saya`, and the phone frame in `/pamer`
+all read it — none of them keeps a second copy.
+
+Two rules make the menu trustworthy, and both are enforced by
+`src/lib/nav.test.ts`:
+
+1. **No literal corpus numbers in the menu.** Items declare a `countKey`;
+   `src/lib/nav-counts.ts` fills it from the corpus arrays on the server.
+   The sidebar badge therefore cannot lag behind the data (it did: it read
+   "19 spesies · 101 resep" long after the corpus reached 25 and 108).
+2. **No unreachable pages, no dead links.** The test compares `NAV_GROUPS`
+   against the filesystem in both directions: every menu href must render a
+   `page.tsx`, and every user-facing route must be reachable from the menu.
+
+Layout: at `lg` and above the groups live in a sticky left sidebar; below it,
+the same component opens as a full-height drawer behind the header button.
+Icons come from `src/components/brand/Icon.tsx` — one hand-drawn 24×24
+line family, not emoji, so weight and colour are consistent and
+`currentColor` tracks the active item.
+
 ## 1. Runtime topology
 
 ```
 ┌──────────────────────────────────────────────────────────────────────┐
 │ Browser (React 19, Next.js App Router, Tailwind v4, self-hosted font)│
-│  • AppShell — bottom nav, header, skip link                          │
+│  • AppShell — header, sidebar, bottom nav, skip link                 │
 │  • PreferencesProvider — "Mode Mbah", contrast, motion (localStorage) │
 │  • Client pages: /scan, /interaksi, /pusaka, /profil                 │
 └───────────────┬──────────────────────────────────────────────────────┘

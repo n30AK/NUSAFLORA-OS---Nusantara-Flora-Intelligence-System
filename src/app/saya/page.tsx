@@ -2,41 +2,23 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCodexSummary } from "@/lib/codex";
 import { SectionHeading } from "@/components/codex/CodexUI";
+import { Icon } from "@/components/brand/Icon";
+import { NAV_GROUPS } from "@/lib/nav";
 
 export const metadata: Metadata = {
   title: "Saya — Ruang Kerja",
   description: "Pusat navigasi NUSAFLORA: kitab, naskah, sertifikasi, pendanaan, dan aksesibilitas.",
 };
 
-const GROUPS = [
-  {
-    title: "Belajar & menelusuri",
-    items: [
-      { href: "/kitab", label: "Kitab Obat", desc: "Monograf semua spesies" },
-      { href: "/naskah", label: "Naskah Nusantara", desc: "10 manuskrip bersejarah" },
-      { href: "/resep", label: "Resep & Ramuan", desc: "Kutipan dengan status bukti" },
-      { href: "/kingdom", label: "Tujuh Kingdom", desc: "Medika · Venenum · Pangan · Tani · Horti · Silva · Gulma" },
-    ],
-  },
-  {
-    title: "Praktik & usaha",
-    items: [
-      { href: "/lahan", label: "Pengetahuan Lahan", desc: "Subak, sasi, tumpang sari" },
-      { href: "/tania", label: "NUSA-TANIA", desc: "Harga komoditas & budidaya" },
-      { href: "/mitra", label: "Direktori Pendanaan", desc: "17 program pembiayaan" },
-      { href: "/toko", label: "Toko & Traceability", desc: "Farm-to-bottle" },
-    ],
-  },
-  {
-    title: "Bukti & tata kelola",
-    items: [
-      { href: "/sertifikasi", label: "Sertifikasi Digital", desc: "IRCC-aligned, GRATK" },
-      { href: "/pusaka", label: "NUSA-PUSAKA", desc: "Perlindungan pengetahuan adat" },
-      { href: "/pemerintah", label: "Dashboard Pemerintah", desc: "Data agregat kawasan" },
-      { href: "/interaksi", label: "Cek Interaksi", desc: "Jamu × obat dokter" },
-    ],
-  },
-] as const;
+/*
+ * Halaman ini TIDAK menyimpan daftar tujuan sendiri.
+ *
+ * Versi sebelumnya menyalin sebagian menu ke dalam tiga kelompok kartu, dan
+ * salinan itu langsung menyimpang: menyebut "10 manuskrip" dan "17 program"
+ * sementara menu menyebut angka lain, lalu melewatkan sebelas rute yang ada
+ * di laci. Sekarang seluruh tujuan dibaca dari `@/lib/nav`, sehingga halaman
+ * ini dan sidebar tidak dapat berbeda isi.
+ */
 
 export default async function SayaPage() {
   const summary = await getCodexSummary();
@@ -68,24 +50,29 @@ export default async function SayaPage() {
         ))}
       </div>
 
-      {GROUPS.map((g) => (
-        <section key={g.title} aria-labelledby={`g-${g.title}`}>
+      {NAV_GROUPS.map((g) => (
+        <section key={g.id} aria-labelledby={`g-${g.id}`}>
           <SectionHeading title={g.title} />
-          <h2 id={`g-${g.title}`} className="sr-only">{g.title}</h2>
+          <h2 id={`g-${g.id}`} className="sr-only">
+            {g.title}
+          </h2>
+          <p className="mb-2 text-[12px] text-muted">{g.hint}</p>
           <ul className="grid gap-2 sm:grid-cols-2">
             {g.items.map((i) => (
               <li key={i.href}>
                 <Link
                   href={i.href}
-                  className="group flex items-center justify-between gap-2 rounded-xl border border-line/80 bg-white px-3.5 py-3 transition hover:border-leaf/50 hover:shadow-card"
+                  className="group flex items-center gap-2.5 rounded-xl border border-line/80 bg-white px-3.5 py-3 transition hover:border-leaf/50 hover:shadow-card"
                 >
-                  <span className="min-w-0">
-                    <span className="block text-[13px] font-extrabold text-deep group-hover:text-leaf">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-cream text-leaf">
+                    <Icon name={i.icon} size={17} />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-[13px] font-extrabold text-deep group-hover:text-leaf">
                       {i.label}
                     </span>
                     <span className="block truncate text-[11px] text-muted">{i.desc}</span>
                   </span>
-                  <span aria-hidden="true" className="shrink-0 text-leaf">→</span>
                 </Link>
               </li>
             ))}

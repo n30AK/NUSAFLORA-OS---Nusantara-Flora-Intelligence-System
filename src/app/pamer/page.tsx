@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DeviceFrame, FakeStatusBar, ScreenTabBar } from "@/components/showcase/DeviceFrame";
+import { LogoMark } from "@/components/brand/Logo";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { FLORA } from "@/lib/codex/flora";
 import { RECIPES, RECIPE_STATS } from "@/lib/codex/recipes";
@@ -94,12 +95,7 @@ export default function PamerPage() {
                         key={f.id}
                         className="flex items-center gap-2 rounded-lg border border-line bg-white p-1.5"
                       >
-                        <span
-                          aria-hidden="true"
-                          className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-leaf/15 text-[10px]"
-                        >
-                          ❧
-                        </span>
+                        <LogoMark size={20} variant="penuh" rounded={false} title="" className="shrink-0" />
                         <span className="min-w-0">
                           <span className="block truncate text-[9px] font-extrabold text-deep">
                             {f.commonName}

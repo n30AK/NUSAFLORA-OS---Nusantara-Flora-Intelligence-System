@@ -1,4 +1,6 @@
 import { type ReactNode } from "react";
+import { Icon } from "@/components/brand/Icon";
+import { PRIMARY_NAV } from "@/lib/nav";
 
 /**
  * Bingkai ponsel yang digambar dengan CSS — bukan aset berlisensi.
@@ -73,33 +75,32 @@ export function FakeStatusBar() {
   );
 }
 
-/** Navigasi bawah di dalam layar — mencerminkan lima menu utama yang sebenarnya. */
+/**
+ * Navigasi bawah di dalam layar — mencerminkan lima menu yang sebenarnya.
+ *
+ * Ikonnya dibaca dari `PRIMARY_NAV`, bukan ditulis ulang: pratinjau ponsel
+ * pernah terus menampilkan emoji lama (🏠 📖 ◎ ✒️ ◍) berbulan-bulan setelah
+ * aplikasi memakai ikon garis, sehingga halaman "pamer" justru memamerkan
+ * versi yang tidak ada.
+ */
 export function ScreenTabBar({ active }: { readonly active: string }) {
-  const tabs = [
-    { label: "Beranda", icon: "🏠" },
-    { label: "Kitab", icon: "📖" },
-    { label: "Scan", icon: "◎", center: true },
-    { label: "Naskah", icon: "✒️" },
-    { label: "Saya", icon: "◍" },
-  ];
   return (
     <div className="mt-auto flex items-stretch justify-around border-t border-line bg-white pt-1">
-      {tabs.map((t) => (
+      {PRIMARY_NAV.map((t) => (
         <span
-          key={t.label}
+          key={t.href}
           className={`flex flex-1 flex-col items-center gap-0.5 py-1.5 text-[8px] font-bold ${
             t.label === active ? "text-leaf" : "text-muted"
           }`}
         >
           <span
-            aria-hidden="true"
             className={
-              t.center
-                ? "-mt-5 grid h-9 w-9 place-items-center rounded-full border-[3px] border-cream bg-leaf text-base text-white shadow"
-                : "grid h-6 w-6 place-items-center rounded-full text-[11px]"
+              "center" in t && t.center
+                ? "-mt-5 grid h-9 w-9 place-items-center rounded-full border-[3px] border-cream bg-leaf text-white shadow"
+                : "grid h-6 w-6 place-items-center rounded-full"
             }
           >
-            {t.icon}
+            <Icon name={t.icon} size={"center" in t && t.center ? 17 : 14} strokeWidth={1.8} />
           </span>
           {t.label}
         </span>

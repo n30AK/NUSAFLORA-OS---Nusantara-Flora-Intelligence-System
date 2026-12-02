@@ -1,11 +1,10 @@
 import Link from "next/link";
+import { LogoMark } from "@/components/brand/Logo";
 
 export default function NotFound() {
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <p className="text-5xl" aria-hidden="true">
-        🍃
-      </p>
+      <LogoMark size={72} variant="penuh" title="" />
       <h1 className="mt-2 text-2xl font-extrabold text-deep">Halaman tidak ditemukan</h1>
       <p className="mt-1 max-w-sm text-[13px] text-muted">
         Tautan mungkin sudah berubah atau spesies belum masuk katalog publik. Coba jelajahi

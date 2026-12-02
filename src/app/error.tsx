@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { LogoMark } from "@/components/brand/Logo";
 import Link from "next/link";
 
 export default function GlobalError({
@@ -17,9 +18,9 @@ export default function GlobalError({
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center text-center">
-      <p className="text-5xl" aria-hidden="true">
-        🥀
-      </p>
+      <span aria-hidden="true" className="text-4xl text-warn">
+        <LogoMark size={64} variant="penuh" title="" />
+      </span>
       <h1 className="mt-2 text-2xl font-extrabold text-deep">Ada kendala teknis</h1>
       <p className="mt-1 max-w-md text-[13px] text-muted">
         Sistem gagal memuat bagian ini. Data Anda tidak hilang. Silakan coba lagi; bila

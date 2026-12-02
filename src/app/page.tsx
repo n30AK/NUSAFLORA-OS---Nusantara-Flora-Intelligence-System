@@ -2,54 +2,55 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCodexSummary, MANUSCRIPTS, RECIPES, FARMING_PRACTICES } from "@/lib/codex";
 import { DataSourceNote, StatTile } from "@/components/codex/CodexUI";
+import { Icon, type IconName } from "@/components/brand/Icon";
 
 export const metadata: Metadata = {
   title: "NUSAFLORA OS — Kitab Obat Nusantara",
   description:
-    "Farmakope hidup flora Nusantara: 19 monograf, 10 naskah kuno, resep tradisional dengan status bukti, sertifikat provenans IRCC-aligned, dan direktori pendanaan.",
+    "Farmakope hidup flora Nusantara: monograf spesies, naskah kuno, resep tradisional dengan status bukti, sertifikat provenans IRCC-aligned, dan direktori pendanaan.",
 };
 
-const PILLARS = [
+const PILLARS: readonly { href: string; icon: IconName; title: string; desc: string; cta: string }[] = [
   {
     href: "/kitab",
-    icon: "❧",
+    icon: "kitab",
     title: "Kitab Obat",
     desc: "Monograf setiap spesies: morfologi, dosis, kontraindikasi, dan tingkat bukti.",
     cta: "Buka farmakope",
   },
   {
     href: "/naskah",
-    icon: "✒️",
+    icon: "naskah",
     title: "Naskah Kuno",
     desc: "Serat Centhini, Serat Kawruh, lontar usada Bali, Kitab Tibb Melayu — dibaca dengan hormat.",
     cta: "Masuk perpustakaan",
   },
   {
     href: "/resep",
-    icon: "◈",
+    icon: "resep",
     title: "Resep & Ramuan",
     desc: "Kutipan resep asli dengan label status bukti yang jujur, tidak dinaikkan.",
     cta: "Lihat resep",
   },
   {
     href: "/lahan",
-    icon: "🌾",
+    icon: "lahan",
     title: "Lahan & Petani",
     desc: "Subak, tumpang sari, sasi, pranata mangsa — ilmu yang menjaga bahan tetap ada.",
     cta: "Belajar praktik",
   },
   {
     href: "/sertifikasi",
-    icon: "◎",
+    icon: "sertifikasi",
     title: "Sertifikasi Digital",
     desc: "Bukti provenans selaras IRCC Nagoya & WIPO GRATK, bisa diverifikasi SHA-256.",
     cta: "Lihat sertifikat",
   },
   {
     href: "/mitra",
-    icon: "◍",
+    icon: "mitra",
     title: "Pendanaan",
-    desc: "Direktori 17 program pembiayaan nyata untuk usaha flora, dari KUR hingga impact VC.",
+    desc: "Direktori program pembiayaan nyata untuk usaha flora, dari KUR hingga impact VC.",
     cta: "Cari pembiayaan",
   },
 ] as const;
@@ -131,8 +132,8 @@ export default async function HomePage() {
                 href={p.href}
                 className="group flex h-full flex-col rounded-card border border-line/80 bg-white p-4 transition hover:-translate-y-0.5 hover:border-leaf/50 hover:shadow-card"
               >
-                <span aria-hidden="true" className="text-xl text-gold">
-                  {p.icon}
+                <span className="grid h-10 w-10 place-items-center rounded-xl bg-cream text-leaf">
+                  <Icon name={p.icon} size={21} />
                 </span>
                 <h3 className="mt-1.5 text-[15px] font-extrabold text-deep group-hover:text-leaf">
                   {p.title}

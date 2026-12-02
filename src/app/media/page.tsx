@@ -127,7 +127,7 @@ export default function MediaPage() {
                 aria-hidden="true"
                 className="flex h-24 items-center justify-center bg-gradient-to-br from-leaf/15 to-gold/20 text-2xl"
               >
-                {c.kind === "video" ? "▶" : "❧"}
+                {c.kind === "video" ? "▶" : "▤"}
               </div>
               <div className="p-2.5">
                 <span className="inline-block rounded-pill bg-cream px-1.5 py-0.5 text-[9px] font-extrabold text-deep">
