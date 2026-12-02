@@ -55,7 +55,7 @@ export default function CakupanPage() {
       <section className="rounded-card border-2 border-deep/25 bg-deep p-4 text-white md:p-5">
         <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
           <div>
-            <p className="font-mono text-4xl leading-none font-extrabold text-gold tabular-nums">
+            <p className="font-mono text-4xl leading-none font-extrabold text-teal-deep tabular-nums">
               {r.terjangkau}
               <span className="text-xl text-white/50">/{r.total}</span>
             </p>

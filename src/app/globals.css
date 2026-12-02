@@ -16,6 +16,7 @@
   --color-leaf-soft: var(--nf-color-primary-leaf-soft);
   --color-gold: var(--nf-color-accent-gold);
   --color-gold-soft: var(--nf-color-accent-gold-soft);
+  --color-teal-deep: var(--nf-color-accent-teal-deep);
   --color-cream: var(--nf-color-bg-cream);
   --color-ink: var(--nf-color-ink);
   --color-muted: var(--nf-color-muted);
@@ -38,9 +39,18 @@
 
   --spacing-nav: var(--nf-spacing-nav);
 
+  /* Tiga peran tipografi MediCio: Roboto untuk isi, Raleway untuk judul,
+     Poppins untuk navigasi. Dideklarasikan sebagai variabel Tailwind supaya
+     `font-sans`, `font-heading`, dan `font-nav` tidak pernah menyimpang dari
+     token di design-tokens/tokens.json. */
   --font-sans:
-    "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui,
-    -apple-system, "Segoe UI", sans-serif;
+    "Roboto Variable", "Roboto", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-heading:
+    "Raleway Variable", "Raleway", ui-sans-serif, system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-nav:
+    "Poppins", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Menlo", "Consolas", monospace;
 }
 
@@ -54,6 +64,15 @@
     @apply bg-cream text-ink antialiased;
     font-family: var(--font-sans);
     min-height: 100dvh;
+  }
+
+  /* Judul: Raleway, seperti MediCio. Bobot 700 dan letter-spacing sedikit
+     negatif supaya tetap terbaca tegas pada ukuran besar. */
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    letter-spacing: -0.015em;
   }
 
   ::selection {
@@ -102,14 +121,17 @@
   .nf-btn-ghost,
   .nf-btn-danger {
     @apply inline-flex min-h-12 items-center justify-center gap-2 rounded-btn px-4
-      text-[.95rem] font-extrabold transition active:translate-y-px
+      text-[.95rem] font-semibold transition active:translate-y-px
       disabled:cursor-not-allowed disabled:opacity-50;
+    font-family: var(--font-nav);
   }
 
   .nf-btn-primary {
     @apply bg-leaf text-white hover:bg-leaf-soft;
   }
 
+  /* Aksi utama: tosca MediCio. Teks memakai deep, bukan putih — putih di atas
+     #3FBBC0 hanya mencapai 2.15:1 dan gagal WCAG AA untuk teks normal. */
   .nf-btn-gold {
     @apply bg-gold text-deep hover:bg-gold-soft;
   }
@@ -148,9 +170,12 @@
      tipis) sehingga panel punya kedalaman tanpa perlu gambar: halaman dalam
      tidak boleh mengunduh foto besar hanya untuk terlihat rapi. */
   .nf-header-deep {
+    /* Cahaya tenun: tosca di kanan-atas (aksen kerja MediCio) dan hijau
+       di kiri-bawah (warna merek). Emas tidak lagi dipakai di sini karena
+       sekarang menjadi aksen warisan, bukan aksen utama. */
     background-image:
-      radial-gradient(120% 140% at 100% 0%, rgb(201 168 106 / 0.18) 0%, transparent 58%),
-      radial-gradient(90% 120% at 0% 100%, rgb(47 158 104 / 0.22) 0%, transparent 62%);
+      radial-gradient(120% 140% at 100% 0%, rgb(63 187 192 / 0.20) 0%, transparent 58%),
+      radial-gradient(90% 120% at 0% 100%, rgb(27 122 77 / 0.26) 0%, transparent 62%);
     box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
   }
 

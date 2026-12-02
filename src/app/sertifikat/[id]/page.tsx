@@ -72,7 +72,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
         <div className="border-b-2 border-gold/30 bg-deep nf-header-deep px-5 py-5 text-white md:px-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[9px] font-extrabold tracking-[0.34em] text-gold uppercase">
+              <p className="text-[9px] font-extrabold tracking-[0.34em] text-teal-deep uppercase">
                 NUSAFLORA OS · {CERTIFICATE_VERSION}
               </p>
               <h1 className="mt-1.5 text-xl font-extrabold leading-tight md:text-2xl">
@@ -81,7 +81,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
               <p className="text-[11px] text-white/60">Bukti provenans digital · Bukan izin resmi negara</p>
             </div>
             <div className="text-right">
-              <p className="font-mono text-sm font-bold tracking-wide text-gold">{cert.certificateNo}</p>
+              <p className="font-mono text-sm font-bold tracking-wide text-teal-deep">{cert.certificateNo}</p>
               <p className="mt-0.5 text-[10px] text-white/60">
                 {new Date(cert.issuedAt).toLocaleDateString("id-ID", {
                   day: "numeric",

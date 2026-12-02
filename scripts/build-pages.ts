@@ -96,21 +96,45 @@ function initials(scientific: string): string {
 }
 
 const CSS = `
+/*
+ * Palet mengikuti MediCio: tosca #3FBBC0 sebagai aksen kerja, latar #F7FCFC,
+ * teks abu hangat, judul Raleway, navigasi Poppins, isi Roboto.
+ *
+ * Hijau tua TETAP menjadi warna merek dan panel gelap. Tosca hanya dipakai
+ * sebagai teks di atas latar terang lewat --teal-deep (#1A7C80): tosca asli
+ * hanya mencapai 2.23:1 di latar krem dan gagal WCAG AA.
+ *
+ * Font dimuat dari CDN karena halaman ini statis dan tidak punya bundler;
+ * yang diunduh hanya berkas font, tanpa skrip pihak ketiga.
+ */
 :root{
-  --deep:#0B3D2E; --leaf:#1B7A4D; --gold:#C9A86A; --cream:#F6F4EC;
-  --ink:#12211B; --muted:#5A6B62; --line:#DFE5DE;
-  --radius:16px;
+  --deep:#0B3D2E; --leaf:#1B7A4D; --teal:#3FBBC0; --teal-deep:#1A7C80;
+  --gold:#C9A86A; --cream:#F7FCFC;
+  --ink:#3A3A3A; --muted:#5F6B6B; --line:#DCE7E7;
+  --radius:14px; --radius-btn:6px;
   color-scheme: light;
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&family=Raleway:wght@500;600;700;800&family=Poppins:wght@400;500;600&display=swap");
 body{
   margin:0; background:var(--cream); color:var(--ink);
-  font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  font-family:"Roboto",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   line-height:1.6; font-size:16px;
 }
-a{color:var(--leaf)}
+h1,h2,h3,h4{font-family:"Raleway",ui-sans-serif,system-ui,sans-serif;letter-spacing:-.01em}
+header.site nav a,.hero-mod .tag,.hero .tag{font-family:"Poppins",ui-sans-serif,system-ui,sans-serif}
+a{color:var(--teal-deep)}
 .wrap{max-width:64rem;margin:0 auto;padding:0 1rem}
+.topbar{background:var(--teal);color:var(--deep);font-size:.72rem;font-weight:600}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:2rem}
+.topbar p{margin:0;display:flex;align-items:center;gap:.4rem;max-width:none}
+.topbar .dot{width:6px;height:6px;border-radius:50%;background:var(--deep);display:inline-block}
+.topbar a{color:var(--deep);text-decoration:underline;text-underline-offset:2px}
+.topbar a:hover{text-decoration:none}
+.topbar .hide-sm{display:none}
+@media(min-width:40rem){.topbar .hide-sm{display:inline}}
+@media(max-width:39.99rem){.topbar .wrap{justify-content:center}.topbar .wrap p:last-child{display:none}}
 header.site{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
 header.site .wrap{display:flex;align-items:center;gap:.65rem;height:3.5rem}
 header.site svg{flex:none}
@@ -131,6 +155,9 @@ main{padding:2rem 0 4rem}
 .hero h1{color:#fff;font-size:clamp(1.7rem,4.6vw,2.7rem);max-width:22ch;margin:.9rem 0 .7rem}
 .hero h1 em{font-style:normal;color:var(--gold)}
 .hero .lede{color:rgba(255,255,255,.78);max-width:34rem}
+.hero .cta-row{display:flex;flex-wrap:wrap;gap:.6rem;margin:1.4rem 0 0}
+.hero .btn.ghost{background:rgba(255,255,255,.1);color:#fff;border-color:rgba(255,255,255,.35)}
+.hero .btn.ghost:hover{background:rgba(255,255,255,.18);color:#fff}
 .stat{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:1.5rem 0}
 @media(min-width:40rem){.stat{grid-template-columns:repeat(4,1fr)}}
 .stat div{background:#fff;padding:.9rem .6rem;text-align:center}
@@ -145,6 +172,10 @@ p{max-width:44rem}
 .grid li{display:flex}
 .grid a.card{display:block;width:100%;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
 .grid a.card:hover{border-color:var(--leaf);box-shadow:0 6px 20px rgba(11,61,46,.08)}
+.btn{display:inline-block;background:var(--teal);color:var(--deep);font-family:"Poppins",sans-serif;font-weight:600;font-size:.82rem;padding:.55rem 1.1rem;border-radius:var(--radius-btn);text-decoration:none;transition:background .2s}
+.btn:hover{background:#6FCFD3;color:var(--deep)}
+.btn.ghost{background:#fff;color:var(--teal-deep);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--cream)}
 .badge{display:inline-block;border-radius:999px;padding:.1rem .5rem;font-size:.65rem;font-weight:800;background:#EAF3EE;color:var(--leaf)}
 .badge.warn{background:#FBF3E2;color:#8A6100}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
@@ -243,6 +274,12 @@ function layout({
 <style>${CSS}</style>
 </head>
 <body>
+<div class="topbar">
+  <div class="wrap">
+    <p><span class="dot" aria-hidden="true"></span>Korpus lengkap — dapat dibaca luring, tanpa akun</p>
+    <p><span class="hide-sm">Darurat: hubungi <strong>119</strong></span><a href="${up}${"kebijakan/"}">Batas &amp; kebijakan</a></p>
+  </div>
+</div>
 <header class="site">
   <div class="wrap">
     ${LOGO}
@@ -363,6 +400,10 @@ function homePage(): string {
     <span class="tag">Kitab obat nusantara</span>
     <h1>Setiap entri menyebut sumbernya</h1>
     <p class="lede">Bukan katalog yang mengklaim puluhan ribu tanaman. Korpus ini kecil dan setiap barisnya dapat ditelusuri ke naskah, sitasi, atau praktik lahan yang disebutkan. Yang tidak diketahui, dikatakan tidak diketahui.</p>
+    <p class="cta-row">
+      <a class="btn" href="spesies/">Mulai dari spesies</a>
+      <a class="btn ghost" href="resep/">Telusuri resep</a>
+    </p>
   </div>
 </div>
 

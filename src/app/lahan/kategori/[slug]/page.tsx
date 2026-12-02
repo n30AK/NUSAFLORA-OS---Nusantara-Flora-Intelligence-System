@@ -45,7 +45,7 @@ function PracticeEntry({ p, idx }: { p: FarmingPractice; idx: number }) {
       >
         <div className="min-w-0">
           <div className="flex flex-wrap items-baseline gap-x-2">
-            <span aria-hidden="true" className="font-mono text-[11px] font-bold text-gold">
+            <span aria-hidden="true" className="font-mono text-[11px] font-bold text-teal-deep">
               {String(idx + 1).padStart(2, "0")}
             </span>
             <h2 className="text-[17px] font-extrabold text-deep">{p.name}</h2>

@@ -118,7 +118,7 @@ export default async function NaskahPage() {
                     resep disebut
                   </p>
                   {cited > 0 ? (
-                    <p className="mt-1 text-[11px] font-bold text-gold">{cited} terkutip di sini</p>
+                    <p className="mt-1 text-[11px] font-bold text-teal-deep">{cited} terkutip di sini</p>
                   ) : null}
                 </div>
               </Link>

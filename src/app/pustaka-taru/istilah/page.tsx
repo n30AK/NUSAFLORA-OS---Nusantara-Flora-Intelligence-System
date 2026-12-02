@@ -37,7 +37,7 @@ export default function IstilahPengobatPage() {
 
       {/* ── Kenapa halaman ini ada ─────────────────────────────────── */}
       <section className="rounded-card border-2 border-deep/25 bg-deep p-4 text-white md:p-5">
-        <p className="text-[11px] font-extrabold tracking-[0.16em] text-gold uppercase">
+        <p className="text-[11px] font-extrabold tracking-[0.16em] text-teal-deep uppercase">
           Kenapa halaman ini ada
         </p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-white/85">
@@ -51,7 +51,7 @@ export default function IstilahPengobatPage() {
               key={p.word}
               className="rounded-lg border border-white/20 bg-white/10 px-2.5 py-1.5 text-[11px]"
             >
-              <strong className="text-gold">{p.word}</strong>{" "}
+              <strong className="text-teal-deep">{p.word}</strong>{" "}
               <span className="text-white/80">— {p.gloss}</span>
               <span className="block text-[10px] text-white/55">{p.root}</span>
             </span>
@@ -81,7 +81,7 @@ export default function IstilahPengobatPage() {
             <h2 id={`r-${g.region}`} className="text-base font-extrabold text-deep">
               {g.region}
             </h2>
-            <p className="font-mono text-[10px] font-bold tracking-wide text-gold uppercase">
+            <p className="font-mono text-[10px] font-bold tracking-wide text-teal-deep uppercase">
               {g.era}
             </p>
           </div>

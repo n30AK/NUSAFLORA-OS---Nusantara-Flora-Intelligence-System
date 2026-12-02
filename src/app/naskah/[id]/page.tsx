@@ -70,7 +70,7 @@ export default async function NaskahDetail({ params }: { params: Promise<{ id: s
       {/* ── Colophon: how the book presents itself ───────────────────── */}
       <header className="overflow-hidden rounded-card border border-gold/30 bg-white">
         <div className="border-b border-line/60 bg-deep nf-header-deep px-5 py-6 text-white md:px-7">
-          <p className="text-[10px] font-extrabold tracking-[0.28em] text-gold uppercase">
+          <p className="text-[10px] font-extrabold tracking-[0.28em] text-teal-deep uppercase">
             {manuscript.kind.replace(/-/g, " ")}
           </p>
           <h1 className="mt-1.5 text-balance font-serif text-2xl font-bold leading-tight md:text-3xl">

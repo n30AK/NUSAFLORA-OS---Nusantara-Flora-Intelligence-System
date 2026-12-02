@@ -143,7 +143,7 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
                       <span className="nf-badge bg-danger text-white">Beracun</span>
                     ) : null}
                     {f.protectedId ? (
-                      <span className="nf-badge bg-deep text-gold">Dilindungi</span>
+                      <span className="nf-badge bg-deep text-teal-deep">Dilindungi</span>
                     ) : null}
                     {f.endemic ? (
                       <span className="nf-badge bg-gold-soft text-deep">Endemik</span>

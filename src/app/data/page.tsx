@@ -114,7 +114,7 @@ export default function DataPage() {
             <div className="flex h-full flex-col rounded-card border border-line/80 bg-white p-4">
               <div className="flex items-start justify-between gap-2">
                 <h2 className="text-[14px] font-extrabold text-deep">{d.title}</h2>
-                <span className="font-mono text-[11px] font-bold text-gold">{d.n}</span>
+                <span className="font-mono text-[11px] font-bold text-teal-deep">{d.n}</span>
               </div>
               <p className="mt-1 flex-1 text-[12px] leading-relaxed text-muted">{d.desc}</p>
               <div className="mt-3 flex flex-wrap items-center gap-1.5">

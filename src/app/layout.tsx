@@ -1,5 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import "@fontsource-variable/plus-jakarta-sans";
+/*
+ * Tiga peran tipografi MediCio, di-host sendiri lewat @fontsource — bukan CDN.
+ * Memuatnya dari Google Fonts berarti setiap kunjungan mengirim alamat IP
+ * pembaca ke pihak ketiga, dan korpus ini menyatakan tidak melakukannya.
+ */
+import "@fontsource-variable/roboto";        // isi & paragraf
+import "@fontsource-variable/raleway";       // judul
+import "@fontsource/poppins/500.css";        // navigasi (500 = medium)
+import "@fontsource/poppins/600.css";
 import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
