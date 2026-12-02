@@ -48,14 +48,27 @@ export const DATA_DIR = process.env.NUSAFLORA_DATA_DIR ?? join(process.cwd(), ".
  * berkas yang mungkin ada, dan pemanggil tidak dapat menyebut nama di luar
  * daftar itu.
  */
-const ALLOWED = ["submissions.json", "accounts.json", "audit.json"] as const;
-export type StoreName = (typeof ALLOWED)[number];
+export type StoreName = "submissions.json" | "accounts.json" | "audit.json";
+
+/**
+ * Jalur ditulis sebagai pemanggilan literal per berkas, bukan
+ * `join(DATA_DIR, name)`. Meski `name` sudah dibatasi tipe, bundler hanya
+ * melihat variabel — dan variabel berarti "bisa berkas apa saja", sehingga
+ * seluruh proyek ikut ditelusuri dan dikirim ke server. Literal membuat
+ * penelusuran berhenti tepat di tiga jalur ini.
+ */
+const PATHS: Readonly<Record<StoreName, string>> = {
+  "submissions.json": join(DATA_DIR, "submissions.json"),
+  "accounts.json": join(DATA_DIR, "accounts.json"),
+  "audit.json": join(DATA_DIR, "audit.json"),
+};
 
 export function dataPath(name: StoreName): string {
-  if (!ALLOWED.includes(name)) {
+  const file = PATHS[name];
+  if (!file) {
     throw new Error(`berkas data tidak terdaftar: ${name}`);
   }
-  return join(DATA_DIR, name);
+  return file;
 }
 
 /** Rantai tulis per berkas, supaya baca-ubah-tulis tidak saling menimpa. */

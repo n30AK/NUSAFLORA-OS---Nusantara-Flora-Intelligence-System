@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Profil 25 spesies · NUSAFLORA</title>
+<meta name="description" content="Daftar 25 spesies dalam korpus NUSAFLORA beserta nama ilmiah dan status perlindungannya.">
+<meta name="theme-color" content="#0B3D2E">
+<meta property="og:title" content="Profil 25 spesies · NUSAFLORA">
+<meta property="og:description" content="Daftar 25 spesies dalam korpus NUSAFLORA beserta nama ilmiah dan status perlindungannya.">
+<meta property="og:type" content="website">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>:root{
+  --deep:#0B3D2E; --leaf:#1B7A4D; --gold:#C9A86A; --cream:#F6F4EC;
+  --ink:#12211B; --muted:#5A6B62; --line:#DFE5DE;
+  --radius:16px;
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--cream); color:var(--ink);
+  font-family:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.6; font-size:16px;
+}
+a{color:var(--leaf)}
+.wrap{max-width:64rem;margin:0 auto;padding:0 1rem}
+header.site{background:var(--deep);color:#fff;position:sticky;top:0;z-index:5}
+header.site .wrap{display:flex;align-items:center;gap:.65rem;height:3.5rem}
+header.site svg{flex:none}
+header.site .brand{font-weight:800;letter-spacing:.14em;font-size:.8rem;line-height:1}
+header.site .brand small{display:block;font-weight:600;letter-spacing:.24em;color:var(--gold);font-size:.55rem;margin-top:.3rem}
+header.site nav{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap}
+header.site nav a{color:rgba(255,255,255,.8);text-decoration:none;font-size:.75rem;font-weight:700;padding:.35rem .6rem;border-radius:999px}
+header.site nav a:hover,header.site nav a[aria-current]{background:rgba(255,255,255,.15);color:var(--gold)}
+main{padding:2rem 0 4rem}
+h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:.2rem 0 .6rem;letter-spacing:-.02em}
+h2{font-size:1.05rem;margin:2rem 0 .6rem}
+p{max-width:44rem}
+.eyebrow{font-size:.65rem;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--leaf);margin:0 0 .4rem}
+.lede{color:var(--muted);font-size:.95rem;max-width:40rem}
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:1rem 1.1rem}
+.grid{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));margin:1rem 0 0;padding:0;list-style:none}
+.grid li{display:flex}
+.grid a.card{display:block;width:100%;text-decoration:none;color:inherit;transition:border-color .15s,box-shadow .15s}
+.grid a.card:hover{border-color:var(--leaf);box-shadow:0 6px 20px rgba(11,61,46,.08)}
+.badge{display:inline-block;border-radius:999px;padding:.1rem .5rem;font-size:.65rem;font-weight:800;background:#EAF3EE;color:var(--leaf)}
+.badge.warn{background:#FBF3E2;color:#8A6100}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+.genus{display:grid;place-items:center;width:2.5rem;height:2.5rem;border-radius:.75rem;background:#EAF3EE;color:var(--leaf);font-weight:800;font-size:.7rem;letter-spacing:.05em;flex:none}
+.row{display:flex;gap:.7rem;align-items:flex-start}
+dl.meta{display:grid;grid-template-columns:auto 1fr;gap:.25rem .8rem;margin:.8rem 0 0;font-size:.85rem}
+dl.meta dt{font-weight:800;color:var(--deep)}
+dl.meta dd{margin:0;color:var(--muted)}
+.note{border-left:3px solid var(--gold);background:#FDF9EF;padding:.8rem 1rem;border-radius:0 var(--radius) var(--radius) 0;font-size:.85rem;margin:1.2rem 0}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(7rem,1fr));gap:.5rem;margin:1.2rem 0}
+.stat div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:.7rem .8rem}
+.stat b{display:block;font-size:1.35rem;font-family:ui-monospace,monospace;font-variant-numeric:tabular-nums;color:var(--deep)}
+.stat span{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+footer.site{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;font-size:.8rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fff;border-radius:var(--radius);overflow:hidden}
+th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line)}
+th{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+ol.steps{padding-left:1.2rem;font-size:.88rem}
+ol.steps li{margin:.2rem 0}
+.chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
+.chips a{text-decoration:none}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
+</head>
+<body>
+<header class="site">
+  <div class="wrap">
+    <svg viewBox="0 0 64 64" width="30" height="30" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0B3D2E"/><path d="M32 41 L49 34 L32 56 L15 34 Z" fill="none" stroke="#C9A86A" stroke-width="2.4" stroke-linejoin="round"/><path d="M30 47 C17 41 8 26 13 5 C21 17 27 31 30 47 Z" fill="#F6F8F4"/><path d="M34 47 C47 41 56 26 51 5 C43 17 37 31 34 47 Z" fill="#F6F8F4"/></svg>
+    <span class="brand">NUSAFLORA<small>Kitab Obat Nusantara</small></span>
+    <nav aria-label="Navigasi utama">
+      <a href="../">Beranda</a>
+      <a href="../spesies/" aria-current="page">Spesies (25)</a>
+      <a href="../naskah/">Naskah (11)</a>
+      <a href="../resep/">Resep (108)</a>
+      <a href="../lahan/">Lahan (10)</a>
+      <a href="../tentang/">Tentang</a>
+    </nav>
+  </div>
+</header>
+<main><div class="wrap">
+<p class="eyebrow">Korpus</p>
+<h1>25 spesies</h1>
+<p class="lede">Setiap profil menyebut famili, kingdom fungsional, status perlindungan, dan naskah yang mengutipnya. Tidak ada spesies yang ditambahkan tanpa rujukan.</p>
+<ul class="grid">
+<li><a class="card" href="sp-sambiloto/">
+  <div class="row"><span class="genus">AND</span>
+  <span><strong>Sambiloto</strong><br><em style="color:var(--muted);font-size:.8rem">Andrographis paniculata</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Acanthaceae · Medika</div>
+  
+</a></li>
+<li><a class="card" href="sp-jahe-merah/">
+  <div class="row"><span class="genus">ZIN</span>
+  <span><strong>Jahe Merah</strong><br><em style="color:var(--muted);font-size:.8rem">Zingiber officinale var. rubrum</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-kunyit/">
+  <div class="row"><span class="genus">CUR</span>
+  <span><strong>Kunyit</strong><br><em style="color:var(--muted);font-size:.8rem">Curcuma longa</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-temulawak/">
+  <div class="row"><span class="genus">CUR</span>
+  <span><strong>Temulawak</strong><br><em style="color:var(--muted);font-size:.8rem">Curcuma zanthorrhiza</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-kecubung/">
+  <div class="row"><span class="genus">DAT</span>
+  <span><strong>Kecubung</strong><br><em style="color:var(--muted);font-size:.8rem">Datura metel</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Solanaceae · Venenum</div>
+  
+</a></li>
+<li><a class="card" href="sp-jarak-pagar/">
+  <div class="row"><span class="genus">JAT</span>
+  <span><strong>Jarak Pagar</strong><br><em style="color:var(--muted);font-size:.8rem">Jatropha curcas</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Euphorbiaceae · Venenum · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-kelor/">
+  <div class="row"><span class="genus">MOR</span>
+  <span><strong>Kelor</strong><br><em style="color:var(--muted);font-size:.8rem">Moringa oleifera</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Moringaceae · Pangan · Medika · Horti</div>
+  
+</a></li>
+<li><a class="card" href="sp-kopi-arabika/">
+  <div class="row"><span class="genus">COF</span>
+  <span><strong>Kopi Arabika</strong><br><em style="color:var(--muted);font-size:.8rem">Coffea arabica</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Rubiaceae · Tani · Pangan</div>
+  
+</a></li>
+<li><a class="card" href="sp-sirih/">
+  <div class="row"><span class="genus">PIP</span>
+  <span><strong>Sirih</strong><br><em style="color:var(--muted);font-size:.8rem">Piper betle</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Piperaceae · Medika · Pangan</div>
+  
+</a></li>
+<li><a class="card" href="sp-kayu-manis/">
+  <div class="row"><span class="genus">CIN</span>
+  <span><strong>Kayu Manis Padang</strong><br><em style="color:var(--muted);font-size:.8rem">Cinnamomum burmannii</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Lauraceae · Medika · Pangan · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-pala/">
+  <div class="row"><span class="genus">MYR</span>
+  <span><strong>Pala</strong><br><em style="color:var(--muted);font-size:.8rem">Myristica fragrans</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Myristicaceae · Medika · Pangan · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-pandanwangi/">
+  <div class="row"><span class="genus">ORY</span>
+  <span><strong>Padi Pandanwangi</strong><br><em style="color:var(--muted);font-size:.8rem">Oryza sativa cv. Pandanwangi</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Poaceae · Tani · Pangan</div>
+  
+</a></li>
+<li><a class="card" href="sp-anggrek-bulan/">
+  <div class="row"><span class="genus">PHA</span>
+  <span><strong>Anggrek Bulan</strong><br><em style="color:var(--muted);font-size:.8rem">Phalaenopsis amabilis</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Orchidaceae · Horti · Silva</div>
+  <div style="margin-top:.35rem"><span class="badge warn">Dilindungi di Indonesia</span></div>
+</a></li>
+<li><a class="card" href="sp-cendana/">
+  <div class="row"><span class="genus">SAN</span>
+  <span><strong>Cendana</strong><br><em style="color:var(--muted);font-size:.8rem">Santalum album</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Santalaceae · Silva · Medika</div>
+  <div style="margin-top:.35rem"><span class="badge warn">Dilindungi di Indonesia</span></div>
+</a></li>
+<li><a class="card" href="sp-kirinyuh/">
+  <div class="row"><span class="genus">CHR</span>
+  <span><strong>Kirinyuh</strong><br><em style="color:var(--muted);font-size:.8rem">Chromolaena odorata</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Asteraceae · Gulma · Medika</div>
+  
+</a></li>
+<li><a class="card" href="sp-pule/">
+  <div class="row"><span class="genus">ALS</span>
+  <span><strong>Pule</strong><br><em style="color:var(--muted);font-size:.8rem">Alstonia scholaris</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Apocynaceae · Medika · Venenum · Silva</div>
+  
+</a></li>
+<li><a class="card" href="sp-pisang-batu/">
+  <div class="row"><span class="genus">MUS</span>
+  <span><strong>Pisang Batu</strong><br><em style="color:var(--muted);font-size:.8rem">Musa balbisiana</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Musaceae · Pangan · Horti</div>
+  
+</a></li>
+<li><a class="card" href="sp-tembakau/">
+  <div class="row"><span class="genus">NIC</span>
+  <span><strong>Tembakau</strong><br><em style="color:var(--muted);font-size:.8rem">Nicotiana tabacum</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Solanaceae · Tani · Venenum</div>
+  
+</a></li>
+<li><a class="card" href="sp-jati/">
+  <div class="row"><span class="genus">TEC</span>
+  <span><strong>Jati</strong><br><em style="color:var(--muted);font-size:.8rem">Tectona grandis</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Lamiaceae · Silva</div>
+  
+</a></li>
+<li><a class="card" href="sp-lidah-buaya/">
+  <div class="row"><span class="genus">ALO</span>
+  <span><strong>Lidah Buaya</strong><br><em style="color:var(--muted);font-size:.8rem">Aloe vera</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Asphodelaceae · Medika · Pangan · Horti</div>
+  
+</a></li>
+<li><a class="card" href="sp-kapulaga/">
+  <div class="row"><span class="genus">AMO</span>
+  <span><strong>Kapulaga</strong><br><em style="color:var(--muted);font-size:.8rem">Amomum compactum</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-mengkudu/">
+  <div class="row"><span class="genus">MOR</span>
+  <span><strong>Mengkudu</strong><br><em style="color:var(--muted);font-size:.8rem">Morinda citrifolia</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Rubiaceae · Medika · Pangan</div>
+  
+</a></li>
+<li><a class="card" href="sp-mahkota-dewa/">
+  <div class="row"><span class="genus">PHA</span>
+  <span><strong>Mahkota Dewa</strong><br><em style="color:var(--muted);font-size:.8rem">Phaleria macrocarpa</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Thymelaeaceae · Medika · Venenum · Horti</div>
+  
+</a></li>
+<li><a class="card" href="sp-kayu-putih/">
+  <div class="row"><span class="genus">MEL</span>
+  <span><strong>Kayu Putih</strong><br><em style="color:var(--muted);font-size:.8rem">Melaleuca cajuputi</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Myrtaceae · Medika · Silva · Tani</div>
+  
+</a></li>
+<li><a class="card" href="sp-lada/">
+  <div class="row"><span class="genus">PIP</span>
+  <span><strong>Lada</strong><br><em style="color:var(--muted);font-size:.8rem">Piper nigrum</em></span></div>
+  <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Piperaceae · Pangan · Medika · Tani</div>
+  
+</a></li>
+</ul></div></main>
+<footer class="site"><div class="wrap">
+  <p><strong>NUSAFLORA</strong> — kitab obat Nusantara yang dapat ditelusuri. Halaman ini salinan baca-saja dari korpus; pemindaian foto, kontribusi, dan akun berjalan di aplikasi lengkap.</p>
+  <p class="mono" style="font-size:.75rem">25 spesies · 11 naskah · 108 resep · 48 sitasi</p>
+  <p>Isi bersifat edukasi, bukan pengganti tenaga kesehatan. Dalam keadaan darurat hubungi <strong>119</strong>.</p>
+</div></footer>
+</body>
+</html>

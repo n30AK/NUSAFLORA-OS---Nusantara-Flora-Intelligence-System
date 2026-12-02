@@ -16,6 +16,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "verify": "npm run tokens:build && npm run tokens:check && npm run typecheck && npm run lint && npm run test && npm run build",
+    "pages:build": "node --experimental-strip-types --no-warnings --import ./scripts/ts-resolve.mjs scripts/build-pages.ts",
+    "test:pages": "npm run pages:build && vitest run src/lib/agents/pages.test.ts",
     "tokens:build": "node scripts/build-tokens.mjs",
     "tokens:check": "node --test scripts/build-tokens.test.mjs && node scripts/build-tokens.mjs --check"
   },

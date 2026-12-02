@@ -255,12 +255,26 @@ is exactly what a health-adjacent product for rural users needs.
 ## Testing & quality
 
 ```
-vitest        102 tests   services, safety invariants, data quality
+vitest        610 tests   services, safety invariants, data quality, public pages
 node:test       9 tests   design-token compiler + artefact drift
 eslint          0 warnings
 tsc --noEmit    strict, noUncheckedIndexedAccess
-next build      400+ pre-rendered pages, SSG for monographs, manuscripts, recipes, certificates
+next build      415 pre-rendered pages, SSG for monographs, manuscripts, recipes, certificates
+npm run pages:build  static read-only mirror in docs/ for GitHub Pages
 ```
+
+### The public page (GitHub Pages)
+
+<https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/>
+
+Pages serves `main:/docs`, so that folder holds a **read-only mirror** of the
+corpus: 25 species, 108 recipes, 11 manuscripts, and the farming practices —
+138 pages built by `scripts/build-pages.ts` from the same `src/lib/codex/*`
+data the app uses, so numbers cannot drift. Scanning, contributions, accounts
+and filtering need a server and are deliberately **absent**, not stubbed; the
+`/tentang/` page lists exactly what cannot be done there. A static site that
+pretends to be the app would be a mock-up, and this repository does not ship
+mock-ups.
 
 The suite encodes the safety invariants rather than just coverage:
 
