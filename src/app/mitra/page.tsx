@@ -35,7 +35,7 @@ export default function MitraPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Pendanaan" }]} />
 
-      <header className="rounded-card border border-line/70 bg-deep px-5 py-7 text-white md:px-8 md:py-9">
+      <header className="rounded-card border border-line/70 bg-deep nf-header-deep px-5 py-7 text-white md:px-8 md:py-9">
         <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
           Akses pembiayaan
         </p>

@@ -20,7 +20,7 @@ export default async function RisetPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Penelusuran Sumber" }]} />
 
-      <header className="rounded-card border border-line/70 bg-deep px-5 py-7 text-white md:px-8">
+      <header className="rounded-card border border-line/70 bg-deep nf-header-deep px-5 py-7 text-white md:px-8">
         <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
           Agen ke-11
         </p>
