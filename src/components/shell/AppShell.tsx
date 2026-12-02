@@ -36,7 +36,9 @@ import { SidebarMenu } from "./SidebarMenu";
 import { AccountBadge } from "./AccountBadge";
 
 function isActive(pathname: string, href: string, exact = false): boolean {
-  return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
+  return exact
+    ? pathname === href
+    : pathname === href || pathname.startsWith(`${href}/`);
 }
 
 export function AppShell({
@@ -95,112 +97,131 @@ export function AppShell({
         Disembunyikan di bawah `sm` supaya tidak memakan 32px layar ponsel,
         dan `no-print` supaya tidak muncul di halaman cetak.
       */}
-      <div className="no-print hidden bg-gold text-deep sm:block">
-        <div className="mx-auto flex h-8 max-w-[100rem] items-center justify-between gap-4 px-4 text-[11px] font-semibold">
-          <p className="flex items-center gap-1.5">
-            <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-deep" />
-            Korpus lengkap — dapat dibaca luring, tanpa akun
-          </p>
-          <p className="flex items-center gap-3">
-            <span className="hidden md:inline text-deep/75">Darurat: hubungi 119</span>
-            <Link href="/kebijakan" className="underline underline-offset-2 hover:no-underline">
-              Batas &amp; kebijakan
-            </Link>
-          </p>
-        </div>
-      </div>
+      {/*
+        Topbar dan header dibungkus SATU blok lengket.
 
-      <header className="no-print sticky top-0 z-40 border-b border-white/10 bg-deep text-white">
-        <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            aria-expanded={open}
-            aria-controls="menu-laci"
-            aria-label={open ? "Tutup menu" : "Buka menu"}
-            className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/20 text-white/90 transition hover:bg-white/10 lg:hidden"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width={18}
-              height={18}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={1.9}
-              strokeLinecap="round"
-              aria-hidden="true"
-            >
-              {open ? (
-                <>
-                  <path d="M6 6l12 12M18 6 6 18" />
-                </>
-              ) : (
-                <>
-                  <path d="M4 7h16M4 12h16M4 17h11" />
-                </>
-              )}
-            </svg>
-          </button>
-
-          <Link
-            href="/"
-            className="flex min-w-0 items-center gap-2.5"
-            aria-label="NUSAFLORA OS — Beranda"
-          >
-            <LogoMark size={32} variant="terang" title="" />
-            <span className="min-w-0 leading-none">
-              <span className="block truncate font-heading text-[14px] font-extrabold tracking-[0.1em]">
-                NUSAFLORA
+        Kalau keduanya lengket sendiri-sendiri, jarak dari atas layar ke bawah
+        header berubah 32px tergantung posisi gulir — sementara laci (`top-14`)
+        dan sidebar (`sticky top-14`) menganggap jarak itu tetap. Di halaman
+        paling atas laci lalu menimpa bagian bawah header. Satu pembungkus
+        membuatnya konstan, jadi 3.5rem di bawah ini selalu tepat.
+      */}
+      <div className="no-print sticky top-0 z-40">
+        <div className="hidden bg-gold text-deep sm:block">
+          <div className="mx-auto flex h-8 max-w-[100rem] items-center justify-between gap-4 px-4 text-[11px] font-semibold">
+            <p className="flex items-center gap-1.5">
+              <span
+                aria-hidden="true"
+                className="inline-block h-1.5 w-1.5 rounded-full bg-deep"
+              />
+              Korpus lengkap — dapat dibaca luring, tanpa akun
+            </p>
+            <p className="flex items-center gap-3">
+              <span className="hidden md:inline text-deep/75">
+                Darurat: hubungi 119
               </span>
-              <span className="mt-1 block truncate font-nav text-[9px] font-medium tracking-[0.22em] text-gold uppercase">
-                Kitab Obat Nusantara
-              </span>
-            </span>
-          </Link>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1.5">
-            <Link
-              href="/cari"
-              aria-label="Cari korpus"
-              className="grid h-9 w-9 place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white"
-            >
-              <Icon name="cari" size={18} />
-            </Link>
-            <AccountBadge tone="terang" />
-            <Link
-              href="/profil#aksesibilitas"
-              className="hidden rounded-pill border border-white/25 px-2.5 py-1.5 text-[11px] font-bold text-white/90 transition hover:bg-white/10 sm:block"
-            >
-              A−
-            </Link>
+              <Link
+                href="/kebijakan"
+                className="underline underline-offset-2 hover:no-underline"
+              >
+                Batas &amp; kebijakan
+              </Link>
+            </p>
           </div>
         </div>
 
-        {/*
+        <header className="border-b border-white/10 bg-deep text-white">
+          <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              aria-expanded={open}
+              aria-controls="menu-laci"
+              aria-label={open ? "Tutup menu" : "Buka menu"}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/20 text-white/90 transition hover:bg-white/10 lg:hidden"
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width={18}
+                height={18}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={1.9}
+                strokeLinecap="round"
+                aria-hidden="true"
+              >
+                {open ? (
+                  <>
+                    <path d="M6 6l12 12M18 6 6 18" />
+                  </>
+                ) : (
+                  <>
+                    <path d="M4 7h16M4 12h16M4 17h11" />
+                  </>
+                )}
+              </svg>
+            </button>
+
+            <Link
+              href="/"
+              className="flex min-w-0 items-center gap-2.5"
+              aria-label="NUSAFLORA OS — Beranda"
+            >
+              <LogoMark size={32} variant="terang" title="" />
+              <span className="min-w-0 leading-none">
+                <span className="block truncate font-heading text-[14px] font-extrabold tracking-[0.1em]">
+                  NUSAFLORA
+                </span>
+                <span className="mt-1 block truncate font-nav text-[9px] font-medium tracking-[0.22em] text-gold uppercase">
+                  Kitab Obat Nusantara
+                </span>
+              </span>
+            </Link>
+
+            <div className="ml-auto flex shrink-0 items-center gap-1.5">
+              <Link
+                href="/cari"
+                aria-label="Cari korpus"
+                className="grid h-9 w-9 place-items-center rounded-xl text-white/70 transition hover:bg-white/10 hover:text-white"
+              >
+                <Icon name="cari" size={18} />
+              </Link>
+              <AccountBadge tone="terang" />
+              <Link
+                href="/profil#aksesibilitas"
+                className="hidden rounded-pill border border-white/25 px-2.5 py-1.5 text-[11px] font-bold text-white/90 transition hover:bg-white/10 sm:block"
+              >
+                A−
+              </Link>
+            </div>
+          </div>
+
+          {/*
           Laci ponsel: panel gelap yang mengisi tinggi layar di bawah header.
           Kelompok dilipat satu per satu, jadi yang tampak pertama hanya lima
           judul — bukan tiga puluh tautan.
         */}
-        {open ? (
-          <div
-            id="menu-laci"
-            className="fixed inset-x-0 top-14 bottom-0 z-40 border-t border-white/10 bg-deep lg:hidden"
-          >
-            <SidebarMenu
-              counts={counts}
-              withLogo={false}
-              onNavigate={() => setOpen(false)}
-              className="h-full"
-            />
-          </div>
-        ) : null}
-      </header>
+          {open ? (
+            <div
+              id="menu-laci"
+              className="fixed inset-x-0 top-14 bottom-0 z-40 border-t border-white/10 bg-deep sm:top-[5.5rem] lg:hidden"
+            >
+              <SidebarMenu
+                counts={counts}
+                withLogo={false}
+                onNavigate={() => setOpen(false)}
+                className="h-full"
+              />
+            </div>
+          ) : null}
+        </header>
+      </div>
 
       <div className="lg:flex lg:items-start">
         {/* Sidebar tetap: hanya di layar lebar. */}
         <aside
           aria-label="Menu samping"
-          className="no-print sticky top-14 hidden h-[calc(100dvh-3.5rem)] w-72 shrink-0 border-r border-white/10 bg-deep lg:block xl:w-80"
+          className="no-print sticky top-[5.5rem] hidden h-[calc(100dvh-5.5rem)] w-72 shrink-0 border-r border-white/10 bg-deep lg:block xl:w-80"
         >
           <SidebarMenu counts={counts} />
         </aside>
@@ -238,7 +259,10 @@ export function AppShell({
                         : "grid h-8 w-8 place-items-center rounded-full"
                     }
                   >
-                    <Icon name={item.icon} size={"center" in item && item.center ? 24 : 20} />
+                    <Icon
+                      name={item.icon}
+                      size={"center" in item && item.center ? 24 : 20}
+                    />
                   </span>
                   {item.label}
                 </Link>
