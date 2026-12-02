@@ -4,7 +4,7 @@ Folder ini memuat dua hal yang berbeda, dan penting untuk tidak tertukar.
 
 ## 1. Halaman publik (HTML) — hasil pembangunan
 
-`index.html`, `spesies/`, `naskah/`, `resep/`, `lahan/`, `tentang/`, dan
+`index.html`, `spesies/`, `naskah/`, `resep/`, `lahan/`, `kebijakan/`, dan
 `favicon.svg` dihasilkan oleh `scripts/build-pages.ts`:
 
 ```bash
@@ -19,7 +19,7 @@ dari `src/lib/codex/*`, sehingga tidak mungkin melenceng dari aplikasi.
 Yang **tidak** bisa dilakukan di halaman statis — dan karena itu sengaja tidak
 ditampilkan sebagai tombol — adalah memindai foto, mengirim kontribusi,
 membuat akun, dan menyaring. Semuanya membutuhkan server. Batas ini juga
-tertulis di `/tentang/` supaya pengunjung membacanya, bukan menebaknya.
+tertulis di `/kebijakan/` supaya pengunjung membacanya, bukan menebaknya.
 
 Kalau tautan di halaman publik rusak, uji `src/lib/agents/pages.test.ts` akan
 gagal: ia memeriksa `index.html` ada, setiap tautan internal menunjuk berkas

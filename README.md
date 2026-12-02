@@ -272,7 +272,7 @@ corpus: 25 species, 108 recipes, 11 manuscripts, and the farming practices —
 138 pages built by `scripts/build-pages.ts` from the same `src/lib/codex/*`
 data the app uses, so numbers cannot drift. Scanning, contributions, accounts
 and filtering need a server and are deliberately **absent**, not stubbed; the
-`/tentang/` page lists exactly what cannot be done there. A static site that
+`/kebijakan/` page lists exactly what cannot be done there. A static site that
 pretends to be the app would be a mock-up, and this repository does not ship
 mock-ups.
 
