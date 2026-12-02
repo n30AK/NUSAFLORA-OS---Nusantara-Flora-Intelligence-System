@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FLORA, RECIPES, CERTIFICATE_DISCLAIMER, STANDARDS } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -27,31 +28,33 @@ export default function SertifikasiPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Sertifikasi" }]} />
 
-      <header className="rounded-card border border-gold/30 bg-deep nf-header-deep px-5 py-7 text-white md:px-8 md:py-9">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
-          Digital Provenance Certificate
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight md:text-[2.1rem]">
-          Sertifikat yang bisa diperiksa siapa pun
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
-          NUSAFLORA menerbitkan bukti provenans digital untuk flora dan resep Nusantara.
-          Setiap sertifikat memuat sembilan field minimum IRCC Nagoya Protocol dan
-          pernyataan asal-usul untuk WIPO GRATK, lalu ditutup dengan hash SHA-256 yang
-          bisa Anda hitung ulang sendiri.
-        </p>
-        <div className="mt-5 flex flex-wrap gap-2">
-          <Link href={`/sertifikat/cert-sp-sambiloto`} className="nf-btn-gold min-h-10 px-4 text-sm">
-            Lihat contoh sertifikat
-          </Link>
-          <Link
-            href="#batas"
-            className="inline-flex min-h-10 items-center rounded-btn border border-white/30 px-4 text-sm font-bold text-white transition hover:bg-white/10"
-          >
-            Baca batasannya dulu
-          </Link>
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Digital provenance certificate"
+        title="Sertifikat yang bisa diperiksa siapa pun"
+        stats={[
+          { value: "9", label: "Field minimum", hint: "IRCC Nagoya" },
+          { value: "SHA-256", label: "Hash", hint: "bisa dihitung ulang" },
+          { value: "GRATK", label: "Selaras", hint: "WIPO, bukan terdaftar" },
+          { value: "0", label: "Klaim akreditasi", hint: "kami tidak mengklaim" },
+        ]}
+        action={
+          <>
+            <Link href={`/sertifikat/cert-sp-sambiloto`} className="nf-btn-gold min-h-10 px-4 text-sm">
+              Lihat contoh sertifikat
+            </Link>
+            <Link
+              href="#batas"
+              className="inline-flex min-h-10 items-center rounded-btn border border-white/30 px-4 text-sm font-bold text-white transition hover:bg-white/10"
+            >
+              Baca batasannya dulu
+            </Link>
+          </>
+        }
+      >
+        Setiap sertifikat memuat sembilan field minimum IRCC Nagoya Protocol dan pernyataan
+        asal-usul untuk WIPO GRATK, lalu ditutup dengan hash SHA-256 yang bisa Anda hitung ulang
+        sendiri. Sertifikat ini menyatakan dirinya selaras IRCC — bukan terbitan IRCC.
+      </ModuleHeader>
 
       <section id="batas" aria-labelledby="batas-judul">
         <SectionHeading

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { DeviceFrame, FakeStatusBar, ScreenTabBar } from "@/components/showcase/DeviceFrame";
 import { LogoMark } from "@/components/brand/Logo";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { FLORA } from "@/lib/codex/flora";
 import { RECIPES, RECIPE_STATS } from "@/lib/codex/recipes";
 import { FARMING_PRACTICES } from "@/lib/codex/farming";
@@ -11,7 +12,7 @@ import { auditCoverage } from "@/lib/agents/coverage";
 export const metadata: Metadata = {
   title: "Pamer — Layar NUSAFLORA di Ponsel",
   description:
-    "Enam layar NUSAFLORA OS di dalam bingkai ponsel, dengan data korpus yang sebenarnya — bukan gambar statis.",
+    "Empat layar NUSAFLORA OS di dalam bingkai ponsel, dengan data korpus yang sebenarnya — bukan gambar statis.",
 };
 
 /**
@@ -29,19 +30,20 @@ export default function PamerPage() {
     <div className="space-y-8">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Pamer" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Bentuk antarmuka
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Layar NUSAFLORA di ponsel
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Enam layar aplikasi ini, ditampilkan satu demi satu dengan data korpus yang
-          sebenarnya. Bingkainya bukan foto: ia ikut menyesuaikan lebar layar Anda, jadi
-          yang Anda lihat berperilaku sama seperti aplikasinya.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Bentuk antarmuka"
+        title="Layar NUSAFLORA di ponsel"
+        stats={[
+          { value: 4, label: "Layar", hint: "bukan gambar statis" },
+          { value: FLORA.length, label: "Spesies", hint: "data sebenarnya" },
+          { value: "0", label: "Gambar palsu", hint: "bingkai CSS" },
+          { value: "1", label: "Ukuran", hint: "mengikuti layar Anda" },
+        ]}
+      >
+        Empat layar aplikasi ini, ditampilkan satu demi satu dengan data korpus yang sebenarnya.
+        Bingkainya bukan foto: ia ikut menyesuaikan lebar layar Anda, jadi yang Anda lihat
+        berperilaku sama seperti aplikasinya.
+      </ModuleHeader>
 
       {/* ── Kejujuran soal apa yang dilihat ─────────────────────────── */}
       <section className="rounded-card border-l-4 border-gold bg-gold-soft/30 p-3.5">

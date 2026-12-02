@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { cariKorpus, SARAN_KOSONG, type HasilJenis } from "@/lib/codex/cari";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { FLORA } from "@/lib/codex/flora";
 import { RECIPES } from "@/lib/codex/recipes";
 import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
@@ -29,19 +30,19 @@ export default async function CariPage({ searchParams }: { searchParams: SearchP
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Cari" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Seluruh korpus
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Cari di korpus
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          {FLORA.length} spesies, {RECIPES.length} resep, {MANUSCRIPTS.length} naskah. Pencarian ini <strong className="text-deep">tidak</strong>{" "}
-          mengarang hasil: bila sebuah kata tidak ada di korpus, ia mengatakan tidak ada —
-          dan menunjukkan pintu lain.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Seluruh korpus"
+        title="Cari di korpus"
+        stats={[
+          { value: FLORA.length, label: "Spesies", hint: "nama lokal & ilmiah" },
+          { value: RECIPES.length, label: "Resep", hint: "indikasi & bahan" },
+          { value: MANUSCRIPTS.length, label: "Naskah", hint: "judul & wilayah" },
+          { value: FLORA.length + RECIPES.length + MANUSCRIPTS.length, label: "Entri", hint: "dapat dicari" },
+        ]}
+      >
+        Pencarian ini <strong className="text-white">tidak</strong> mengarang hasil: bila sebuah
+        kata tidak ada di korpus, ia mengatakan tidak ada — dan menunjukkan pintu lain.
+      </ModuleHeader>
 
       {/* ── Kotak pencarian: form GET biasa, berfungsi tanpa JavaScript ── */}
       <form action="/cari" method="get" role="search" className="flex flex-wrap gap-2">

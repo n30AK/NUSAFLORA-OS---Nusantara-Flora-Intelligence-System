@@ -6,6 +6,7 @@ import { FLORA } from "@/lib/codex/flora";
 import { BIDIKAN, ATURAN_BIDIKAN, totalDurasi } from "@/lib/codex/storyboard";
 import { AGEN_CATATAN, nilaiMedia } from "@/lib/codex/media-agents";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { StoryboardPanel } from "./StoryboardPanel";
 
 export const metadata: Metadata = {
@@ -26,19 +27,19 @@ export default function TelusurPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Penelusuran Hari Ini" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          {hari.tanggal} · UTC
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Penelusuran hari ini
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Satu resep dari 101 entri, dipilih oleh tanggal — bukan oleh mesin yang ingin Anda
-          membuka aplikasi terus-menerus. Tidak ada streak, tidak ada lencana, tidak ada
-          peringatan kehilangan.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow={`${hari.tanggal} · UTC`}
+        title="Penelusuran hari ini"
+        stats={[
+          { value: RECIPES.length, label: "Resep", hint: "kandidat harian" },
+          { value: 1, label: "Pilihan", hint: "oleh tanggal" },
+          { value: 0, label: "Streak", hint: "tidak ada" },
+          { value: 0, label: "Lencana", hint: "tidak ada" },
+        ]}
+      >
+        Satu resep dipilih oleh tanggal — bukan oleh mesin yang ingin Anda membuka aplikasi
+        terus-menerus. Tidak ada streak, tidak ada lencana, tidak ada peringatan kehilangan.
+      </ModuleHeader>
 
       {/* ── Kartu hari ini ───────────────────────────────────────── */}
       <section aria-labelledby="hari" className="rounded-card border border-line/80 bg-white p-4">

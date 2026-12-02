@@ -3,6 +3,7 @@ import Link from "next/link";
 import { FLORA, RECIPES } from "@/lib/codex";
 import { CERTIFICATE_VERSION, listIssuableSubjects } from "@/lib/codex/certification";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -22,21 +23,22 @@ export default function SertifikatIndexPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Sertifikat" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Provenans · {CERTIFICATE_VERSION}
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Sertifikat provenans
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Setiap entri korpus punya sertifikat: asal-usulnya, naskah yang mendasarinya, dan hash
-          yang bisa Anda hitung ulang di perangkat Anda sendiri. Sertifikat ini{" "}
-          <strong className="text-deep">bukan izin edar</strong> dan{" "}
-          <strong className="text-deep">bukan sertifikasi halal</strong> — ia hanya mencatat apa
-          yang diketahui korpus tentang entri itu, dan sejujur apa.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow={`Provenans · ${CERTIFICATE_VERSION}`}
+        title="Sertifikat provenans"
+        stats={[
+          { value: listIssuableSubjects().length, label: "Entri", hint: "punya sertifikat" },
+          { value: FLORA.length, label: "Spesies", hint: "monograf" },
+          { value: RECIPES.length, label: "Resep", hint: "ramuan" },
+          { value: "SHA-256", label: "Segel", hint: "dihitung ulang oleh Anda" },
+        ]}
+      >
+        Setiap entri korpus punya sertifikat: asal-usulnya, naskah yang mendasarinya, dan hash
+        yang bisa Anda hitung ulang di perangkat Anda sendiri. Sertifikat ini{" "}
+        <strong className="text-white">bukan izin edar</strong> dan{" "}
+        <strong className="text-white">bukan sertifikasi halal</strong> — ia hanya mencatat apa
+        yang diketahui korpus tentang entri itu, dan sejujur apa.
+      </ModuleHeader>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[

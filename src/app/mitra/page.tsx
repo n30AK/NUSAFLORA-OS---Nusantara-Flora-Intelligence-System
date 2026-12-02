@@ -6,6 +6,7 @@ import {
   type FunderCategory,
 } from "@/lib/codex/funders";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -35,20 +36,29 @@ export default function MitraPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Pendanaan" }]} />
 
-      <header className="rounded-card border border-line/70 bg-deep nf-header-deep px-5 py-7 text-white md:px-8 md:py-9">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
-          Akses pembiayaan
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight md:text-[2.1rem]">
-          Direktori pendanaan untuk usaha flora
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
-          Inilah pihak ketiga yang benar-benar ada dan membiayai usaha seperti Anda —
-          dari kredit bersubsidi pemerintah sampai modal ventura dan hibah internasional.
-          Kami mengumpulkannya, menjelaskan tahap dan tiketnya, dan mengarahkan Anda ke
-          situs resminya.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Akses pembiayaan"
+        title="Direktori pendanaan untuk usaha flora"
+        stats={[
+          { value: FUNDERS.length, label: "Program", hint: "benar-benar ada" },
+          {
+            value: new Set(FUNDERS.flatMap((f) => f.stage)).size,
+            label: "Tahap",
+            hint: "dari awal",
+          },
+          {
+            value: new Set(FUNDERS.map((f) => f.category)).size,
+            label: "Kategori",
+            hint: "hibah, kredit, modal",
+          },
+          { value: "0", label: "Klaim kemitraan", hint: "kami hanya mengarahkan" },
+        ]}
+      >
+        Inilah pihak ketiga yang benar-benar ada dan membiayai usaha seperti Anda — dari kredit
+        bersubsidi pemerintah sampai modal ventura dan hibah internasional. Kami mengumpulkannya,
+        menjelaskan tahap dan tiketnya, dan mengarahkan Anda ke situs resminya. Tidak ada pernyataan
+        bahwa kami mitra mereka.
+      </ModuleHeader>
 
       <div className="rounded-card border-2 border-warn/40 bg-warn-soft/40 p-4">
         <p className="text-[13px] font-extrabold text-deep">

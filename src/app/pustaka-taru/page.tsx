@@ -3,6 +3,7 @@ import Link from "next/link";
 import { companionCoverage, COMPANION_DISCLAIMER } from "@/lib/agents/companion";
 import { COMPANION_AGENTS } from "@/lib/agents/companion-agents";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 import { CompanionChat } from "./CompanionChat";
 import { FLORA } from "@/lib/codex/flora";
@@ -25,19 +26,20 @@ export default function PustakaTaruPage() {
         ]}
       />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Pendamping
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Pustaka Taru
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Ia menemani Anda di setiap modul — buka panelnya dari tombol di kanan bawah pada
-          halaman mana pun. Tanyakan nama tumbuhan, nama resep, atau keluhan; jawabannya
-          dikutip dari korpus dan dapat Anda baca sendiri dalam suara.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Pendamping"
+        title="Pustaka Taru"
+        stats={[
+          { value: COMPANION_AGENTS.length, label: "Agen", hint: "satu tugas masing-masing" },
+          { value: companionCoverage().species, label: "Spesies", hint: "dikenali" },
+          { value: companionCoverage().recipes, label: "Resep", hint: "dikutip langsung" },
+          { value: "0", label: "Jawaban karangan", hint: "tidak ada di luar korpus" },
+        ]}
+      >
+        Ia menemani Anda di setiap modul — buka panelnya dari tombol di kanan bawah pada
+        halaman mana pun. Tanyakan nama tumbuhan, nama resep, atau keluhan; jawabannya
+        dikutip dari korpus dan dapat Anda baca sendiri dalam suara.
+      </ModuleHeader>
 
       {/* ── The honesty box: what it is and what it is not ──────────── */}
       <section className="grid gap-2.5 md:grid-cols-2">

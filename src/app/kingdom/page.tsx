@@ -1,8 +1,9 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { KINGDOMS } from "@/lib/domain/kingdoms";
-import { countByKingdom } from "@/lib/services/species-service";
+import { countByKingdom, listPublished } from "@/lib/services/species-service";
 import { Icon, type IconName } from "@/components/brand/Icon";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 
 export const metadata: Metadata = {
   title: "7 Kingdom Nusantara",
@@ -14,13 +15,23 @@ export default function KingdomIndexPage() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="text-2xl font-extrabold text-deep">7 Kingdom Nusantara</h1>
-        <p className="mt-1 max-w-prose text-[13px] text-muted">
-          Taksonomi fungsional NUSAFLORA OS. Setiap kingdom membawa modul, standar
-          keamanan, dan jalur regulasinya sendiri — dari dosis FHI sampai legalitas kayu.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Taksonomi fungsional"
+        title="7 Kingdom Nusantara"
+        stats={[
+          { value: KINGDOMS.length, label: "Kingdom", hint: "bukan taksonomi botani" },
+          {
+            value: KINGDOMS.reduce((n, k) => n + (counts[k.id] ?? 0), 0),
+            label: "Keanggotaan",
+            hint: `dari ${listPublished().length} spesies`,
+          },
+          { value: "0", label: "Kingdom kosong", hint: "setiap pintu berisi" },
+          { value: 7, label: "Jalur regulasi", hint: "berbeda per kingdom" },
+        ]}
+      >
+        Taksonomi fungsional NUSAFLORA OS. Setiap kingdom membawa modul, standar keamanan,
+        dan jalur regulasinya sendiri — dari dosis FHI sampai legalitas kayu.
+      </ModuleHeader>
 
       <ul className="space-y-3">
         {KINGDOMS.map((k) => (

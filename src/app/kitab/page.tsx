@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCodexSummary, getAllFlora, strongestTier, EVIDENCE_TIER_LABEL } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import {
   ConservationBadge,
   DataSourceNote,
@@ -32,32 +33,34 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Kitab Obat" }]} />
 
-      <header className="overflow-hidden rounded-card border border-line/70 bg-deep nf-header-deep px-5 py-7 text-white md:px-8 md:py-9">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
-          Farmakope Hidup · Edisi Digital
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight md:text-[2.1rem]">
-          Kitab Obat Nusantara
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
-          Setiap entri di sini dapat ditelusuri hingga naskah sumber dan literatur
-          ilmiahnya. Klaim yang ditampilkan dibatasi oleh bukti yang tersedia — bukan oleh
-          keinginan pemasaran.
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { v: summary.flora, l: "Spesies terkurasi" },
-            { v: summary.kingdoms, l: "Kingdom" },
-            { v: summary.manuscripts, l: "Naskah sumber" },
-            { v: summary.citations, l: "Sitasi ilmiah" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5">
-              <p className="font-mono text-xl font-extrabold tabular-nums text-gold">{s.v}</p>
-              <p className="text-[10px] font-bold tracking-wide text-white/60 uppercase">{s.l}</p>
-            </div>
-          ))}
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Farmakope hidup · edisi digital"
+        title="Kitab Obat Nusantara"
+        stats={[
+          {
+            value: summary.flora,
+            label: "Spesies terkurasi",
+            hint: "setiap entri bersitasi",
+            href: "/spesies",
+          },
+          { value: summary.kingdoms, label: "Kingdom", hint: "fungsi, bukan taksonomi" },
+          {
+            value: summary.manuscripts,
+            label: "Naskah sumber",
+            hint: "dengan kustodian",
+            href: "/naskah",
+          },
+          {
+            value: summary.citations,
+            label: "Sitasi",
+            hint: "bertier bukti",
+            href: "/riset",
+          },
+        ]}
+      >
+        Setiap entri dapat ditelusuri hingga naskah sumber dan literatur ilmiahnya. Klaim yang
+        ditampilkan dibatasi oleh bukti yang tersedia — bukan oleh keinginan pemasaran.
+      </ModuleHeader>
 
       <section aria-labelledby="filter-heading">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">

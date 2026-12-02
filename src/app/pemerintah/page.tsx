@@ -7,6 +7,7 @@ import { listBatches } from "@/lib/services/trace-service";
 import { readAudit, verifyAuditLog } from "@/lib/services/audit-service";
 import { StatTile } from "@/components/ui/Cards";
 
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 export const metadata: Metadata = {
   title: "Dashboard Pemerintah",
   description:
@@ -33,21 +34,24 @@ export default function PemerintahPage() {
 
   return (
     <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <p className="text-[11px] font-bold tracking-[0.18em] text-gold uppercase">
-            Pilar 3 · Gov Dashboard
-          </p>
-          <h1 className="mt-0.5 text-2xl font-extrabold text-deep">Dashboard Pemerintah</h1>
-          <p className="mt-1 text-[13px] text-muted">
-            Ringkasan untuk BRIN, Kemenkes, dan Kementan. Data demo — sumber tunggal katalog
-            terkurasi.
-          </p>
-        </div>
-        <a href="/api/audit/export" className="nf-btn-ghost text-[12px]" download>
-          ⬇ Ekspor bukti audit
-        </a>
-      </header>
+      <ModuleHeader
+        eyebrow="Pilar 3 · Gov Dashboard"
+        title="Dashboard Pemerintah"
+        stats={[
+          { value: stats.published, label: "Spesies terbit", hint: "sudah diverifikasi" },
+          { value: fpicWaiting, label: "Menunggu FPIC", hint: "perlu tindakan kurator" },
+          { value: sacred, label: "Entri sakral", hint: "tidak dipublikasikan" },
+          { value: `${validChains}/${batches.length}`, label: "Rantai pasok", hint: "integritas sah" },
+        ]}
+        action={
+          <a href="/api/audit/export" className="nf-btn-ghost text-[12px]" download>
+            ⬇ Ekspor bukti audit
+          </a>
+        }
+      >
+        Ringkasan untuk BRIN, Kemenkes, dan Kementan. Data demo — sumber tunggal katalog
+        terkurasi.
+      </ModuleHeader>
 
       <section aria-label="KPI utama" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <StatTile label="Spesies published" value={stats.published} tone="ok" hint="Terverifikasi" />

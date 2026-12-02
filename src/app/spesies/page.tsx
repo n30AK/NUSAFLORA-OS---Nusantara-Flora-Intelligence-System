@@ -3,6 +3,8 @@ import Link from "next/link";
 import { getAllFlora, EVIDENCE_TIER_LABEL } from "@/lib/codex";
 import { RECIPES } from "@/lib/codex/recipes";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
+import { LeafFigure, readLeafSignature } from "@/components/codex/LeafFigure";
 import { ConservationBadge, SectionHeading } from "@/components/codex/CodexUI";
 import { FLORA } from "@/lib/codex/flora";
 
@@ -30,36 +32,40 @@ export default function SpesiesIndexPage() {
   /* Dikelompokkan menurut famili supaya hubungan kekerabatan terlihat. */
   const famili = [...new Set(flora.map((f) => f.family))].sort();
 
+  /* Ciri daun per spesies, dibaca sekali dari korpus (bukan dihitung per render). */
+  const leafSignatures = new Map(
+    flora.map((f) => [f.id, readLeafSignature(f.morphology.leaf)] as const),
+  );
+  const leafOf = (id: string) => leafSignatures.get(id) ?? null;
+
   return (
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Profil Spesies" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Indeks taksonomi
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Profil spesies
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Semua {flora.length} spesies dalam korpus, dalam satu halaman. Untuk tiap spesies:
-          famili, status konservasi, berapa resep memakainya, dan pintu ke monograf lengkapnya.
-        </p>
-      </header>
-
-      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {[
-          { k: "Spesies", v: flora.length },
-          { k: "Dipakai dalam resep", v: denganResep },
-          { k: "Dilindungi", v: dilindungi },
-          { k: "Terancam (NT–CR)", v: terancam },
-        ].map((s) => (
-          <div key={s.k} className="rounded-card border border-line/80 bg-white p-2.5 text-center">
-            <p className="text-lg font-extrabold text-deep">{s.v}</p>
-            <p className="text-[10px] font-bold text-muted uppercase">{s.k}</p>
-          </div>
-        ))}
-      </div>
+      <ModuleHeader
+        eyebrow="Indeks taksonomi"
+        title="Profil spesies"
+        stats={[
+          { value: flora.length, label: "Spesies", hint: "dalam korpus" },
+          { value: denganResep, label: "Dipakai resep", hint: "bersitasi naskah" },
+          {
+            value: dilindungi,
+            label: "Dilindungi",
+            hint: "status Indonesia",
+            href: "/konservasi",
+          },
+          {
+            value: terancam,
+            label: "Terancam",
+            hint: "IUCN NT–CR",
+            href: "/konservasi",
+          },
+        ]}
+      >
+        Untuk tiap spesies: famili, status konservasi, berapa resep memakainya, dan pintu ke
+        monograf lengkapnya. Ilustrasi daun digambar dari deskripsi morfologi di korpus — dan
+        bila deskripsi itu tidak ada, tidak ada gambar.
+      </ModuleHeader>
 
       <section aria-labelledby="daftar">
         <SectionHeading
@@ -87,8 +93,19 @@ export default function SpesiesIndexPage() {
                       <li key={f.id}>
                         <Link
                           href={`/kitab/${f.id}`}
-                          className="flex h-full flex-col rounded-card border border-line/80 bg-white p-2.5 transition hover:border-leaf/50 hover:bg-cream/60"
+                          className="nf-lift flex h-full flex-col rounded-card border border-line/80 bg-white p-2.5"
                         >
+                          {/*
+                            Ilustrasi kecil dari deskripsi daun di korpus.
+                            Bila tidak ada data, ruangnya dibiarkan kosong —
+                            kotak placeholder di setiap kartu akan membuat
+                            daftar terlihat setengah jadi.
+                          */}
+                          {leafOf(f.id) ? (
+                            <div className="mb-1 flex justify-center rounded-lg bg-cream/70 py-1">
+                              <LeafFigure signature={leafOf(f.id)!} size={64} />
+                            </div>
+                          ) : null}
                           <div className="flex items-start justify-between gap-1.5">
                             <div className="min-w-0">
                               <p className="truncate text-[12px] font-extrabold text-deep">

@@ -11,6 +11,7 @@ import { FLORA_BY_ID } from "@/lib/codex/flora";
 import { AGRONOMY_BY_ID } from "@/lib/codex/cultivation";
 import { riskRegister } from "@/lib/codex/risk";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading, ConservationBadge } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -33,19 +34,21 @@ export default async function SebaranPage({ searchParams }: { searchParams: SP }
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Sebaran & Produksi" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Geografi & data nasional
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Di mana tumbuh, berapa yang dipanen
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Halaman ini memisahkan dua hal yang sering dicampur: <strong>keberadaan</strong> (tumbuhan
-          ini tumbuh di pulau mana) dan <strong>produksi komoditas</strong> (berapa luas yang dipanen
-          di provinsi mana menurut BPS). Yang pertama kualitatif, yang kedua berangka dan bertahun.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Geografi & data nasional"
+        title="Di mana tumbuh, berapa yang dipanen"
+        stats={[
+          { value: Object.keys(FLORA_BY_ID).length, label: "Spesies", hint: "dipetakan" },
+          { value: Object.keys(AGRONOMY_BY_ID).length, label: "Panduan tanam", hint: "bertitik koordinat" },
+          { value: riskRegister().length, label: "Catatan risiko", hint: "tekanan panen" },
+          { value: "2", label: "Jenis data", hint: "kualitatif & berangka" },
+        ]}
+      >
+        Halaman ini memisahkan dua hal yang sering dicampur: <strong className="text-white">keberadaan</strong>{" "}
+        (tumbuhan ini tumbuh di pulau mana) dan <strong className="text-white">produksi komoditas</strong>{" "}
+        (berapa luas yang dipanen di provinsi mana menurut BPS). Yang pertama kualitatif, yang
+        kedua berangka dan bertahun.
+      </ModuleHeader>
 
       {/* Caveat BEFORE the data — the reader must know the limits first */}
       <div className="rounded-card border-2 border-warn/40 bg-warn-soft/40 p-4">

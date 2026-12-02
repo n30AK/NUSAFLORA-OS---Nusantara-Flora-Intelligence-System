@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SUBMISSION_STAGES } from "@/lib/codex/contribution";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 import { ContributionForm } from "./ContributionForm";
 
@@ -21,19 +22,20 @@ export default function KontribusiPage() {
         ]}
       />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Korpus yang tumbuh
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Kirim pengetahuan Anda
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Korpus ini tidak dapat tumbuh tanpa orang yang benar-benar mengenal tanaman ini.
-          Tetapi pengetahuan yang dikirim tidak otomatis menjadi kebenaran: ia masuk antrean,
-          melewati tiga gerbang, lalu diperiksa kurator manusia.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Korpus yang tumbuh"
+        title="Kirim pengetahuan Anda"
+        stats={[
+          { value: "3", label: "Gerbang", hint: "batas, izin, kewajaran" },
+          { value: "1", label: "Nomor tiket", hint: "untuk melacak" },
+          { value: "0", label: "Terbit otomatis", hint: "kurator memutuskan" },
+          { value: "SHA-256", label: "Segel", hint: "isi tidak berubah" },
+        ]}
+      >
+        Korpus ini tidak dapat tumbuh tanpa orang yang benar-benar mengenal tanaman ini. Tetapi
+        pengetahuan yang dikirim tidak otomatis menjadi kebenaran: ia masuk antrean, melewati tiga
+        gerbang, lalu diperiksa kurator manusia.
+      </ModuleHeader>
 
       {/* ── The rule, stated before the form ────────────────────────── */}
       <div className="rounded-card border-2 border-deep/25 bg-deep p-4 text-white md:p-5">

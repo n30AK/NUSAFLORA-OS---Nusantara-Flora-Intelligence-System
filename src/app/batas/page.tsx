@@ -10,6 +10,7 @@ import {
   RETENSI,
 } from "@/lib/codex/kuota";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -31,20 +32,21 @@ export default function BatasPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Batas Penyimpanan" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Kebijakan data
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Batas penyimpanan
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Korpus ini tidak menyimpan sebanyak mungkin. Ia menyimpan sedikit yang benar-benar
-          bisa diperiksa. Setiap batas di halaman ini menyebut alasannya — dan yang paling
-          penting bukan berapa banyak yang boleh masuk, melainkan apa yang{" "}
-          <strong className="text-deep">tidak boleh masuk sama sekali</strong>.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Kebijakan data"
+        title="Batas penyimpanan"
+        stats={[
+          { value: "6", label: "Batas", hint: "masing-masing beralasan" },
+          { value: "0", label: "Dokumen sakral", hint: "tidak disalin" },
+          { value: "0", label: "Tanpa izin", hint: "tidak diterbitkan" },
+          { value: "1", label: "Mesin", hint: "penyimpanan berkas" },
+        ]}
+      >
+        Korpus ini tidak menyimpan sebanyak mungkin. Ia menyimpan sedikit yang benar-benar bisa
+        diperiksa. Setiap batas di halaman ini menyebut alasannya — dan yang paling penting bukan
+        berapa banyak yang boleh masuk, melainkan apa yang{" "}
+        <strong className="text-white">tidak boleh masuk sama sekali</strong>.
+      </ModuleHeader>
 
       {/* ── Ringkasan ─────────────────────────────────────────────── */}
       <section aria-labelledby="ringkas">

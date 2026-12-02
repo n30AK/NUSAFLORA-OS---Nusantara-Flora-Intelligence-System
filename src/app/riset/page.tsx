@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { corpusCompleteness, detectGaps } from "@/lib/agents/research-agent";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -20,32 +21,28 @@ export default async function RisetPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Penelusuran Sumber" }]} />
 
-      <header className="rounded-card border border-line/70 bg-deep nf-header-deep px-5 py-7 text-white md:px-8">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
-          Agen ke-11
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight md:text-[2rem]">
-          Riset otonom, penerbitan manual
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
-          Agen ini mencari literatur baru secara mandiri saat online, mengurutkannya menurut
-          relevansi, dan menaruhnya di antrean. Kurator manusia yang memutuskan. Itulah sebabnya
-          kitab ini bisa dikutip.
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { v: completeness.totalCurated, l: "Resep terkurasi" },
-            { v: completeness.totalDocumented.toLocaleString("id-ID"), l: "Resep terdokumentasi" },
-            { v: completeness.pct !== null ? `${completeness.pct}%` : "—", l: "Kelengkapan" },
-            { v: gaps.length, l: "Celah terdeteksi" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5">
-              <p className="font-mono text-xl font-extrabold tabular-nums text-gold">{s.v}</p>
-              <p className="text-[10px] font-bold tracking-wide text-white/60 uppercase">{s.l}</p>
-            </div>
-          ))}
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Agen ke-11"
+        title="Riset otonom, penerbitan manual"
+        stats={[
+          { value: completeness.totalCurated, label: "Resep terkurasi", hint: "siap dikutip" },
+          {
+            value: completeness.totalDocumented.toLocaleString("id-ID"),
+            label: "Terdokumentasi",
+            hint: "disebut naskah",
+          },
+          {
+            value: completeness.pct !== null ? `${completeness.pct}%` : "—",
+            label: "Kelengkapan",
+            hint: "kurasi / deklarasi",
+          },
+          { value: gaps.length, label: "Celah", hint: "terdeteksi" },
+        ]}
+      >
+        Agen ini mencari literatur baru secara mandiri saat online, mengurutkannya menurut
+        relevansi, dan menaruhnya di antrean. Kurator manusia yang memutuskan. Itulah sebabnya
+        kitab ini bisa dikutip.
+      </ModuleHeader>
 
       {/* ── The boundary, stated first ────────────────────────────────── */}
       <section aria-labelledby="batas" className="rounded-card border-2 border-gold/40 bg-gold-soft/20 p-4">

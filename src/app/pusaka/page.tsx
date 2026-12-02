@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ABS_POLICY, listRecords, verifyProofChain } from "@/lib/services/pusaka-service";
 import { PusakaForm } from "./PusakaForm";
 
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 export const metadata: Metadata = {
   title: "NUSA-PUSAKA · TKDL Anti-Biopiracy",
   description:
@@ -22,17 +23,24 @@ export default function PusakaPage() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <p className="text-[11px] font-bold tracking-[0.18em] text-gold uppercase">
-          Modul Kedaulatan
-        </p>
-        <h1 className="mt-0.5 text-2xl font-extrabold text-deep">NUSA-PUSAKA</h1>
-        <p className="mt-1 max-w-prose text-[13px] text-muted">
-          Register pengetahuan tradisional (TKDL) Indonesia. Tujuannya satu: mencegah
-          biopiracy — perusahaan asing mematenkan resep leluhur tanpa izin dan tanpa bagi
-          hasil. Setiap entri butuh persetujuan FPIC dan kesepakatan bagi hasil.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Modul Kedaulatan"
+        title="NUSA-PUSAKA"
+        stats={[
+          { value: listRecords().length, label: "Catatan", hint: "pengetahuan tradisional" },
+          { value: ABS_POLICY.requiredDocuments.join("+"), label: "Dokumen wajib", hint: "tanpa ini, tidak terbit" },
+          { value: `${ABS_POLICY.minimumCommunityShare}%`, label: "Bagi hasil minimum", hint: "untuk komunitas" },
+          {
+            value: listRecords().filter((r) => verifyProofChain(r)).length,
+            label: "Rantai bukti sah",
+            hint: "diperiksa per catatan",
+          },
+        ]}
+      >
+        Register pengetahuan tradisional (TKDL) Indonesia. Tujuannya satu: mencegah
+        biopiracy — perusahaan asing mematenkan resep leluhur tanpa izin dan tanpa bagi
+        hasil. Setiap entri butuh persetujuan FPIC dan kesepakatan bagi hasil.
+      </ModuleHeader>
 
       <section aria-labelledby="alur" className="nf-card">
         <h2 id="alur" className="text-sm font-extrabold text-deep">
