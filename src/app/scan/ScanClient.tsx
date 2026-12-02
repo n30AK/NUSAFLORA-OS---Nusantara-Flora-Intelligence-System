@@ -136,7 +136,9 @@ export function ScanClient() {
   const openCamera = useCallback(async () => {
     setLiveError(null);
     if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
-      cameraRef.current?.click();
+      setLiveError(
+        "Peramban ini tidak dapat membuka kamera langsung di halaman. Pakai tombol di bawah untuk membuka kamera perangkat, atau pilih dari galeri.",
+      );
       return;
     }
     try {
@@ -156,16 +158,45 @@ export function ScanClient() {
     } catch (err) {
       const nama = err instanceof Error ? err.name : "";
       /*
-       * Izin ditolak atau kamera tidak ada: buka pemilih berkas perangkat.
-       * Dengan atribut capture, ponsel menawarkan kameranya sendiri; di
-       * komputer ini menjadi folder foto — tetap jalan, tanpa pura-pura.
+       * ── PESAN LAMA SALAH, DAN JUSTRU ITU MASALAHNYA ────────────────────
+       *
+       * Versi sebelumnya menulis "Izin kamera ditolak. Kamera bawaan perangkat
+       * akan dibuka…" untuk SEMUA kegagalan yang bukan NotAllowedError, dan
+       * membuka pemilih berkas tepat setelahnya. Akibatnya, di peramban yang
+       * tidak mengizinkan akses kamera sama sekali — termasuk halaman yang
+       * dibuka di dalam bingkai pratinjau — pengguna melihat pesan "izin
+       * ditolak" tanpa pernah menekan "Izinkan", lalu jendela galeri muncul
+       * seolah kamera sedang dibuka. Dua hal yang membingungkan sekaligus,
+       * dan keduanya datang dari satu kalimat yang menebak.
+       *
+       * Perbaikannya: pisahkan penyebab yang benar-benar berbeda.
+       *
+       *   NotAllowedError     — pengguna (atau kebijakan) menolak. Tidak ada
+       *                         gunanya meminta lagi; arahkan ke galeri.
+       *   NotFoundError       — perangkat tidak punya kamera.
+       *   NotReadableError    — kamera sedang dipakai aplikasi lain.
+       *   SecurityError       — halaman tidak dianggap aman (bukan HTTPS).
+       *   Kebijakan peramban  — MediaDevices tidak ada sama sekali. Di sini
+       *                         "izin ditolak" adalah tuduhan yang salah:
+       *                         tidak ada yang ditolak, peramban memang tidak
+       *                         menawarkan aksesnya.
+       *
+       * Tidak ada jalur yang membuka kamera perangkat secara otomatis tanpa
+       * diketuk pengguna. `cameraRef.current?.click()` yang dulu dipanggil di
+       * sini sudah dihapus: membuka jendela kamera tanpa permintaan adalah
+       * hal yang mengejutkan, dan di sebagian peramban dianggap penyalahgunaan.
        */
-      setLiveError(
-        nama === "NotAllowedError"
-          ? "Izin kamera ditolak. Kamera bawaan perangkat akan dibuka; Anda juga bisa memilih dari galeri."
-          : "Kamera langsung tidak dapat dibuka di perangkat ini. Membuka kamera bawaan perangkat.",
-      );
-      cameraRef.current?.click();
+      const pesan =
+        nama === "NotAllowedError" || nama === "PermissionDeniedError"
+          ? "Akses kamera tidak diberikan. Anda tetap bisa memilih foto dari galeri, atau membuka kamera perangkat lewat tautan di bawah."
+          : nama === "NotFoundError" || nama === "DevicesNotFoundError"
+            ? "Perangkat ini tidak melaporkan adanya kamera. Pilih foto dari galeri."
+            : nama === "NotReadableError" || nama === "TrackStartError"
+              ? "Kamera sedang dipakai aplikasi lain. Tutup aplikasi itu, atau pilih foto dari galeri."
+              : nama === "SecurityError"
+                ? "Kamera hanya dapat dibuka pada koneksi aman (https). Pilih foto dari galeri."
+                : "Peramban ini tidak menyediakan kamera langsung di halaman. Pilih foto dari galeri, atau buka kamera perangkat lewat tautan di bawah.";
+      setLiveError(pesan);
     }
   }, []);
 

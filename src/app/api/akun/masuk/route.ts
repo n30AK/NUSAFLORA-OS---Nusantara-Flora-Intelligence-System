@@ -3,7 +3,6 @@ import { fail, handle, rateLimit, ok } from "@/lib/api/respond";
 import { loginSchema } from "@/lib/api/schemas";
 import {
   SESSION_COOKIE,
-  SESSION_MAX_AGE,
   authenticate,
   createSession,
 } from "@/lib/services/account-service";
@@ -23,11 +22,15 @@ function ip(req: NextRequest) {
 export async function POST(req: NextRequest) {
   return handle(async () => {
     if (!rateLimit(`masuk:${ip(req)}`, { limit: 10, windowMs: 10 * 60_000 })) {
-      return fail("RATE_LIMITED", "Terlalu banyak percobaan masuk. Tunggu beberapa menit.");
+      return fail(
+        "RATE_LIMITED",
+        "Terlalu banyak percobaan masuk. Tunggu beberapa menit.",
+      );
     }
 
     const body = await req.json().catch(() => null);
-    if (body === null) return fail("BAD_REQUEST", "Body JSON tidak dapat dibaca.");
+    if (body === null)
+      return fail("BAD_REQUEST", "Body JSON tidak dapat dibaca.");
 
     const { email, password } = loginSchema.parse(body);
     const account = await authenticate(email, password);
@@ -36,14 +39,22 @@ export async function POST(req: NextRequest) {
       return fail("BAD_REQUEST", "Surel atau kata sandi tidak cocok.");
     }
 
-    const { token, expiresAt } = await createSession(account.id);
-    const res = ok({ akun: account, sesiBerakhir: expiresAt });
+    // `ingat` menentukan umur sesi. Nilai selain `true` dianggap "jangan
+    // ingat": kalau ada yang salah dibaca, yang dipilih adalah sesi PENDEK,
+    // karena itu kesalahan yang lebih aman di perangkat bersama.
+    const ingat = (body as { ingat?: unknown }).ingat !== false;
+    const { token, expiresAt, maxAge } = await createSession(
+      account.id,
+      new Date(),
+      ingat,
+    );
+    const res = ok({ akun: account, sesiBerakhir: expiresAt, diingat: ingat });
     res.cookies.set(SESSION_COOKIE, token, {
       httpOnly: true,
       sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
       path: "/",
-      maxAge: SESSION_MAX_AGE,
+      maxAge,
     });
     return res;
   });
