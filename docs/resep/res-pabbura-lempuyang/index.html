@@ -81,6 +81,28 @@ ol.steps{padding-left:1.2rem;font-size:.88rem}
 ol.steps li{margin:.2rem 0}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
 .chips a{text-decoration:none}
+/* .hero-mod: kepala halaman modul. Sama seperti beranda tetapi tanpa foto —
+   supaya delapan halaman tidak berebut satu gambar yang sama. */
+.hero-mod{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.5rem;
+  background-image:radial-gradient(120% 140% at 100% 0%,rgba(201,168,106,.18) 0%,transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(27,122,77,.28) 0%,transparent 62%)}
+.hero-mod .inner{padding:1.9rem 1.25rem 2rem}
+@media(min-width:48rem){.hero-mod .inner{padding:2.5rem 2.3rem 2.6rem}}
+.hero-mod .tag{display:inline-block;border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:.22rem .7rem;font-size:.6rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.hero-mod h1{color:#fff;font-size:clamp(1.55rem,4vw,2.25rem);max-width:24ch;margin:.85rem 0 .6rem}
+.hero-mod .lede{color:rgba(255,255,255,.76);max-width:36rem;margin:0}
+/* Pita angka di dalam hero: kaca, bukan kertas. */
+.hero-mod .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:1.4rem 0 0;max-width:44rem}
+@media(min-width:40rem){.hero-mod .stats{grid-template-columns:repeat(4,1fr)}}
+.hero-mod .stats div{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);border-radius:12px;padding:.6rem .7rem}
+.hero-mod .stats b{display:block;font-family:ui-monospace,monospace;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.1}
+.hero-mod .stats span{display:block;margin-top:.3rem;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.hero-mod .stats i{display:block;font-style:normal;font-size:.62rem;color:rgba(255,255,255,.45);margin-top:.15rem}
+/* Baris tabel yang menautkan ke halaman lain harus terlihat bisa diklik. */
+tr.linkable:hover td{background:#F3F7F4}
+tr.linkable td a.cover{display:block;text-decoration:none;font-weight:700;color:var(--leaf)}
+tr.linkable td a.cover:hover{text-decoration:underline;text-underline-offset:2px}
+td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.leaf{display:block;margin:0 auto;max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
 </head>
 <body>
@@ -124,7 +146,7 @@ ol.steps li{margin:.2rem 0}
 
 <dl class="meta">
   <dt>Takaran</dt><dd>1 sendok teh, 2 kali sehari.</dd>
-  <dt>Naskah asal</dt><dd>Lontara Pabbura · Sulawesi Selatan, tradisi Bugis-Makassar</dd>
+  <dt>Naskah asal</dt><dd><a href="../../naskah/lontara-pabbura/">Lontara Pabbura</a> · Sulawesi Selatan, tradisi Bugis-Makassar</dd>
   <dt>Konteks</dt><dd>Sulawesi Selatan</dd>
 </dl>
 
