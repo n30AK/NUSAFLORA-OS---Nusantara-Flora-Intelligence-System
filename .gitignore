@@ -48,3 +48,6 @@ flutter_app/android/local.properties
 # Disimpan lokal sebagai bahan uji; bukan aset aplikasi, jadi tidak
 # ikut ke riwayat Git.
 image-search/
+
+# Data pengguna: kiriman, akun, sesi. Jangan pernah masuk repositori.
+.data/

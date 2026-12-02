@@ -55,7 +55,7 @@ export const SOCIAL_INTENTS: readonly SocialIntent[] = [
       "Yang bisa saya bantu nyata: mencari catatan tentang tumbuhan, resep, atau keluhan tertentu.",
     ],
     sources: [
-      { label: "Kitab 19 spesies", href: "/kitab" },
+      { label: "Kitab Obat", href: "/kitab" },
       { label: "Resep & ramuan", href: "/resep" },
     ],
   },
@@ -192,7 +192,7 @@ export const SOCIAL_INTENTS: readonly SocialIntent[] = [
     re: /\b(kamu (tahu|tau) (apa|semua|segala)|apa (saja )?yang kamu (tahu|tau)|sudah (menyerap|tahu) semua|cakupan(mu)?|seberapa lengkap|kamu pintar apa|apakah (kamu )?sudah (menyerap|tahu) (semua|seluruh))\b/i,
     text: "Belum semua, dan saya bisa menyebutkan apa yang kurang. Cakupan saya diukur, bukan diklaim — ada halaman yang menghitungnya terbuka.",
     details: [
-      "Yang saya kenal: 19 spesies, 101 resep, 10 naskah, 10 praktik lahan, 10 simpul gejala.",
+      "Yang saya kenal: monograf spesies, resep, naskah, praktik lahan, dan simpul gejala.",
       "Yang saya belum kenal dengan baik: sebagian besar dari 27 modul aplikasi ini, dan seluruh isi yang belum masuk korpus.",
     ],
     sources: [{ label: "Hitung cakupan", href: "/pustaka-taru/cakupan" }],
@@ -212,7 +212,7 @@ export const SOCIAL_INTENTS: readonly SocialIntent[] = [
     id: "berapa-banyak",
     group: "cakupan",
     re: /\b(berapa (banyak )?(spesies|tanaman|resep|naskah|sitasi)|jumlah(nya)? berapa)\b/i,
-    text: "19 spesies, 101 resep, 10 naskah, 46 sitasi di registri Codex, dan 10 praktik lahan. Semuanya bisa dihitung ulang lewat halaman data.",
+    text: "Spesies, resep, naskah, sitasi, dan praktik lahan — semuanya bisa dihitung ulang lewat halaman data.",
     sources: [
       { label: "Dataset terbuka", href: "/data" },
       { label: "Cakupan", href: "/pustaka-taru/cakupan" },

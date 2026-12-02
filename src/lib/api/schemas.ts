@@ -95,3 +95,40 @@ export const searchSchema = z.object({
   limit: z.coerce.number().int().min(1).max(50).optional(),
 });
 
+
+/* ── Kontribusi ────────────────────────────────────────────────────────────
+ * Skema klien hanya memeriksa BENTUK. Empat gerbang kurasi (batas, izin,
+ * kewajaran, keamanan) dijalankan terpisah di server oleh
+ * `evaluateSubmission`, supaya alasannya dapat dijelaskan satu per satu
+ * kepada kontributor alih-alih menjadi satu pesan "tidak valid".
+ */
+export const contributionSchema = z.object({
+  kind: z.enum(["resep", "budidaya", "lahan", "koreksi", "sumber"]),
+  title: z.string().trim().min(6).max(140),
+  plantLocalName: z.string().trim().min(3).max(80),
+  floraId: z.string().trim().max(60).nullable(),
+  partUsed: z.string().trim().min(2).max(120),
+  preparation: z.string().trim().min(10).max(1200),
+  indication: z.string().trim().min(3).max(300),
+  region: z.string().trim().min(2).max(120),
+  consent: z.enum(["sendiri", "penutur-izin", "komunal", "pustaka"]),
+  consentNote: z.string().trim().max(600),
+  sourceNote: z.string().trim().max(600),
+  caveats: z.string().trim().max(600),
+});
+
+/* ── Akun ──────────────────────────────────────────────────────────────────
+ * Panjang minimum kata sandi 10 (lihat alasan di account-service): NIST
+ * menyarankan panjang di atas kerumitan simbol. Surel dibatasi 254 karakter
+ * mengikuti RFC 5321.
+ */
+export const registerSchema = z.object({
+  email: z.string().trim().max(254),
+  password: z.string().min(1).max(200),
+  name: z.string().trim().max(60),
+});
+
+export const loginSchema = z.object({
+  email: z.string().trim().max(254),
+  password: z.string().min(1).max(200),
+});

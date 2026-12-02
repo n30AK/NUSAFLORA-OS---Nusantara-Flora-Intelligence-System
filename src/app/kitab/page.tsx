@@ -11,6 +11,7 @@ import {
 } from "@/components/codex/CodexUI";
 import { KINGDOMS } from "@/lib/domain/kingdoms";
 import type { KingdomId } from "@/lib/domain/types";
+import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
 
 export const metadata: Metadata = {
   title: "Kitab Obat — Farmakope Hidup Nusantara",
@@ -177,7 +178,7 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <StatTile value={summary.recipes} label="Resep terkurasi" hint="Dari 10 naskah" href="/resep" />
+        <StatTile value={summary.recipes} label="Resep terkurasi" hint={`Dari ${MANUSCRIPTS.length} naskah`} href="/resep" />
         <StatTile value={summary.practices} label="Praktik lahan" hint="Subak, sasi, tumpang sari" href="/lahan" />
         <StatTile
           value={summary.flora_toxic}

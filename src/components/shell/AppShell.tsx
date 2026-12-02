@@ -33,6 +33,7 @@ import { Icon } from "@/components/brand/Icon";
 import { LogoMark } from "@/components/brand/Logo";
 import { PRIMARY_NAV, type NavCounts } from "@/lib/nav";
 import { SidebarMenu } from "./SidebarMenu";
+import { AccountBadge } from "./AccountBadge";
 
 function isActive(pathname: string, href: string, exact = false): boolean {
   return exact ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
@@ -141,9 +142,10 @@ export function AppShell({
             >
               <Icon name="cari" size={18} />
             </Link>
+            <AccountBadge tone="terang" />
             <Link
               href="/profil#aksesibilitas"
-              className="rounded-pill border border-white/25 px-2.5 py-1.5 text-[11px] font-bold text-white/90 transition hover:bg-white/10"
+              className="hidden rounded-pill border border-white/25 px-2.5 py-1.5 text-[11px] font-bold text-white/90 transition hover:bg-white/10 sm:block"
             >
               A−
             </Link>

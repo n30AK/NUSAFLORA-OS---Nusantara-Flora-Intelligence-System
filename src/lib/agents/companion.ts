@@ -24,7 +24,7 @@
  */
 
 import { FLORA, FLORA_BY_ID } from "@/lib/codex/flora";
-import { RECIPES, RECIPE_STATS } from "@/lib/codex/recipes";
+import { RECIPES, RECIPE_STATS, corpusGap } from "@/lib/codex/recipes";
 import { TRIAGE_NODES, triage } from "./triage";
 import { riskRegister } from "@/lib/codex/risk";
 import { AGRONOMY_BY_ID } from "@/lib/codex/cultivation";
@@ -110,6 +110,20 @@ function escapeRe(s: string) {
   return s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+/**
+ * Kesenjangan korpus dihitung, bukan diketik.
+ *
+ * Sebelumnya jawabannya berbunyi "4.251 … 101 dikurasi — 2,4%" dan terus
+ * begitu setelah korpus mencapai 108 resep. Angka yang diucapkan pendamping
+ * harus berasal dari data yang sama dengan halaman /data, atau ia berbohong
+ * dengan suara sendiri.
+ */
+const GAP = corpusGap(MANUSCRIPTS);
+/** Tiga naskah pemasok kesenjangan terbesar, diurutkan menurut deklarasi. */
+const TOP_GAP = [...GAP.rows]
+  .sort((a, b) => b.declared - a.declared)
+  .slice(0, 3);
+
 const NAV_INTENTS: readonly {
   re: RegExp;
   text: string;
@@ -118,14 +132,14 @@ const NAV_INTENTS: readonly {
   label: string;
 }[] = [
   // Kesenjangan korpus diperiksa SEBELUM niat "resep" yang generik: pertanyaan
-  // "kok cuma 101 resep?" lebih spesifik daripada "tunjukkan resep", dan
+  // "kok cuma segini resep?" lebih spesifik daripada "tunjukkan resep", dan
   // jawabannya bukan daftar resep.
   {
-    re: /(cuma|hanya) (101|seratus)|korpus (ini )?(lengkap|belum)|berapa (resep )?yang belum|kesenjangan|kawruh (punya |memuat )?berapa|centhini (punya |memuat )?berapa|sudah (lengkap|semua resep)/i,
-    text: "Belum lengkap: 4.251 resep dideklarasikan naskah sumbernya, 101 dikurasi — 2,4%.",
+    re: /(cuma|hanya) (sedikit|segini|seratus|\d{2,5})|korpus (ini )?(lengkap|belum)|berapa (resep )?yang belum|kesenjangan|kawruh (punya |memuat )?berapa|centhini (punya |memuat )?berapa|sudah (lengkap|semua resep)/i,
+    text: `Belum lengkap: ${GAP.declared.toLocaleString("id-ID")} resep dideklarasikan tiga naskah yang menyebut jumlahnya, dan ${GAP.curated} di antaranya sudah dikurasi — ${GAP.percent.toFixed(1).replace(".", ",")}%. Naskah lain tidak menyebut jumlah, jadi tidak dihitung di sini.`,
     details: [
-      "Rinciannya: Serat Primbon 3.000 dideklarasikan / 12 dikurasi, Serat Kawruh 1.166 / 16, Serat Centhini 85 / 14.",
-      "Tiga naskah itu memasok 99,2% kesenjangan. Tujuh naskah lain tidak menyebut jumlah sama sekali — untuk itu tidak ada angka, karena tidak kami karang.",
+      `Rinciannya: ${TOP_GAP.map((r) => `${r.manuscriptTitle} ${r.declared?.toLocaleString("id-ID")} dideklarasikan / ${r.curated} dikurasi`).join(", ")}.`,
+      "Naskah lain tidak menyebut jumlah sama sekali — untuk itu tidak ada angka, karena tidak kami karang.",
     ],
     href: "/pustaka-taru/cakupan",
     label: "Hitung kesenjangan korpus",
@@ -269,7 +283,7 @@ const NAV_INTENTS: readonly {
   },
   {
     re: /\bcari\b|pencarian|telusuri (korpus|semua)|search/i,
-    text: "Cari Korpus: pencarian di 19 spesies, 101 resep, dan 10 naskah. Hasilnya menyebutkan di mana kata kunci ditemukan — dan berkata tidak ada bila memang tidak ada.",
+    text: `Cari Korpus: pencarian di ${FLORA.length} spesies, ${RECIPES.length} resep, dan ${MANUSCRIPTS.length} naskah. Hasilnya menyebutkan di mana kata kunci ditemukan — dan berkata tidak ada bila memang tidak ada.`,
     href: "/cari",
     label: "Cari Korpus",
   },

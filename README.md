@@ -26,9 +26,9 @@ npm run dev          # http://localhost:3000
 | Command | What it does |
 |---|---|
 | `npm run dev` | Dev server on `0.0.0.0:3000` |
-| `npm run build` | Production build (68 pre-rendered pages) |
+| `npm run build` | Production build (400+ pre-rendered pages) |
 | `npm start` | Serve the production build |
-| `npm test` | 167 vitest unit/integration tests |
+| `npm test` | 600 vitest unit/integration tests |
 | `npm run tokens:check` | 9 design-token pipeline tests + drift check |
 | `npm run lint` | ESLint 9 (flat config), zero warnings tolerated |
 | `npm run typecheck` | `tsc --noEmit`, strict + `noUncheckedIndexedAccess` |
@@ -259,7 +259,7 @@ vitest        102 tests   services, safety invariants, data quality
 node:test       9 tests   design-token compiler + artefact drift
 eslint          0 warnings
 tsc --noEmit    strict, noUncheckedIndexedAccess
-next build      68 pre-rendered pages, SSG for monographs, manuscripts, recipes, certificates
+next build      400+ pre-rendered pages, SSG for monographs, manuscripts, recipes, certificates
 ```
 
 The suite encodes the safety invariants rather than just coverage:

@@ -11,7 +11,7 @@
  * besar justru lebih tua daripada kata "tabib" sendiri.
  *
  * ── BATAS KEJUJURAN DATA INI ───────────────────────────────────────────────
- * Ini BUKAN bagian dari registri 46 sitasi Codex. Registri itu mensyaratkan
+ * Ini BUKAN bagian dari registri sitasi Codex. Registri itu mensyaratkan
  * tingkat bukti yang sudah diperiksa satu per satu; daftar istilah ini hanya
  * catatan literatur untuk memberi konteks nama — bukan klaim farmakologis.
  * Karena itu setiap entri menyebut sumbernya apa adanya, dan tidak ada satu

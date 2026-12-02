@@ -86,7 +86,20 @@ const DANGER_PATTERNS: readonly { re: RegExp; why: string }[] = [
   { re: /(kecubung|datura).*(diminum|ditelan|diseduh|dimakan)/i, why: "Kecubung mengandung alkaloid tropana; menelan dapat menyebabkan delirium hingga koma." },
   { re: /(jarak pagar).*(diminum|ditelan|dimakan)/i, why: "Biji jarak pagar bersifat purgatif keras dan toksik bila ditelan." },
   { re: /bayi.*(diberi|minum|oles).*(ramuan|jamu|resep)/i, why: "Ramuan pada bayi di bawah 6 bulan tidak boleh diberikan tanpa pengawasan tenaga kesehatan." },
-  { re: /(ganti|hentikan|stop).*(obat|antibiotik|hipertensi|diabetes|asma|tb)/i, why: "Menganjurkan menghentikan obat medis adalah berbahaya dan di luar batas literasi tradisional." },
+  {
+    /*
+     * Hanya "ganti/hentikan" YANG MENDAHULUI obat. Bentuk sebaliknya —
+     * "bukan pengganti antibiotik", "jangan hentikan obat" — justru kalimat
+     * benar yang dulu ikut tertolak, sehingga kontributor yang paling jujur
+     * malah dihukum.
+     *
+     * `\b` di kedua sisi wajib: tanpa itu "pengganti" cocok dengan "ganti",
+     * dan frasa penyangkal yang paling umum ("bukan pengganti obat") tetap
+     * tertangkap.
+     */
+    re: /(?<!bukan )(?<!tidak )(?<!jangan )\b(?:ganti|mengganti|hentikan|menghentikan|stop)\b\s+(?:obat|antibiotik|pengobatan)/i,
+    why: "Menganjurkan menghentikan obat medis adalah berbahaya dan di luar batas literasi tradisional.",
+  },
 ];
 
 const MIN_FOR_PLAUSIBILITY = {

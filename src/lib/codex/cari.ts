@@ -3,7 +3,7 @@
  *
  * ── KENAPA BUKAN "TANYA APA SAJA" ──────────────────────────────────────────
  * Pencarian yang mengembalikan apa pun akan selalu tampak berhasil — dan itu
- * masalahnya. Korpus ini kecil dan disengaja: 19 spesies, 101 resep, 10
+ * masalahnya. Korpus ini kecil dan disengaja: sedikit spesies, sedikit resep,
  * naskah. Pencarian yang jujur untuk korpus sekecil ini bukan yang menemukan
  * paling banyak, melainkan yang berani berkata "tidak ada" ketika tidak ada.
  *
@@ -132,8 +132,8 @@ export function cariKorpus(query: string, batas = 24): readonly HasilCari[] {
 
 /** Saran saat hasil kosong — supaya jalan buntu tetap punya pintu. */
 export const SARAN_KOSONG = [
-  { href: "/kitab", t: "Telusuri 19 spesies", d: "Semua monograf, lengkap dengan status bukti." },
-  { href: "/resep", t: "Telusuri 101 resep", d: "Menurut keluhan, jalur pakai, atau naskah." },
+  { href: "/kitab", t: `Telusuri ${FLORA.length} spesies`, d: "Semua monograf, lengkap dengan status bukti." },
+  { href: "/resep", t: `Telusuri ${RECIPES.length} resep`, d: "Menurut keluhan, jalur pakai, atau naskah." },
   { href: "/pustaka-taru", t: "Tanya Pustaka Taru", d: "Pertanyaan biasa, dijawab dari korpus." },
   { href: "/jelajah", t: "Jelajah keterkaitan", d: "Lihat bagaimana entri terhubung." },
 ] as const;

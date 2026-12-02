@@ -73,7 +73,7 @@ export default function PamerPage() {
                     Kitab obat nusantara
                   </p>
                   <p className="mt-1 text-[17px] leading-tight font-extrabold text-deep">
-                    Satu kamera untuk 30.000 tanaman Indonesia
+                    Kitab obat yang setiap entrinya menyebut sumbernya
                   </p>
                   <div className="mt-2.5 grid grid-cols-3 gap-1.5">
                     {[

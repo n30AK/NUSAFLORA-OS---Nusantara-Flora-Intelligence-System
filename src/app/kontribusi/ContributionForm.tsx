@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import {
   evaluateSubmission,
   GATE_INTRO,
@@ -33,13 +33,57 @@ const CONSENT_OPTIONS: { id: ConsentBasis; label: string; hint: string }[] = [
 
 export function ContributionForm() {
   const [form, setForm] = useState<ContributionDraft>(EMPTY);
-  const [submitted, setSubmitted] = useState(false);
+  /*
+   * `ticket` menggantikan bendera "sudah kirim". Bedanya penting: versi
+   * sebelumnya hanya menyetel `true` dan menampilkan "Masuk antrean kurasi"
+   * tanpa ada apa pun yang terkirim. Sekarang nomor tiket hanya ada bila
+   * server benar-benar menerima kiriman.
+   */
+  const [ticket, setTicket] = useState<string | null>(null);
+  const [seal, setSeal] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [serverErrors, setServerErrors] = useState<readonly string[]>([]);
+
+  async function submit() {
+    if (sending || !verdict.canQueue) return;
+    setSending(true);
+    setServerErrors([]);
+    try {
+      const res = await fetch("/api/kontribusi", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(form),
+      });
+      const json = (await res.json()) as {
+        ok: boolean;
+        data?: { tiket?: string; sidik?: string };
+        error?: { message: string; details?: string[] };
+      };
+      if (!json.ok || !json.data?.tiket) {
+        setServerErrors(json.error?.details?.length ? json.error.details : [json.error?.message ?? "Kiriman gagal dikirim."]);
+        return;
+      }
+      setTicket(json.data.tiket);
+      setSeal(json.data.sidik ?? null);
+    } catch {
+      setServerErrors(["Jaringan terputus. Kiriman Anda belum terkirim — coba lagi."]);
+    } finally {
+      setSending(false);
+    }
+  }
 
   const set = <K extends keyof ContributionDraft>(k: K) => (
     v: ContributionDraft[K],
   ) => setForm((f) => ({ ...f, [k]: v }));
 
-  const verdict = useMemo(() => evaluateSubmission(form), [form]);
+  /*
+   * Dihitung langsung, bukan lewat `useMemo`. Empat gerbang ini murni dan
+   * murah (beberapa regex atas beberapa ratus karakter), dan memoisasi di
+   * dalam komponen yang kini juga memuat fungsi async membuat React Compiler
+   * melewati optimasinya untuk seluruh komponen — lebih mahal daripada yang
+   * dihemat.
+   */
+  const verdict = evaluateSubmission(form);
   const touched = form.title.length > 0 || form.preparation.length > 0;
 
   return (
@@ -295,14 +339,32 @@ export function ContributionForm() {
 
           <button
             type="button"
-            disabled={!verdict.canQueue}
-            onClick={() => setSubmitted(true)}
-            className="nf-btn-primary w-full"
+            disabled={!verdict.canQueue || sending}
+            onClick={submit}
+            className="nf-btn-primary w-full disabled:opacity-60"
           >
-            {verdict.canQueue ? "Kirim untuk kurasi" : "Perbaiki dulu yang tertahan"}
+            {sending
+              ? "Mengirim…"
+              : verdict.canQueue
+                ? "Kirim untuk kurasi"
+                : "Perbaiki dulu yang tertahan"}
           </button>
 
-          {submitted ? (
+          {serverErrors.length > 0 ? (
+            <div
+              role="alert"
+              className="rounded-xl border-2 border-danger/40 bg-danger-soft/60 p-3"
+            >
+              <p className="text-[12px] font-extrabold text-deep">Belum terkirim</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-4 text-[11px] leading-relaxed text-ink/85">
+                {serverErrors.map((e) => (
+                  <li key={e}>{e}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+
+          {ticket ? (
             <div className="rounded-xl border-2 border-ok/50 bg-ok-soft p-3">
               <p className="text-[12px] font-extrabold text-green-900">
                 Masuk antrean kurasi — bukan publikasi
@@ -313,11 +375,31 @@ export function ContributionForm() {
                 sumbernya. Bila lolos, ia tampil sebagai <strong>varian lisan</strong> dengan nama
                 Anda — tidak pernah dilabeli &ldquo;terbukti&rdquo;.
               </p>
+              <dl className="mt-2 space-y-1 rounded-lg bg-white/60 px-2.5 py-2 font-mono text-[11px]">
+                <div className="flex flex-wrap gap-x-2">
+                  <dt className="font-sans font-bold text-green-900">Nomor tiket</dt>
+                  <dd className="font-extrabold text-deep">{ticket}</dd>
+                </div>
+                {seal ? (
+                  <div className="flex flex-wrap gap-x-2">
+                    <dt className="font-sans font-bold text-green-900">Sidik isi</dt>
+                    <dd className="break-all text-muted">{seal.slice(0, 24)}…</dd>
+                  </div>
+                ) : null}
+              </dl>
+              <p className="mt-1.5 text-[11px] leading-relaxed text-green-900/85">
+                Simpan nomor tiket itu. Anda dapat memeriksa statusnya kapan saja di halaman{" "}
+                <a href={`/kontribusi/status?tiket=${ticket}`} className="font-extrabold underline">
+                  Cek tiket
+                </a>
+                .
+              </p>
               <button
                 type="button"
                 onClick={() => {
                   setForm(EMPTY);
-                  setSubmitted(false);
+                  setTicket(null);
+                  setSeal(null);
                 }}
                 className="mt-2 text-[11px] font-extrabold text-green-900 underline"
               >

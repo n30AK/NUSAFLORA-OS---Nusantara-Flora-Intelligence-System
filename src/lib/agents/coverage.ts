@@ -22,6 +22,8 @@
 
 import { SOCIAL_INTENTS } from "./intents";
 import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
+import { FLORA } from "@/lib/codex/flora";
+import { RECIPES } from "@/lib/codex/recipes";
 import { corpusGap } from "@/lib/codex/recipes";
 
 export type Reach = "terjangkau" | "sebagian" | "belum";
@@ -50,21 +52,21 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/kitab",
     name: "Kitab",
-    content: "19 monograf spesies: taksonomi, khasiat yang diizinkan, kontraindikasi",
+    content: `${FLORA.length} monograf spesies: taksonomi, khasiat yang diizinkan, kontraindikasi`,
     reach: "terjangkau",
-    via: "Pencocokan nama lokal, nama ilmiah, dan sinonim ke 19 monograf",
+    via: `Pencocokan nama lokal, nama ilmiah, dan sinonim ke ${FLORA.length} monograf`,
   },
   {
     route: "/resep",
     name: "Resep & Ramuan",
-    content: "101 resep dari 10 naskah, dengan provenans dan status bukti",
+    content: `${RECIPES.length} resep dari ${MANUSCRIPTS.length} naskah, dengan provenans dan status bukti`,
     reach: "terjangkau",
     via: "Pencocokan judul resep dan nama bahan",
   },
   {
     route: "/triage",
     name: "Triage Gejala",
-    content: "10 simpul gejala, masing-masing dengan tanda bahaya yang mendahului resep",
+    content: "Simpul gejala, masing-masing dengan tanda bahaya yang mendahului resep",
     reach: "terjangkau",
     via: "Pencocokan kata kunci keluhan",
   },
@@ -78,7 +80,7 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/lahan",
     name: "Pengetahuan Lahan",
-    content: "10 praktik lahan: subak, sasi, tumpang sari, terasering",
+    content: "Praktik lahan: subak, sasi, tumpang sari, terasering",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut subak/sasi/tumpang sari/terasering",
   },
@@ -134,7 +136,7 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/cari",
     name: "Cari Korpus",
-    content: "Pencarian di 19 spesies, 101 resep, 10 naskah",
+    content: `Pencarian di ${FLORA.length} spesies, ${RECIPES.length} resep, ${MANUSCRIPTS.length} naskah`,
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut cari atau pencarian, dan menjadi tujuan saat tidak ada yang cocok",
   },
@@ -256,6 +258,20 @@ export const SURFACES: readonly Surface[] = [
     via: "Bisa dicapai dengan menyebut profil/aksesibilitas/kontras/tema",
   },
   {
+    route: "/masuk",
+    name: "Masuk & Akun",
+    content: "Membuat akun dan masuk dengan surel serta kata sandi",
+    reach: "terjangkau",
+    via: "Bisa dicapai dengan menyebut masuk/daftar/akun/kata sandi",
+  },
+  {
+    route: "/kebijakan",
+    name: "Syarat & Privasi",
+    content: "Data yang disimpan, lama penyimpanan, dan bagian yang masih contoh",
+    reach: "terjangkau",
+    via: "Bisa dicapai dengan menyebut privasi/data saya/syarat/batas layanan",
+  },
+  {
     route: "/pamer",
     name: "Pamer (Bentuk UI)",
     content: "Representasi layar di dalam bingkai ponsel CSS",
@@ -329,7 +345,7 @@ export function auditCoverage(): CoverageReport {
       "Tidak bisa melihat gambar. Pengenalan visual ada di modul terpisah dan hasilnya pun berupa dugaan.",
       "Tidak mengingat percakapan. Setiap pertanyaan berdiri sendiri, tanpa riwayat.",
       "Dunia nyata di luar korpus tidak dikenal: harga pasar hari ini, cuaca, kebijakan terbaru, atau berita.",
-      "Korpus itu sendiri belum lengkap, dan angkanya lebih besar dari yang biasa disebut: 4.251 resep dideklarasikan oleh naskah sumbernya, 101 yang dikurasi — 2,4%.",
+      `Korpus itu sendiri belum lengkap, dan angkanya lebih besar dari yang biasa disebut: ${corpusGap(MANUSCRIPTS).declared.toLocaleString("id-ID")} resep dideklarasikan tiga naskah yang menyebut jumlahnya, ${corpusGap(MANUSCRIPTS).curated} yang dikurasi — ${corpusGap(MANUSCRIPTS).percent.toFixed(1).replace(".", ",")}%.`,
     ],
   };
 }

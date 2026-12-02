@@ -1,3 +1,5 @@
+import { FLORA } from "@/lib/codex/flora";
+
 /**
  * The five deterministic steps behind one Pustaka Taru answer.
  *
@@ -14,7 +16,7 @@ export const COMPANION_AGENTS = [
   {
     n: "02",
     t: "Pencocokan spesies",
-    d: "Nama lokal, nama ilmiah, dan sinonim dicocokkan ke 19 monograf. Paling percaya diri.",
+    d: `Nama lokal, nama ilmiah, dan sinonim dicocokkan ke ${FLORA.length} monograf. Paling percaya diri.`,
   },
   {
     n: "03",

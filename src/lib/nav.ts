@@ -176,6 +176,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         icon: "kontribusi",
       },
       {
+        href: "/kontribusi/status",
+        label: "Cek Tiket Kiriman",
+        desc: "Pantau sampai tahap mana kiriman Anda.",
+        icon: "penelusuran",
+      },
+      {
         href: "/media",
         label: "Media Komunitas",
         desc: "Foto dan video peserta, ditandai ilustratif.",
@@ -297,6 +303,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     icon: "profil",
     items: [
       {
+        href: "/masuk",
+        label: "Masuk / Buat Akun",
+        desc: "Simpan kiriman dan periksa statusnya.",
+        icon: "profil",
+      },
+      {
         href: "/saya",
         label: "Ruang Kerja",
         desc: "Peta seluruh aplikasi dalam satu halaman.",
@@ -307,6 +319,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         label: "Profil & Aksesibilitas",
         desc: "Mode Mbah, kontras tinggi, dan hak data.",
         icon: "profil",
+      },
+      {
+        href: "/kebijakan",
+        label: "Syarat & Privasi",
+        desc: "Apa yang disimpan, dan bagian mana yang contoh.",
+        icon: "batas",
       },
       {
         href: "/pamer",

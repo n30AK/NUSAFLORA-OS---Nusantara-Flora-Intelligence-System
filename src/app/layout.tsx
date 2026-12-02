@@ -11,7 +11,7 @@ export const metadata: Metadata = {
     template: "%s · NUSAFLORA OS",
   },
   description:
-    "SuperApp 7 Kingdom flora Nusantara: Herba-Scan pengenal golongan tanaman, cek interaksi jamu–obat, traceability farm-to-bottle, TKDL anti-biopiracy, dan dashboard pemerintah.",
+    "Kitab obat Nusantara yang dapat ditelusuri: setiap monograf bersandar pada naskah dan sitasi, setiap resep menyebut status buktinya, dan setiap klaim menyebut batasnya.",
   applicationName: "NUSAFLORA OS",
   keywords: [
     "tanaman obat Indonesia",
@@ -25,7 +25,8 @@ export const metadata: Metadata = {
   authors: [{ name: "NUSAFLORA OS" }],
   openGraph: {
     title: "NUSAFLORA OS",
-    description: "Satu Kamera Untuk 30.000 Tanaman Indonesia.",
+    description:
+      "Kitab obat Nusantara yang dapat ditelusuri — monograf, naskah, dan resep dengan sumbernya.",
     type: "website",
     locale: "id_ID",
   },
