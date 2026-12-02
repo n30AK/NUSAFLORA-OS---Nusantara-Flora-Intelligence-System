@@ -1,6 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LeafFigure, readLeafSignature, leafFromDomainSignature } from "@/components/codex/LeafFigure";
+import {
+  LeafFigure,
+  readLeafSignature,
+  leafFromDomainSignature,
+} from "@/components/codex/LeafFigure";
 import type { Metadata } from "next";
 import { getSpecies, listPublished } from "@/lib/services/species-service";
 import { CITATIONS } from "@/lib/domain/kingdoms";
@@ -20,7 +24,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const s = getSpecies(id);
   if (!s) return { title: "Spesies tidak ditemukan" };
-  return { title: `${s.commonName} (${s.scientificName})`, description: s.claimAllowed };
+  return {
+    title: `${s.commonName} (${s.scientificName})`,
+    description: s.claimAllowed,
+  };
 }
 
 export default async function SpeciesPage({ params }: Props) {
@@ -58,7 +65,9 @@ export default async function SpeciesPage({ params }: Props) {
       <header className="nf-card">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <h1 className="text-2xl font-extrabold text-deep">{s.commonName}</h1>
+            <h1 className="text-2xl font-extrabold text-deep">
+              {s.commonName}
+            </h1>
             <p className="text-sm italic text-muted">
               {s.scientificName} · {s.family}
             </p>
@@ -84,7 +93,11 @@ export default async function SpeciesPage({ params }: Props) {
               aria-hidden="true"
               className="grid h-[126px] w-[132px] shrink-0 place-items-center rounded-lg border border-dashed border-line text-center text-[10px] font-bold leading-tight text-muted"
             >
-              Data<br />bentuk daun<br />belum ada
+              Data
+              <br />
+              bentuk daun
+              <br />
+              belum ada
             </span>
           )}
           <figcaption className="min-w-0 text-center sm:text-left">
@@ -97,22 +110,27 @@ export default async function SpeciesPage({ params }: Props) {
                   {leaf.shape} · tepi {leaf.margin} · {leaf.venation}
                 </p>
                 <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                  Digambar dari deskripsi morfologi di korpus — bukan foto. Bentuk,
-                  tepi, dan pertulangan mengikuti data, bukan tafsiran.
+                  Digambar dari deskripsi morfologi di korpus — bukan foto.
+                  Bentuk, tepi, dan pertulangan mengikuti data, bukan tafsiran.
                 </p>
               </>
             ) : (
               <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                Korpus belum mencatat bentuk daun spesies ini. Kami tidak mengarang
-                gambar; {s.imageAlt.toLowerCase()} — deskripsi itu yang tercatat.
+                Korpus belum mencatat bentuk daun spesies ini. Kami tidak
+                mengarang gambar; {s.imageAlt.toLowerCase()} — deskripsi itu
+                yang tercatat.
               </p>
             )}
           </figcaption>
         </figure>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
-          <span className="nf-badge bg-ok-soft text-green-800">{s.verificationStatus}</span>
-          <span className="nf-badge bg-info-soft text-info">IUCN {s.conservationStatus}</span>
+          <span className="nf-badge bg-ok-soft text-green-800">
+            {s.verificationStatus}
+          </span>
+          <span className="nf-badge bg-info-soft text-info">
+            IUCN {s.conservationStatus}
+          </span>
           <span className="nf-badge bg-line/60 text-ink">v{s.version}</span>
           {s.kingdoms.map((k) => (
             <span key={k} className="nf-badge bg-cream text-muted">
@@ -147,7 +165,8 @@ export default async function SpeciesPage({ params }: Props) {
         </h2>
         <p className="mt-1 text-[13px] text-ink">{s.claimAllowed}</p>
         <p className="mt-2 text-[11px] text-muted">
-          Sesuai Peraturan BPOM 32/2022 — klaim terbatas, bukan klaim penyembuhan.
+          Sesuai Peraturan BPOM 32/2022 — klaim terbatas, bukan klaim
+          penyembuhan.
         </p>
       </section>
 
@@ -176,7 +195,9 @@ export default async function SpeciesPage({ params }: Props) {
           Kontraindikasi
         </h2>
         {s.contraindications.length === 0 ? (
-          <p className="mt-1 text-[13px] text-muted">Belum ada data kontraindikasi.</p>
+          <p className="mt-1 text-[13px] text-muted">
+            Belum ada data kontraindikasi.
+          </p>
         ) : (
           <ul className="mt-2 list-disc space-y-1 pl-5 text-[13px] text-muted">
             {s.contraindications.map((c) => (
@@ -192,7 +213,10 @@ export default async function SpeciesPage({ params }: Props) {
         </h2>
         <ul className="mt-2 space-y-2">
           {s.interactions.map((rule) => (
-            <li key={rule.with.join("|")} className="rounded-xl border border-line p-3">
+            <li
+              key={rule.with.join("|")}
+              className="rounded-xl border border-line p-3"
+            >
               <div className="flex flex-wrap items-center gap-2">
                 <RiskBadge level={rule.level} />
                 <span className="text-[12px] font-bold text-deep">
@@ -218,15 +242,19 @@ export default async function SpeciesPage({ params }: Props) {
                 <span aria-hidden="true">📚</span>
                 <span>
                   {known?.source ?? c.source}
-                  {known?.year ? ` (${known.year})` : c.year ? ` (${c.year})` : ""}
+                  {known?.year
+                    ? ` (${known.year})`
+                    : c.year
+                      ? ` (${c.year})`
+                      : ""}
                 </span>
               </li>
             );
           })}
         </ul>
         <p className="mt-2 text-[11px] text-muted">
-          Data ini bersifat edukasi (UU 17/2023). Konsultasikan penggunaan dengan tenaga
-          kesehatan.
+          Data ini bersifat edukasi (UU 17/2023). Konsultasikan penggunaan
+          dengan tenaga kesehatan.
         </p>
       </section>
     </article>

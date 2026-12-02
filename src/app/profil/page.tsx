@@ -19,10 +19,12 @@ export default function ProfilPage() {
   return (
     <div className="space-y-5">
       <header>
-        <h1 className="text-2xl font-extrabold text-deep">Profil & Aksesibilitas</h1>
+        <h1 className="text-2xl font-extrabold text-deep">
+          Profil & Aksesibilitas
+        </h1>
         <p className="mt-1 text-[13px] text-muted">
-          NUSAFLORA OS dirancang untuk semua usia — termasuk sesepuh yang lebih nyaman dengan
-          teks besar dan istilah Jawa.
+          NUSAFLORA OS dirancang untuk semua usia — termasuk sesepuh yang lebih
+          nyaman dengan teks besar dan istilah Jawa.
         </p>
       </header>
 
@@ -33,8 +35,9 @@ export default function ProfilPage() {
           Konsultasi dengan herbalis
         </h2>
         <p className="mt-1 text-[12px] text-muted">
-          Terhubung ke tenaga kesehatan ber-STPT dan terintegrasi SATUSEHAT Kemenkes (demo).
-          Untuk pertanyaan cepat, apoteker terdekat adalah pilihan tercepat.
+          Terhubung ke tenaga kesehatan ber-STPT dan terintegrasi SATUSEHAT
+          Kemenkes (demo). Untuk pertanyaan cepat, apoteker terdekat adalah
+          pilihan tercepat.
         </p>
         <Link href="/interaksi" className="nf-btn-primary mt-2 w-full">
           Cek interaksi obat dulu
@@ -47,19 +50,20 @@ export default function ProfilPage() {
         </h2>
         <ul className="mt-2 space-y-1.5 text-[12px]">
           <li className="flex gap-1.5 text-muted">
-            <span aria-hidden="true">🇮🇩</span> Server di Indonesia, terenkripsi saat transit
-            dan saat disimpan.
+            <span aria-hidden="true">🇮🇩</span> Server di Indonesia, terenkripsi
+            saat transit dan saat disimpan.
           </li>
           <li className="flex gap-1.5 text-muted">
-            <span aria-hidden="true">📷</span> Foto scan diproses di memori dan tidak disimpan.
+            <span aria-hidden="true">📷</span> Foto scan diproses di memori dan
+            tidak disimpan.
           </li>
           <li className="flex gap-1.5 text-muted">
-            <span aria-hidden="true">🧭</span> Lokasi presisi tidak pernah dikumpulkan untuk
-            scan.
+            <span aria-hidden="true">🧭</span> Lokasi presisi tidak pernah
+            dikumpulkan untuk scan.
           </li>
           <li className="flex gap-1.5 text-muted">
-            <span aria-hidden="true">🗑️</span> Preferensi aksesibilitas hanya tersimpan di
-            perangkat Anda (localStorage).
+            <span aria-hidden="true">🗑️</span> Preferensi aksesibilitas hanya
+            tersimpan di perangkat Anda (localStorage).
           </li>
         </ul>
       </section>
@@ -77,8 +81,9 @@ export default function ProfilPage() {
           ))}
         </dl>
         <p className="mt-2 rounded-xl bg-cream p-2 text-[11px] text-muted">
-          Permintaan hak subjek data: privasi@nusaflora.id — diproses maksimal 3×24 jam.
-          Bukti pemrosesan tercatat di audit ledger (lihat Dashboard Pemerintah).
+          Permintaan hak subjek data: privasi@nusaflora.id — diproses maksimal
+          3×24 jam. Bukti pemrosesan tercatat di audit ledger (lihat Dashboard
+          Pemerintah).
         </p>
       </section>
 
@@ -87,17 +92,26 @@ export default function ProfilPage() {
           Tentang NUSAFLORA OS
         </h2>
         <p className="mt-1 text-[12px] text-muted">
-          v1.0.0 · Satu aplikasi untuk mengenali tanaman obat Indonesia. Data terkurasi dari
-          FHI, BPOM, dan WHO, dengan komitmen pada kedaulatan pengetahuan Nusantara.
+          v1.0.0 · Satu aplikasi untuk mengenali tanaman obat Indonesia. Data
+          terkurasi dari FHI, BPOM, dan WHO, dengan komitmen pada kedaulatan
+          pengetahuan Nusantara.
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5 text-[10px] font-bold text-muted">
-          {["UU 17/2023", "UU 27/2022", "UU 33/2014", "UU 11/2013", "CPOTB BPOM", "WHO 2025–2034"].map(
-            (tag) => (
-              <li key={tag} className="rounded-pill border border-line px-2 py-0.5">
-                {tag}
-              </li>
-            ),
-          )}
+          {[
+            "UU 17/2023",
+            "UU 27/2022",
+            "UU 33/2014",
+            "UU 11/2013",
+            "CPOTB BPOM",
+            "WHO 2025–2034",
+          ].map((tag) => (
+            <li
+              key={tag}
+              className="rounded-pill border border-line px-2 py-0.5"
+            >
+              {tag}
+            </li>
+          ))}
         </ul>
       </section>
     </div>

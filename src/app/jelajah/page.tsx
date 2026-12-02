@@ -15,9 +15,15 @@ export const metadata: Metadata = {
 
 type SP = Promise<{ naskah?: string; flora?: string }>;
 
-export default async function JelajahPage({ searchParams }: { searchParams: SP }) {
+export default async function JelajahPage({
+  searchParams,
+}: {
+  searchParams: SP;
+}) {
   const sp = await searchParams;
-  const focusManuscript = sp.naskah ? MANUSCRIPTS.find((m) => m.id === sp.naskah) : undefined;
+  const focusManuscript = sp.naskah
+    ? MANUSCRIPTS.find((m) => m.id === sp.naskah)
+    : undefined;
   const focusFlora = sp.flora ? FLORA_BY_ID[sp.flora] : undefined;
 
   // Derived graph edges
@@ -25,7 +31,9 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
     ? RECIPES.filter((r) => r.manuscriptId === focusManuscript.id)
     : [];
   const floraRecipes = focusFlora
-    ? RECIPES.filter((r) => r.ingredients.some((i) => i.floraId === focusFlora.id))
+    ? RECIPES.filter((r) =>
+        r.ingredients.some((i) => i.floraId === focusFlora.id),
+      )
     : [];
   const focus = focusManuscript ?? focusFlora;
   const focusRecipes = focusManuscript ? manuscriptRecipes : floraRecipes;
@@ -33,7 +41,9 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
   // Citations referenced by the focus
   const focusCitations = [
     ...new Set(
-      focusRecipes.flatMap((r) => r.citationIds).concat(focusFlora?.citationIds ?? []),
+      focusRecipes
+        .flatMap((r) => r.citationIds)
+        .concat(focusFlora?.citationIds ?? []),
     ),
   ]
     .map((id) => CITATION_BY_ID[id])
@@ -41,38 +51,54 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
 
   // Flora involved in focus recipes
   const focusFloraIds = [
-    ...new Set(focusRecipes.flatMap((r) => r.ingredients.map((i) => i.floraId)).filter(Boolean)),
+    ...new Set(
+      focusRecipes
+        .flatMap((r) => r.ingredients.map((i) => i.floraId))
+        .filter(Boolean),
+    ),
   ].filter((id): id is string => Boolean(id));
 
   // Manuscripts that share those flora
   const sharedManuscripts = focusFlora
     ? MANUSCRIPTS.filter((m) =>
         RECIPES.some(
-          (r) => r.manuscriptId === m.id && r.ingredients.some((i) => i.floraId === focusFlora.id),
+          (r) =>
+            r.manuscriptId === m.id &&
+            r.ingredients.some((i) => i.floraId === focusFlora.id),
         ),
       )
     : [];
 
   const totalEdges =
-    RECIPES.reduce((s, r) => s + r.ingredients.filter((i) => i.floraId).length, 0) +
-    RECIPES.reduce((s, r) => s + r.citationIds.length, 0);
+    RECIPES.reduce(
+      (s, r) => s + r.ingredients.filter((i) => i.floraId).length,
+      0,
+    ) + RECIPES.reduce((s, r) => s + r.citationIds.length, 0);
 
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Jelajah Korpus" }]} />
+      <Breadcrumb
+        items={[{ href: "/", label: "Beranda" }, { label: "Jelajah Korpus" }]}
+      />
 
       <ModuleHeader
+        hero="kitab"
         eyebrow="Peta pengetahuan"
         title="Jelajah korpus"
         stats={[
           { value: MANUSCRIPTS.length, label: "Naskah", hint: "titik masuk" },
           { value: RECIPES.length, label: "Resep", hint: "menghubungkan" },
-          { value: Object.keys(FLORA_BY_ID).length, label: "Spesies", hint: "dipakai resep" },
+          {
+            value: Object.keys(FLORA_BY_ID).length,
+            label: "Spesies",
+            hint: "dipakai resep",
+          },
           { value: totalEdges, label: "Tautan", hint: "graf, bukan daftar" },
         ]}
       >
-        Kitab ini bukan daftar datar — ia graf. Naskah melahirkan resep, resep memakai tumbuhan,
-        tumbuhan menunjuk sitasi, sitasi kembali ke naskah. Mulai dari mana saja dan ikuti tautannya.
+        Kitab ini bukan daftar datar — ia graf. Naskah melahirkan resep, resep
+        memakai tumbuhan, tumbuhan menunjuk sitasi, sitasi kembali ke naskah.
+        Mulai dari mana saja dan ikuti tautannya.
       </ModuleHeader>
 
       {/* ── Entry points ─────────────────────────────────────────────── */}
@@ -81,7 +107,9 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
           eyebrow="Pintu masuk"
           title="Mulai dari naskah atau dari tumbuhan"
         />
-        <h2 id="masuk" className="sr-only">Pintu masuk</h2>
+        <h2 id="masuk" className="sr-only">
+          Pintu masuk
+        </h2>
         <div className="grid gap-4 md:grid-cols-2">
           <div>
             <p className="mb-1.5 text-[10px] font-extrabold tracking-wide text-muted uppercase">
@@ -101,7 +129,9 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
                       }`}
                     >
                       <span className="truncate">{m.title}</span>
-                      <span className="shrink-0 font-mono text-[10px] opacity-70">{n}</span>
+                      <span className="shrink-0 font-mono text-[10px] opacity-70">
+                        {n}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -129,7 +159,9 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
                       }`}
                     >
                       <span className="truncate">{f.commonName}</span>
-                      <span className="shrink-0 font-mono text-[9px] opacity-70">{n}</span>
+                      <span className="shrink-0 font-mono text-[9px] opacity-70">
+                        {n}
+                      </span>
                     </Link>
                   </li>
                 );
@@ -144,14 +176,18 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
         <section aria-labelledby="graf">
           <SectionHeading
             eyebrow="Graf fokus"
-            title={focusManuscript ? focusManuscript.title : focusFlora!.commonName}
+            title={
+              focusManuscript ? focusManuscript.title : focusFlora!.commonName
+            }
             description={
               focusManuscript
                 ? "Resep yang lahir dari naskah ini, tumbuhan yang dipakainya, dan literatur yang menopangnya."
                 : "Resep yang memakai tumbuhan ini, naskah asalnya, dan literatur pendukung."
             }
           />
-          <h2 id="graf" className="sr-only">Graf</h2>
+          <h2 id="graf" className="sr-only">
+            Graf
+          </h2>
 
           <div className="grid gap-4 md:grid-cols-3">
             {/* Node column 1: source */}
@@ -161,16 +197,24 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
               </p>
               {focusManuscript ? (
                 <Link href={`/naskah/${focusManuscript.id}`} className="block">
-                  <p className="text-[13px] font-extrabold text-deep">{focusManuscript.title}</p>
+                  <p className="text-[13px] font-extrabold text-deep">
+                    {focusManuscript.title}
+                  </p>
                   <p className="text-[11px] text-muted">
                     {focusManuscript.era}
-                    {focusManuscript.yearApprox ? ` · ± ${focusManuscript.yearApprox}` : ""}
+                    {focusManuscript.yearApprox
+                      ? ` · ± ${focusManuscript.yearApprox}`
+                      : ""}
                   </p>
                 </Link>
               ) : (
                 <Link href={`/kitab/${focusFlora!.id}`} className="block">
-                  <p className="text-[13px] font-extrabold text-deep">{focusFlora!.commonName}</p>
-                  <p className="text-[11px] italic text-muted">{focusFlora!.scientificName}</p>
+                  <p className="text-[13px] font-extrabold text-deep">
+                    {focusFlora!.commonName}
+                  </p>
+                  <p className="text-[11px] italic text-muted">
+                    {focusFlora!.scientificName}
+                  </p>
                 </Link>
               )}
             </div>
@@ -200,7 +244,9 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
             {/* Node column 3: flora / manuscripts */}
             <div className="rounded-card border border-line/70 bg-white p-3">
               <p className="mb-2 text-[10px] font-extrabold tracking-wide text-muted uppercase">
-                {focusFlora ? `Naskah (${sharedManuscripts.length})` : `Tumbuhan (${focusFloraIds.length})`}
+                {focusFlora
+                  ? `Naskah (${sharedManuscripts.length})`
+                  : `Tumbuhan (${focusFloraIds.length})`}
               </p>
               <ul className="space-y-1">
                 {focusFlora
@@ -261,9 +307,15 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
       )}
 
       <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">
-        <Link href="/kitab" className="nf-btn-ghost min-h-10 px-3.5 text-xs">Kitab obat</Link>
-        <Link href="/naskah" className="nf-btn-ghost min-h-10 px-3.5 text-xs">Naskah</Link>
-        <Link href="/resep" className="nf-btn-ghost min-h-10 px-3.5 text-xs">Resep</Link>
+        <Link href="/kitab" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          Kitab obat
+        </Link>
+        <Link href="/naskah" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          Naskah
+        </Link>
+        <Link href="/resep" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+          Resep
+        </Link>
       </div>
     </div>
   );

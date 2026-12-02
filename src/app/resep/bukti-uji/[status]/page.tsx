@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { ResepView, type ClinicalStatusFilter } from "@/components/codex/ResepView";
+import {
+  ResepView,
+  type ClinicalStatusFilter,
+} from "@/components/codex/ResepView";
 import { RECIPES } from "@/lib/codex/recipes";
 
 type Params = Promise<{ status: string }>;
@@ -43,7 +46,11 @@ export function generateStaticParams() {
   return VALID.filter((s) => countOf(s) > 0).map((status) => ({ status }));
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
   const { status } = await params;
   const label = STATUS_LABEL[status as ClinicalStatusFilter];
   if (!label) return { title: "Status bukti tidak dikenal" };
@@ -54,7 +61,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   };
 }
 
-export default async function ResepBuktiUjiPage({ params }: { params: Params }) {
+export default async function ResepBuktiUjiPage({
+  params,
+}: {
+  params: Params;
+}) {
   const { status } = await params;
   if (!VALID.includes(status as ClinicalStatusFilter)) notFound();
   const s = status as ClinicalStatusFilter;

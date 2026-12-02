@@ -21,30 +21,43 @@ const GROUPS: { id: PatientGroup; label: string }[] = [
   { id: "hamil", label: "Hamil" },
 ];
 
-export default async function TriagePage({ searchParams }: { searchParams: SP }) {
+export default async function TriagePage({
+  searchParams,
+}: {
+  searchParams: SP;
+}) {
   const sp = await searchParams;
   const symptom = sp.g ?? "";
-  const group = (GROUPS.find((x) => x.id === sp.grup)?.id ?? "dewasa") as PatientGroup;
+  const group = (GROUPS.find((x) => x.id === sp.grup)?.id ??
+    "dewasa") as PatientGroup;
   const result = symptom ? triage(symptom, group) : null;
 
   return (
     <div className="space-y-6">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Triage Gejala" }]} />
+      <Breadcrumb
+        items={[{ href: "/", label: "Beranda" }, { label: "Triage Gejala" }]}
+      />
 
       <ModuleHeader
+        hero="konservasi"
         eyebrow="Keselamatan lebih dulu"
         title="Triage gejala"
         tone="danger"
         stats={[
-          { value: TRIAGE_NODES.length, label: "Gejala", hint: "bercabang, bukan kuis" },
+          {
+            value: TRIAGE_NODES.length,
+            label: "Gejala",
+            hint: "bercabang, bukan kuis",
+          },
           { value: "0", label: "Resep di awal", hint: "bahaya dulu" },
           { value: "0", label: "Diagnosis", hint: "bukan alat medis" },
           { value: "119", label: "Darurat", hint: "bila ragu" },
         ]}
       >
-        Sebutkan keluhan Anda. Halaman ini menampilkan <strong className="text-white">tanda
-        bahaya</strong> lebih dulu — sebelum satu resep pun. Itu urutan yang benar, dan sebagian
-        besar aplikasi kesehatan membaliknya.
+        Sebutkan keluhan Anda. Halaman ini menampilkan{" "}
+        <strong className="text-white">tanda bahaya</strong> lebih dulu —
+        sebelum satu resep pun. Itu urutan yang benar, dan sebagian besar
+        aplikasi kesehatan membaliknya.
       </ModuleHeader>
 
       {/* ── Emergency strip, always visible ──────────────────────────── */}
@@ -53,7 +66,9 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
         className="flex items-center justify-between gap-3 rounded-card border-2 border-danger/40 bg-danger-soft px-4 py-3"
       >
         <span>
-          <span className="block text-sm font-extrabold text-danger">Darurat? Telepon 119</span>
+          <span className="block text-sm font-extrabold text-danger">
+            Darurat? Telepon 119
+          </span>
           <span className="block text-[11px] text-danger/80">
             Kegawatan, keracunan, gigitan ular — jangan menunggu halaman ini.
           </span>
@@ -68,7 +83,10 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
 
       {/* ── Symptom picker ───────────────────────────────────────────── */}
       <section aria-labelledby="pilih">
-        <h2 id="pilih" className="mb-2 text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase">
+        <h2
+          id="pilih"
+          className="mb-2 text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase"
+        >
           1 · Pilih keluhan
         </h2>
         <ul className="grid gap-1.5 sm:grid-cols-2 lg:grid-cols-3">
@@ -97,7 +115,10 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
       </section>
 
       <section aria-labelledby="grup">
-        <h2 id="grup" className="mb-2 text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase">
+        <h2
+          id="grup"
+          className="mb-2 text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase"
+        >
           2 · Siapa yang mengeluh
         </h2>
         <ul className="flex flex-wrap gap-1.5">
@@ -122,7 +143,10 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
       {/* ── Result ───────────────────────────────────────────────────── */}
       {result ? (
         <section aria-labelledby="hasil" className="space-y-4">
-          <h2 id="hasil" className="text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase">
+          <h2
+            id="hasil"
+            className="text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase"
+          >
             3 · Hasil
           </h2>
 
@@ -139,14 +163,18 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
             <ul className="divide-y divide-line/60 bg-white">
               {result.redFlags.map((f) => (
                 <li key={f.sign} className="px-4 py-3">
-                  <p className="text-[13px] font-extrabold leading-snug text-deep">{f.sign}</p>
+                  <p className="text-[13px] font-extrabold leading-snug text-deep">
+                    {f.sign}
+                  </p>
                   <p className="mt-1 text-[12px] leading-snug text-ink/85">
                     <strong className="text-danger">Artinya:</strong> {f.means}
                   </p>
                   <p className="mt-0.5 text-[12px] leading-snug text-ink/85">
                     <strong className="text-deep">Lakukan:</strong> {f.action}
                   </p>
-                  <p className="mt-1 font-mono text-[10px] text-muted">Dasar: {f.basis}</p>
+                  <p className="mt-1 font-mono text-[10px] text-muted">
+                    Dasar: {f.basis}
+                  </p>
                 </li>
               ))}
             </ul>
@@ -156,9 +184,12 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
           {result.blocked ? (
             <div className="rounded-card border-2 border-warn/50 bg-warn-soft/50 p-4">
               <p className="text-sm font-extrabold text-deep">
-                <span aria-hidden="true">⛔</span> Resep disembunyikan untuk kelompok ini
+                <span aria-hidden="true">⛔</span> Resep disembunyikan untuk
+                kelompok ini
               </p>
-              <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">{result.advice}</p>
+              <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">
+                {result.advice}
+              </p>
             </div>
           ) : (
             <>
@@ -166,7 +197,9 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
                 <p className="text-[11px] font-extrabold tracking-[0.16em] text-leaf uppercase">
                   Nasihat umum
                 </p>
-                <p className="mt-1 text-[13px] leading-relaxed text-ink/85">{result.advice}</p>
+                <p className="mt-1 text-[13px] leading-relaxed text-ink/85">
+                  {result.advice}
+                </p>
               </div>
 
               <div>
@@ -175,8 +208,8 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
                 </h3>
                 {result.recipes.length === 0 ? (
                   <p className="rounded-card border border-dashed border-line bg-white/60 p-4 text-[12px] text-muted">
-                    Korpus belum punya resep terkurasi untuk keluhan ini. Kami tidak akan mengarang
-                    satu.
+                    Korpus belum punya resep terkurasi untuk keluhan ini. Kami
+                    tidak akan mengarang satu.
                   </p>
                 ) : (
                   <ul className="space-y-2">
@@ -194,7 +227,9 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
                               {r.indication}
                             </span>
                           </span>
-                          <span className="shrink-0 text-[10px] font-bold text-leaf">Buka →</span>
+                          <span className="shrink-0 text-[10px] font-bold text-leaf">
+                            Buka →
+                          </span>
                         </Link>
                       </li>
                     ))}
@@ -220,7 +255,10 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
         <Link href="/resep" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Semua resep
         </Link>
-        <Link href="/interaksi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/interaksi"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Cek interaksi obat
         </Link>
         <Link href="/saya" className="nf-btn-ghost min-h-10 px-3.5 text-xs">

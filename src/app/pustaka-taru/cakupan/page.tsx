@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { auditCoverage, corpusGapReport, SURFACES } from "@/lib/agents/coverage";
+import {
+  auditCoverage,
+  corpusGapReport,
+  SURFACES,
+} from "@/lib/agents/coverage";
 import { SOCIAL_INTENTS } from "@/lib/agents/intents";
 import { companionCoverage } from "@/lib/agents/companion";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
@@ -12,9 +16,18 @@ export const metadata: Metadata = {
 };
 
 const REACH_STYLE: Record<string, { cls: string; label: string }> = {
-  terjangkau: { cls: "bg-ok-soft text-green-900 border-ok/40", label: "Terjangkau" },
-  sebagian: { cls: "bg-warn-soft text-amber-950 border-warn/40", label: "Sebagian" },
-  belum: { cls: "bg-danger-soft text-red-950 border-danger/40", label: "Belum" },
+  terjangkau: {
+    cls: "bg-ok-soft text-green-900 border-ok/40",
+    label: "Terjangkau",
+  },
+  sebagian: {
+    cls: "bg-warn-soft text-amber-950 border-warn/40",
+    label: "Sebagian",
+  },
+  belum: {
+    cls: "bg-danger-soft text-red-950 border-danger/40",
+    label: "Belum",
+  },
 };
 
 export default function CakupanPage() {
@@ -45,9 +58,9 @@ export default function CakupanPage() {
           Sudahkah ia menyerap seluruh isi aplikasi ini?
         </h1>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          <strong className="text-deep">Belum.</strong> Dan halaman ini adalah alasan mengapa
-          jawabannya tidak boleh berupa klaim. Angka di bawah dihitung dari daftar modul yang
-          sebenarnya ada, bukan dari perkiraan.
+          <strong className="text-deep">Belum.</strong> Dan halaman ini adalah
+          alasan mengapa jawabannya tidak boleh berupa klaim. Angka di bawah
+          dihitung dari daftar modul yang sebenarnya ada, bukan dari perkiraan.
         </p>
       </header>
 
@@ -81,19 +94,23 @@ export default function CakupanPage() {
           </div>
         </div>
         <p className="mt-3 border-t border-white/15 pt-2.5 text-[12px] leading-relaxed text-white/80">
-          Artinya: dari {r.total} modul, {r.terjangkau} bisa dicapai lewat pertanyaan biasa.{" "}
-          {r.sebagian} hanya tersentuh lewat pencarian umum, dan {r.belum} modul tidak dikenali
-          sama sekali — Pustaka Taru bahkan tidak tahu modul itu ada. Angka ini sengaja bisa{" "}
-          <em>turun</em> ketika modul baru ditambahkan tanpa disambungkan ke percakapan.
+          Artinya: dari {r.total} modul, {r.terjangkau} bisa dicapai lewat
+          pertanyaan biasa. {r.sebagian} hanya tersentuh lewat pencarian umum,
+          dan {r.belum} modul tidak dikenali sama sekali — Pustaka Taru bahkan
+          tidak tahu modul itu ada. Angka ini sengaja bisa <em>turun</em> ketika
+          modul baru ditambahkan tanpa disambungkan ke percakapan.
         </p>
       </section>
 
       {/* ── Corpus absorbed ────────────────────────────────────────── */}
       <section className="rounded-card border border-line/70 bg-white p-4">
-        <h2 className="text-sm font-extrabold text-deep">Isi korpus sendiri: sudah terserap</h2>
+        <h2 className="text-sm font-extrabold text-deep">
+          Isi korpus sendiri: sudah terserap
+        </h2>
         <p className="mt-1 text-[11px] leading-relaxed text-muted">
-          Ini sumbu yang berbeda dari tabel di bawah. Isi korpus memang seluruhnya bisa dicari;
-          yang belum merata adalah <em>modul aplikasi</em>nya.
+          Ini sumbu yang berbeda dari tabel di bawah. Isi korpus memang
+          seluruhnya bisa dicari; yang belum merata adalah{" "}
+          <em>modul aplikasi</em>nya.
         </p>
         <ul className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {[
@@ -102,9 +119,16 @@ export default function CakupanPage() {
             { v: corpus.symptoms, l: "Simpul gejala", h: "tanda bahaya" },
             { v: r.socialIntents, l: "Pola sapaan", h: "sapaan & identitas" },
           ].map((x) => (
-            <li key={x.l} className="rounded-lg border border-line/60 bg-cream/40 p-2.5">
-              <p className="font-mono text-lg font-extrabold text-deep tabular-nums">{x.v}</p>
-              <p className="text-[10px] font-bold tracking-wide text-muted uppercase">{x.l}</p>
+            <li
+              key={x.l}
+              className="rounded-lg border border-line/60 bg-cream/40 p-2.5"
+            >
+              <p className="font-mono text-lg font-extrabold text-deep tabular-nums">
+                {x.v}
+              </p>
+              <p className="text-[10px] font-bold tracking-wide text-muted uppercase">
+                {x.l}
+              </p>
               <p className="mt-0.5 text-[10px] text-muted/80">{x.h}</p>
             </li>
           ))}
@@ -112,31 +136,47 @@ export default function CakupanPage() {
       </section>
 
       {/* ── Kesenjangan korpus: angka, bukan kesan ─────────────────── */}
-      <section aria-labelledby="gap" className="rounded-card border border-line/70 bg-white p-4">
+      <section
+        aria-labelledby="gap"
+        className="rounded-card border border-line/70 bg-white p-4"
+      >
         <h2 id="gap" className="text-sm font-extrabold text-deep">
-          Kesenjangan korpus: {gap.curated} dari {gap.declared.toLocaleString("id-ID")} resep
+          Kesenjangan korpus: {gap.curated} dari{" "}
+          {gap.declared.toLocaleString("id-ID")} resep
         </h2>
         <p className="mt-1 text-[11px] leading-relaxed text-muted">
-          Ini bukan perkiraan. Setiap naskah mendeklarasikan jumlah resepnya sendiri, dan
-          halaman ini membagi yang sudah dikurasi dengan yang dideklarasikan. Hasilnya{" "}
-          <strong className="text-deep">{gap.percent.toFixed(1)}%</strong> — bukan
-          &ldquo;lebih dari seribu&rdquo;, yang terlalu kecil, dan bukan &ldquo;hampir
-          lengkap&rdquo;, yang tidak benar.
+          Ini bukan perkiraan. Setiap naskah mendeklarasikan jumlah resepnya
+          sendiri, dan halaman ini membagi yang sudah dikurasi dengan yang
+          dideklarasikan. Hasilnya{" "}
+          <strong className="text-deep">{gap.percent.toFixed(1)}%</strong> —
+          bukan &ldquo;lebih dari seribu&rdquo;, yang terlalu kecil, dan bukan
+          &ldquo;hampir lengkap&rdquo;, yang tidak benar.
         </p>
         <table className="mt-2.5 w-full border-collapse text-[11px]">
           <thead className="hidden sm:table-header-group">
             <tr className="border-b border-line text-left">
               <th className="pb-1 font-extrabold text-deep">Naskah</th>
-              <th className="pb-1 text-right font-extrabold text-deep">Dideklarasikan</th>
-              <th className="pb-1 text-right font-extrabold text-deep">Dikurasi</th>
-              <th className="pb-1 text-right font-extrabold text-deep">Cakupan</th>
+              <th className="pb-1 text-right font-extrabold text-deep">
+                Dideklarasikan
+              </th>
+              <th className="pb-1 text-right font-extrabold text-deep">
+                Dikurasi
+              </th>
+              <th className="pb-1 text-right font-extrabold text-deep">
+                Cakupan
+              </th>
             </tr>
           </thead>
           <tbody>
             {gap.rows.map((r) => (
-              <tr key={r.manuscriptId} className="border-b border-line/40 last:border-0">
+              <tr
+                key={r.manuscriptId}
+                className="border-b border-line/40 last:border-0"
+              >
                 <td className="py-1.5 pr-2">
-                  <span className="block font-bold text-deep">{r.manuscriptTitle}</span>
+                  <span className="block font-bold text-deep">
+                    {r.manuscriptTitle}
+                  </span>
                   <span className="text-[10px] text-muted sm:hidden">
                     {r.declared.toLocaleString("id-ID")} dideklarasikan ·{" "}
                     {r.curated} dikurasi
@@ -159,14 +199,17 @@ export default function CakupanPage() {
           Tiga naskah teratas memasok{" "}
           <strong className="text-deep">
             {(
-              (gap.rows.slice(0, 3).reduce((n, r) => n + r.declared - r.curated, 0) /
+              (gap.rows
+                .slice(0, 3)
+                .reduce((n, r) => n + r.declared - r.curated, 0) /
                 (gap.declared - gap.curated)) *
               100
             ).toFixed(1)}
             %
           </strong>{" "}
-          dari seluruh kesenjangan. Tujuh naskah lain tidak menyebut jumlah resep sama
-          sekali — untuk itu tidak ada baris, karena angkanya tidak kami karang.
+          dari seluruh kesenjangan. Tujuh naskah lain tidak menyebut jumlah
+          resep sama sekali — untuk itu tidak ada baris, karena angkanya tidak
+          kami karang.
         </p>
       </section>
 
@@ -186,9 +229,13 @@ export default function CakupanPage() {
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-0.5">
                   <p className="text-[13px] font-extrabold">{s.name}</p>
-                  <p className="font-mono text-[10px] break-all opacity-70">{s.route}</p>
+                  <p className="font-mono text-[10px] break-all opacity-70">
+                    {s.route}
+                  </p>
                 </div>
-                <p className="mt-0.5 text-[11px] leading-relaxed opacity-85">{s.content}</p>
+                <p className="mt-0.5 text-[11px] leading-relaxed opacity-85">
+                  {s.content}
+                </p>
                 <p className="mt-1 border-t border-current/15 pt-1 text-[10px] leading-snug opacity-75">
                   {s.via}
                 </p>
@@ -208,7 +255,10 @@ export default function CakupanPage() {
         </p>
         <ul className="mt-2 space-y-1.5">
           {r.gaps.map((g) => (
-            <li key={g} className="flex gap-1.5 text-[11px] leading-relaxed text-red-950">
+            <li
+              key={g}
+              className="flex gap-1.5 text-[11px] leading-relaxed text-red-950"
+            >
               <span aria-hidden="true">·</span>
               <span>{g}</span>
             </li>
@@ -222,9 +272,11 @@ export default function CakupanPage() {
           Percakapan sehari-hari yang dikenali ({SOCIAL_INTENTS.length})
         </h2>
         <p className="mt-1 text-[11px] leading-relaxed text-muted">
-          Sapaan dijawab hangat lalu <strong>dialihkan ke sesuatu yang nyata</strong>. Tidak ada
-          jawaban yang berhenti di &ldquo;halo&rdquo; saja — dan tidak ada basa-basi palsu:
-          ditanya kabar, ia tidak berpura-pura: jawabannya jujur dan langsung mengarah ke sesuatu yang bisa dibaca.
+          Sapaan dijawab hangat lalu{" "}
+          <strong>dialihkan ke sesuatu yang nyata</strong>. Tidak ada jawaban
+          yang berhenti di &ldquo;halo&rdquo; saja — dan tidak ada basa-basi
+          palsu: ditanya kabar, ia tidak berpura-pura: jawabannya jujur dan
+          langsung mengarah ke sesuatu yang bisa dibaca.
         </p>
         <ul className="mt-2 flex flex-wrap gap-1.5">
           {SOCIAL_INTENTS.map((i) => (
@@ -239,10 +291,16 @@ export default function CakupanPage() {
       </section>
 
       <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">
-        <Link href="/pustaka-taru" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/pustaka-taru"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           ← Coba tanya
         </Link>
-        <Link href="/pustaka-taru/istilah" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/pustaka-taru/istilah"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Sebutan pengobat
         </Link>
         <Link href="/data" className="nf-btn-ghost min-h-10 px-3.5 text-xs">

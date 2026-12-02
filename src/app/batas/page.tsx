@@ -30,9 +30,15 @@ const JENIS_LABEL: Record<string, string> = {
 export default function BatasPage() {
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Batas Penyimpanan" }]} />
+      <Breadcrumb
+        items={[
+          { href: "/", label: "Beranda" },
+          { label: "Batas Penyimpanan" },
+        ]}
+      />
 
       <ModuleHeader
+        hero="default"
         eyebrow="Kebijakan data"
         title="Batas penyimpanan"
         stats={[
@@ -42,9 +48,10 @@ export default function BatasPage() {
           { value: "1", label: "Mesin", hint: "penyimpanan berkas" },
         ]}
       >
-        Korpus ini tidak menyimpan sebanyak mungkin. Ia menyimpan sedikit yang benar-benar bisa
-        diperiksa. Setiap batas di halaman ini menyebut alasannya — dan yang paling penting bukan
-        berapa banyak yang boleh masuk, melainkan apa yang{" "}
+        Korpus ini tidak menyimpan sebanyak mungkin. Ia menyimpan sedikit yang
+        benar-benar bisa diperiksa. Setiap batas di halaman ini menyebut
+        alasannya — dan yang paling penting bukan berapa banyak yang boleh
+        masuk, melainkan apa yang{" "}
         <strong className="text-white">tidak boleh masuk sama sekali</strong>.
       </ModuleHeader>
 
@@ -55,13 +62,20 @@ export default function BatasPage() {
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {BATAS_RINGKAS.map((b) => (
-            <li key={b.id} className="flex flex-col rounded-card border border-line/80 bg-white p-3">
+            <li
+              key={b.id}
+              className="flex flex-col rounded-card border border-line/80 bg-white p-3"
+            >
               <span className="mb-1 self-start rounded-pill bg-cream px-1.5 py-0.5 text-[9px] font-extrabold text-muted uppercase">
                 {JENIS_LABEL[b.jenis]}
               </span>
               <p className="text-[12px] font-extrabold text-deep">{b.judul}</p>
-              <p className="mt-1 font-mono text-[11px] font-bold text-leaf">{b.angka}</p>
-              <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">{b.alasan}</p>
+              <p className="mt-1 font-mono text-[11px] font-bold text-leaf">
+                {b.angka}
+              </p>
+              <p className="mt-1.5 text-[10.5px] leading-relaxed text-muted">
+                {b.alasan}
+              </p>
             </li>
           ))}
         </ul>
@@ -79,13 +93,21 @@ export default function BatasPage() {
         </h2>
         <ul className="space-y-2">
           {LARANGAN_DATA.map((l) => (
-            <li key={l.id} className="rounded-card border border-danger/25 bg-white p-3">
+            <li
+              key={l.id}
+              className="rounded-card border border-danger/25 bg-white p-3"
+            >
               <div className="flex items-start gap-2">
-                <span aria-hidden="true" className="mt-0.5 shrink-0 text-[13px] text-danger">
+                <span
+                  aria-hidden="true"
+                  className="mt-0.5 shrink-0 text-[13px] text-danger"
+                >
                   ⊘
                 </span>
                 <div className="min-w-0">
-                  <p className="text-[12px] font-extrabold text-deep">{l.apa}</p>
+                  <p className="text-[12px] font-extrabold text-deep">
+                    {l.apa}
+                  </p>
                   <p className="mt-1 text-[11px] leading-relaxed text-ink/85">
                     <span className="font-extrabold text-muted">Kenapa: </span>
                     {l.kenapa}
@@ -113,7 +135,9 @@ export default function BatasPage() {
         </h2>
         <div className="grid gap-2 sm:grid-cols-2">
           <dl className="rounded-card border border-line/80 bg-white p-3">
-            <dt className="text-[11px] font-extrabold text-deep">Panjang teks</dt>
+            <dt className="text-[11px] font-extrabold text-deep">
+              Panjang teks
+            </dt>
             <dd className="mt-1.5 space-y-1 text-[11px] text-muted">
               <div className="flex justify-between gap-2">
                 <span>Judul</span>
@@ -124,7 +148,8 @@ export default function BatasPage() {
               <div className="flex justify-between gap-2">
                 <span>Deskripsi</span>
                 <span className="font-mono font-bold text-ink">
-                  {BATAS_TEKS.deskripsiMin}–{BATAS_TEKS.deskripsiMaks.toLocaleString("id-ID")} karakter
+                  {BATAS_TEKS.deskripsiMin}–
+                  {BATAS_TEKS.deskripsiMaks.toLocaleString("id-ID")} karakter
                 </span>
               </div>
               <div className="flex justify-between gap-2">
@@ -136,34 +161,47 @@ export default function BatasPage() {
             </dd>
           </dl>
           <dl className="rounded-card border border-line/80 bg-white p-3">
-            <dt className="text-[11px] font-extrabold text-deep">Laju dan antrean</dt>
+            <dt className="text-[11px] font-extrabold text-deep">
+              Laju dan antrean
+            </dt>
             <dd className="mt-1.5 space-y-1 text-[11px] text-muted">
               <div className="flex justify-between gap-2">
                 <span>Kiriman per hari</span>
-                <span className="font-mono font-bold text-ink">{BATAS_LAJU.kirimanPerHari}</span>
+                <span className="font-mono font-bold text-ink">
+                  {BATAS_LAJU.kirimanPerHari}
+                </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span>Menunggu tinjauan</span>
-                <span className="font-mono font-bold text-ink">maks {BATAS_LAJU.menungguMaks}</span>
+                <span className="font-mono font-bold text-ink">
+                  maks {BATAS_LAJU.menungguMaks}
+                </span>
               </div>
               <div className="flex justify-between gap-2">
                 <span>Perbaikan per kiriman</span>
-                <span className="font-mono font-bold text-ink">{BATAS_LAJU.revisiMaks}×</span>
+                <span className="font-mono font-bold text-ink">
+                  {BATAS_LAJU.revisiMaks}×
+                </span>
               </div>
             </dd>
           </dl>
         </div>
         <p className="mt-2 rounded-card border border-leaf/30 bg-leaf/[0.05] p-3 text-[11px] leading-relaxed text-ink/85">
-          <strong className="text-deep">Kenapa ada batas laju kalau penyimpanannya gratis?</strong>{" "}
-          Karena batas ini mengikuti <em>kapasitas kurasi</em>, bukan penyimpanan. Menerima lebih
-          banyak kiriman daripada yang bisa ditinjau manusia hanya membangun antrean yang tidak
-          pernah selesai — dan antrean seperti itu adalah kebohongan yang menyamar sebagai
-          pelayanan.
+          <strong className="text-deep">
+            Kenapa ada batas laju kalau penyimpanannya gratis?
+          </strong>{" "}
+          Karena batas ini mengikuti <em>kapasitas kurasi</em>, bukan
+          penyimpanan. Menerima lebih banyak kiriman daripada yang bisa ditinjau
+          manusia hanya membangun antrean yang tidak pernah selesai — dan
+          antrean seperti itu adalah kebohongan yang menyamar sebagai pelayanan.
         </p>
       </section>
 
       {/* ── Media ────────────────────────────────────────────────── */}
-      <section aria-labelledby="media" className="rounded-card border border-line/70 bg-white p-4">
+      <section
+        aria-labelledby="media"
+        className="rounded-card border border-line/70 bg-white p-4"
+      >
         <h2 id="media" className="text-sm font-extrabold text-deep">
           Media: nol byte disimpan
         </h2>
@@ -173,21 +211,29 @@ export default function BatasPage() {
             { k: "Slot video", v: String(BATAS_MEDIA.videoSlot) },
             { k: "Foto per kiriman", v: "tautan saja" },
           ].map((s) => (
-            <div key={s.k} className="rounded-card border border-line/60 bg-cream/60 p-2.5 text-center">
+            <div
+              key={s.k}
+              className="rounded-card border border-line/60 bg-cream/60 p-2.5 text-center"
+            >
               <p className="text-lg font-extrabold text-deep">{s.v}</p>
-              <p className="text-[10px] font-bold text-muted uppercase">{s.k}</p>
+              <p className="text-[10px] font-bold text-muted uppercase">
+                {s.k}
+              </p>
             </div>
           ))}
         </div>
         <p className="mt-2 text-[11px] leading-relaxed text-muted">
-          Foto dan video masuk sebagai tautan, bukan berkas. Konsekuensinya nyata dan perlu
-          Anda tahu: <strong className="text-deep">tautan bisa mati</strong> bila pembuatnya
-          menghapus videonya, dan kami tidak bisa menjanjikan sebaliknya. Bila kelak berkas
-          sungguhan diizinkan, batasnya{" "}
+          Foto dan video masuk sebagai tautan, bukan berkas. Konsekuensinya
+          nyata dan perlu Anda tahu:{" "}
+          <strong className="text-deep">tautan bisa mati</strong> bila
+          pembuatnya menghapus videonya, dan kami tidak bisa menjanjikan
+          sebaliknya. Bila kelak berkas sungguhan diizinkan, batasnya{" "}
           <strong className="text-deep">
-            {(BATAS_MEDIA.fotoBilaKelakBerkas / 1024 / 1024).toFixed(0)} MB per foto
+            {(BATAS_MEDIA.fotoBilaKelakBerkas / 1024 / 1024).toFixed(0)} MB per
+            foto
           </strong>{" "}
-          — cukup untuk satu foto yang jelas, tidak cukup untuk dua puluh foto buram.
+          — cukup untuk satu foto yang jelas, tidak cukup untuk dua puluh foto
+          buram.
         </p>
       </section>
 
@@ -203,14 +249,19 @@ export default function BatasPage() {
         </h2>
         <ul className="grid gap-2 sm:grid-cols-2">
           {RETENSI.map((r) => (
-            <li key={r.id} className="rounded-card border border-line/80 bg-white p-3">
+            <li
+              key={r.id}
+              className="rounded-card border border-line/80 bg-white p-3"
+            >
               <div className="flex items-baseline justify-between gap-2">
                 <p className="text-[12px] font-extrabold text-deep">{r.apa}</p>
                 <span className="shrink-0 rounded-pill bg-deep/8 px-1.5 py-0.5 text-[9px] font-extrabold text-deep">
                   {r.lama}
                 </span>
               </div>
-              <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{r.kenapa}</p>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
+                {r.kenapa}
+              </p>
             </li>
           ))}
         </ul>
@@ -228,12 +279,19 @@ export default function BatasPage() {
         </h2>
         <ul className="space-y-1.5">
           {BATAS_PLATFORM.map((b) => (
-            <li key={b.apa} className="rounded-card border border-line/80 bg-cream/50 p-3">
+            <li
+              key={b.apa}
+              className="rounded-card border border-line/80 bg-cream/50 p-3"
+            >
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="text-[12px] font-extrabold text-deep">{b.apa}</p>
-                <span className="font-mono text-[11px] font-bold text-leaf">{b.angka}</span>
+                <span className="font-mono text-[11px] font-bold text-leaf">
+                  {b.angka}
+                </span>
               </div>
-              <p className="mt-1 text-[10.5px] leading-relaxed text-muted">{b.kenapa}</p>
+              <p className="mt-1 text-[10.5px] leading-relaxed text-muted">
+                {b.kenapa}
+              </p>
             </li>
           ))}
         </ul>
@@ -241,33 +299,44 @@ export default function BatasPage() {
 
       {/* ── Batas yang belum ditegakkan ───────────────────────────── */}
       <section className="rounded-card border border-warn/40 bg-warn-soft/40 p-3.5">
-        <p className="text-[11px] font-extrabold text-deep">Yang perlu Anda tahu</p>
+        <p className="text-[11px] font-extrabold text-deep">
+          Yang perlu Anda tahu
+        </p>
         <ul className="mt-1.5 space-y-1 text-[11px] leading-relaxed text-amber-950">
           <li>
-            Sebagian batas di halaman ini sudah <strong>berjalan di kode</strong> dan diuji
-            (panjang teks, larangan data pribadi, batas laju). Sebagian lain{" "}
-            <strong>baru ditetapkan</strong> dan belum bisa ditegakkan karena belum ada
-            penyimpanan data pengguna.
+            Sebagian batas di halaman ini sudah{" "}
+            <strong>berjalan di kode</strong> dan diuji (panjang teks, larangan
+            data pribadi, batas laju). Sebagian lain{" "}
+            <strong>baru ditetapkan</strong> dan belum bisa ditegakkan karena
+            belum ada penyimpanan data pengguna.
           </li>
           <li>
-            Batas retensi <strong>belum berjalan</strong> — belum ada yang perlu dihapus.
-            Ia ditetapkan sekarang supaya tidak ada yang perlu ditebak saat fitur itu dibangun.
+            Batas retensi <strong>belum berjalan</strong> — belum ada yang perlu
+            dihapus. Ia ditetapkan sekarang supaya tidak ada yang perlu ditebak
+            saat fitur itu dibangun.
           </li>
           <li>
-            Halaman ini tidak memakai kalimat &ldquo;data Anda aman&rdquo;. Tidak ada yang bisa
-            menjamin itu, dan janji seperti itu tidak menambah keamanan apa pun.
+            Halaman ini tidak memakai kalimat &ldquo;data Anda aman&rdquo;.
+            Tidak ada yang bisa menjamin itu, dan janji seperti itu tidak
+            menambah keamanan apa pun.
           </li>
         </ul>
       </section>
 
       <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">
-        <Link href="/kontribusi" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/kontribusi"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Kirim kontribusi
         </Link>
         <Link href="/media" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           Media komunitas
         </Link>
-        <Link href="/pustaka-taru/cakupan" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/pustaka-taru/cakupan"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Cakupan korpus
         </Link>
       </div>

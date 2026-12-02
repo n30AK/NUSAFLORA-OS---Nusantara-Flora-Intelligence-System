@@ -19,15 +19,33 @@ export default function LahanPage() {
 
   return (
     <div className="space-y-8">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Pengetahuan Lahan" }]} />
+      <Breadcrumb
+        items={[
+          { href: "/", label: "Beranda" },
+          { label: "Pengetahuan Lahan" },
+        ]}
+      />
 
       <ModuleHeader
+        hero="lahan"
         eyebrow="Ilmu dari tanah"
         title="Pengetahuan Lahan Nusantara"
         stats={[
-          { value: FARMING_PRACTICES.length, label: "Praktik", hint: "terkurasi" },
-          { value: unesco.length, label: "Diakui UNESCO", hint: "subak, sasi, dll." },
-          { value: withMetrics.length, label: "Punya metrik", hint: "angka terukur" },
+          {
+            value: FARMING_PRACTICES.length,
+            label: "Praktik",
+            hint: "terkurasi",
+          },
+          {
+            value: unesco.length,
+            label: "Diakui UNESCO",
+            hint: "subak, sasi, dll.",
+          },
+          {
+            value: withMetrics.length,
+            label: "Punya metrik",
+            hint: "angka terukur",
+          },
           {
             value: new Set(FARMING_PRACTICES.map((p) => p.region)).size,
             label: "Wilayah",
@@ -35,33 +53,43 @@ export default function LahanPage() {
           },
         ]}
       >
-        Bahan baku jamu lahir dari tanah yang dikelola dengan cara tertentu. Halaman ini
-        mendokumentasikan cara itu secara teknis — mekanisme, langkah kerja, angka yang pernah
-        diukur beserta sumbernya, dan batasannya.
+        Bahan baku jamu lahir dari tanah yang dikelola dengan cara tertentu.
+        Halaman ini mendokumentasikan cara itu secara teknis — mekanisme,
+        langkah kerja, angka yang pernah diukur beserta sumbernya, dan
+        batasannya.
       </ModuleHeader>
 
       {/* ── Why this belongs in a pharmacopoeia ──────────────────────── */}
-      <section aria-labelledby="mengapa" className="rounded-card border border-line/70 bg-white p-4 md:p-5">
+      <section
+        aria-labelledby="mengapa"
+        className="rounded-card border border-line/70 bg-white p-4 md:p-5"
+      >
         <h2 id="mengapa" className="text-sm font-extrabold text-deep">
           Mengapa ini masuk kitab obat
         </h2>
         <div className="mt-2.5 grid gap-3 text-[12px] leading-relaxed text-ink/85 md:grid-cols-3">
           <p>
-            <strong className="text-deep">Ketersediaan.</strong> Subak memastikan air sampai ke
-            sawah; tanpa air, tidak ada kunyit yang bisa dipanen pada musim kemarau.
+            <strong className="text-deep">Ketersediaan.</strong> Subak
+            memastikan air sampai ke sawah; tanpa air, tidak ada kunyit yang
+            bisa dipanen pada musim kemarau.
           </p>
           <p>
-            <strong className="text-deep">Keragaman.</strong> Tumpang sari dan kebun talun menjaga
-            banyak spesies tetap hidup dalam satu petak — bank plasma nutfah yang berjalan.
+            <strong className="text-deep">Keragaman.</strong> Tumpang sari dan
+            kebun talun menjaga banyak spesies tetap hidup dalam satu petak —
+            bank plasma nutfah yang berjalan.
           </p>
           <p>
-            <strong className="text-deep">Keberlanjutan.</strong> Sasi memaksa panen berhenti agar
-            stok pulih. Farmakopoeia yang bahan bakunya habis bukan farmakopoeia.
+            <strong className="text-deep">Keberlanjutan.</strong> Sasi memaksa
+            panen berhenti agar stok pulih. Farmakopoeia yang bahan bakunya
+            habis bukan farmakopoeia.
           </p>
         </div>
       </section>
 
-      <nav aria-label="Kategori praktik" className="rounded-card border border-line/70 bg-white p-3.5">
+      <nav
+        aria-label="Kategori praktik"
+        className="rounded-card border border-line/70 bg-white p-3.5"
+      >
         <p className="text-[10px] font-extrabold tracking-[0.16em] text-deep uppercase">
           Sepuluh kategori · pilih untuk membuka modulnya
         </p>
@@ -89,7 +117,9 @@ export default function LahanPage() {
           title={`${FARMING_PRACTICES.length} praktik non-destruktif`}
           description="Setiap entri menyertakan mekanisme, langkah, metrik bersumber, batasan jujur, dan relevansi kebijakan."
         />
-        <h2 id="katalog" className="sr-only">Katalog praktik</h2>
+        <h2 id="katalog" className="sr-only">
+          Katalog praktik
+        </h2>
 
         <div className="space-y-4">
           {FARMING_PRACTICES.map((p, idx) => {
@@ -102,17 +132,26 @@ export default function LahanPage() {
               >
                 <header
                   className={`flex flex-wrap items-start justify-between gap-2 px-4 py-3.5 ${
-                    p.unesco ? "border-b-2 border-gold/40 bg-gold-soft/25" : "border-b border-line/60"
+                    p.unesco
+                      ? "border-b-2 border-gold/40 bg-gold-soft/25"
+                      : "border-b border-line/60"
                   }`}
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span aria-hidden="true" className="font-mono text-[11px] font-bold text-teal-deep">
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-[11px] font-bold text-teal-deep"
+                      >
                         {String(idx + 1).padStart(2, "0")}
                       </span>
-                      <h3 className="text-[16px] font-extrabold text-deep">{p.name}</h3>
+                      <h3 className="text-[16px] font-extrabold text-deep">
+                        {p.name}
+                      </h3>
                       {p.localName ? (
-                        <span className="text-[11px] italic text-muted">{p.localName}</span>
+                        <span className="text-[11px] italic text-muted">
+                          {p.localName}
+                        </span>
                       ) : null}
                     </div>
                     <p className="mt-0.5 text-[11px] text-muted">
@@ -120,26 +159,35 @@ export default function LahanPage() {
                     </p>
                   </div>
                   {p.unesco ? (
-                    <span className="nf-badge shrink-0 bg-gold text-deep">UNESCO 2012</span>
+                    <span className="nf-badge shrink-0 bg-gold text-deep">
+                      UNESCO 2012
+                    </span>
                   ) : null}
                 </header>
 
                 <div className="px-4 py-4">
-                  <p className="text-[13px] leading-relaxed text-ink/85">{p.description}</p>
+                  <p className="text-[13px] leading-relaxed text-ink/85">
+                    {p.description}
+                  </p>
 
                   <div className="mt-3.5 grid gap-4 md:grid-cols-2">
                     <div>
                       <h4 className="text-[10px] font-extrabold tracking-[0.14em] text-leaf uppercase">
                         Mekanisme
                       </h4>
-                      <p className="mt-1 text-[12px] leading-relaxed text-ink/80">{p.mechanism}</p>
+                      <p className="mt-1 text-[12px] leading-relaxed text-ink/80">
+                        {p.mechanism}
+                      </p>
 
                       <h4 className="mt-3 text-[10px] font-extrabold tracking-[0.14em] text-leaf uppercase">
                         Langkah kerja
                       </h4>
                       <ol className="mt-1 space-y-1">
                         {p.steps.map((s, i) => (
-                          <li key={s} className="flex gap-2 text-[12px] leading-snug text-ink/85">
+                          <li
+                            key={s}
+                            className="flex gap-2 text-[12px] leading-snug text-ink/85"
+                          >
                             <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-deep font-mono text-[9px] font-bold text-white">
                               {i + 1}
                             </span>
@@ -157,8 +205,13 @@ export default function LahanPage() {
                           </h4>
                           <dl className="mt-1 space-y-2">
                             {p.metrics.map((m) => (
-                              <div key={m.label} className="rounded-lg bg-cream/80 px-2.5 py-2">
-                                <dt className="text-[10px] font-bold text-muted">{m.label}</dt>
+                              <div
+                                key={m.label}
+                                className="rounded-lg bg-cream/80 px-2.5 py-2"
+                              >
+                                <dt className="text-[10px] font-bold text-muted">
+                                  {m.label}
+                                </dt>
                                 <dd className="text-[13px] font-extrabold text-deep">
                                   {m.value}
                                   {m.unit ? (
@@ -176,8 +229,8 @@ export default function LahanPage() {
                         </>
                       ) : (
                         <p className="rounded-lg bg-cream/80 px-2.5 py-2 text-[11px] leading-snug text-muted">
-                          Belum ada angka terukur yang dapat kami kutip untuk praktik ini. Kami
-                          tidak mengarangnya.
+                          Belum ada angka terukur yang dapat kami kutip untuk
+                          praktik ini. Kami tidak mengarangnya.
                         </p>
                       )}
 
@@ -186,8 +239,13 @@ export default function LahanPage() {
                       </h4>
                       <ul className="mt-1 space-y-1">
                         {p.limits.map((l) => (
-                          <li key={l} className="flex gap-1.5 text-[11px] leading-snug text-muted">
-                            <span aria-hidden="true" className="text-danger">−</span>
+                          <li
+                            key={l}
+                            className="flex gap-1.5 text-[11px] leading-snug text-muted"
+                          >
+                            <span aria-hidden="true" className="text-danger">
+                              −
+                            </span>
                             {l}
                           </li>
                         ))}
@@ -199,21 +257,34 @@ export default function LahanPage() {
                     <h4 className="text-[10px] font-extrabold tracking-[0.14em] text-deep uppercase">
                       Relevansi hari ini
                     </h4>
-                    <p className="mt-1 text-[12px] leading-relaxed text-ink/85">{p.modernRelevance}</p>
-                    <p className="mt-1.5 text-[11px] leading-snug text-muted italic">{p.evidence}</p>
+                    <p className="mt-1 text-[12px] leading-relaxed text-ink/85">
+                      {p.modernRelevance}
+                    </p>
+                    <p className="mt-1.5 text-[11px] leading-snug text-muted italic">
+                      {p.evidence}
+                    </p>
                     {p.unescoDetail ? (
-                      <p className="mt-1 font-mono text-[10px] text-teal-deep">{p.unescoDetail}</p>
+                      <p className="mt-1 font-mono text-[10px] text-teal-deep">
+                        {p.unescoDetail}
+                      </p>
                     ) : null}
                     <div className="mt-2 flex flex-wrap gap-1">
                       {citations.map((c) => (
-                        <TierBadge key={c.id} tier={c.evidenceTier} label={c.title} />
+                        <TierBadge
+                          key={c.id}
+                          tier={c.evidenceTier}
+                          label={c.title}
+                        />
                       ))}
                     </div>
                   </div>
 
                   <div className="mt-3 flex flex-wrap gap-1">
                     {p.plantedWith.map((t) => (
-                      <span key={t} className="rounded-pill bg-cream px-2 py-0.5 text-[10px] text-muted">
+                      <span
+                        key={t}
+                        className="rounded-pill bg-cream px-2 py-0.5 text-[10px] text-muted"
+                      >
                         {t}
                       </span>
                     ))}
@@ -226,7 +297,10 @@ export default function LahanPage() {
       </section>
 
       {/* ── Policy brief ─────────────────────────────────────────────── */}
-      <section aria-labelledby="kebijakan" className="rounded-card border border-line/70 bg-cream/70 p-4 md:p-5">
+      <section
+        aria-labelledby="kebijakan"
+        className="rounded-card border border-line/70 bg-cream/70 p-4 md:p-5"
+      >
         <SectionHeading
           eyebrow="Ringkasan kebijakan"
           title="Apa yang bisa diambil pemerintah dari halaman ini"
@@ -260,10 +334,14 @@ export default function LahanPage() {
             },
           ].map((x) => (
             <li key={x.n} className="flex gap-3">
-              <span className="font-mono text-[11px] font-extrabold text-teal-deep">{x.n}</span>
+              <span className="font-mono text-[11px] font-extrabold text-teal-deep">
+                {x.n}
+              </span>
               <div>
                 <p className="text-[13px] font-extrabold text-deep">{x.t}</p>
-                <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{x.d}</p>
+                <p className="mt-0.5 text-[12px] leading-relaxed text-muted">
+                  {x.d}
+                </p>
               </div>
             </li>
           ))}
@@ -274,11 +352,12 @@ export default function LahanPage() {
       <section className="rounded-card border border-line/70 bg-white p-4">
         <h2 className="text-sm font-extrabold text-deep">Catatan metode</h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-muted">
-          Angka pada halaman ini hanya dicantumkan bila ada sumber yang dapat ditunjuk. Bila tidak
-          ada, kolomnya dibiarkan kosong dan dinyatakan kosong. Rentang angka (misalnya 30–50%)
-          mencerminkan variasi antarlokasi, bukan ketidakpastian retoris. Untuk praktik yang belum
-          punya pengukuran formal, kami menulis &ldquo;belum ada angka terukur&rdquo; alih-alih
-          memperkirakan.
+          Angka pada halaman ini hanya dicantumkan bila ada sumber yang dapat
+          ditunjuk. Bila tidak ada, kolomnya dibiarkan kosong dan dinyatakan
+          kosong. Rentang angka (misalnya 30–50%) mencerminkan variasi
+          antarlokasi, bukan ketidakpastian retoris. Untuk praktik yang belum
+          punya pengukuran formal, kami menulis &ldquo;belum ada angka
+          terukur&rdquo; alih-alih memperkirakan.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           <Link href="/kitab" className="nf-btn-ghost min-h-10 px-3.5 text-xs">

@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { AGRONOMY, AGRONOMY_BY_ID, pestGuidesFor } from "@/lib/codex/cultivation";
+import {
+  AGRONOMY,
+  AGRONOMY_BY_ID,
+  pestGuidesFor,
+} from "@/lib/codex/cultivation";
 import { FLORA_BY_ID } from "@/lib/codex/flora";
 import { CITATION_BY_ID } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
@@ -16,7 +20,11 @@ export function generateStaticParams() {
   return AGRONOMY.map((a) => ({ id: a.floraId }));
 }
 
-export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Params;
+}): Promise<Metadata> {
   const { id } = await params;
   const a = AGRONOMY_BY_ID[id];
   const f = FLORA_BY_ID[id];
@@ -36,15 +44,23 @@ const DIFF_STYLE: Record<string, string> = {
 function Row({ label, value }: { label: string; value: string | null }) {
   return (
     <div className="grid grid-cols-[9.5rem_1fr] gap-3 border-b border-line/50 py-2 last:border-0">
-      <dt className="text-[11px] font-bold tracking-wide text-muted uppercase">{label}</dt>
-      <dd className={`text-[13px] leading-relaxed ${value ? "text-ink/90" : "italic text-muted/70"}`}>
+      <dt className="text-[11px] font-bold tracking-wide text-muted uppercase">
+        {label}
+      </dt>
+      <dd
+        className={`text-[13px] leading-relaxed ${value ? "text-ink/90" : "italic text-muted/70"}`}
+      >
         {value ?? "belum terverifikasi"}
       </dd>
     </div>
   );
 }
 
-export default async function BudidayaDetailPage({ params }: { params: Params }) {
+export default async function BudidayaDetailPage({
+  params,
+}: {
+  params: Params;
+}) {
   const { id } = await params;
   const a = AGRONOMY_BY_ID[id];
   const f = FLORA_BY_ID[id];
@@ -62,10 +78,13 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
       />
 
       <ModuleHeader
+        hero="lahan"
         eyebrow="Panduan budidaya"
         title={f.commonName}
         action={
-          <span className={`rounded-pill px-3 py-1 text-[11px] font-extrabold ${DIFF_STYLE[a.difficulty]}`}>
+          <span
+            className={`rounded-pill px-3 py-1 text-[11px] font-extrabold ${DIFF_STYLE[a.difficulty]}`}
+          >
             Tingkat: {a.difficulty}
           </span>
         }
@@ -78,8 +97,16 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
             label: "Panen",
             hint: "sejak tanam",
           },
-          { value: a.pests.length, label: "Gangguan", hint: "hama & penyakit terdata" },
-          { value: a.propagation.length, label: "Cara perbanyak", hint: "dari pedoman" },
+          {
+            value: a.pests.length,
+            label: "Gangguan",
+            hint: "hama & penyakit terdata",
+          },
+          {
+            value: a.propagation.length,
+            label: "Cara perbanyak",
+            hint: "dari pedoman",
+          },
         ]}
       >
         <span className="italic">{f.scientificName}</span> — {a.light}
@@ -90,20 +117,31 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
           aria-labelledby="kendali"
           className="rounded-card border border-line/70 bg-white p-4"
         >
-          <h2 id="kendali" className="text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase">
+          <h2
+            id="kendali"
+            className="text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase"
+          >
             Pengendalian, bukan penanaman
           </h2>
-          <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">{a.postHarvest}</p>
+          <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">
+            {a.postHarvest}
+          </p>
           <p className="mt-1.5 text-[11px] leading-relaxed text-muted">
-            Pangkas sebelum berbunga. Setelah membentuk biji, pengendalian manual menjadi jauh lebih
-            mahal dan biji akan menyebar sebelum tanaman mati.
+            Pangkas sebelum berbunga. Setelah membentuk biji, pengendalian
+            manual menjadi jauh lebih mahal dan biji akan menyebar sebelum
+            tanaman mati.
           </p>
         </section>
       ) : null}
 
       {/* ── At a glance ──────────────────────────────────────────────── */}
-      <section aria-labelledby="ringkas" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        <h2 id="ringkas" className="sr-only">Ringkasan</h2>
+      <section
+        aria-labelledby="ringkas"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+      >
+        <h2 id="ringkas" className="sr-only">
+          Ringkasan
+        </h2>
         {[
           {
             l: "Ketinggian",
@@ -117,23 +155,35 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
           },
           {
             l: "Suhu",
-            v: a.temperature ? `${a.temperature.min}–${a.temperature.max}` : null,
+            v: a.temperature
+              ? `${a.temperature.min}–${a.temperature.max}`
+              : null,
             u: "°C",
           },
           {
             l: "Umur panen",
-            v: a.harvestDays ? `${a.harvestDays.min}–${a.harvestDays.max}` : null,
+            v: a.harvestDays
+              ? `${a.harvestDays.min}–${a.harvestDays.max}`
+              : null,
             u: "hari",
           },
         ].map((s) => (
-          <div key={s.l} className="rounded-card border border-line/80 bg-white p-3">
-            <p className="text-[10px] font-bold tracking-wide text-muted uppercase">{s.l}</p>
+          <div
+            key={s.l}
+            className="rounded-card border border-line/80 bg-white p-3"
+          >
+            <p className="text-[10px] font-bold tracking-wide text-muted uppercase">
+              {s.l}
+            </p>
             {s.v ? (
               <p className="mt-0.5 font-mono text-base font-extrabold tabular-nums text-deep">
-                {s.v} <span className="text-[10px] font-bold text-muted">{s.u}</span>
+                {s.v}{" "}
+                <span className="text-[10px] font-bold text-muted">{s.u}</span>
               </p>
             ) : (
-              <p className="mt-0.5 text-[11px] italic text-muted/70">belum terverifikasi</p>
+              <p className="mt-0.5 text-[11px] italic text-muted/70">
+                belum terverifikasi
+              </p>
             )}
           </div>
         ))}
@@ -141,26 +191,42 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
 
       <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         {/* ── Agronomy detail ────────────────────────────────────────── */}
-        <section aria-labelledby="detail" className="rounded-card border border-line/80 bg-white p-4 md:p-5">
+        <section
+          aria-labelledby="detail"
+          className="rounded-card border border-line/80 bg-white p-4 md:p-5"
+        >
           <h2 id="detail" className="mb-2 text-sm font-extrabold text-deep">
             Syarat tumbuh & teknik
           </h2>
           <dl>
             <Row
               label="Ketinggian"
-              value={a.altitude ? `${a.altitude.min}–${a.altitude.max} m dpl` : null}
+              value={
+                a.altitude ? `${a.altitude.min}–${a.altitude.max} m dpl` : null
+              }
             />
             <Row
               label="Curah hujan"
-              value={a.rainfall ? `${a.rainfall.min}–${a.rainfall.max} mm/tahun` : null}
+              value={
+                a.rainfall
+                  ? `${a.rainfall.min}–${a.rainfall.max} mm/tahun`
+                  : null
+              }
             />
             <Row
               label="Suhu"
-              value={a.temperature ? `${a.temperature.min}–${a.temperature.max} °C` : null}
+              value={
+                a.temperature
+                  ? `${a.temperature.min}–${a.temperature.max} °C`
+                  : null
+              }
             />
             <Row label="Cahaya" value={a.light} />
             <Row label="Tanah" value={a.soil} />
-            <Row label="pH tanah" value={a.ph ? `${a.ph.min}–${a.ph.max}` : null} />
+            <Row
+              label="pH tanah"
+              value={a.ph ? `${a.ph.min}–${a.ph.max}` : null}
+            />
             <Row label="Perbanyakan" value={a.propagation.join(" · ")} />
             <Row label="Jarak tanam" value={a.spacing} />
             <Row label="Kedalaman / lubang" value={a.plantingDepth} />
@@ -176,7 +242,9 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
             <h2 id="panen" className="text-sm font-extrabold text-deep">
               Panen
             </h2>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">{a.harvestNote}</p>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">
+              {a.harvestNote}
+            </p>
             {a.yieldNote ? (
               <p className="mt-2 rounded-lg bg-cream/70 px-2.5 py-2 text-[11px] leading-relaxed text-ink/85">
                 <strong className="text-deep">Hasil:</strong> {a.yieldNote}
@@ -190,15 +258,20 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
 
           <div className="rounded-card border border-line/80 bg-white p-4">
             <h2 className="text-sm font-extrabold text-deep">Pascapanen</h2>
-            <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">{a.postHarvest}</p>
+            <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">
+              {a.postHarvest}
+            </p>
           </div>
 
           <div className="rounded-card border border-line/80 bg-white p-4">
-            <h2 className="text-sm font-extrabold text-deep">Hama & penyakit</h2>
+            <h2 className="text-sm font-extrabold text-deep">
+              Hama & penyakit
+            </h2>
             <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-              Buka tiap gangguan untuk melihat gejalanya, cara memastikannya sendiri di lahan,
-              dan pengendalian dari yang paling aman. Gambar menunjukkan gejala, bukan foto —
-              setiap diagram diberi keterangan apa yang harus dilihat.
+              Buka tiap gangguan untuk melihat gejalanya, cara memastikannya
+              sendiri di lahan, dan pengendalian dari yang paling aman. Gambar
+              menunjukkan gejala, bukan foto — setiap diagram diberi keterangan
+              apa yang harus dilihat.
             </p>
             {/*
               Dulu bagian ini hanya tiga pil merah. Petani yang melihat daun
@@ -209,7 +282,10 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
             */}
             <div className="mt-2 space-y-2.5">
               {pestLiteracy.guides.map((g) => (
-                <details key={g.id} className="group rounded-xl border border-line/70 bg-cream/60">
+                <details
+                  key={g.id}
+                  className="group rounded-xl border border-line/70 bg-cream/60"
+                >
                   <summary className="flex cursor-pointer list-none items-center gap-2 p-2.5">
                     <PestFigureIcon figure={g.figures[0]!} size={54} />
                     <span className="min-w-0 flex-1">
@@ -241,7 +317,10 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
                       </h3>
                       <ul className="mt-1 space-y-1">
                         {g.symptoms.map((sym) => (
-                          <li key={sym} className="flex gap-1.5 text-[12px] leading-relaxed text-ink/85">
+                          <li
+                            key={sym}
+                            className="flex gap-1.5 text-[12px] leading-relaxed text-ink/85"
+                          >
                             <span aria-hidden="true" className="text-danger">
                               •
                             </span>
@@ -276,11 +355,17 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
                         {[
                           { label: "Kultur teknis", items: g.control.cultural },
                           { label: "Hayati", items: g.control.biological },
-                          { label: "Kimia (terakhir)", items: g.control.chemical },
+                          {
+                            label: "Kimia (terakhir)",
+                            items: g.control.chemical,
+                          },
                         ]
                           .filter((b) => b.items.length > 0)
                           .map((b) => (
-                            <li key={b.label} className="text-[12px] leading-relaxed text-ink/85">
+                            <li
+                              key={b.label}
+                              className="text-[12px] leading-relaxed text-ink/85"
+                            >
                               <strong className="text-deep">{b.label}:</strong>{" "}
                               {b.items.join(" ")}
                             </li>
@@ -332,11 +417,15 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
         className="rounded-card border-2 border-warn/40 bg-warn-soft/30 p-4 md:p-5"
       >
         <h2 id="jebakan" className="text-sm font-extrabold text-deep">
-          <span aria-hidden="true">⚠</span> Yang paling sering menggagalkan panen
+          <span aria-hidden="true">⚠</span> Yang paling sering menggagalkan
+          panen
         </h2>
         <ol className="mt-2 space-y-2">
           {a.pitfalls.map((p, i) => (
-            <li key={p} className="flex gap-2.5 text-[12px] leading-relaxed text-ink/85">
+            <li
+              key={p}
+              className="flex gap-2.5 text-[12px] leading-relaxed text-ink/85"
+            >
               <span className="font-mono text-[11px] font-extrabold text-warn">
                 {String(i + 1).padStart(2, "0")}
               </span>
@@ -347,7 +436,10 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
       </section>
 
       {/* ── Sources ──────────────────────────────────────────────────── */}
-      <section aria-labelledby="sumber" className="rounded-card border border-line/70 bg-white p-4">
+      <section
+        aria-labelledby="sumber"
+        className="rounded-card border border-line/70 bg-white p-4"
+      >
         <h2 id="sumber" className="mb-2 text-sm font-extrabold text-deep">
           Sumber angka di halaman ini
         </h2>
@@ -358,7 +450,9 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
             return (
               <li key={cid} className="border-l-2 border-line pl-2.5">
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[12px] font-bold text-deep">{c.title}</span>
+                  <span className="text-[12px] font-bold text-deep">
+                    {c.title}
+                  </span>
                   <TierBadge tier={c.evidenceTier} />
                 </div>
                 <p className="text-[11px] text-muted">
@@ -374,10 +468,16 @@ export default async function BudidayaDetailPage({ params }: { params: Params })
       </section>
 
       <div className="flex flex-wrap gap-2 border-t border-line/60 pt-4">
-        <Link href={`/kitab/${f.id}`} className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href={`/kitab/${f.id}`}
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Monograf {f.commonName}
         </Link>
-        <Link href={`/sebaran?flora=${f.id}`} className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href={`/sebaran?flora=${f.id}`}
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Sebaran & produksi
         </Link>
         <Link href="/budidaya" className="nf-btn-ghost min-h-10 px-3.5 text-xs">

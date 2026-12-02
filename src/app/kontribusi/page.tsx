@@ -23,6 +23,7 @@ export default function KontribusiPage() {
       />
 
       <ModuleHeader
+        hero="default"
         eyebrow="Korpus yang tumbuh"
         title="Kirim pengetahuan Anda"
         stats={[
@@ -32,9 +33,10 @@ export default function KontribusiPage() {
           { value: "SHA-256", label: "Segel", hint: "isi tidak berubah" },
         ]}
       >
-        Korpus ini tidak dapat tumbuh tanpa orang yang benar-benar mengenal tanaman ini. Tetapi
-        pengetahuan yang dikirim tidak otomatis menjadi kebenaran: ia masuk antrean, melewati tiga
-        gerbang, lalu diperiksa kurator manusia.
+        Korpus ini tidak dapat tumbuh tanpa orang yang benar-benar mengenal
+        tanaman ini. Tetapi pengetahuan yang dikirim tidak otomatis menjadi
+        kebenaran: ia masuk antrean, melewati tiga gerbang, lalu diperiksa
+        kurator manusia.
       </ModuleHeader>
 
       {/* ── The rule, stated before the form ────────────────────────── */}
@@ -43,11 +45,13 @@ export default function KontribusiPage() {
           Satu aturan yang tidak bisa ditawar
         </p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-white/85">
-          <strong className="text-white">Mengirim bukan menerbitkan.</strong> Tidak ada satu
-          kontribusi pun yang langsung tampil di kitab. Yang Anda kirim adalah usulan; kurator
-          manusia yang memutuskan, dan bila lolos ia tampil sebagai{" "}
-          <strong className="text-teal-deep">varian lisan</strong> — label yang jujur menyatakan
-          bahwa sumbernya adalah praktik hidup, bukan naskah atau uji klinis.
+          <strong className="text-white">Mengirim bukan menerbitkan.</strong>{" "}
+          Tidak ada satu kontribusi pun yang langsung tampil di kitab. Yang Anda
+          kirim adalah usulan; kurator manusia yang memutuskan, dan bila lolos
+          ia tampil sebagai{" "}
+          <strong className="text-teal-deep">varian lisan</strong> — label yang
+          jujur menyatakan bahwa sumbernya adalah praktik hidup, bukan naskah
+          atau uji klinis.
         </p>
       </div>
 
@@ -58,13 +62,24 @@ export default function KontribusiPage() {
           title="Apa yang terjadi setelah Anda menekan kirim"
           description="Empat tahap, dan tidak ada jalan pintas di antaranya."
         />
-        <h2 id="alur" className="sr-only">Alur</h2>
+        <h2 id="alur" className="sr-only">
+          Alur
+        </h2>
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {SUBMISSION_STAGES.map((s) => (
-            <li key={s.n} className="rounded-card border border-line/80 bg-white p-3">
-              <p className="font-mono text-[11px] font-extrabold text-teal-deep">{s.n}</p>
-              <p className="mt-0.5 text-[13px] font-extrabold text-deep">{s.t}</p>
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">{s.d}</p>
+            <li
+              key={s.n}
+              className="rounded-card border border-line/80 bg-white p-3"
+            >
+              <p className="font-mono text-[11px] font-extrabold text-teal-deep">
+                {s.n}
+              </p>
+              <p className="mt-0.5 text-[13px] font-extrabold text-deep">
+                {s.t}
+              </p>
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                {s.d}
+              </p>
             </li>
           ))}
         </ol>
@@ -98,7 +113,10 @@ export default function KontribusiPage() {
               cta: "Cek interaksi",
             },
           ].map((x) => (
-            <li key={x.t} className="text-[11px] leading-relaxed text-amber-950">
+            <li
+              key={x.t}
+              className="text-[11px] leading-relaxed text-amber-950"
+            >
               <strong>{x.t}.</strong> {x.d}{" "}
               <Link href={x.href} className="font-extrabold underline">
                 {x.cta} →

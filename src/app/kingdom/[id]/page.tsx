@@ -46,13 +46,30 @@ export default async function KingdomDetailPage({ params }: Props) {
       </nav>
 
       <ModuleHeader
+        hero="kitab"
         eyebrow={`Kingdom ${kingdom.order} dari 7`}
         title={kingdom.name}
         stats={[
-          { value: species.length, label: "Spesies", hint: "terbit di kingdom ini" },
-          { value: kingdom.modules.length, label: "Modul", hint: "yang dibawa" },
-          { value: kingdom.order, label: "Urutan", hint: "dalam tujuh kingdom" },
-          { value: KINGDOMS.length, label: "Total kingdom", hint: "taksonomi fungsional" },
+          {
+            value: species.length,
+            label: "Spesies",
+            hint: "terbit di kingdom ini",
+          },
+          {
+            value: kingdom.modules.length,
+            label: "Modul",
+            hint: "yang dibawa",
+          },
+          {
+            value: kingdom.order,
+            label: "Urutan",
+            hint: "dalam tujuh kingdom",
+          },
+          {
+            value: KINGDOMS.length,
+            label: "Total kingdom",
+            hint: "taksonomi fungsional",
+          },
         ]}
       >
         {kingdom.tagline}
@@ -97,17 +114,24 @@ export default async function KingdomDetailPage({ params }: Props) {
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-sm font-extrabold text-deep">{s.commonName}</p>
-                      <p className="text-[12px] italic text-muted">{s.scientificName}</p>
+                      <p className="text-sm font-extrabold text-deep">
+                        {s.commonName}
+                      </p>
+                      <p className="text-[12px] italic text-muted">
+                        {s.scientificName}
+                      </p>
                     </div>
                     <RiskBadge
-            level={s.toxicity.isToxic ? "MERAH" : s.toxicity.level}
-            context="toksikologi"
-          />
+                      level={s.toxicity.isToxic ? "MERAH" : s.toxicity.level}
+                      context="toksikologi"
+                    />
                   </div>
-                  <p className="mt-2 text-[12px] text-muted">{s.claimAllowed}</p>
+                  <p className="mt-2 text-[12px] text-muted">
+                    {s.claimAllowed}
+                  </p>
                   <p className="mt-2 text-[11px] text-muted">
-                    Bagian: {s.partUsed.join(", ")} · Status IUCN: {s.conservationStatus}
+                    Bagian: {s.partUsed.join(", ")} · Status IUCN:{" "}
+                    {s.conservationStatus}
                   </p>
                 </Link>
               </li>

@@ -1,5 +1,7 @@
 "use client";
 
+import { DRUG_GROUPS } from "@/lib/domain/drug-groups";
+
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
@@ -8,7 +10,10 @@ import { observeLeaf, type LeafObservation } from "@/lib/services/vision";
 import { HUE_LABEL, MARGIN_PROSE, SHAPE_LABEL, VENATION_LABEL } from "./labels";
 import { readImagePixels } from "@/lib/client/image";
 import { ApiError, apiPost } from "@/lib/client/api";
-import type { ScanAgentResult as AgentResult, ScanResult } from "@/lib/domain/types";
+import type {
+  ScanAgentResult as AgentResult,
+  ScanResult,
+} from "@/lib/domain/types";
 import { ScanResultView } from "./ScanResultView";
 import { CandidatePicker } from "./CandidatePicker";
 import { readPlantOffline, type FamilyGuess } from "@/lib/client/offline-scan";
@@ -57,10 +62,11 @@ function ConfirmScreen({
           role="status"
           className="rounded-xl border border-amber-300 bg-warn-soft p-3 text-[12px] leading-relaxed text-amber-950"
         >
-          <strong>Tidak ada sambungan.</strong> Foto Anda tetap terbaca di perangkat ini —
-          golongan di bawah ini hasil ukuran sungguhan dari fotonya, bukan tebakan. Yang
-          tertunda hanyalah pemeriksaan dosis, racun, dan aturan izin edar; sambungkan kembali
-          lalu periksa ulang untuk melihatnya.
+          <strong>Tidak ada sambungan.</strong> Foto Anda tetap terbaca di
+          perangkat ini — golongan di bawah ini hasil ukuran sungguhan dari
+          fotonya, bukan tebakan. Yang tertunda hanyalah pemeriksaan dosis,
+          racun, dan aturan izin edar; sambungkan kembali lalu periksa ulang
+          untuk melihatnya.
         </p>
       ) : null}
       <CandidatePicker
@@ -80,13 +86,6 @@ interface ScanResponse extends ScanResult {
   readonly families: readonly FamilyGuess[];
   readonly needsConfirmation: boolean;
 }
-
-const DRUG_PRESETS = [
-  "Warfarin (Pengencer Darah)",
-  "Amlodipin (Darah Tinggi)",
-  "Metformin (Diabetes)",
-  "Paracetamol",
-];
 
 export function ScanClient() {
   const params = useSearchParams();
@@ -135,7 +134,10 @@ export function ScanClient() {
    */
   const openCamera = useCallback(async () => {
     setLiveError(null);
-    if (typeof navigator === "undefined" || !navigator.mediaDevices?.getUserMedia) {
+    if (
+      typeof navigator === "undefined" ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
       setLiveError(
         "Peramban ini tidak dapat membuka kamera langsung di halaman. Pakai tombol di bawah untuk membuka kamera perangkat, atau pilih dari galeri.",
       );
@@ -242,25 +244,24 @@ export function ScanClient() {
       setResponse(null);
       setActiveAgent(-1);
       AGENTS.forEach((_, i) => {
-        timers.current.push(window.setTimeout(() => setActiveAgent(i), i * elapsedBase));
+        timers.current.push(
+          window.setTimeout(() => setActiveAgent(i), i * elapsedBase),
+        );
       });
     },
     [clearTimers],
   );
 
-  const finishWith = useCallback(
-    (data: ScanResponse) => {
-      const settle = AGENTS.length * 210 + 260;
-      timers.current.push(
-        window.setTimeout(() => {
-          setResponse(data);
-          setActiveAgent(AGENTS.length - 1);
-          setPhase(data.needsConfirmation ? "confirm" : "done");
-        }, settle),
-      );
-    },
-    [],
-  );
+  const finishWith = useCallback((data: ScanResponse) => {
+    const settle = AGENTS.length * 210 + 260;
+    timers.current.push(
+      window.setTimeout(() => {
+        setResponse(data);
+        setActiveAgent(AGENTS.length - 1);
+        setPhase(data.needsConfirmation ? "confirm" : "done");
+      }, settle),
+    );
+  }, []);
 
   const submit = useCallback(
     async (payload: Record<string, unknown>) => {
@@ -276,7 +277,11 @@ export function ScanClient() {
          * dibaca di perangkat: tampilkan golongannya sekarang, jangan buang
          * kerja yang sudah benar. Yang menunggu hanya pemeriksaan agen.
          */
-        if (err instanceof ApiError && err.code === "NETWORK" && localReadingRef.current) {
+        if (
+          err instanceof ApiError &&
+          err.code === "NETWORK" &&
+          localReadingRef.current
+        ) {
           setLocalReading(localReadingRef.current);
           setOffline(true);
           setPhase("confirm");
@@ -327,7 +332,9 @@ export function ScanClient() {
         }
       } catch (err) {
         setObservation(null);
-        setError(err instanceof Error ? err.message : "Foto tidak dapat dibaca.");
+        setError(
+          err instanceof Error ? err.message : "Foto tidak dapat dibaca.",
+        );
         setPhase("error");
       }
     },
@@ -337,7 +344,9 @@ export function ScanClient() {
   const captureLive = useCallback(async () => {
     const video = videoRef.current;
     if (!video || video.videoWidth === 0) {
-      setLiveError("Kamera belum siap. Tunggu sebentar lalu tekan tombol Jepret lagi.");
+      setLiveError(
+        "Kamera belum siap. Tunggu sebentar lalu tekan tombol Jepret lagi.",
+      );
       return;
     }
     const canvas = document.createElement("canvas");
@@ -409,7 +418,9 @@ export function ScanClient() {
 
   const toggleDrug = (drug: string) => {
     setDrugs((cur) =>
-      cur.includes(drug) ? cur.filter((d) => d !== drug) : [...cur, drug].slice(0, 8),
+      cur.includes(drug)
+        ? cur.filter((d) => d !== drug)
+        : [...cur, drug].slice(0, 8),
     );
   };
 
@@ -475,10 +486,12 @@ export function ScanClient() {
       <header>
         <h1 className="text-2xl font-extrabold text-deep">Herba-Scan</h1>
         <p className="mt-1 text-[13px] leading-relaxed text-muted">
-          Foto daun dibaca langsung di ponsel: bentuk, tepi, pertulangan, dan warnanya diukur.
-          Dari situ aplikasi dapat memastikan <strong>golongan</strong> tumbuhan — jahe-jahean,
-          terong-terongan, dan seterusnya. Jenisnya Anda yang memilih, karena kunyit dan
-          temulawak tidak dapat dipisahkan dari satu foto. Sepuluh pemeriksa menimbang sisanya.
+          Foto daun dibaca langsung di ponsel: bentuk, tepi, pertulangan, dan
+          warnanya diukur. Dari situ aplikasi dapat memastikan{" "}
+          <strong>golongan</strong> tumbuhan — jahe-jahean, terong-terongan, dan
+          seterusnya. Jenisnya Anda yang memilih, karena kunyit dan temulawak
+          tidak dapat dipisahkan dari satu foto. Sepuluh pemeriksa menimbang
+          sisanya.
         </p>
       </header>
 
@@ -499,10 +512,18 @@ export function ScanClient() {
                 aria-label="Pratinjau kamera langsung"
               />
               <div className="absolute inset-x-0 bottom-0 flex justify-center gap-2 bg-deep/60 p-2">
-                <button type="button" onClick={captureLive} className="nf-btn-gold flex-1">
+                <button
+                  type="button"
+                  onClick={captureLive}
+                  className="nf-btn-gold flex-1"
+                >
                   📸 Jepret
                 </button>
-                <button type="button" onClick={stopLive} className="nf-btn-ghost flex-1 bg-white">
+                <button
+                  type="button"
+                  onClick={stopLive}
+                  className="nf-btn-ghost flex-1 bg-white"
+                >
                   Tutup kamera
                 </button>
               </div>
@@ -523,8 +544,8 @@ export function ScanClient() {
                 Isi bingkai dengan satu helai daun
               </p>
               <p className="mt-1 text-[12px] leading-relaxed text-muted">
-                Daun · bunga · buah · rimpang. Dekat, terang, dan latar yang tenang membuat
-                pembacaan jauh lebih tepat.
+                Daun · bunga · buah · rimpang. Dekat, terang, dan latar yang
+                tenang membuat pembacaan jauh lebih tepat.
               </p>
             </div>
           )}
@@ -578,7 +599,10 @@ export function ScanClient() {
           >
             {live ? "Tutup kamera" : "📷 Buka kamera"}
           </button>
-          <label htmlFor="herba-galeri" className="nf-btn-ghost cursor-pointer text-center">
+          <label
+            htmlFor="herba-galeri"
+            className="nf-btn-ghost cursor-pointer text-center"
+          >
             🖼️ Pilih galeri
           </label>
         </div>
@@ -595,7 +619,10 @@ export function ScanClient() {
         </p>
 
         {liveError ? (
-          <p role="alert" className="mt-2 rounded-xl bg-warn-soft p-2 text-[12px] text-amber-950">
+          <p
+            role="alert"
+            className="mt-2 rounded-xl bg-warn-soft p-2 text-[12px] text-amber-950"
+          >
             {liveError}
           </p>
         ) : null}
@@ -632,9 +659,9 @@ export function ScanClient() {
               <p className="mt-1.5 rounded-lg bg-ok-soft p-2 text-[11px] leading-relaxed text-green-900">
                 <strong>Terbaca di perangkat ini, tanpa internet:</strong>{" "}
                 {localReading.families[0]?.label} ·{" "}
-                {Math.round((localReading.families[0]?.score ?? 0) * 100)}% cocok. Daftar
-                golongan dan ciri pembedanya sudah tersedia luring; pemeriksaan sepuluh agen
-                memerlukan sambungan.
+                {Math.round((localReading.families[0]?.score ?? 0) * 100)}%
+                cocok. Daftar golongan dan ciri pembedanya sudah tersedia
+                luring; pemeriksaan sepuluh agen memerlukan sambungan.
               </p>
             ) : null}
 
@@ -683,8 +710,9 @@ export function ScanClient() {
           Tidak bisa memfoto? Sebutkan namanya
         </h2>
         <p className="mt-0.5 text-[12px] text-muted">
-          Nama yang tepat menghasilkan pemeriksaan yang lebih lengkap daripada foto yang kabur.
-          Tulis nama yang Anda kenal — Indonesia, Jawa, atau Latin.
+          Nama yang tepat menghasilkan pemeriksaan yang lebih lengkap daripada
+          foto yang kabur. Tulis nama yang Anda kenal — Indonesia, Jawa, atau
+          Latin.
         </p>
         <div className="mt-2 flex gap-2">
           <input
@@ -702,7 +730,9 @@ export function ScanClient() {
             type="button"
             className="nf-btn-primary shrink-0 px-4"
             onClick={() => void runByName()}
-            disabled={nameQuery.trim().length < 2 || nameBusy || phase === "running"}
+            disabled={
+              nameQuery.trim().length < 2 || nameBusy || phase === "running"
+            }
           >
             Periksa
           </button>
@@ -722,31 +752,42 @@ export function ScanClient() {
           Obat dokter yang sedang Anda minum (opsional)
         </h2>
         <p className="mt-0.5 text-[12px] text-muted">
-          Dipakai pemeriksa Farmakologi &amp; Toksikologi untuk menyaring interaksi berbahaya
-          sebelum Anda meminum apa pun.
+          Dipakai pemeriksa Farmakologi &amp; Toksikologi untuk menyaring
+          interaksi berbahaya sebelum Anda meminum apa pun.
         </p>
-        <ul className="mt-2 grid grid-cols-2 gap-2">
-          {DRUG_PRESETS.map((d) => {
-            const active = drugs.includes(d);
-            return (
-              <li key={d}>
-                <button
-                  type="button"
-                  onClick={() => toggleDrug(d)}
-                  aria-pressed={active}
-                  className={`w-full rounded-xl border px-3 py-2 text-left text-[12px] font-bold transition ${
-                    active
-                      ? "border-danger bg-danger-soft text-red-900"
-                      : "border-line bg-white text-deep hover:border-leaf/40"
-                  }`}
-                >
-                  {active ? "✓ " : "+ "}
-                  {d}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
+        {/* Delapan golongan, empat puluh tombol: daftar bergulir pendek lebih
+            mudah dipindai daripada kisi dua kolom yang memanjang ke bawah. */}
+        <div className="mt-2 max-h-64 space-y-2.5 overflow-y-auto rounded-xl border border-line/70 bg-cream/50 p-2.5">
+          {DRUG_GROUPS.map((g) => (
+            <div key={g.grup}>
+              <p className="text-[10px] font-extrabold tracking-[0.14em] text-muted uppercase">
+                {g.grup}
+              </p>
+              <ul className="mt-1 grid grid-cols-2 gap-1.5">
+                {g.obat.map((d) => {
+                  const active = drugs.includes(d);
+                  return (
+                    <li key={d}>
+                      <button
+                        type="button"
+                        onClick={() => toggleDrug(d)}
+                        aria-pressed={active}
+                        className={`w-full rounded-btn border px-2.5 py-1.5 text-left text-[11px] font-bold transition ${
+                          active
+                            ? "border-danger bg-danger-soft text-red-900"
+                            : "border-line bg-white text-deep hover:border-leaf/40"
+                        }`}
+                      >
+                        {active ? "✓ " : "+ "}
+                        {d}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* ── Progres pemeriksa ────────────────────────────────────────── */}
@@ -770,12 +811,19 @@ export function ScanClient() {
           </div>
           <ul className="mt-3 space-y-1.5">
             {AGENTS.map((a, i) => {
-              const state = activeAgent > i ? "done" : activeAgent === i ? "active" : "wait";
+              const state =
+                activeAgent > i
+                  ? "done"
+                  : activeAgent === i
+                    ? "active"
+                    : "wait";
               return (
                 <li
                   key={a.id}
                   className={`flex items-center justify-between rounded-xl border px-3 py-2 text-[12px] ${
-                    state === "active" ? "border-leaf bg-ok-soft font-bold" : "border-line bg-white"
+                    state === "active"
+                      ? "border-leaf bg-ok-soft font-bold"
+                      : "border-line bg-white"
                   }`}
                 >
                   <span>
@@ -795,9 +843,10 @@ export function ScanClient() {
       <aside className="rounded-card border border-line bg-white p-3 text-[11px] leading-relaxed text-muted">
         <p className="font-bold text-deep">Privasi (UU PDP 27/2022)</p>
         <p className="mt-0.5">
-          Foto dibaca <strong>di perangkat Anda</strong>. Yang dikirim ke server hanya angka
-          ciri — bentuk, tepi, warna — bukan gambarnya. Tidak ada foto yang disimpan di mana
-          pun. Hasil bersifat edukasi, bukan diagnosis.
+          Foto dibaca <strong>di perangkat Anda</strong>. Yang dikirim ke server
+          hanya angka ciri — bentuk, tepi, warna — bukan gambarnya. Tidak ada
+          foto yang disimpan di mana pun. Hasil bersifat edukasi, bukan
+          diagnosis.
         </p>
       </aside>
 

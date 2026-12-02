@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ABS_POLICY, listRecords, verifyProofChain } from "@/lib/services/pusaka-service";
+import {
+  ABS_POLICY,
+  listRecords,
+  verifyProofChain,
+} from "@/lib/services/pusaka-service";
 import { PusakaForm } from "./PusakaForm";
 
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
@@ -24,12 +28,25 @@ export default function PusakaPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
+        hero="default"
         eyebrow="Modul Kedaulatan"
         title="NUSA-PUSAKA"
         stats={[
-          { value: listRecords().length, label: "Catatan", hint: "pengetahuan tradisional" },
-          { value: ABS_POLICY.requiredDocuments.join("+"), label: "Dokumen wajib", hint: "tanpa ini, tidak terbit" },
-          { value: `${ABS_POLICY.minimumCommunityShare}%`, label: "Bagi hasil minimum", hint: "untuk komunitas" },
+          {
+            value: listRecords().length,
+            label: "Catatan",
+            hint: "pengetahuan tradisional",
+          },
+          {
+            value: ABS_POLICY.requiredDocuments.join("+"),
+            label: "Dokumen wajib",
+            hint: "tanpa ini, tidak terbit",
+          },
+          {
+            value: `${ABS_POLICY.minimumCommunityShare}%`,
+            label: "Bagi hasil minimum",
+            hint: "untuk komunitas",
+          },
           {
             value: listRecords().filter((r) => verifyProofChain(r)).length,
             label: "Rantai bukti sah",
@@ -37,9 +54,10 @@ export default function PusakaPage() {
           },
         ]}
       >
-        Register pengetahuan tradisional (TKDL) Indonesia. Tujuannya satu: mencegah
-        biopiracy — perusahaan asing mematenkan resep leluhur tanpa izin dan tanpa bagi
-        hasil. Setiap entri butuh persetujuan FPIC dan kesepakatan bagi hasil.
+        Register pengetahuan tradisional (TKDL) Indonesia. Tujuannya satu:
+        mencegah biopiracy — perusahaan asing mematenkan resep leluhur tanpa
+        izin dan tanpa bagi hasil. Setiap entri butuh persetujuan FPIC dan
+        kesepakatan bagi hasil.
       </ModuleHeader>
 
       <section aria-labelledby="alur" className="nf-card">
@@ -48,11 +66,23 @@ export default function PusakaPage() {
         </h2>
         <ol className="mt-2 space-y-2">
           {[
-            ["FPIC", "Free, Prior & Informed Consent dari komunitas pemegang pengetahuan."],
-            ["MAT", "Mutually Agreed Terms — bagi hasil minimal 30% untuk komunitas."],
-            ["Verifikasi", "Kurator BRIN memeriksa keabsahan dokumen & pemegang hak."],
+            [
+              "FPIC",
+              "Free, Prior & Informed Consent dari komunitas pemegang pengetahuan.",
+            ],
+            [
+              "MAT",
+              "Mutually Agreed Terms — bagi hasil minimal 30% untuk komunitas.",
+            ],
+            [
+              "Verifikasi",
+              "Kurator BRIN memeriksa keabsahan dokumen & pemegang hak.",
+            ],
             ["Anchor", "Hash-chain bukti disegel: consent + koordinat + MAT."],
-            ["Publikasi", "Hanya entri non-sakral yang tampil publik; sisanya terkunci."],
+            [
+              "Publikasi",
+              "Hanya entri non-sakral yang tampil publik; sisanya terkunci.",
+            ],
           ].map(([title, body], i) => (
             <li key={title} className="flex gap-2.5">
               <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-leaf text-[11px] font-extrabold text-white">
@@ -72,7 +102,8 @@ export default function PusakaPage() {
 
       <section aria-labelledby="register" className="space-y-2">
         <h2 id="register" className="text-sm font-extrabold text-deep">
-          Register publik ({records.filter((r) => r.sensitivity !== "sacred").length} entri
+          Register publik (
+          {records.filter((r) => r.sensitivity !== "sacred").length} entri
           terlihat)
         </h2>
         <ul className="space-y-2">
@@ -95,8 +126,8 @@ export default function PusakaPage() {
                 </div>
                 {hidden ? (
                   <p className="mt-1 text-[11px] text-muted">
-                    Komunitas pemegang pengetahuan memilih menutup detail. Yang ditampilkan
-                    hanya keberadaan klaim dan status verifikasinya.
+                    Komunitas pemegang pengetahuan memilih menutup detail. Yang
+                    ditampilkan hanya keberadaan klaim dan status verifikasinya.
                   </p>
                 ) : (
                   <p className="mt-1 text-[11px] text-muted">
@@ -105,19 +136,25 @@ export default function PusakaPage() {
                 )}
                 <dl className="mt-2 grid grid-cols-3 gap-1 text-center">
                   <div className="rounded-lg bg-ok-soft py-1">
-                    <dt className="text-[9px] font-bold text-green-800 uppercase">Komunitas</dt>
+                    <dt className="text-[9px] font-bold text-green-800 uppercase">
+                      Komunitas
+                    </dt>
                     <dd className="text-[13px] font-extrabold text-green-900">
                       {r.mat.communityPercent}%
                     </dd>
                   </div>
                   <div className="rounded-lg bg-info-soft py-1">
-                    <dt className="text-[9px] font-bold text-info uppercase">Riset</dt>
+                    <dt className="text-[9px] font-bold text-info uppercase">
+                      Riset
+                    </dt>
                     <dd className="text-[13px] font-extrabold text-info">
                       {r.mat.researchPercent}%
                     </dd>
                   </div>
                   <div className="rounded-lg bg-warn-soft py-1">
-                    <dt className="text-[9px] font-bold text-amber-900 uppercase">Negara</dt>
+                    <dt className="text-[9px] font-bold text-amber-900 uppercase">
+                      Negara
+                    </dt>
                     <dd className="text-[13px] font-extrabold text-amber-900">
                       {r.mat.statePercent}%
                     </dd>

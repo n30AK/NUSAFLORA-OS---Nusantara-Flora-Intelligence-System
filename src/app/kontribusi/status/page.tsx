@@ -27,10 +27,13 @@ export default async function StatusPage({
         <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
           Antrean kurasi
         </p>
-        <h1 className="text-2xl font-extrabold text-deep md:text-3xl">Cek tiket kontribusi</h1>
+        <h1 className="text-2xl font-extrabold text-deep md:text-3xl">
+          Cek tiket kontribusi
+        </h1>
         <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">
-          Setiap kiriman yang masuk antrean mendapat nomor tiket. Masukkan nomornya untuk melihat
-          sampai tahap mana ia sampai. Isi kiriman tidak pernah ditampilkan di halaman ini.
+          Setiap kiriman yang masuk antrean mendapat nomor tiket. Masukkan
+          nomornya untuk melihat sampai tahap mana ia sampai. Isi kiriman tidak
+          pernah ditampilkan di halaman ini.
         </p>
       </header>
       <TicketLookup initial={tiket ?? ""} />

@@ -1,6 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getCodexSummary, getAllFlora, strongestTier, EVIDENCE_TIER_LABEL } from "@/lib/codex";
+import {
+  getCodexSummary,
+  getAllFlora,
+  strongestTier,
+  EVIDENCE_TIER_LABEL,
+} from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import {
@@ -22,18 +27,28 @@ export const metadata: Metadata = {
 
 type SearchParams = Promise<{ k?: string }>;
 
-export default async function KitabPage({ searchParams }: { searchParams: SearchParams }) {
+export default async function KitabPage({
+  searchParams,
+}: {
+  searchParams: SearchParams;
+}) {
   const { k } = await searchParams;
   const summary = await getCodexSummary();
   const all = getAllFlora();
-  const activeKingdom = KINGDOMS.find((kk) => kk.id === k)?.id as KingdomId | undefined;
-  const flora = activeKingdom ? all.filter((f) => f.kingdoms.includes(activeKingdom)) : all;
+  const activeKingdom = KINGDOMS.find((kk) => kk.id === k)?.id as
+    KingdomId | undefined;
+  const flora = activeKingdom
+    ? all.filter((f) => f.kingdoms.includes(activeKingdom))
+    : all;
 
   return (
     <div className="space-y-7">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Kitab Obat" }]} />
+      <Breadcrumb
+        items={[{ href: "/", label: "Beranda" }, { label: "Kitab Obat" }]}
+      />
 
       <ModuleHeader
+        hero="kitab"
         eyebrow="Farmakope hidup · edisi digital"
         title="Kitab Obat Nusantara"
         stats={[
@@ -43,7 +58,11 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
             hint: "setiap entri bersitasi",
             href: "/spesies",
           },
-          { value: summary.kingdoms, label: "Kingdom", hint: "fungsi, bukan taksonomi" },
+          {
+            value: summary.kingdoms,
+            label: "Kingdom",
+            hint: "fungsi, bukan taksonomi",
+          },
           {
             value: summary.manuscripts,
             label: "Naskah sumber",
@@ -58,8 +77,9 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
           },
         ]}
       >
-        Setiap entri dapat ditelusuri hingga naskah sumber dan literatur ilmiahnya. Klaim yang
-        ditampilkan dibatasi oleh bukti yang tersedia — bukan oleh keinginan pemasaran.
+        Setiap entri dapat ditelusuri hingga naskah sumber dan literatur
+        ilmiahnya. Klaim yang ditampilkan dibatasi oleh bukti yang tersedia —
+        bukan oleh keinginan pemasaran.
       </ModuleHeader>
 
       <section aria-labelledby="filter-heading">
@@ -110,7 +130,11 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
       <section aria-labelledby="monograf-heading">
         <SectionHeading
           eyebrow="Monograf"
-          title={activeKingdom ? `${KINGDOMS.find((x) => x.id === activeKingdom)?.name}` : "Seluruh spesies"}
+          title={
+            activeKingdom
+              ? `${KINGDOMS.find((x) => x.id === activeKingdom)?.name}`
+              : "Seluruh spesies"
+          }
           description="Setiap kartu menyebut bagian yang digunakan, status konservasi, dan tingkat bukti terkuat."
         />
         <h2 id="monograf-heading" className="sr-only">
@@ -130,23 +154,36 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
                       <p className="truncate text-[15px] font-extrabold text-deep group-hover:text-leaf">
                         {f.commonName}
                       </p>
-                      <p className="truncate text-xs italic text-muted">{f.scientificName}</p>
+                      <p className="truncate text-xs italic text-muted">
+                        {f.scientificName}
+                      </p>
                     </div>
-                    <TierBadge tier={tier} label={EVIDENCE_TIER_LABEL[tier as 1]} />
+                    <TierBadge
+                      tier={tier}
+                      label={EVIDENCE_TIER_LABEL[tier as 1]}
+                    />
                   </div>
 
-                  <p className="mb-3 text-[13px] leading-snug text-ink/80">{f.headline}</p>
+                  <p className="mb-3 text-[13px] leading-snug text-ink/80">
+                    {f.headline}
+                  </p>
 
                   <div className="mt-auto flex flex-wrap items-center gap-1.5">
                     <ConservationBadge code={f.conservation} />
                     {f.toxic ? (
-                      <span className="nf-badge bg-danger text-white">Beracun</span>
+                      <span className="nf-badge bg-danger text-white">
+                        Beracun
+                      </span>
                     ) : null}
                     {f.protectedId ? (
-                      <span className="nf-badge bg-deep text-teal-deep">Dilindungi</span>
+                      <span className="nf-badge bg-deep text-teal-deep">
+                        Dilindungi
+                      </span>
                     ) : null}
                     {f.endemic ? (
-                      <span className="nf-badge bg-gold-soft text-deep">Endemik</span>
+                      <span className="nf-badge bg-gold-soft text-deep">
+                        Endemik
+                      </span>
                     ) : null}
                     <span className="ml-auto text-[11px] text-muted">
                       {f.partsUsed.slice(0, 2).join(" · ")}
@@ -170,7 +207,10 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
         </h2>
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3, 4, 5].map((t) => (
-            <li key={t} className="rounded-xl border border-line/70 bg-white p-3">
+            <li
+              key={t}
+              className="rounded-xl border border-line/70 bg-white p-3"
+            >
               <TierBadge tier={t} />
               <p className="mt-1.5 text-xs leading-snug text-ink/80">
                 {EVIDENCE_TIER_LABEL[t as 1].replace(/^Tier \d · /, "")}
@@ -181,8 +221,18 @@ export default async function KitabPage({ searchParams }: { searchParams: Search
       </section>
 
       <section className="grid gap-3 sm:grid-cols-3">
-        <StatTile value={summary.recipes} label="Resep terkurasi" hint={`Dari ${MANUSCRIPTS.length} naskah`} href="/resep" />
-        <StatTile value={summary.practices} label="Praktik lahan" hint="Subak, sasi, tumpang sari" href="/lahan" />
+        <StatTile
+          value={summary.recipes}
+          label="Resep terkurasi"
+          hint={`Dari ${MANUSCRIPTS.length} naskah`}
+          href="/resep"
+        />
+        <StatTile
+          value={summary.practices}
+          label="Praktik lahan"
+          hint="Subak, sasi, tumpang sari"
+          href="/lahan"
+        />
         <StatTile
           value={summary.flora_toxic}
           label="Spesies beracun"

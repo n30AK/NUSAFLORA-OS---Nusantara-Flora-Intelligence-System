@@ -41,7 +41,12 @@ function Sparkline({ points }: { points: readonly { price: number }[] }) {
       aria-label={`Tren 14 hari, ${rising ? "naik" : "turun"}`}
       className="shrink-0"
     >
-      <path d={d} fill="none" stroke={rising ? "#16A34A" : "#DC2626"} strokeWidth={2} />
+      <path
+        d={d}
+        fill="none"
+        stroke={rising ? "#16A34A" : "#DC2626"}
+        strokeWidth={2}
+      />
     </svg>
   );
 }
@@ -52,22 +57,32 @@ export default function TaniaPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
+        hero="lahan"
         eyebrow="Modul Kedaulatan"
         title="NUSA-TANIA"
         stats={[
-          { value: listPrices().length, label: "Komoditas", hint: "harga acuan" },
-          { value: CONTRACT_OFFERS.length, label: "Kontrak", hint: "estimasi terbuka" },
+          {
+            value: listPrices().length,
+            label: "Komoditas",
+            hint: "harga acuan",
+          },
+          {
+            value: CONTRACT_OFFERS.length,
+            label: "Kontrak",
+            hint: "estimasi terbuka",
+          },
           { value: "14", label: "Hari tren", hint: "dua minggu" },
           { value: "0", label: "Potongan", hint: "tanpa biaya tersembunyi" },
         ]}
       >
-        Pasar komoditas herbal untuk petani kecil: harga acuan, tren dua minggu, dan
-        kontrak pabrik dengan estimasi bayaran transparan — tanpa potongan tersembunyi.
+        Pasar komoditas herbal untuk petani kecil: harga acuan, tren dua minggu,
+        dan kontrak pabrik dengan estimasi bayaran transparan — tanpa potongan
+        tersembunyi.
       </ModuleHeader>
 
       <div className="rounded-card border border-line bg-white p-3 text-[11px] text-muted">
-        ⓘ Harga di bawah adalah <strong>data demo</strong> yang meniru format Bapanas.
-        Integrasi harga produksi akan mengambil feed resmi Bapanas/BI.
+        ⓘ Harga di bawah adalah <strong>data demo</strong> yang meniru format
+        Bapanas. Integrasi harga produksi akan mengambil feed resmi Bapanas/BI.
       </div>
 
       <section aria-labelledby="harga">
@@ -79,22 +94,34 @@ export default function TaniaPage() {
             const change = changePercent(p);
             const series = getPriceSeries(p.id);
             return (
-              <li key={p.id} className="nf-card flex items-center justify-between gap-2 py-3">
+              <li
+                key={p.id}
+                className="nf-card flex items-center justify-between gap-2 py-3"
+              >
                 <div className="min-w-0">
-                  <p className="text-[13px] font-extrabold text-deep">{p.name}</p>
+                  <p className="text-[13px] font-extrabold text-deep">
+                    {p.name}
+                  </p>
                   <p className="truncate text-[11px] text-muted">
                     {p.grade} · {p.region}
                   </p>
                 </div>
                 <Sparkline points={series} />
                 <div className="text-right">
-                  <p className="text-[13px] font-extrabold text-deep">{formatRupiah(p.price)}</p>
+                  <p className="text-[13px] font-extrabold text-deep">
+                    {formatRupiah(p.price)}
+                  </p>
                   <p
                     className={`text-[11px] font-bold ${
-                      change > 0 ? "text-ok" : change < 0 ? "text-danger" : "text-muted"
+                      change > 0
+                        ? "text-ok"
+                        : change < 0
+                          ? "text-danger"
+                          : "text-muted"
                     }`}
                   >
-                    {change > 0 ? "▲" : change < 0 ? "▼" : "■"} {Math.abs(change)}%
+                    {change > 0 ? "▲" : change < 0 ? "▼" : "■"}{" "}
+                    {Math.abs(change)}%
                   </p>
                 </div>
               </li>
@@ -112,15 +139,23 @@ export default function TaniaPage() {
             const payout = estimatePayout(o);
             const commodity = prices.find((p) => p.id === o.commodityId);
             const premium = commodity
-              ? Number((((o.pricePerKg - commodity.price) / commodity.price) * 100).toFixed(1))
+              ? Number(
+                  (
+                    ((o.pricePerKg - commodity.price) / commodity.price) *
+                    100
+                  ).toFixed(1),
+                )
               : 0;
             return (
               <li key={o.id} className="nf-card">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
-                    <p className="text-[13px] font-extrabold text-deep">{o.buyer}</p>
+                    <p className="text-[13px] font-extrabold text-deep">
+                      {o.buyer}
+                    </p>
                     <p className="text-[11px] text-muted">
-                      {commodity?.name ?? o.commodityId} · {o.volumeKg} kg · {o.grade}
+                      {commodity?.name ?? o.commodityId} · {o.volumeKg} kg ·{" "}
+                      {o.grade}
                     </p>
                   </div>
                   <span
@@ -131,17 +166,25 @@ export default function TaniaPage() {
                 </div>
                 <dl className="mt-2 grid grid-cols-3 gap-1 text-center">
                   <div className="rounded-lg bg-cream py-1">
-                    <dt className="text-[9px] font-bold text-muted uppercase">Harga kontrak</dt>
+                    <dt className="text-[9px] font-bold text-muted uppercase">
+                      Harga kontrak
+                    </dt>
                     <dd className="text-[12px] font-extrabold text-deep">
                       {formatRupiah(o.pricePerKg)}
                     </dd>
                   </div>
                   <div className="rounded-lg bg-cream py-1">
-                    <dt className="text-[9px] font-bold text-muted uppercase">Premium</dt>
-                    <dd className="text-[12px] font-extrabold text-ok">+{premium}%</dd>
+                    <dt className="text-[9px] font-bold text-muted uppercase">
+                      Premium
+                    </dt>
+                    <dd className="text-[12px] font-extrabold text-ok">
+                      +{premium}%
+                    </dd>
                   </div>
                   <div className="rounded-lg bg-cream py-1">
-                    <dt className="text-[9px] font-bold text-muted uppercase">Batas</dt>
+                    <dt className="text-[9px] font-bold text-muted uppercase">
+                      Batas
+                    </dt>
                     <dd className="text-[12px] font-extrabold text-deep">
                       {new Date(o.deadline).toLocaleDateString("id-ID", {
                         day: "2-digit",

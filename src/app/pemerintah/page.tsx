@@ -35,28 +35,67 @@ export default function PemerintahPage() {
   return (
     <div className="space-y-5">
       <ModuleHeader
+        hero="data"
         eyebrow="Pilar 3 · Gov Dashboard"
         title="Dashboard Pemerintah"
         stats={[
-          { value: stats.published, label: "Spesies terbit", hint: "sudah diverifikasi" },
-          { value: fpicWaiting, label: "Menunggu FPIC", hint: "perlu tindakan kurator" },
-          { value: sacred, label: "Entri sakral", hint: "tidak dipublikasikan" },
-          { value: `${validChains}/${batches.length}`, label: "Rantai pasok", hint: "integritas sah" },
+          {
+            value: stats.published,
+            label: "Spesies terbit",
+            hint: "sudah diverifikasi",
+          },
+          {
+            value: fpicWaiting,
+            label: "Menunggu FPIC",
+            hint: "perlu tindakan kurator",
+          },
+          {
+            value: sacred,
+            label: "Entri sakral",
+            hint: "tidak dipublikasikan",
+          },
+          {
+            value: `${validChains}/${batches.length}`,
+            label: "Rantai pasok",
+            hint: "integritas sah",
+          },
         ]}
         action={
-          <a href="/api/audit/export" className="nf-btn-ghost text-[12px]" download>
+          <a
+            href="/api/audit/export"
+            className="nf-btn-ghost text-[12px]"
+            download
+          >
             ⬇ Ekspor bukti audit
           </a>
         }
       >
-        Ringkasan untuk BRIN, Kemenkes, dan Kementan. Data demo — sumber tunggal katalog
-        terkurasi.
+        Ringkasan untuk BRIN, Kemenkes, dan Kementan. Data demo — sumber tunggal
+        katalog terkurasi.
       </ModuleHeader>
 
-      <section aria-label="KPI utama" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <StatTile label="Spesies published" value={stats.published} tone="ok" hint="Terverifikasi" />
-        <StatTile label="Menunggu FPIC" value={fpicWaiting} tone="gold" hint="Perlu tindakan kurator" />
-        <StatTile label="Entri sakral" value={sacred} tone="neutral" hint="Terlindungi" />
+      <section
+        aria-label="KPI utama"
+        className="grid grid-cols-2 gap-3 sm:grid-cols-4"
+      >
+        <StatTile
+          label="Spesies published"
+          value={stats.published}
+          tone="ok"
+          hint="Terverifikasi"
+        />
+        <StatTile
+          label="Menunggu FPIC"
+          value={fpicWaiting}
+          tone="gold"
+          hint="Perlu tindakan kurator"
+        />
+        <StatTile
+          label="Entri sakral"
+          value={sacred}
+          tone="neutral"
+          hint="Terlindungi"
+        />
         <StatTile
           label="Rantai pasok valid"
           value={`${validChains}/${batches.length}`}
@@ -145,9 +184,14 @@ export default function PemerintahPage() {
         </h2>
         <ul className="mt-2 divide-y divide-line">
           {pusaka
-            .filter((r) => r.registry === "submitted" || r.registry === "verified")
+            .filter(
+              (r) => r.registry === "submitted" || r.registry === "verified",
+            )
             .map((r) => (
-              <li key={r.id} className="flex items-center justify-between gap-2 py-1.5">
+              <li
+                key={r.id}
+                className="flex items-center justify-between gap-2 py-1.5"
+              >
                 <div>
                   <p className="text-[12px] font-bold text-deep">
                     {r.sensitivity === "sacred" ? "🔒 entri sakral" : r.title}
@@ -165,7 +209,9 @@ export default function PemerintahPage() {
                 </span>
               </li>
             ))}
-          {pusaka.filter((r) => r.registry === "submitted" || r.registry === "verified").length === 0 ? (
+          {pusaka.filter(
+            (r) => r.registry === "submitted" || r.registry === "verified",
+          ).length === 0 ? (
             <li className="py-2 text-[12px] text-muted">Tidak ada antrian.</li>
           ) : null}
         </ul>
@@ -191,15 +237,18 @@ export default function PemerintahPage() {
               </li>
             ))}
         </ul>
-        <Link href="/api/audit" className="mt-2 inline-block text-[12px] font-bold text-leaf">
+        <Link
+          href="/api/audit"
+          className="mt-2 inline-block text-[12px] font-bold text-leaf"
+        >
           Lihat JSON lengkap →
         </Link>
       </section>
 
       <p className="rounded-card border border-line bg-white p-3 text-[11px] leading-relaxed text-muted">
-        Dashboard ini menampilkan hanya agregat dan metadata. Tidak ada data pribadi
-        pengguna, foto, atau lokasi presisi yang dipaparkan — sesuai prinsip minimisasi
-        UU PDP 27/2022.
+        Dashboard ini menampilkan hanya agregat dan metadata. Tidak ada data
+        pribadi pengguna, foto, atau lokasi presisi yang dipaparkan — sesuai
+        prinsip minimisasi UU PDP 27/2022.
       </p>
     </div>
   );

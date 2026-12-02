@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { DeviceFrame, FakeStatusBar, ScreenTabBar } from "@/components/showcase/DeviceFrame";
+import {
+  DeviceFrame,
+  FakeStatusBar,
+  ScreenTabBar,
+} from "@/components/showcase/DeviceFrame";
 import { LogoMark } from "@/components/brand/Logo";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
@@ -28,9 +32,12 @@ const cov = auditCoverage();
 export default function PamerPage() {
   return (
     <div className="space-y-8">
-      <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Pamer" }]} />
+      <Breadcrumb
+        items={[{ href: "/", label: "Beranda" }, { label: "Pamer" }]}
+      />
 
       <ModuleHeader
+        hero="default"
         eyebrow="Bentuk antarmuka"
         title="Layar NUSAFLORA di ponsel"
         stats={[
@@ -40,9 +47,9 @@ export default function PamerPage() {
           { value: "1", label: "Ukuran", hint: "mengikuti layar Anda" },
         ]}
       >
-        Empat layar aplikasi ini, ditampilkan satu demi satu dengan data korpus yang sebenarnya.
-        Bingkainya bukan foto: ia ikut menyesuaikan lebar layar Anda, jadi yang Anda lihat
-        berperilaku sama seperti aplikasinya.
+        Empat layar aplikasi ini, ditampilkan satu demi satu dengan data korpus
+        yang sebenarnya. Bingkainya bukan foto: ia ikut menyesuaikan lebar layar
+        Anda, jadi yang Anda lihat berperilaku sama seperti aplikasinya.
       </ModuleHeader>
 
       {/* ── Kejujuran soal apa yang dilihat ─────────────────────────── */}
@@ -52,9 +59,9 @@ export default function PamerPage() {
         </p>
         <p className="mt-1 text-[12px] leading-relaxed text-ink/85">
           Isi layar di bawah adalah <strong>representasi</strong>: tata letaknya
-          disederhanakan untuk presentasi, tetapi setiap angka dan nama diambil dari data
-          korpus yang sebenarnya. Ini disengaja — angka palsu di layar presentasi akan
-          merusak kepercayaan pada seluruh halaman ini.
+          disederhanakan untuk presentasi, tetapi setiap angka dan nama diambil
+          dari data korpus yang sebenarnya. Ini disengaja — angka palsu di layar
+          presentasi akan merusak kepercayaan pada seluruh halaman ini.
         </p>
       </section>
 
@@ -83,8 +90,13 @@ export default function PamerPage() {
                       { v: RECIPE_STATS.total, l: "Resep" },
                       { v: FARMING_PRACTICES.length, l: "Praktik" },
                     ].map((s) => (
-                      <div key={s.l} className="rounded-lg border border-line bg-white p-1.5">
-                        <p className="font-mono text-[13px] font-extrabold text-deep">{s.v}</p>
+                      <div
+                        key={s.l}
+                        className="rounded-lg border border-line bg-white p-1.5"
+                      >
+                        <p className="font-mono text-[13px] font-extrabold text-deep">
+                          {s.v}
+                        </p>
                         <p className="text-[7px] font-bold tracking-wide text-muted uppercase">
                           {s.l}
                         </p>
@@ -97,7 +109,13 @@ export default function PamerPage() {
                         key={f.id}
                         className="flex items-center gap-2 rounded-lg border border-line bg-white p-1.5"
                       >
-                        <LogoMark size={20} variant="penuh" rounded={false} title="" className="shrink-0" />
+                        <LogoMark
+                          size={20}
+                          variant="penuh"
+                          rounded={false}
+                          title=""
+                          className="shrink-0"
+                        />
                         <span className="min-w-0">
                           <span className="block truncate text-[9px] font-extrabold text-deep">
                             {f.commonName}
@@ -127,7 +145,9 @@ export default function PamerPage() {
                   <p className="mt-1.5 text-[15px] leading-tight font-extrabold text-deep">
                     {featured.commonName}
                   </p>
-                  <p className="text-[8px] italic text-muted">{featured.scientificName}</p>
+                  <p className="text-[8px] italic text-muted">
+                    {featured.scientificName}
+                  </p>
                   <p className="mt-1.5 text-[9px] leading-relaxed text-ink/80">
                     {featured.headline}
                   </p>
@@ -135,7 +155,10 @@ export default function PamerPage() {
                     {[
                       { k: "Bagian dipakai", v: featured.partsUsed.join(", ") },
                       { k: "Klaim diizinkan", v: "Terbatas" },
-                      { k: "Kontraindikasi", v: `${featured.contraindications.length} tercatat` },
+                      {
+                        k: "Kontraindikasi",
+                        v: `${featured.contraindications.length} tercatat`,
+                      },
                     ].map((r) => (
                       <div
                         key={r.k}
@@ -144,7 +167,9 @@ export default function PamerPage() {
                         <span className="text-[7px] font-bold tracking-wide text-muted uppercase">
                           {r.k}
                         </span>
-                        <span className="text-right text-[8px] font-bold text-deep">{r.v}</span>
+                        <span className="text-right text-[8px] font-bold text-deep">
+                          {r.v}
+                        </span>
                       </div>
                     ))}
                   </div>
@@ -171,7 +196,9 @@ export default function PamerPage() {
                   <p className="mt-0.5 text-[13px] font-extrabold text-deep">
                     {sampleRecipe.title}
                   </p>
-                  <p className="mt-0.5 text-[8px] text-muted">{sampleRecipe.indication}</p>
+                  <p className="mt-0.5 text-[8px] text-muted">
+                    {sampleRecipe.indication}
+                  </p>
 
                   <div className="mt-2 space-y-1">
                     <p className="text-[7px] font-extrabold tracking-wide text-muted uppercase">
@@ -199,7 +226,8 @@ export default function PamerPage() {
 
                   <div className="mt-2 rounded-lg bg-info-soft p-1.5">
                     <p className="text-[7px] leading-snug font-bold text-info">
-                      {RECIPE_STATS.total - 4} tradisional · 4 pra-klinis · 0 didukung klinis
+                      {RECIPE_STATS.total - 4} tradisional · 4 pra-klinis · 0
+                      didukung klinis
                     </p>
                   </div>
                 </div>
@@ -219,7 +247,8 @@ export default function PamerPage() {
                   </div>
                   <div className="mt-1.5 rounded-2xl rounded-bl-sm border border-line bg-white px-2 py-1.5">
                     <p className="text-[8px] leading-relaxed text-ink/85">
-                      {featured.commonName} ({featured.scientificName}). {featured.headline}.
+                      {featured.commonName} ({featured.scientificName}).{" "}
+                      {featured.headline}.
                     </p>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {["Monograf →", "Budidaya →"].map((s) => (
@@ -234,8 +263,10 @@ export default function PamerPage() {
                   </div>
                   <div className="mt-2 rounded-xl border border-dashed border-line bg-cream/60 p-1.5">
                     <p className="text-[7px] leading-snug text-muted">
-                      <strong className="text-deep">{cov.percentReached}% modul terjangkau</strong> —
-                      sisanya diakui belum. Tidak ada yang dikarang.
+                      <strong className="text-deep">
+                        {cov.percentReached}% modul terjangkau
+                      </strong>{" "}
+                      — sisanya diakui belum. Tidak ada yang dikarang.
                     </p>
                   </div>
                 </div>
@@ -246,8 +277,9 @@ export default function PamerPage() {
         </div>
 
         <p className="text-[11px] text-muted">
-          Geser ke samping untuk melihat keempatnya. Di ponsel sungguhan, semuanya menjadi
-          satu kolom penuh — bukan versi desktop yang dikecilkan.
+          Geser ke samping untuk melihat keempatnya. Di ponsel sungguhan,
+          semuanya menjadi satu kolom penuh — bukan versi desktop yang
+          dikecilkan.
         </p>
       </section>
 
@@ -262,7 +294,10 @@ export default function PamerPage() {
             "Bingkainya mengikuti lebar layar Anda. Coba perkecil jendela: tata letaknya menyesuaikan, bukan mengecil seluruhnya.",
             "Seluruh bingkai dan isinya dapat dibaca pembaca layar, dan tidak ada gambar yang perlu dimuat.",
           ].map((x) => (
-            <li key={x} className="flex gap-1.5 text-[11px] leading-relaxed text-ink/85">
+            <li
+              key={x}
+              className="flex gap-1.5 text-[11px] leading-relaxed text-ink/85"
+            >
               <span aria-hidden="true" className="text-leaf">
                 ✓
               </span>
@@ -271,8 +306,8 @@ export default function PamerPage() {
           ))}
         </ul>
         <p className="mt-2 border-t border-line/60 pt-2 text-[11px] text-muted">
-          Ingin melihatnya di perangkat Anda sendiri? Buka aplikasi ini di ponsel — tata
-          letaknya menyesuaikan ukuran layar.
+          Ingin melihatnya di perangkat Anda sendiri? Buka aplikasi ini di
+          ponsel — tata letaknya menyesuaikan ukuran layar.
         </p>
       </section>
 
@@ -280,10 +315,16 @@ export default function PamerPage() {
         <Link href="/" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
           ← Beranda
         </Link>
-        <Link href="/pustaka-taru/cakupan" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/pustaka-taru/cakupan"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Cakupan
         </Link>
-        <Link href="/profil#aksesibilitas" className="nf-btn-ghost min-h-10 px-3.5 text-xs">
+        <Link
+          href="/profil#aksesibilitas"
+          className="nf-btn-ghost min-h-10 px-3.5 text-xs"
+        >
           Aksesibilitas
         </Link>
       </div>
