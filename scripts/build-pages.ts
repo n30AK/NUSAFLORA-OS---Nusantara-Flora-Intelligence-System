@@ -36,6 +36,7 @@ import { CITATIONS, MANUSCRIPTS, CLINICAL_LABEL } from "../src/lib/codex/manuscr
 import { FARMING_PRACTICES } from "../src/lib/codex/farming.ts";
 import { AGRONOMY } from "../src/lib/codex/cultivation.ts";
 import { KINGDOMS } from "../src/lib/domain/kingdoms.ts";
+import { usableUrl } from "../src/lib/url/source-url.ts";
 
 const OUT = join(process.cwd(), "docs");
 const BASE = "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System";
@@ -355,7 +356,12 @@ function manuscriptsIndex(): string {
 <tr><th>Naskah</th><th>Era</th><th>Resep dideklarasikan</th><th>Dikutip</th></tr>
 ${MANUSCRIPTS.map((m) => {
   const used = RECIPES.filter((r) => r.manuscriptId === m.id).length;
-  return `<tr><td><strong>${esc(m.title)}</strong><br><span style="font-size:.75rem;color:var(--muted)">${esc(m.originRegion)}</span></td><td>${esc(m.era)}</td><td class="mono">${m.recipeCount === null ? '<span style="color:var(--muted)">tidak disebut</span>' : nf(m.recipeCount)}</td><td class="mono">${used}</td></tr>`;
+  // Tautan hanya bila menunjuk naskah/koleksi, bukan beranda perpustakaan.
+  const href = usableUrl(m.sourceUrl);
+  const title = href
+    ? `<a href="${esc(href)}" rel="noopener">${esc(m.title)}</a><br><span style="font-size:.72rem;color:var(--leaf)">${esc(m.sourceLabel ?? "sumber digital")} ↗</span>`
+    : `<strong>${esc(m.title)}</strong>`;
+  return `<tr><td>${title}<br><span style="font-size:.75rem;color:var(--muted)">${esc(m.originRegion)}</span></td><td>${esc(m.era)}</td><td class="mono">${m.recipeCount === null ? '<span style="color:var(--muted)">tidak disebut</span>' : nf(m.recipeCount)}</td><td class="mono">${used}</td></tr>`;
 }).join("\n")}
 </table>
 <div class="note">Naskah yang tidak menyebut jumlah resep tidak diberi angka. Kesenjangan antara yang dideklarasikan dan yang dikurasi adalah keadaan yang sebenarnya, dan di aplikasi lengkap dapat dihitung ulang.</div>`;

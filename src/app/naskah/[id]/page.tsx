@@ -12,6 +12,7 @@ import {
 } from "@/lib/codex/recipes";
 import { auditRecipe } from "@/lib/agents/orchestrator";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { domainOf, usableUrl } from "@/lib/url/source-url";
 import { SectionHeading, TierBadge, VerdictPill } from "@/components/codex/CodexUI";
 
 export const revalidate = 3600;
@@ -41,6 +42,8 @@ export default async function NaskahDetail({ params }: { params: Promise<{ id: s
   const { id } = await params;
   const manuscript = getManuscript(id);
   if (!manuscript) notFound();
+
+  const digitizedHref = usableUrl(manuscript.sourceUrl);
 
   const recipes = recipesOf(manuscript.id);
   const citations = getCitations([...new Set(recipes.flatMap((r) => r.citationIds))]);
@@ -166,16 +169,37 @@ export default async function NaskahDetail({ params }: { params: Promise<{ id: s
           hanya menampilkan kutipan yang sudah dipublikasikan atau yang diizinkan untuk dikutip. Isi
           ritual dan resep sakral tidak disalin.
         </p>
-        {manuscript.sourceUrl ? (
-          <a
-            href={manuscript.sourceUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 inline-block text-xs font-extrabold text-leaf underline underline-offset-2"
-          >
-            Sumber digitalisasi ↗
-          </a>
-        ) : null}
+        {/*
+          Tautan hanya ditampilkan bila alamatnya menunjuk naskah atau
+          koleksi yang memuatnya. Beranda perpustakaan ditolak `usableUrl`:
+          dulu tombol ini membuka biodiversitylibrary.org/ dan pembaca mendarat
+          di halaman yang tidak memuat kitab yang sedang ia baca.
+        */}
+        {digitizedHref ? (
+          <div className="mt-2.5">
+            <a
+              href={digitizedHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 text-xs font-extrabold text-leaf underline underline-offset-2"
+            >
+              Sumber digitalisasi
+              <span className="font-normal text-muted">({domainOf(digitizedHref)})</span>
+              <span aria-hidden="true">↗</span>
+            </a>
+            {manuscript.sourceLabel ? (
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                {manuscript.sourceLabel}
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <p className="mt-2 max-w-xl text-[11px] leading-relaxed text-muted">
+            {manuscript.digitized
+              ? "Kami belum menemukan pindaian utuh yang dapat dipastikan alamatnya. Naskah ini dapat dibaca di kustodian yang disebut di atas."
+              : "Belum ada pindaian daring. Naskah ini hanya dapat dibaca di kustodian yang disebut di atas."}
+          </p>
+        )}
       </section>
 
       {/* ── The book itself: every curated recipe ────────────────────── */}

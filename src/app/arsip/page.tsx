@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { usableUrl } from "@/lib/url/source-url";
 import Link from "next/link";
 import {
   ARSIP,
@@ -168,9 +169,9 @@ export default function ArsipPage() {
                     </p>
                   </div>
                   <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                    {e.url && (
+                    {usableUrl(e.url) && (
                       <a
-                        href={e.url}
+                        href={usableUrl(e.url)}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
                         className="nf-btn-ghost min-h-8 px-2.5 text-[10px]"
