@@ -167,6 +167,28 @@ ol.steps{padding-left:1.2rem;font-size:.88rem}
 ol.steps li{margin:.2rem 0}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
 .chips a{text-decoration:none}
+/* .hero-mod: kepala halaman modul. Sama seperti beranda tetapi tanpa foto —
+   supaya delapan halaman tidak berebut satu gambar yang sama. */
+.hero-mod{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.5rem;
+  background-image:radial-gradient(120% 140% at 100% 0%,rgba(201,168,106,.18) 0%,transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(27,122,77,.28) 0%,transparent 62%)}
+.hero-mod .inner{padding:1.9rem 1.25rem 2rem}
+@media(min-width:48rem){.hero-mod .inner{padding:2.5rem 2.3rem 2.6rem}}
+.hero-mod .tag{display:inline-block;border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:.22rem .7rem;font-size:.6rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.hero-mod h1{color:#fff;font-size:clamp(1.55rem,4vw,2.25rem);max-width:24ch;margin:.85rem 0 .6rem}
+.hero-mod .lede{color:rgba(255,255,255,.76);max-width:36rem;margin:0}
+/* Pita angka di dalam hero: kaca, bukan kertas. */
+.hero-mod .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:1.4rem 0 0;max-width:44rem}
+@media(min-width:40rem){.hero-mod .stats{grid-template-columns:repeat(4,1fr)}}
+.hero-mod .stats div{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);border-radius:12px;padding:.6rem .7rem}
+.hero-mod .stats b{display:block;font-family:ui-monospace,monospace;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.1}
+.hero-mod .stats span{display:block;margin-top:.3rem;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.hero-mod .stats i{display:block;font-style:normal;font-size:.62rem;color:rgba(255,255,255,.45);margin-top:.15rem}
+/* Baris tabel yang menautkan ke halaman lain harus terlihat bisa diklik. */
+tr.linkable:hover td{background:#F3F7F4}
+tr.linkable td a.cover{display:block;text-decoration:none;font-weight:700;color:var(--leaf)}
+tr.linkable td a.cover:hover{text-decoration:underline;text-underline-offset:2px}
+td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.leaf{display:block;margin:0 auto;max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 `.trim();
 
@@ -240,6 +262,93 @@ function layout({
 </html>`;
 }
 
+
+/* ── Kepala halaman modul ─────────────────────────────────────────────────── */
+
+/**
+ * Kepala halaman bergaya beranda, dipakai seluruh halaman modul.
+ *
+ * Versi sebelumnya membuka setiap halaman dengan `<p class="eyebrow">` lalu
+ * `<h1>` di atas krem polos — benar, tetapi tidak terasa satu situs dengan
+ * beranda yang punya panel gelap. Panel yang sama dipakai di sini tanpa foto:
+ * delapan halaman tidak boleh berebut satu gambar hero.
+ */
+function modHero({
+  tag,
+  title,
+  lede,
+  stats,
+}: {
+  tag: string;
+  title: string;
+  lede: string;
+  stats?: readonly { readonly v: string | number; readonly l: string; readonly h?: string }[];
+}): string {
+  return `<div class="hero-mod"><div class="inner">
+<span class="tag">${tag}</span>
+<h1>${title}</h1>
+<p class="lede">${lede}</p>
+${
+  stats && stats.length
+    ? `<div class="stats">${stats
+        .map(
+          (x) =>
+            `<div><b>${typeof x.v === "number" ? nf(x.v) : esc(String(x.v))}</b><span>${esc(x.l)}</span>${x.h ? `<i>${esc(x.h)}</i>` : ""}</div>`,
+        )
+        .join("")}</div>`
+    : ""
+}
+</div></div>`;
+}
+
+/* ── Membaca ciri daun dari prosa morfologi ──────────────────────────────── */
+
+/**
+ * Empat siluet daun, dipakai kartu spesies dan halaman naskah.
+ *
+ * Sumbernya sama dengan `LeafFigure` di aplikasi: deskripsi bebas
+ * `morphology.leaf`, dipetakan ke bentuk/tepi/tulang. Bedanya, di sini
+ * render-nya SVG sebaris sederhana — bukan React — karena situs ini statis.
+ * Bila data tidak ada, TIDAK digambar apa pun.
+ */
+const LEAF_SHAPE: Readonly<Record<string, string>> = {
+  lanset:
+    "M100,168 C86,150 76,118 76,84 C76,56 88,32 100,22 C112,32 124,56 124,84 C124,118 114,150 100,170 Z",
+  eliptik:
+    "M100,170 C80,148 68,116 68,86 C68,56 82,30 100,22 C118,30 132,56 132,86 C132,116 120,148 100,170 Z",
+  telur:
+    "M100,170 C76,150 62,116 64,84 C66,52 82,28 100,20 C118,28 134,52 136,84 C138,116 124,150 100,170 Z",
+  hati: "M100,170 C72,150 58,118 62,88 C66,58 84,34 100,20 C116,34 134,58 138,88 C142,118 128,150 100,170 Z",
+  memanjang:
+    "M100,170 C84,150 74,118 74,86 C74,56 86,30 100,22 C114,30 126,56 126,86 C126,118 116,150 100,170 Z",
+  segitiga:
+    "M100,170 C80,140 66,104 66,72 C66,50 82,30 100,20 C118,30 134,50 134,72 C134,104 120,140 100,170 Z",
+  majemuk:
+    "M100,170 C78,152 60,118 62,84 C64,54 82,28 100,20 C118,28 136,54 138,84 C140,118 122,152 100,170 Z",
+};
+
+/** Kata kunci prosa → bentuk. Urutan penting: `majemuk` sebelum bentuk lain. */
+function leafShapeOf(prose: string | undefined): string | null {
+  if (!prose) return null;
+  const t = prose.toLowerCase();
+  if (/majemuk/.test(t)) return "majemuk";
+  if (/(bulat telur|telur|ovate)/.test(t)) return "telur";
+  if (/(hati|jantung|heart)/.test(t)) return "hati";
+  if (/(segitiga|segi tiga|triangular)/.test(t)) return "segitiga";
+  if (/(lanset|lanceolate)/.test(t)) return "lanset";
+  if (/(eliptik|ellip|bulat panjang)/.test(t)) return "eliptik";
+  if (/(memanjang|oblong|lonjong)/.test(t)) return "memanjang";
+  return null;
+}
+
+function leafSvg(prose: string | undefined, size = 96): string {
+  const shape = leafShapeOf(prose);
+  if (!shape) return "";
+  return `<svg class="leaf" viewBox="0 0 200 190" width="${size}" height="${Math.round(
+    size * 0.95,
+  )}" role="img" aria-label="Ilustrasi daun: bentuk ${shape}"><defs><linearGradient id="lg-${shape}" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="${LEAF_SHAPE[shape]}" fill="url(#lg-${shape})" stroke="#0B3D2E" stroke-width="1.6"/></svg>`;
+}
+
 /* ── Halaman ─────────────────────────────────────────────────────────────── */
 
 function homePage(): string {
@@ -300,14 +409,27 @@ ${FLORA.map(
 }
 
 function speciesIndex(): string {
+  const withLeaf = FLORA.filter((f) => leafShapeOf(f.morphology.leaf)).length;
+  const protectedCount = FLORA.filter((f) => f.protectedId).length;
+  const thu = FLORA.filter((f) => ["VU", "EN", "CR"].includes(f.conservation)).length;
+
   const body = `
-<p class="eyebrow">Korpus</p>
-<h1>${FLORA.length} spesies</h1>
-<p class="lede">Setiap profil menyebut famili, kingdom fungsional, status perlindungan, dan naskah yang mengutipnya. Tidak ada spesies yang ditambahkan tanpa rujukan.</p>
+${modHero({
+  tag: "Korpus",
+  title: `${nf(FLORA.length)} spesies, setiap satu bertitik rujukan`,
+  lede: "Setiap profil menyebut famili, kingdom fungsional, status perlindungan, dan naskah yang mengutipnya. Tidak ada spesies yang ditambahkan tanpa rujukan.",
+  stats: [
+    { v: FLORA.length, l: "Spesies", h: "terkurasi" },
+    { v: withLeaf, l: "Berilustrasi daun", h: "dari prosa korpus" },
+    { v: protectedCount, l: "Dilindungi", h: "dasar hukum" },
+    { v: thu, l: "Terancam", h: "rentan ke kritis" },
+  ],
+})}
 <ul class="grid">
 ${FLORA.map(
   (f) => `<li><a class="card" href="${f.id}/">
-  <div class="row"><span class="genus">${initials(f.scientificName)}</span>
+  ${leafSvg(f.morphology.leaf, 74)}
+  <div class="row" style="margin-top:.5rem"><span class="genus">${initials(f.scientificName)}</span>
   <span><strong>${esc(f.commonName)}</strong><br><em style="color:var(--muted);font-size:.8rem">${esc(f.scientificName)}</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">${esc(f.family)} · ${f.kingdoms.map((k) => esc(kingdomName(k).replace("Flora ", ""))).join(" · ")}</div>
   ${f.protectedId ? '<div style="margin-top:.35rem"><span class="badge warn">Dilindungi di Indonesia</span></div>' : ""}
@@ -371,23 +493,28 @@ ${
 }
 
 function manuscriptsIndex(): string {
+  const digitized = MANUSCRIPTS.filter((m) => m.digitized).length;
+  const declared = MANUSCRIPTS.reduce((n, m) => n + (m.recipeCount ?? 0), 0);
+
   const body = `
-<p class="eyebrow">Sumber</p>
-<h1>${MANUSCRIPTS.length} naskah</h1>
-<p class="lede">Sepuluh manuskrip bersejarah dan satu catatan praktik lisan. Jumlah resep yang dideklarasikan dicantumkan apa adanya — termasuk yang jauh lebih besar dari yang sudah dikurasi.</p>
-<table>
-<tr><th>Naskah</th><th>Era</th><th>Resep dideklarasikan</th><th>Dikutip</th></tr>
+${modHero({
+  tag: "Sumber",
+  title: `${nf(MANUSCRIPTS.length)} naskah yang menopang korpus ini`,
+  lede: "Manuskrip bersejarah dan satu catatan praktik lisan. Jumlah resep yang dideklarasikan dicantumkan apa adanya — termasuk yang jauh lebih besar dari yang sudah dikurasi.",
+  stats: [
+    { v: MANUSCRIPTS.length, l: "Naskah", h: "satu per halaman" },
+    { v: digitized, l: "Ter digitalisasi", h: "tautan bisa dibuka" },
+    { v: nf(declared), l: "Resep dideklarasikan", h: "menurut naskah" },
+    { v: RECIPES.length, l: "Sudah dikurasi", h: "oleh kami" },
+  ],
+})}
+<ul class="grid">
 ${MANUSCRIPTS.map((m) => {
   const used = RECIPES.filter((r) => r.manuscriptId === m.id).length;
-  // Tautan hanya bila menunjuk naskah/koleksi, bukan beranda perpustakaan.
-  const href = usableUrl(m.sourceUrl);
-  const title = href
-    ? `<a href="${esc(href)}" rel="noopener">${esc(m.title)}</a><br><span style="font-size:.72rem;color:var(--leaf)">${esc(m.sourceLabel ?? "sumber digital")} ↗</span>`
-    : `<strong>${esc(m.title)}</strong>`;
-  return `<tr><td>${title}<br><span style="font-size:.75rem;color:var(--muted)">${esc(m.originRegion)}</span></td><td>${esc(m.era)}</td><td class="mono">${m.recipeCount === null ? '<span style="color:var(--muted)">tidak disebut</span>' : nf(m.recipeCount)}</td><td class="mono">${used}</td></tr>`;
+  return `<li><a class="card" href="${m.id}/"><strong>${esc(m.title)}</strong><br><span style="font-size:.78rem;color:var(--muted)">${esc(m.era)}${m.yearApprox ? ` · ± ${m.yearApprox}` : ""} · ${esc(m.originRegion)}</span><div class="chips" style="margin:.55rem 0 .2rem"><span class="badge">${used} resep dikutip</span>${m.digitized ? '<span class="badge warn">digital</span>' : ""}</div><p style="font-size:.82rem;color:var(--muted);margin:.35rem 0 0">${esc(m.summary.slice(0, 130))}${m.summary.length > 130 ? "…" : ""}</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Buka halaman naskah →</p></a></li>`;
 }).join("\n")}
-</table>
-<div class="note">Naskah yang tidak menyebut jumlah resep tidak diberi angka. Kesenjangan antara yang dideklarasikan dan yang dikurasi adalah keadaan yang sebenarnya, dan di aplikasi lengkap dapat dihitung ulang.</div>`;
+</ul>
+<div class="note">Naskah yang tidak menyebut jumlah resep tidak diberi angka. Kesenjangan antara yang dideklarasikan dan yang dikurasi adalah keadaan yang sebenarnya.</div>`;
   return layout({
     title: `${MANUSCRIPTS.length} naskah Nusantara`,
     description: `Daftar ${MANUSCRIPTS.length} naskah dan praktik lisan yang menjadi sumber korpus NUSAFLORA.`,
@@ -397,24 +524,102 @@ ${MANUSCRIPTS.map((m) => {
   });
 }
 
+/**
+ * Halaman satu naskah.
+ *
+ * Dulu naskah hanya punya satu tabel ringkasan; tidak ada halaman per naskah,
+ * sehingga pembaca tidak bisa melihat resep apa yang berasal dari sebuah
+ * kitab. Halaman ini menutup celah itu: identitas naskah, catatan akses, dan
+ * seluruh resep yang dikutip darinya — masing-masing menaut ke resepnya.
+ */
+function manuscriptPage(m: (typeof MANUSCRIPTS)[number]): string {
+  const used = RECIPES.filter((r) => r.manuscriptId === m.id);
+  const href = usableUrl(m.sourceUrl);
+  const body = `
+<p class="eyebrow"><a href="../" style="text-decoration:none">Naskah</a></p>
+<div class="hero-mod"><div class="inner">
+<span class="tag">${esc(m.kind.replace(/-/g, " "))} · ${esc(m.originRegion)}</span>
+<h1>${esc(m.title)}</h1>
+${m.alternateTitles.length ? `<p class="lede" style="font-style:italic">juga dikenal: ${esc(m.alternateTitles.join(" · "))}</p>` : ""}
+${used.length ? `<p class="lede" style="margin-top:.6rem">${used.length} resep dalam korpus ini dikutip dari naskah ini.</p>` : `<p class="lede" style="margin-top:.6rem">Belum ada resep dalam korpus yang dikurasi dari naskah ini.</p>`}
+<div class="stats">
+  <div><b>${esc(m.era)}</b><span>Era</span></div>
+  <div><b>${m.yearApprox ? `± ${m.yearApprox}` : "—"}</b><span>Tarikh</span></div>
+  <div><b>${m.recipeCount === null ? "—" : nf(m.recipeCount)}</b><span>Resep dideklarasikan</span></div>
+  <div><b>${used.length}</b><span>Dikutip di sini</span></div>
+</div>
+</div></div>
+
+<h2>Tentang naskah</h2>
+<p>${esc(m.summary)}</p>
+
+<dl class="meta">
+  <dt>Bahasa / aksara</dt><dd>${esc(m.language)} · ${esc(m.script)}</dd>
+  <dt>Kustodian</dt><dd>${esc(m.custodian)}</dd>
+  <dt>Catatan akses</dt><dd>${esc(m.accessNote)}</dd>
+  ${m.plantCount !== null ? `<dt>Tumbuhan disebut</dt><dd>${nf(m.plantCount)}</dd>` : ""}
+</dl>
+
+<h2>Sumber digital</h2>
+${
+  href
+    ? `<p><a href="${esc(href)}" rel="noopener">${esc(m.sourceLabel ?? "Halaman digitalisasi")} ↗</a><br><span style="font-size:.82rem;color:var(--muted)">Tautan ini menuju ${esc(m.title)} atau koleksi yang memuatnya, bukan ke beranda perpustakaan.</span></p>`
+    : `<div class="note">Belum ada salinan digital yang dapat kami tunjukkan untuk naskah ini. Kami tidak menautkan ke beranda perpustakaan hanya supaya ada tautan.</div>`
+}
+
+<h2>Resep yang dikutip dari sini</h2>
+${
+  used.length
+    ? `<ul class="grid">${used
+        .map(
+          (r) =>
+            `<li><a class="card" href="../../resep/${r.id}/"><strong>${esc(r.title)}</strong><br><span style="font-size:.78rem;color:var(--muted)">${esc(r.indication)} · ${esc(ROUTE_LABEL[r.route])}</span><div class="chips" style="margin:.45rem 0 0"><span class="badge">${esc(CLINICAL_LABEL[r.clinicalStatus])}</span></div></a></li>`,
+        )
+        .join("")}</ul>`
+    : `<p>Belum ada. Kesenjangan ini dicatat, bukan ditutup dengan resep karangan.</p>`
+}
+`;
+  return layout({
+    title: `${m.title} — naskah`,
+    description: `${m.title}: ${m.era}, ${m.originRegion}. ${used.length} resep dalam korpus NUSAFLORA dikutip dari naskah ini.`,
+    body,
+    active: "naskah/",
+    depth: 2,
+  });
+}
+
 function recipesIndex(): string {
   const byRoute = new Map<string, number>();
   for (const r of RECIPES) byRoute.set(r.route, (byRoute.get(r.route) ?? 0) + 1);
 
+  /*
+   * Judul tiap baris adalah tautan ke halaman resepnya. Versi sebelumnya
+   * mencetak judul sebagai teks biasa — sehingga 108 halaman resep dibangun
+   * tetapi tidak satu pun bisa dijangkau dari daftar ini. Halaman yang tidak
+   * pernah ditautkan sama saja tidak ada.
+   */
   const body = `
-<p class="eyebrow">Ramuan</p>
-<h1>${RECIPES.length} resep</h1>
-<p class="lede">Setiap resep menyebut naskah asal, jalur pakai, dan status buktinya. Tidak ada yang dinaikkan menjadi "terbukti" hanya karena tertulis di naskah.</p>
-<div class="stat">${[...byRoute.entries()].map(([k, v]) => `<div><b>${v}</b><span>${esc(k)}</span></div>`).join("")}</div>
+${modHero({
+  tag: "Ramuan",
+  title: `${nf(RECIPES.length)} resep, setiap satu bertitik sumber`,
+  lede: "Setiap resep menyebut naskah asal, jalur pakai, dan status buktinya. Tidak ada yang dinaikkan menjadi terbukti hanya karena tertulis di naskah.",
+  stats: [
+    { v: RECIPES.length, l: "Resep", h: "terkurasi" },
+    { v: MANUSCRIPTS.length, l: "Naskah sumber", h: "bukan blog" },
+    { v: byRoute.size, l: "Jalur pakai", h: "dalam · luar · kumur" },
+    { v: RECIPES.filter((r) => r.mantra).length, l: "Kutipan mantra", h: "dari naskah" },
+  ],
+})}
 <table>
 <tr><th>Resep</th><th>Untuk</th><th>Jalur</th><th>Bukti</th></tr>
 ${RECIPES.slice(0, 300)
   .map(
-    (r) => `<tr><td>${esc(r.title)}</td><td>${esc(r.indication)}</td><td>${esc(ROUTE_LABEL[r.route])}</td><td><span class="badge">${esc(CLINICAL_LABEL[r.clinicalStatus])}</span></td></tr>`,
+    (r) =>
+      `<tr class="linkable"><td><a class="cover" href="${r.id}/">${esc(r.title)}</a></td><td>${esc(r.indication)}</td><td>${esc(ROUTE_LABEL[r.route])}</td><td><span class="badge">${esc(CLINICAL_LABEL[r.clinicalStatus])}</span></td></tr>`,
   )
   .join("\n")}
 </table>
-<p style="font-size:.8rem;color:var(--muted);margin-top:.8rem">Menampilkan ${Math.min(300, RECIPES.length)} dari ${RECIPES.length} resep. Daftar lengkap dengan penyaring ada di aplikasi.</p>`;
+<p style="font-size:.8rem;color:var(--muted);margin-top:.8rem">Menampilkan ${Math.min(300, RECIPES.length)} dari ${RECIPES.length} resep. Penyaring dan pencarian berjalan di aplikasi.</p>`;
   return layout({
     title: `${RECIPES.length} resep & ramuan`,
     description: `Daftar resep dalam korpus NUSAFLORA beserta naskah asal dan status buktinya.`,
@@ -425,13 +630,24 @@ ${RECIPES.slice(0, 300)
 }
 
 function lahanIndex(): string {
+  const unesco = FARMING_PRACTICES.filter((p) => p.unesco).length;
+  const regions = new Set(FARMING_PRACTICES.map((p) => p.region)).size;
+
   const body = `
-<p class="eyebrow">Lahan &amp; petani</p>
-<h1>${FARMING_PRACTICES.length} praktik lahan</h1>
-<p class="lede">Ilmu yang menjaga bahan tetap tumbuh: subak, tumpang sari, sasi, dan pranata mangsa. Masing-masing menyebut mekanismenya, bukan hanya namanya.</p>
+${modHero({
+  tag: "Lahan & petani",
+  title: `${nf(FARMING_PRACTICES.length)} praktik lahan yang menjaga bahan tetap tumbuh`,
+  lede: "Subak, tumpang sari, sasi, dan pranata mangsa. Masing-masing menyebut mekanismenya, bukan hanya namanya — dan menyebut batasnya juga.",
+  stats: [
+    { v: FARMING_PRACTICES.length, l: "Praktik", h: "tercatat" },
+    { v: unesco, l: "Diakui UNESCO", h: "warisan dunia" },
+    { v: regions, l: "Wilayah", h: "berbeda pranata" },
+    { v: Object.keys(AGRONOMY).length, l: "Panduan tanam", h: "per spesies" },
+  ],
+})}
 <ul class="grid">
 ${FARMING_PRACTICES.map(
-  (p) => `<li><div class="card"><strong>${esc(p.name)}</strong><br><span class="badge">${esc(p.category)}</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">${esc(p.summary)}</p></div></li>`,
+  (p) => `<li><a class="card" href="${p.id}/"><strong>${esc(p.name)}</strong>${p.localName ? ` <span style="font-size:.78rem;color:var(--muted);font-style:italic">${esc(p.localName)}</span>` : ""}<br><span class="badge">${esc(p.category)}</span>${p.unesco ? ' <span class="badge warn">UNESCO</span>' : ""}<p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">${esc(p.summary)}</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>`,
 ).join("\n")}
 </ul>`;
   return layout({
@@ -440,6 +656,98 @@ ${FARMING_PRACTICES.map(
     body,
     active: "lahan/",
     up: "../",
+  });
+}
+
+/**
+ * Halaman satu praktik lahan.
+ *
+ * Halaman indeks sebelumnya hanya menampilkan ringkasan dalam kartu mati.
+ * Praktik seperti subak punya mekanisme, langkah, batas, dan dasar bukti yang
+ * semuanya sudah ada di data — dan itulah bagian yang berguna bagi petani
+ * yang membacanya.
+ */
+function practicePage(p: (typeof FARMING_PRACTICES)[number]): string {
+  const citations = p.citationIds
+    .map((id) => CITATIONS.find((c) => c.id === id))
+    .filter((c): c is NonNullable<typeof c> => Boolean(c));
+  const species = p.plantedWith
+    .map((id) => FLORA.find((f) => f.id === id))
+    .filter((f): f is NonNullable<typeof f> => Boolean(f));
+
+  const body = `
+<p class="eyebrow"><a href="../" style="text-decoration:none">Lahan</a></p>
+<div class="hero-mod"><div class="inner">
+<span class="tag">${esc(p.category)} · ${esc(p.region)}</span>
+<h1>${esc(p.name)}</h1>
+${p.localName ? `<p class="lede" style="font-style:italic">disebut juga ${esc(p.localName)}</p>` : ""}
+<p class="lede" style="margin-top:.6rem">${esc(p.summary)}</p>
+<div class="stats">
+  <div><b>${esc(p.period.length > 18 ? p.period.split(/[—(]/)[0]!.trim() : p.period)}</b><span>Masa berlaku</span></div>
+  <div><b>${p.steps.length}</b><span>Langkah</span></div>
+  <div><b>${species.length}</b><span>Tanaman pendamping</span></div>
+  <div><b>${p.unesco ? "UNESCO" : "—"}</b><span>Pengakuan</span></div>
+</div>
+</div></div>
+
+<h2>Cara kerjanya</h2>
+<p style="font-size:.82rem;color:var(--muted)">Masa berlaku: ${esc(p.period)}</p>
+<p>${esc(p.mechanism)}</p>
+<p>${esc(p.description)}</p>
+
+<h2>Langkah</h2>
+<ol class="steps">${p.steps.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>
+
+${
+  p.metrics.length
+    ? `<h2>Angka yang dicatat</h2>
+<div class="stat">${p.metrics
+        .map((x) => `<div><b>${esc(String(x.value))}${x.unit ? ` <span style="font-size:.7rem;font-weight:600">${esc(x.unit)}</span>` : ""}</b><span>${esc(x.label)}</span></div>`)
+        .join("")}</div>`
+    : ""
+}
+
+${
+  species.length
+    ? `<h2>Tanaman yang dipadukan</h2><div class="chips">${species
+        .map((f) => `<a class="badge" href="../../spesies/${f.id}/">${esc(f.commonName)}</a>`)
+        .join("")}</div>`
+    : ""
+}
+
+<h2>Manfaat iklim</h2>
+<p>${esc(p.climateBenefit)}</p>
+
+<h2>Batasnya</h2>
+<div class="note">${p.limits.map((x) => esc(x)).join(" ")}</div>
+
+<h2>Relevansi hari ini</h2>
+<p>${esc(p.modernRelevance)}</p>
+
+<h2>Dasar bukti</h2>
+<p>${esc(p.evidence)}</p>
+${
+  citations.length
+    ? `<ul>${citations
+        .map(
+          (c) =>
+            `<li>${c.url ? `<a href="${esc(c.url)}" rel="noopener">${esc(c.title)} ↗</a>` : esc(c.title)}${c.publisher ? ` — <span style="color:var(--muted)">${esc(c.publisher)}</span>` : ""}</li>`,
+        )
+        .join("")}</ul>`
+    : `<p style="color:var(--muted)">Belum ada sitasi yang tercantum untuk praktik ini.</p>`
+}
+${
+  p.unescoDetail
+    ? `<h2>Pengakuan UNESCO</h2><p>${esc(p.unescoDetail)}</p>`
+    : ""
+}
+`;
+  return layout({
+    title: `${p.name} — praktik lahan`,
+    description: `${p.name} (${p.region}): mekanisme, langkah, batas, dan dasar buktinya dalam korpus NUSAFLORA.`,
+    body,
+    active: "lahan/",
+    depth: 2,
   });
 }
 
@@ -476,8 +784,8 @@ function aboutPage(): string {
 <h2>Bukan nasihat medis</h2>
 <p>Seluruh isi bersifat edukasi. Bila terjadi keracunan atau gejala berat, hubungi <strong>119</strong> atau fasilitas gawat darurat terdekat.</p>
 
-<h2>Kode dan sumber</h2>
-<p>Halaman ini dibangun dari kode yang sama dengan aplikasinya (<code>scripts/build-pages.ts</code>), sehingga angka dan isinya tidak mungkin melenceng dari korpus. Repositori: <a href="https://github.com/n30AK/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System">github.com/n30AK/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System</a>.</p>
+<h2>Tentang situs ini</h2>
+<p>Halaman yang sedang Anda baca adalah salinan baca-saja dari korpus yang sama dengan aplikasinya. Setiap angka di sini dihitung dari data yang sama, bukan diketik ulang — itulah sebabnya daftar resep di sini dan di aplikasi tidak bisa berbeda.</p>
 `;
   return layout({
     title: "Apa yang bisa dan tidak bisa",
@@ -519,7 +827,7 @@ ${r.preparation.map((p) => `<li>${esc(p)}</li>`).join("\n")}
 
 <dl class="meta">
   <dt>Takaran</dt><dd>${esc(r.dosage)}</dd>
-  ${m ? `<dt>Naskah asal</dt><dd>${esc(m.title)}${m.era ? ` · ${esc(m.era)}` : ""}</dd>` : ""}
+  ${m ? `<dt>Naskah asal</dt><dd><a href="../../naskah/${m.id}/">${esc(m.title)}</a>${m.era ? ` · ${esc(m.era)}` : ""}</dd>` : ""}
   ${r.regionalContext ? `<dt>Konteks</dt><dd>${esc(r.regionalContext)}</dd>` : ""}
 </dl>
 
@@ -569,9 +877,11 @@ async function main() {
   await write("spesies", speciesIndex());
   for (const f of FLORA) await write(join("spesies", f.id), speciesPage(f));
   await write("naskah", manuscriptsIndex());
+  for (const m of MANUSCRIPTS) await write(join("naskah", m.id), manuscriptPage(m));
   await write("resep", recipesIndex());
   for (const r of RECIPES) await write(join("resep", r.id), recipePage(r));
   await write("lahan", lahanIndex());
+  for (const p of FARMING_PRACTICES) await write(join("lahan", p.id), practicePage(p));
   await write("kebijakan", aboutPage());
 
   await writeFile(join(OUT, ".nojekyll"), "", "utf8");
@@ -581,8 +891,10 @@ async function main() {
     "utf8",
   );
 
-  const pages = 5 + FLORA.length + RECIPES.length;
-  console.info(`Halaman statis dibangun: ${pages} (beranda, ${FLORA.length} spesies, ${RECIPES.length} resep, naskah, lahan, tentang)`);
+  const pages = 5 + FLORA.length + MANUSCRIPTS.length + RECIPES.length + FARMING_PRACTICES.length;
+  console.info(
+    `Halaman statis dibangun: ${pages} (beranda, ${FLORA.length} spesies, ${MANUSCRIPTS.length} naskah, ${RECIPES.length} resep, ${FARMING_PRACTICES.length} praktik lahan, kebijakan)`,
+  );
   console.info(`Keluaran: ${OUT}`);
   console.info(`Pratinjau lokal: npx serve docs`);
   console.info(`Alamat publik: https://n30ak.github.io${BASE}/`);

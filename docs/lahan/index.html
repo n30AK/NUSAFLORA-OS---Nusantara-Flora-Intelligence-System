@@ -81,6 +81,28 @@ ol.steps{padding-left:1.2rem;font-size:.88rem}
 ol.steps li{margin:.2rem 0}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
 .chips a{text-decoration:none}
+/* .hero-mod: kepala halaman modul. Sama seperti beranda tetapi tanpa foto —
+   supaya delapan halaman tidak berebut satu gambar yang sama. */
+.hero-mod{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.5rem;
+  background-image:radial-gradient(120% 140% at 100% 0%,rgba(201,168,106,.18) 0%,transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(27,122,77,.28) 0%,transparent 62%)}
+.hero-mod .inner{padding:1.9rem 1.25rem 2rem}
+@media(min-width:48rem){.hero-mod .inner{padding:2.5rem 2.3rem 2.6rem}}
+.hero-mod .tag{display:inline-block;border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:.22rem .7rem;font-size:.6rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.hero-mod h1{color:#fff;font-size:clamp(1.55rem,4vw,2.25rem);max-width:24ch;margin:.85rem 0 .6rem}
+.hero-mod .lede{color:rgba(255,255,255,.76);max-width:36rem;margin:0}
+/* Pita angka di dalam hero: kaca, bukan kertas. */
+.hero-mod .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:1.4rem 0 0;max-width:44rem}
+@media(min-width:40rem){.hero-mod .stats{grid-template-columns:repeat(4,1fr)}}
+.hero-mod .stats div{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);border-radius:12px;padding:.6rem .7rem}
+.hero-mod .stats b{display:block;font-family:ui-monospace,monospace;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.1}
+.hero-mod .stats span{display:block;margin-top:.3rem;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.hero-mod .stats i{display:block;font-style:normal;font-size:.62rem;color:rgba(255,255,255,.45);margin-top:.15rem}
+/* Baris tabel yang menautkan ke halaman lain harus terlihat bisa diklik. */
+tr.linkable:hover td{background:#F3F7F4}
+tr.linkable td a.cover{display:block;text-decoration:none;font-weight:700;color:var(--leaf)}
+tr.linkable td a.cover:hover{text-decoration:underline;text-underline-offset:2px}
+td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.leaf{display:block;margin:0 auto;max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
 </head>
 <body>
@@ -99,20 +121,23 @@ ol.steps li{margin:.2rem 0}
   </div>
 </header>
 <main><div class="wrap">
-<p class="eyebrow">Lahan &amp; petani</p>
-<h1>10 praktik lahan</h1>
-<p class="lede">Ilmu yang menjaga bahan tetap tumbuh: subak, tumpang sari, sasi, dan pranata mangsa. Masing-masing menyebut mekanismenya, bukan hanya namanya.</p>
+<div class="hero-mod"><div class="inner">
+<span class="tag">Lahan & petani</span>
+<h1>10 praktik lahan yang menjaga bahan tetap tumbuh</h1>
+<p class="lede">Subak, tumpang sari, sasi, dan pranata mangsa. Masing-masing menyebut mekanismenya, bukan hanya namanya — dan menyebut batasnya juga.</p>
+<div class="stats"><div><b>10</b><span>Praktik</span><i>tercatat</i></div><div><b>1</b><span>Diakui UNESCO</span><i>warisan dunia</i></div><div><b>9</b><span>Wilayah</span><i>berbeda pranata</i></div><div><b>25</b><span>Panduan tanam</span><i>per spesies</i></div></div>
+</div></div>
 <ul class="grid">
-<li><div class="card"><strong>Subak</strong><br><span class="badge">Irigasi komunal</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Sistem irigasi komunal yang mengatur air sawah lewat pura dan organisasi petani, berlandaskan Tri Hita Karana.</p></div></li>
-<li><div class="card"><strong>Tumpang Sari</strong><br><span class="badge">Agroekologi</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Menanam beberapa jenis tanaman sekaligus dalam satu petak untuk memutus siklus hama dan menyebar risiko panen.</p></div></li>
-<li><div class="card"><strong>Sasi</strong><br><span class="badge">Konservasi komunal</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Larangan adat memanen sumber daya pada periode tertentu, diputuskan bersama tokoh adat dan agama.</p></div></li>
-<li><div class="card"><strong>Pranata Mangsa</strong><br><span class="badge">Pengetahuan musim</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Kalender 12 mangsa berdasarkan tanda alam: bintang, angin, perilaku hewan, dan kondisi tumbuhan.</p></div></li>
-<li><div class="card"><strong>Terasering dan Sengkedan</strong><br><span class="badge">Konservasi tanah</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Teras bertingkat di lahan miring untuk menghentikan erosi dan menahan air agar meresap.</p></div></li>
-<li><div class="card"><strong>Pupuk Organik dan Kompos</strong><br><span class="badge">Kesuburan tanah</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Mengembalikan sisa tanaman dan kotoran ternak menjadi kompos untuk mengganti ketergantungan pupuk sintetis.</p></div></li>
-<li><div class="card"><strong>Pengendalian Hama Terpadu Hayati</strong><br><span class="badge">Perlindungan tanaman</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Memakai musuh alami, tanaman refugia, dan pestisida nabati alih-alih menyemprot pestisida sintetis secara rutin.</p></div></li>
-<li><div class="card"><strong>Tanaman Refugia dan Pagar Hidup</strong><br><span class="badge">Biodiversitas</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Menanam bunga dan tanaman pagar di tepi sawah untuk menampung serangga baik dan menahan angin.</p></div></li>
-<li><div class="card"><strong>Kebun Talun</strong><br><span class="badge">Agroforestri</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Pekarangan yang dikelola menyerupai hutan: berlapis tajuk, campuran pohon, buah, dan rempah.</p></div></li>
-<li><div class="card"><strong>Nyabuk Gunung</strong><br><span class="badge">Konservasi lereng</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Menanam mengikuti garis kontur gunung seperti sabuk, bukan searah lereng, agar air meresap.</p></div></li>
+<li><a class="card" href="prak-subak/"><strong>Subak</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Subak / Tri Hita Karana</span><br><span class="badge">Irigasi komunal</span> <span class="badge warn">UNESCO</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Sistem irigasi komunal yang mengatur air sawah lewat pura dan organisasi petani, berlandaskan Tri Hita Karana.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-tumpang-sari/"><strong>Tumpang Sari</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Pertanaman campuran / polyculture</span><br><span class="badge">Agroekologi</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Menanam beberapa jenis tanaman sekaligus dalam satu petak untuk memutus siklus hama dan menyebar risiko panen.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-sasi/"><strong>Sasi</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Sasi / sasi laut</span><br><span class="badge">Konservasi komunal</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Larangan adat memanen sumber daya pada periode tertentu, diputuskan bersama tokoh adat dan agama.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-pranata-mangsa/"><strong>Pranata Mangsa</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Kalender musim Jawa</span><br><span class="badge">Pengetahuan musim</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Kalender 12 mangsa berdasarkan tanda alam: bintang, angin, perilaku hewan, dan kondisi tumbuhan.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-terasering/"><strong>Terasering dan Sengkedan</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Sengkedan / teras bangku</span><br><span class="badge">Konservasi tanah</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Teras bertingkat di lahan miring untuk menghentikan erosi dan menahan air agar meresap.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-pupuk-kompos/"><strong>Pupuk Organik dan Kompos</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Kompos / bokashi</span><br><span class="badge">Kesuburan tanah</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Mengembalikan sisa tanaman dan kotoran ternak menjadi kompos untuk mengganti ketergantungan pupuk sintetis.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-pengendalian-hayati/"><strong>Pengendalian Hama Terpadu Hayati</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">PHT / pestisida nabati</span><br><span class="badge">Perlindungan tanaman</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Memakai musuh alami, tanaman refugia, dan pestisida nabati alih-alih menyemprot pestisida sintetis secara rutin.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-refugia/"><strong>Tanaman Refugia dan Pagar Hidup</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Pematang berbunga / pagar hidup</span><br><span class="badge">Biodiversitas</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Menanam bunga dan tanaman pagar di tepi sawah untuk menampung serangga baik dan menahan angin.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-kebun-talun/"><strong>Kebun Talun</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Talun / pekarangan hutan kecil</span><br><span class="badge">Agroforestri</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Pekarangan yang dikelola menyerupai hutan: berlapis tajuk, campuran pohon, buah, dan rempah.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
+<li><a class="card" href="prak-nyabuk-gunung/"><strong>Nyabuk Gunung</strong> <span style="font-size:.78rem;color:var(--muted);font-style:italic">Nyabuk gunung</span><br><span class="badge">Konservasi lereng</span><p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">Menanam mengikuti garis kontur gunung seperti sabuk, bukan searah lereng, agar air meresap.</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>
 </ul></div></main>
 <footer class="site"><div class="wrap">
   <p><strong>NUSAFLORA</strong> — kitab obat Nusantara yang dapat ditelusuri. Halaman ini salinan baca-saja dari korpus; pemindaian foto, kontribusi, dan akun berjalan di aplikasi lengkap.</p>

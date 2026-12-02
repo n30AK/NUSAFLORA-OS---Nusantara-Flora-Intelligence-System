@@ -51,7 +51,7 @@ export const FARMING_PRACTICES: readonly FarmingPractice[] = [
     localName: "Subak / Tri Hita Karana",
     category: "Irigasi komunal",
     region: "Bali",
-    period: "Sejak abad ke-11 (prasasti最早 menyebut 'subak' pada abad ke-11)",
+    period: "Sejak abad ke-11 — prasasti tertua yang menyebut 'subak' berasal dari abad itu",
     summary:
       "Sistem irigasi komunal yang mengatur air sawah lewat pura dan organisasi petani, berlandaskan Tri Hita Karana.",
     description:

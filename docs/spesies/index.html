@@ -81,6 +81,28 @@ ol.steps{padding-left:1.2rem;font-size:.88rem}
 ol.steps li{margin:.2rem 0}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
 .chips a{text-decoration:none}
+/* .hero-mod: kepala halaman modul. Sama seperti beranda tetapi tanpa foto —
+   supaya delapan halaman tidak berebut satu gambar yang sama. */
+.hero-mod{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.5rem;
+  background-image:radial-gradient(120% 140% at 100% 0%,rgba(201,168,106,.18) 0%,transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(27,122,77,.28) 0%,transparent 62%)}
+.hero-mod .inner{padding:1.9rem 1.25rem 2rem}
+@media(min-width:48rem){.hero-mod .inner{padding:2.5rem 2.3rem 2.6rem}}
+.hero-mod .tag{display:inline-block;border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:.22rem .7rem;font-size:.6rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.hero-mod h1{color:#fff;font-size:clamp(1.55rem,4vw,2.25rem);max-width:24ch;margin:.85rem 0 .6rem}
+.hero-mod .lede{color:rgba(255,255,255,.76);max-width:36rem;margin:0}
+/* Pita angka di dalam hero: kaca, bukan kertas. */
+.hero-mod .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:1.4rem 0 0;max-width:44rem}
+@media(min-width:40rem){.hero-mod .stats{grid-template-columns:repeat(4,1fr)}}
+.hero-mod .stats div{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);border-radius:12px;padding:.6rem .7rem}
+.hero-mod .stats b{display:block;font-family:ui-monospace,monospace;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.1}
+.hero-mod .stats span{display:block;margin-top:.3rem;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.hero-mod .stats i{display:block;font-style:normal;font-size:.62rem;color:rgba(255,255,255,.45);margin-top:.15rem}
+/* Baris tabel yang menautkan ke halaman lain harus terlihat bisa diklik. */
+tr.linkable:hover td{background:#F3F7F4}
+tr.linkable td a.cover{display:block;text-decoration:none;font-weight:700;color:var(--leaf)}
+tr.linkable td a.cover:hover{text-decoration:underline;text-underline-offset:2px}
+td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.leaf{display:block;margin:0 auto;max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
 </head>
 <body>
@@ -99,156 +121,184 @@ ol.steps li{margin:.2rem 0}
   </div>
 </header>
 <main><div class="wrap">
-<p class="eyebrow">Korpus</p>
-<h1>25 spesies</h1>
+<div class="hero-mod"><div class="inner">
+<span class="tag">Korpus</span>
+<h1>25 spesies, setiap satu bertitik rujukan</h1>
 <p class="lede">Setiap profil menyebut famili, kingdom fungsional, status perlindungan, dan naskah yang mengutipnya. Tidak ada spesies yang ditambahkan tanpa rujukan.</p>
+<div class="stats"><div><b>25</b><span>Spesies</span><i>terkurasi</i></div><div><b>15</b><span>Berilustrasi daun</span><i>dari prosa korpus</i></div><div><b>2</b><span>Dilindungi</span><i>dasar hukum</i></div><div><b>1</b><span>Terancam</span><i>rentan ke kritis</i></div></div>
+</div></div>
 <ul class="grid">
 <li><a class="card" href="sp-sambiloto/">
-  <div class="row"><span class="genus">AND</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk lanset"><defs><linearGradient id="lg-lanset" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,168 C86,150 76,118 76,84 C76,56 88,32 100,22 C112,32 124,56 124,84 C124,118 114,150 100,170 Z" fill="url(#lg-lanset)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">AND</span>
   <span><strong>Sambiloto</strong><br><em style="color:var(--muted);font-size:.8rem">Andrographis paniculata</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Acanthaceae · Medika</div>
   
 </a></li>
 <li><a class="card" href="sp-jahe-merah/">
-  <div class="row"><span class="genus">ZIN</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk lanset"><defs><linearGradient id="lg-lanset" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,168 C86,150 76,118 76,84 C76,56 88,32 100,22 C112,32 124,56 124,84 C124,118 114,150 100,170 Z" fill="url(#lg-lanset)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">ZIN</span>
   <span><strong>Jahe Merah</strong><br><em style="color:var(--muted);font-size:.8rem">Zingiber officinale var. rubrum</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-kunyit/">
-  <div class="row"><span class="genus">CUR</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk eliptik"><defs><linearGradient id="lg-eliptik" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C80,148 68,116 68,86 C68,56 82,30 100,22 C118,30 132,56 132,86 C132,116 120,148 100,170 Z" fill="url(#lg-eliptik)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">CUR</span>
   <span><strong>Kunyit</strong><br><em style="color:var(--muted);font-size:.8rem">Curcuma longa</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-temulawak/">
-  <div class="row"><span class="genus">CUR</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">CUR</span>
   <span><strong>Temulawak</strong><br><em style="color:var(--muted);font-size:.8rem">Curcuma zanthorrhiza</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-kecubung/">
-  <div class="row"><span class="genus">DAT</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk telur"><defs><linearGradient id="lg-telur" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C76,150 62,116 64,84 C66,52 82,28 100,20 C118,28 134,52 136,84 C138,116 124,150 100,170 Z" fill="url(#lg-telur)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">DAT</span>
   <span><strong>Kecubung</strong><br><em style="color:var(--muted);font-size:.8rem">Datura metel</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Solanaceae · Venenum</div>
   
 </a></li>
 <li><a class="card" href="sp-jarak-pagar/">
-  <div class="row"><span class="genus">JAT</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk hati"><defs><linearGradient id="lg-hati" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C72,150 58,118 62,88 C66,58 84,34 100,20 C116,34 134,58 138,88 C142,118 128,150 100,170 Z" fill="url(#lg-hati)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">JAT</span>
   <span><strong>Jarak Pagar</strong><br><em style="color:var(--muted);font-size:.8rem">Jatropha curcas</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Euphorbiaceae · Venenum · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-kelor/">
-  <div class="row"><span class="genus">MOR</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk majemuk"><defs><linearGradient id="lg-majemuk" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C78,152 60,118 62,84 C64,54 82,28 100,20 C118,28 136,54 138,84 C140,118 122,152 100,170 Z" fill="url(#lg-majemuk)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">MOR</span>
   <span><strong>Kelor</strong><br><em style="color:var(--muted);font-size:.8rem">Moringa oleifera</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Moringaceae · Pangan · Medika · Horti</div>
   
 </a></li>
 <li><a class="card" href="sp-kopi-arabika/">
-  <div class="row"><span class="genus">COF</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk eliptik"><defs><linearGradient id="lg-eliptik" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C80,148 68,116 68,86 C68,56 82,30 100,22 C118,30 132,56 132,86 C132,116 120,148 100,170 Z" fill="url(#lg-eliptik)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">COF</span>
   <span><strong>Kopi Arabika</strong><br><em style="color:var(--muted);font-size:.8rem">Coffea arabica</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Rubiaceae · Tani · Pangan</div>
   
 </a></li>
 <li><a class="card" href="sp-sirih/">
-  <div class="row"><span class="genus">PIP</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk hati"><defs><linearGradient id="lg-hati" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C72,150 58,118 62,88 C66,58 84,34 100,20 C116,34 134,58 138,88 C142,118 128,150 100,170 Z" fill="url(#lg-hati)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">PIP</span>
   <span><strong>Sirih</strong><br><em style="color:var(--muted);font-size:.8rem">Piper betle</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Piperaceae · Medika · Pangan</div>
   
 </a></li>
 <li><a class="card" href="sp-kayu-manis/">
-  <div class="row"><span class="genus">CIN</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">CIN</span>
   <span><strong>Kayu Manis Padang</strong><br><em style="color:var(--muted);font-size:.8rem">Cinnamomum burmannii</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Lauraceae · Medika · Pangan · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-pala/">
-  <div class="row"><span class="genus">MYR</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">MYR</span>
   <span><strong>Pala</strong><br><em style="color:var(--muted);font-size:.8rem">Myristica fragrans</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Myristicaceae · Medika · Pangan · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-pandanwangi/">
-  <div class="row"><span class="genus">ORY</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">ORY</span>
   <span><strong>Padi Pandanwangi</strong><br><em style="color:var(--muted);font-size:.8rem">Oryza sativa cv. Pandanwangi</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Poaceae · Tani · Pangan</div>
   
 </a></li>
 <li><a class="card" href="sp-anggrek-bulan/">
-  <div class="row"><span class="genus">PHA</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">PHA</span>
   <span><strong>Anggrek Bulan</strong><br><em style="color:var(--muted);font-size:.8rem">Phalaenopsis amabilis</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Orchidaceae · Horti · Silva</div>
   <div style="margin-top:.35rem"><span class="badge warn">Dilindungi di Indonesia</span></div>
 </a></li>
 <li><a class="card" href="sp-cendana/">
-  <div class="row"><span class="genus">SAN</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">SAN</span>
   <span><strong>Cendana</strong><br><em style="color:var(--muted);font-size:.8rem">Santalum album</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Santalaceae · Silva · Medika</div>
   <div style="margin-top:.35rem"><span class="badge warn">Dilindungi di Indonesia</span></div>
 </a></li>
 <li><a class="card" href="sp-kirinyuh/">
-  <div class="row"><span class="genus">CHR</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk segitiga"><defs><linearGradient id="lg-segitiga" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C80,140 66,104 66,72 C66,50 82,30 100,20 C118,30 134,50 134,72 C134,104 120,140 100,170 Z" fill="url(#lg-segitiga)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">CHR</span>
   <span><strong>Kirinyuh</strong><br><em style="color:var(--muted);font-size:.8rem">Chromolaena odorata</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Asteraceae · Gulma · Medika</div>
   
 </a></li>
 <li><a class="card" href="sp-pule/">
-  <div class="row"><span class="genus">ALS</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">ALS</span>
   <span><strong>Pule</strong><br><em style="color:var(--muted);font-size:.8rem">Alstonia scholaris</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Apocynaceae · Medika · Venenum · Silva</div>
   
 </a></li>
 <li><a class="card" href="sp-pisang-batu/">
-  <div class="row"><span class="genus">MUS</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">MUS</span>
   <span><strong>Pisang Batu</strong><br><em style="color:var(--muted);font-size:.8rem">Musa balbisiana</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Musaceae · Pangan · Horti</div>
   
 </a></li>
 <li><a class="card" href="sp-tembakau/">
-  <div class="row"><span class="genus">NIC</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk telur"><defs><linearGradient id="lg-telur" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C76,150 62,116 64,84 C66,52 82,28 100,20 C118,28 134,52 136,84 C138,116 124,150 100,170 Z" fill="url(#lg-telur)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">NIC</span>
   <span><strong>Tembakau</strong><br><em style="color:var(--muted);font-size:.8rem">Nicotiana tabacum</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Solanaceae · Tani · Venenum</div>
   
 </a></li>
 <li><a class="card" href="sp-jati/">
-  <div class="row"><span class="genus">TEC</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">TEC</span>
   <span><strong>Jati</strong><br><em style="color:var(--muted);font-size:.8rem">Tectona grandis</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Lamiaceae · Silva</div>
   
 </a></li>
 <li><a class="card" href="sp-lidah-buaya/">
-  <div class="row"><span class="genus">ALO</span>
+  
+  <div class="row" style="margin-top:.5rem"><span class="genus">ALO</span>
   <span><strong>Lidah Buaya</strong><br><em style="color:var(--muted);font-size:.8rem">Aloe vera</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Asphodelaceae · Medika · Pangan · Horti</div>
   
 </a></li>
 <li><a class="card" href="sp-kapulaga/">
-  <div class="row"><span class="genus">AMO</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk lanset"><defs><linearGradient id="lg-lanset" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,168 C86,150 76,118 76,84 C76,56 88,32 100,22 C112,32 124,56 124,84 C124,118 114,150 100,170 Z" fill="url(#lg-lanset)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">AMO</span>
   <span><strong>Kapulaga</strong><br><em style="color:var(--muted);font-size:.8rem">Amomum compactum</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Zingiberaceae · Medika · Pangan · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-mengkudu/">
-  <div class="row"><span class="genus">MOR</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk eliptik"><defs><linearGradient id="lg-eliptik" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C80,148 68,116 68,86 C68,56 82,30 100,22 C118,30 132,56 132,86 C132,116 120,148 100,170 Z" fill="url(#lg-eliptik)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">MOR</span>
   <span><strong>Mengkudu</strong><br><em style="color:var(--muted);font-size:.8rem">Morinda citrifolia</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Rubiaceae · Medika · Pangan</div>
   
 </a></li>
 <li><a class="card" href="sp-mahkota-dewa/">
-  <div class="row"><span class="genus">PHA</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk lanset"><defs><linearGradient id="lg-lanset" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,168 C86,150 76,118 76,84 C76,56 88,32 100,22 C112,32 124,56 124,84 C124,118 114,150 100,170 Z" fill="url(#lg-lanset)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">PHA</span>
   <span><strong>Mahkota Dewa</strong><br><em style="color:var(--muted);font-size:.8rem">Phaleria macrocarpa</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Thymelaeaceae · Medika · Venenum · Horti</div>
   
 </a></li>
 <li><a class="card" href="sp-kayu-putih/">
-  <div class="row"><span class="genus">MEL</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk lanset"><defs><linearGradient id="lg-lanset" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,168 C86,150 76,118 76,84 C76,56 88,32 100,22 C112,32 124,56 124,84 C124,118 114,150 100,170 Z" fill="url(#lg-lanset)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">MEL</span>
   <span><strong>Kayu Putih</strong><br><em style="color:var(--muted);font-size:.8rem">Melaleuca cajuputi</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Myrtaceae · Medika · Silva · Tani</div>
   
 </a></li>
 <li><a class="card" href="sp-lada/">
-  <div class="row"><span class="genus">PIP</span>
+  <svg class="leaf" viewBox="0 0 200 190" width="74" height="70" role="img" aria-label="Ilustrasi daun: bentuk telur"><defs><linearGradient id="lg-telur" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="M100,170 C76,150 62,116 64,84 C66,52 82,28 100,20 C118,28 134,52 136,84 C138,116 124,150 100,170 Z" fill="url(#lg-telur)" stroke="#0B3D2E" stroke-width="1.6"/></svg>
+  <div class="row" style="margin-top:.5rem"><span class="genus">PIP</span>
   <span><strong>Lada</strong><br><em style="color:var(--muted);font-size:.8rem">Piper nigrum</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">Piperaceae · Pangan · Medika · Tani</div>
   

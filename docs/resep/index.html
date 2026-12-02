@@ -81,6 +81,28 @@ ol.steps{padding-left:1.2rem;font-size:.88rem}
 ol.steps li{margin:.2rem 0}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem;margin:.6rem 0}
 .chips a{text-decoration:none}
+/* .hero-mod: kepala halaman modul. Sama seperti beranda tetapi tanpa foto —
+   supaya delapan halaman tidak berebut satu gambar yang sama. */
+.hero-mod{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.5rem;
+  background-image:radial-gradient(120% 140% at 100% 0%,rgba(201,168,106,.18) 0%,transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(27,122,77,.28) 0%,transparent 62%)}
+.hero-mod .inner{padding:1.9rem 1.25rem 2rem}
+@media(min-width:48rem){.hero-mod .inner{padding:2.5rem 2.3rem 2.6rem}}
+.hero-mod .tag{display:inline-block;border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:.22rem .7rem;font-size:.6rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.hero-mod h1{color:#fff;font-size:clamp(1.55rem,4vw,2.25rem);max-width:24ch;margin:.85rem 0 .6rem}
+.hero-mod .lede{color:rgba(255,255,255,.76);max-width:36rem;margin:0}
+/* Pita angka di dalam hero: kaca, bukan kertas. */
+.hero-mod .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:.5rem;margin:1.4rem 0 0;max-width:44rem}
+@media(min-width:40rem){.hero-mod .stats{grid-template-columns:repeat(4,1fr)}}
+.hero-mod .stats div{border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.07);border-radius:12px;padding:.6rem .7rem}
+.hero-mod .stats b{display:block;font-family:ui-monospace,monospace;font-size:1.3rem;font-variant-numeric:tabular-nums;color:var(--gold);line-height:1.1}
+.hero-mod .stats span{display:block;margin-top:.3rem;font-size:.58rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.72)}
+.hero-mod .stats i{display:block;font-style:normal;font-size:.62rem;color:rgba(255,255,255,.45);margin-top:.15rem}
+/* Baris tabel yang menautkan ke halaman lain harus terlihat bisa diklik. */
+tr.linkable:hover td{background:#F3F7F4}
+tr.linkable td a.cover{display:block;text-decoration:none;font-weight:700;color:var(--leaf)}
+tr.linkable td a.cover:hover{text-decoration:underline;text-underline-offset:2px}
+td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
+.leaf{display:block;margin:0 auto;max-width:100%;height:auto}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}</style>
 </head>
 <body>
@@ -99,122 +121,124 @@ ol.steps li{margin:.2rem 0}
   </div>
 </header>
 <main><div class="wrap">
-<p class="eyebrow">Ramuan</p>
-<h1>108 resep</h1>
-<p class="lede">Setiap resep menyebut naskah asal, jalur pakai, dan status buktinya. Tidak ada yang dinaikkan menjadi "terbukti" hanya karena tertulis di naskah.</p>
-<div class="stat"><div><b>68</b><span>dalam</span></div><div><b>3</b><span>hirup</span></div><div><b>27</b><span>luar</span></div><div><b>2</b><span>rajah</span></div><div><b>6</b><span>kumur</span></div><div><b>2</b><span>mandi</span></div></div>
+<div class="hero-mod"><div class="inner">
+<span class="tag">Ramuan</span>
+<h1>108 resep, setiap satu bertitik sumber</h1>
+<p class="lede">Setiap resep menyebut naskah asal, jalur pakai, dan status buktinya. Tidak ada yang dinaikkan menjadi terbukti hanya karena tertulis di naskah.</p>
+<div class="stats"><div><b>108</b><span>Resep</span><i>terkurasi</i></div><div><b>11</b><span>Naskah sumber</span><i>bukan blog</i></div><div><b>6</b><span>Jalur pakai</span><i>dalam · luar · kumur</i></div><div><b>2</b><span>Kutipan mantra</span><i>dari naskah</i></div></div>
+</div></div>
 <table>
 <tr><th>Resep</th><th>Untuk</th><th>Jalur</th><th>Bukti</th></tr>
-<tr><td>Jampi Watuk</td><td>Batuk</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Pilek</td><td>Pilek, hidung tersumbat</td><td>Hirup / uap</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Sirah</td><td>Pusing, sakit kepala tegang</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Lara Weteng</td><td>Mulas, kembung, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Lara Panas</td><td>Demam</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Boreh Awak</td><td>Pegal linu, badan lelah setelah kerja berat</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Param Kulit</td><td>Kulit kusam, badan pegal, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Napsu Mangan</td><td>Nafsu makan turun, badan lemas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Wedang Uwuh</td><td>Menghangatkan badan, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Rajah Tolak Bala</td><td>Perlindungan diri (praktik ritual)</td><td>Rajah &amp; mantra</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Nginang — Jambe</td><td>Kesehatan gigi dan mulut, pencernaan</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Rendam Kaki Herbal</td><td>Kaki pegal, bengkak ringan, sulit tidur</td><td>Rendam / mandi</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Boreh Pasca-Melahirkan</td><td>Perawatan nifas, badan dingin</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Tapen Gigitan Uler (pertolongan pertama)</td><td>Gigitan ular — PERTOLONGAN PERTAMA sambil menunggu bantuan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kunyit Asam</td><td>Nyeri haid, pegal linu, menjaga stamina</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Beras Kencur</td><td>Nafsu makan, pegal, stamina</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Seduhan Kayu Manis</td><td>Membantu menjaga kadar gula darah</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
-<tr><td>Sinom</td><td>Mengurangi pegal, kesehatan pencernaan, badan segar</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Pahitan</td><td>Kolesterol, gula darah, gangguan pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Adas Pulasari</td><td>Kembung, mual, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Wedang Jahe Emprit</td><td>Mual, masuk angin, badan dingin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jamune Temulawak</td><td>Nafsu makan, fungsi hati</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kunci Sirih</td><td>Bau badan, keputihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Gula Asem</td><td>Sariawan ringan, badan panas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Seduhan Kemangi</td><td>Bau mulut, nafsu makan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Wedang Pandan Wangi</td><td>Menurunkan ketegangan, membantu tidur</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Sereh Wangi</td><td>Kembung, pegal, bau badan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kembang Sepatu</td><td>Sariawan, rambut kusam</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Bawang Putih Madu</td><td>Batuk berdahak, daya tahan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Seduhan Daun Salam</td><td>Kolesterol, gula darah, diare ringan</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
-<tr><td>Racikan Sambiloto untuk Demam</td><td>Demam, badan panas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Meniran</td><td>Batu ginjal, daya tahan tubuh</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
-<tr><td>Pegagan</td><td>Daya ingat, luka luar, kulit</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
-<tr><td>Kumis Kucing</td><td>Infeksi saluran kemih ringan, batu ginjal</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Sambung Nyawa</td><td>Tekanan darah, kolesterol</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Brotowali</td><td>Gula darah, nafsu makan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Patikan Kebo</td><td>Batuk, sesak, asma ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Tapak Liman</td><td>Demam, radang, kurang darah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Akar Alang-Alang</td><td>Panas dalam, mimisan, kencing berdarah ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Daun Saga</td><td>Sariawan, radang tenggorokan</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Bidara Laut</td><td>Demam, malaria (tradisional)</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Daun Sendok</td><td>Batuk, peluruh kencing</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kumur Sirih</td><td>Sariawan, bau mulut, radang gusi</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Boreh Gatal Kulit</td><td>Gatal, panu, kurap ringan, biang keringat</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Boreh Bali</td><td>Pegal, masuk angin, badan dingin</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Lulur Bali</td><td>Kulit kasar, kusam, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Usada Panes</td><td>Demam, badan panas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jangu</td><td>Bau mulut, gusi bengkak</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Sembung</td><td>Pilek, sakit kepala, nyeri sendi</td><td>Hirup / uap</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Sayur Kelor</td><td>Gizi kurang, pemulihan, menyusui</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Daun Dadap</td><td>Demam, radang, bisul</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Ketumbar Pulasari</td><td>Perut kembung, mual pada anak</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Tapel Kunyit Beras</td><td>Bengkak, memar, nyeri lokal</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Parutan Bawang-Jahe (masuk angin)</td><td>Masuk angin, demam ringan pada anak</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Temulawak Bali</td><td>Nafsu makan, hati</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Tis — Bius Tradisional</td><td>Pembiusan (CATATAN SEJARAH SAJA)</td><td>Rajah &amp; mantra</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Air Jahe Penghangat</td><td>Masuk angin, mual, badan dingin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Pala untuk Pencernaan</td><td>Kembung, mual, diare ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Cengkih untuk Sakit Gigi</td><td>Sakit gigi, gusi bengkak</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kayu Manis Madu</td><td>Batuk, sakit tenggorokan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kapulaga</td><td>Kembung, mulut pahit, nafsu makan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Air Jintan</td><td>Kembung pada bayi, kolik</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Ketumbar</td><td>Kembung, demam ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Serai Wangi</td><td>Demam, nyeri otot, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kulit Manggis</td><td>Diare ringan, daya tahan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Gambir</td><td>Diare, sariawan, sakit tenggorokan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Minyak Kelapa Murni</td><td>Kulit kering, luka kecil, rambut kusam</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Manjakani</td><td>Perawatan kewanitaan pasca-melahirkan</td><td>Rendam / mandi</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kunyit Hitam</td><td>Badan panas, bau badan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Cendana untuk Kulit</td><td>Kulit inflamasi ringan, dupa</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Daun Mengkudu</td><td>Demam, nyeri otot, radang</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kunyit Makassar</td><td>Nafsu makan, badan lemas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Lempuyang</td><td>Masuk angin, badan dingin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Luka Bakar Ringan</td><td>Luka bakar ringan, melepuh kecil</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Gigi Bugis</td><td>Sakit gigi, gusi bengkak</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampu Gigitan Ular (pertolongan pertama)</td><td>Gigitan ular — PERTOLONGAN PERTAMA saja</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kayu Jawa</td><td>Kulit infeksi ringan, kudis</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kelor Makassar</td><td>Gizi, pemulihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Boreh Bugis</td><td>Demam, anak rewel, badan panas</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Sambiloto Bugis</td><td>Demam, daya tahan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Tolak Panyakit</td><td>Pencegahan saat musim pancaroba</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Supaya Tilem</td><td>Sulit tidur</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi untuk Wanita Haid</td><td>Nyeri haid, badan lemas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Anak Cacingan</td><td>Cacingan (tradisional)</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Batuk Anak</td><td>Batuk berdahak pada anak</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Param untuk Perawatan Wanita</td><td>Kulit kusam, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Boreh Panas Anak</td><td>Masuk angin, perut kembung pada anak</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jampi Mata</td><td>Mata lelah, belekan ringan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Sagu (Rumphius: Lumbung Maluku)</td><td>Pangan pokok, pemulihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Cengkih Ambon</td><td>Sakit gigi, rempah</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Pala Banda</td><td>Pencernaan, rempah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kayu Manis</td><td>Pencernaan, gula darah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kelor (Rumphius: Moringa)</td><td>Gizi, pemulihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Sirih (Rumphius: Betel)</td><td>Mulut, gigi</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kunyit (Rumphius: Curcuma)</td><td>Pewarna, perawatan, pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jarak (Rumphius: Ricinus/Croton)</td><td>CATATAN SEJARAH — minyak untuk obat luar</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Lada Hitam</td><td>Pencernaan, penyerapan, rempah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jahe (van Reede: Zingiber)</td><td>Mual, pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kunyit (van Reede: Curcuma)</td><td>Perawatan kulit, pencernaan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Temulawak (van Reede: Zedoary)</td><td>Demam, pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kelor (van Reede: Moringa)</td><td>Gizi, sayur</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Gel Lidah Buaya untuk Kulit Melepuh</td><td>Kulit terbakar matahari, lecet ringan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Minum Gel untuk Pencernaan</td><td>Sembelit ringan, perut tidak nyaman</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Seduhan Kapulaga untuk Mual</td><td>Mual, kembung, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Jus Mengkudu</td><td>Menjaga daya tahan tubuh</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Rebusan Buah Mahkota Dewa (tanpa biji)</td><td>Menjaga daya tahan tubuh</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Kayu Putih untuk Hidung Tersumbat</td><td>Hidung tersumbat, badan pegal</td><td>Hirup / uap</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
-<tr><td>Wedang Lada–Jahe</td><td>Badan dingin, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-jampi-watuk/">Jampi Watuk</a></td><td>Batuk</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-pilek/">Jampi Pilek</a></td><td>Pilek, hidung tersumbat</td><td>Hirup / uap</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-sirah/">Jampi Sirah</a></td><td>Pusing, sakit kepala tegang</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-weteng/">Jampi Lara Weteng</a></td><td>Mulas, kembung, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-panas/">Jampi Lara Panas</a></td><td>Demam</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-boreh/">Boreh Awak</a></td><td>Pegal linu, badan lelah setelah kerja berat</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-param/">Param Kulit</a></td><td>Kulit kusam, badan pegal, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-napsu/">Jampi Napsu Mangan</a></td><td>Nafsu makan turun, badan lemas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-wedang-uwuh/">Wedang Uwuh</a></td><td>Menghangatkan badan, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-tolak-bala/">Rajah Tolak Bala</a></td><td>Perlindungan diri (praktik ritual)</td><td>Rajah &amp; mantra</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-jambe/">Nginang — Jambe</a></td><td>Kesehatan gigi dan mulut, pencernaan</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-pegal-kaki/">Rendam Kaki Herbal</a></td><td>Kaki pegal, bengkak ringan, sulit tidur</td><td>Rendam / mandi</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-boreh-meteng/">Boreh Pasca-Melahirkan</a></td><td>Perawatan nifas, badan dingin</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-centhini-gigit-uler/">Tapen Gigitan Uler (pertolongan pertama)</a></td><td>Gigitan ular — PERTOLONGAN PERTAMA sambil menunggu bantuan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kunyit-asam/">Kunyit Asam</a></td><td>Nyeri haid, pegal linu, menjaga stamina</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-beras-kencur/">Beras Kencur</a></td><td>Nafsu makan, pegal, stamina</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kayu-manis-gula/">Seduhan Kayu Manis</a></td><td>Membantu menjaga kadar gula darah</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-sinom/">Sinom</a></td><td>Mengurangi pegal, kesehatan pencernaan, badan segar</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-pahitan/">Pahitan</a></td><td>Kolesterol, gula darah, gangguan pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-adas-pulasari/">Adas Pulasari</a></td><td>Kembung, mual, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-jahe-emprit/">Wedang Jahe Emprit</a></td><td>Mual, masuk angin, badan dingin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-temulawak/">Jamune Temulawak</a></td><td>Nafsu makan, fungsi hati</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-kunci-sirih/">Kunci Sirih</a></td><td>Bau badan, keputihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-gula-asem/">Gula Asem</a></td><td>Sariawan ringan, badan panas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-kemangi/">Seduhan Kemangi</a></td><td>Bau mulut, nafsu makan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-pandan/">Wedang Pandan Wangi</a></td><td>Menurunkan ketegangan, membantu tidur</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-sereh/">Sereh Wangi</a></td><td>Kembung, pegal, bau badan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-sepatu/">Kembang Sepatu</a></td><td>Sariawan, rambut kusam</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-bawang-madu/">Bawang Putih Madu</a></td><td>Batuk berdahak, daya tahan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-kawruh-daun-salam/">Seduhan Daun Salam</a></td><td>Kolesterol, gula darah, diare ringan</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-sambiloto-demam/">Racikan Sambiloto untuk Demam</a></td><td>Demam, badan panas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-meniran/">Meniran</a></td><td>Batu ginjal, daya tahan tubuh</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-pegagan/">Pegagan</a></td><td>Daya ingat, luka luar, kulit</td><td>Diminum</td><td><span class="badge">Pra-klinis — ada dukungan laboratorium</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-kumis-kucing/">Kumis Kucing</a></td><td>Infeksi saluran kemih ringan, batu ginjal</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-sambung-nyawa/">Sambung Nyawa</a></td><td>Tekanan darah, kolesterol</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-brotowali/">Brotowali</a></td><td>Gula darah, nafsu makan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-patikan-kebo/">Patikan Kebo</a></td><td>Batuk, sesak, asma ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-tapak-liman/">Tapak Liman</a></td><td>Demam, radang, kurang darah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-alang-alang/">Akar Alang-Alang</a></td><td>Panas dalam, mimisan, kencing berdarah ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-saga/">Daun Saga</a></td><td>Sariawan, radang tenggorokan</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-bidara-laut/">Bidara Laut</a></td><td>Demam, malaria (tradisional)</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-primbon-daun-sendok/">Daun Sendok</a></td><td>Batuk, peluruh kencing</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-sirih-kumur/">Kumur Sirih</a></td><td>Sariawan, bau mulut, radang gusi</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-boreh-gatal/">Boreh Gatal Kulit</a></td><td>Gatal, panu, kurap ringan, biang keringat</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-boreh-bali/">Boreh Bali</a></td><td>Pegal, masuk angin, badan dingin</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-lulur/">Lulur Bali</a></td><td>Kulit kasar, kusam, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-panes/">Usada Panes</a></td><td>Demam, badan panas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-jangu/">Jangu</a></td><td>Bau mulut, gusi bengkak</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-sembung/">Sembung</a></td><td>Pilek, sakit kepala, nyeri sendi</td><td>Hirup / uap</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-kelor/">Sayur Kelor</a></td><td>Gizi kurang, pemulihan, menyusui</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-dadap/">Daun Dadap</a></td><td>Demam, radang, bisul</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-ketumbar/">Ketumbar Pulasari</a></td><td>Perut kembung, mual pada anak</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-kunyit-beras/">Tapel Kunyit Beras</a></td><td>Bengkak, memar, nyeri lokal</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-bawang-jahe/">Parutan Bawang-Jahe (masuk angin)</a></td><td>Masuk angin, demam ringan pada anak</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-temulawak/">Temulawak Bali</a></td><td>Nafsu makan, hati</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-usada-bius/">Tis — Bius Tradisional</a></td><td>Pembiusan (CATATAN SEJARAH SAJA)</td><td>Rajah &amp; mantra</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-jahe-hangat/">Air Jahe Penghangat</a></td><td>Masuk angin, mual, badan dingin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pala-cerna/">Pala untuk Pencernaan</a></td><td>Kembung, mual, diare ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-cengkih/">Cengkih untuk Sakit Gigi</a></td><td>Sakit gigi, gusi bengkak</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-kayu-manis-madu/">Kayu Manis Madu</a></td><td>Batuk, sakit tenggorokan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-kapulaga/">Kapulaga</a></td><td>Kembung, mulut pahit, nafsu makan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-jintan/">Air Jintan</a></td><td>Kembung pada bayi, kolik</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-ketumbar/">Ketumbar</a></td><td>Kembung, demam ringan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-serai/">Serai Wangi</a></td><td>Demam, nyeri otot, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-kulit-manggis/">Kulit Manggis</a></td><td>Diare ringan, daya tahan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-gambir/">Gambir</a></td><td>Diare, sariawan, sakit tenggorokan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-minyak-kelapa/">Minyak Kelapa Murni</a></td><td>Kulit kering, luka kecil, rambut kusam</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-manjakani/">Manjakani</a></td><td>Perawatan kewanitaan pasca-melahirkan</td><td>Rendam / mandi</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-kunyit-hitam/">Kunyit Hitam</a></td><td>Badan panas, bau badan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-tibb-cendana/">Cendana untuk Kulit</a></td><td>Kulit inflamasi ringan, dupa</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-daun-mengkudu/">Daun Mengkudu</a></td><td>Demam, nyeri otot, radang</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-kunyit-makassar/">Kunyit Makassar</a></td><td>Nafsu makan, badan lemas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-lempuyang/">Lempuyang</a></td><td>Masuk angin, badan dingin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-jampi-luka/">Jampi Luka Bakar Ringan</a></td><td>Luka bakar ringan, melepuh kecil</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-jampi-gigi/">Jampi Gigi Bugis</a></td><td>Sakit gigi, gusi bengkak</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-jampu-ular/">Jampu Gigitan Ular (pertolongan pertama)</a></td><td>Gigitan ular — PERTOLONGAN PERTAMA saja</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-kayu-jawa/">Kayu Jawa</a></td><td>Kulit infeksi ringan, kudis</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-kelor-makassar/">Kelor Makassar</a></td><td>Gizi, pemulihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-boreh-bugis/">Boreh Bugis</a></td><td>Demam, anak rewel, badan panas</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-pabbura-sambiloto-bugis/">Sambiloto Bugis</a></td><td>Demam, daya tahan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-tolak-panyakit/">Tolak Panyakit</a></td><td>Pencegahan saat musim pancaroba</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-jampi-tidur/">Jampi Supaya Tilem</a></td><td>Sulit tidur</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-jampi-wanita/">Jampi untuk Wanita Haid</a></td><td>Nyeri haid, badan lemas</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-jampi-anak/">Jampi Anak Cacingan</a></td><td>Cacingan (tradisional)</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-jampi-batuk-anak/">Jampi Batuk Anak</a></td><td>Batuk berdahak pada anak</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-param-wanita/">Param untuk Perawatan Wanita</a></td><td>Kulit kusam, bau badan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-boreh-anak/">Boreh Panas Anak</a></td><td>Masuk angin, perut kembung pada anak</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-garba-jampi-mata/">Jampi Mata</a></td><td>Mata lelah, belekan ringan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-sagu/">Sagu (Rumphius: Lumbung Maluku)</a></td><td>Pangan pokok, pemulihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-cengkih/">Cengkih Ambon</a></td><td>Sakit gigi, rempah</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-pala/">Pala Banda</a></td><td>Pencernaan, rempah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-kayu-manis/">Kayu Manis</a></td><td>Pencernaan, gula darah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-kelor/">Kelor (Rumphius: Moringa)</a></td><td>Gizi, pemulihan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-sirih/">Sirih (Rumphius: Betel)</a></td><td>Mulut, gigi</td><td>Kumur</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-kunyit/">Kunyit (Rumphius: Curcuma)</a></td><td>Pewarna, perawatan, pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rumphius-jarak/">Jarak (Rumphius: Ricinus/Croton)</a></td><td>CATATAN SEJARAH — minyak untuk obat luar</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-malabar-lada/">Lada Hitam</a></td><td>Pencernaan, penyerapan, rempah</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-malabar-jahe/">Jahe (van Reede: Zingiber)</a></td><td>Mual, pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-malabar-kunyit/">Kunyit (van Reede: Curcuma)</a></td><td>Perawatan kulit, pencernaan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-malabar-temulawak/">Temulawak (van Reede: Zedoary)</a></td><td>Demam, pencernaan</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-malabar-kelor/">Kelor (van Reede: Moringa)</a></td><td>Gizi, sayur</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rakyat-lidah-buaya-kulit/">Gel Lidah Buaya untuk Kulit Melepuh</a></td><td>Kulit terbakar matahari, lecet ringan</td><td>Pemakaian luar</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rakyat-lidah-buaya-minum/">Minum Gel untuk Pencernaan</a></td><td>Sembelit ringan, perut tidak nyaman</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rakyat-kapulaga-mual/">Seduhan Kapulaga untuk Mual</a></td><td>Mual, kembung, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rakyat-mengkudu-jus/">Jus Mengkudu</a></td><td>Menjaga daya tahan tubuh</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rakyat-mahkota-dewa-rebus/">Rebusan Buah Mahkota Dewa (tanpa biji)</a></td><td>Menjaga daya tahan tubuh</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rakyat-kayu-putih-hirup/">Kayu Putih untuk Hidung Tersumbat</a></td><td>Hidung tersumbat, badan pegal</td><td>Hirup / uap</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
+<tr class="linkable"><td><a class="cover" href="res-rakyat-lada-wedang/">Wedang Lada–Jahe</a></td><td>Badan dingin, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
 </table>
-<p style="font-size:.8rem;color:var(--muted);margin-top:.8rem">Menampilkan 108 dari 108 resep. Daftar lengkap dengan penyaring ada di aplikasi.</p></div></main>
+<p style="font-size:.8rem;color:var(--muted);margin-top:.8rem">Menampilkan 108 dari 108 resep. Penyaring dan pencarian berjalan di aplikasi.</p></div></main>
 <footer class="site"><div class="wrap">
   <p><strong>NUSAFLORA</strong> — kitab obat Nusantara yang dapat ditelusuri. Halaman ini salinan baca-saja dari korpus; pemindaian foto, kontribusi, dan akun berjalan di aplikasi lengkap.</p>
   <p class="mono" style="font-size:.75rem">25 spesies · 11 naskah · 108 resep · 48 sitasi</p>
