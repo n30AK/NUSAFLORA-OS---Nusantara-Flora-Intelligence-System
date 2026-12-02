@@ -69,7 +69,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
 
       {/* The certificate itself — printable. */}
       <div className="overflow-hidden rounded-card border-2 border-gold/50 bg-white shadow-card">
-        <div className="border-b-2 border-gold/30 bg-deep px-5 py-5 text-white md:px-7">
+        <div className="border-b-2 border-gold/30 bg-deep nf-header-deep px-5 py-5 text-white md:px-7">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <p className="text-[9px] font-extrabold tracking-[0.34em] text-gold uppercase">

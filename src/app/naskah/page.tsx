@@ -31,7 +31,7 @@ export default async function NaskahPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Naskah" }]} />
 
-      <header className="rounded-card border border-line/70 bg-gradient-to-br from-deep via-deep to-leaf/90 px-5 py-7 text-white md:px-8 md:py-9">
+      <header className="nf-header-deep rounded-card border border-line/70 bg-gradient-to-br from-deep via-deep to-leaf/90 px-5 py-7 text-white md:px-8 md:py-9">
         <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
           Perpustakaan Naskah
         </p>

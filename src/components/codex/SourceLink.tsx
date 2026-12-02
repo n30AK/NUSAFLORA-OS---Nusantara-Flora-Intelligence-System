@@ -18,34 +18,9 @@
  */
 
 import type { Citation } from "@/lib/codex/manuscripts";
+import { domainOf, usableUrl } from "@/lib/url/source-url";
 
-/** Domain tanpa "www." — pembaca tidak perlu mengurai URL. */
-function domainOf(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "tautan";
-  }
-}
-
-/**
- * Alamat yang layak ditampilkan.
- *
- * Halaman depan saja ("https://www.kemenkes.go.id") bukan rujukan: pembaca
- * harus mencarinya sendiri dan tidak akan menemukannya. Kalau hanya domain
- * yang tersedia, lebih baik mengaku tidak punya tautan.
- */
-export function usableUrl(url: string | undefined): string | undefined {
-  if (!url) return undefined;
-  if (!url.startsWith("https://")) return undefined;
-  try {
-    const parsed = new URL(url);
-    if (parsed.pathname === "/" || parsed.pathname === "") return undefined;
-    return url;
-  } catch {
-    return undefined;
-  }
-}
+export { usableUrl };
 
 export function SourceLink({
   citation,

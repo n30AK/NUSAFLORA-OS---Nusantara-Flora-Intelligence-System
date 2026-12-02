@@ -34,6 +34,21 @@ header.site nav{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap}
 header.site nav a{color:rgba(255,255,255,.8);text-decoration:none;font-size:.75rem;font-weight:700;padding:.35rem .6rem;border-radius:999px}
 header.site nav a:hover,header.site nav a[aria-current]{background:rgba(255,255,255,.15);color:var(--gold)}
 main{padding:2rem 0 4rem}
+/* .hero: panel kepala halaman. Gambar latar disajikan dari akar situs;
+   bila gambar gagal dimuat, panel tetap gelap dan teks tetap terbaca. */
+.hero{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.75rem}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 70%}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,var(--deep) 0%,rgba(11,61,46,.86) 52%,rgba(11,61,46,.15) 100%)}
+.hero .inner{position:relative;padding:2.2rem 1.25rem 2.4rem}
+@media(min-width:48rem){.hero .inner{padding:3.2rem 2.6rem 3.4rem}}
+.hero .tag{display:inline-block;border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:.22rem .7rem;font-size:.6rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.hero h1{color:#fff;font-size:clamp(1.7rem,4.6vw,2.7rem);max-width:22ch;margin:.9rem 0 .7rem}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lede{color:rgba(255,255,255,.78);max-width:34rem}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:1.5rem 0}
+@media(min-width:40rem){.stat{grid-template-columns:repeat(4,1fr)}}
+.stat div{background:#fff;padding:.9rem .6rem;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--deep);font-variant-numeric:tabular-nums}
 h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:.2rem 0 .6rem;letter-spacing:-.02em}
 h2{font-size:1.05rem;margin:2rem 0 .6rem}
 p{max-width:44rem}
@@ -89,16 +104,16 @@ ol.steps li{margin:.2rem 0}
 <p class="lede">Sepuluh manuskrip bersejarah dan satu catatan praktik lisan. Jumlah resep yang dideklarasikan dicantumkan apa adanya — termasuk yang jauh lebih besar dari yang sudah dikurasi.</p>
 <table>
 <tr><th>Naskah</th><th>Era</th><th>Resep dideklarasikan</th><th>Dikutip</th></tr>
-<tr><td><strong>Serat Centhini</strong><br><span style="font-size:.75rem;color:var(--muted)">Surakarta, Jawa Tengah</span></td><td>Kasunanan Surakarta, awal abad ke-19</td><td class="mono">85</td><td class="mono">14</td></tr>
+<tr><td><a href="https://ki-demang.com/centhini/" rel="noopener">Serat Centhini</a><br><span style="font-size:.72rem;color:var(--leaf)">ki-demang.com · alih aksara Serat Centhini ↗</span><br><span style="font-size:.75rem;color:var(--muted)">Surakarta, Jawa Tengah</span></td><td>Kasunanan Surakarta, awal abad ke-19</td><td class="mono">85</td><td class="mono">14</td></tr>
 <tr><td><strong>Serat Kawruh Bab Jampi-Jampi Jawi</strong><br><span style="font-size:.75rem;color:var(--muted)">Surakarta, Jawa Tengah</span></td><td>Kasunanan Surakarta, era Sunan Pakubuwana V</td><td class="mono">1.166</td><td class="mono">16</td></tr>
 <tr><td><strong>Serat Primbon Jampi Jawi</strong><br><span style="font-size:.75rem;color:var(--muted)">Yogyakarta</span></td><td>Kasultanan Yogyakarta, era Sri Sultan Hamengku Buwana II</td><td class="mono">3.000</td><td class="mono">12</td></tr>
-<tr><td><strong>Lontar Usada Taru Pramana</strong><br><span style="font-size:.75rem;color:var(--muted)">Bali</span></td><td>Bali, tarikh tidak pasti</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">0</td></tr>
-<tr><td><strong>Kumpulan Lontar Usada Bali</strong><br><span style="font-size:.75rem;color:var(--muted)">Bali</span></td><td>Bali, periode kronik berlapis</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">14</td></tr>
+<tr><td><a href="https://archive.org/details/Bali" rel="noopener">Lontar Usada Taru Pramana</a><br><span style="font-size:.72rem;color:var(--leaf)">Internet Archive · Balinese Digital Library (citra lontar) ↗</span><br><span style="font-size:.75rem;color:var(--muted)">Bali</span></td><td>Bali, tarikh tidak pasti</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">0</td></tr>
+<tr><td><a href="https://archive.org/details/Bali" rel="noopener">Kumpulan Lontar Usada Bali</a><br><span style="font-size:.72rem;color:var(--leaf)">Internet Archive · Balinese Digital Library (citra lontar) ↗</span><br><span style="font-size:.75rem;color:var(--muted)">Bali</span></td><td>Bali, periode kronik berlapis</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">14</td></tr>
 <tr><td><strong>Kitab Tibb Melayu</strong><br><span style="font-size:.75rem;color:var(--muted)">Riau, Aceh, Semenanjung Melayu</span></td><td>Kesultanan Melayu, abad ke-17 hingga ke-19</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">14</td></tr>
 <tr><td><strong>Lontara Pabbura</strong><br><span style="font-size:.75rem;color:var(--muted)">Sulawesi Selatan</span></td><td>Sulawesi Selatan, tradisi Bugis-Makassar</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">10</td></tr>
 <tr><td><strong>Serat Garba Sucining Ngarsa</strong><br><span style="font-size:.75rem;color:var(--muted)">Yogyakarta</span></td><td>Mataram, abad ke-19</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">8</td></tr>
-<tr><td><strong>Herbarium Amboinense (Rumphius)</strong><br><span style="font-size:.75rem;color:var(--muted)">Ambon, Maluku</span></td><td>Ambon, era VOC</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">8</td></tr>
-<tr><td><strong>Hortus Indicus Malabaricus</strong><br><span style="font-size:.75rem;color:var(--muted)">Malabar (konteks maritim Asia Selatan–Tenggara)</span></td><td>Malabar, era VOC</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">5</td></tr>
+<tr><td><a href="https://www.biodiversitylibrary.org/bibliography/569" rel="noopener">Herbarium Amboinense (Rumphius)</a><br><span style="font-size:.72rem;color:var(--leaf)">BHL · Herbarium Amboinense, 1741–1750 (domain publik) ↗</span><br><span style="font-size:.75rem;color:var(--muted)">Ambon, Maluku</span></td><td>Ambon, era VOC</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">8</td></tr>
+<tr><td><a href="https://www.biodiversitylibrary.org/bibliography/707" rel="noopener">Hortus Indicus Malabaricus</a><br><span style="font-size:.72rem;color:var(--leaf)">BHL · Hortus Indicus Malabaricus, 1678–1703 (domain publik) ↗</span><br><span style="font-size:.75rem;color:var(--muted)">Malabar (konteks maritim Asia Selatan–Tenggara)</span></td><td>Malabar, era VOC</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">5</td></tr>
 <tr><td><strong>Kebiasaan Rakyat (tidak bernaskah)</strong><br><span style="font-size:.75rem;color:var(--muted)">Jawa, Sumatera, Sulawesi, Maluku</span></td><td>Hidup sekarang</td><td class="mono"><span style="color:var(--muted)">tidak disebut</span></td><td class="mono">7</td></tr>
 </table>
 <div class="note">Naskah yang tidak menyebut jumlah resep tidak diberi angka. Kesenjangan antara yang dideklarasikan dan yang dikurasi adalah keadaan yang sebenarnya, dan di aplikasi lengkap dapat dihitung ulang.</div></div></main>

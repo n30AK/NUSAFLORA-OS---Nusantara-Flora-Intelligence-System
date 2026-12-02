@@ -139,6 +139,27 @@
     padding-bottom: max(env(safe-area-inset-bottom), 0px);
   }
 
+  /* ── Page header ───────────────────────────────────────────────────────
+     Tiga puluh halaman memakai pola yang sama: panel `bg-deep` berisi judul,
+     paragraf pembuka, dan beberapa angka. Sebelumnya panel itu rata dan
+     terbaca seperti kotak warna, bukan kepala halaman.
+
+     Varian ini menambahkan dua lapis cahaya tenun (gradien radial sangat
+     tipis) sehingga panel punya kedalaman tanpa perlu gambar: halaman dalam
+     tidak boleh mengunduh foto besar hanya untuk terlihat rapi. */
+  .nf-header-deep {
+    background-image:
+      radial-gradient(120% 140% at 100% 0%, rgb(201 168 106 / 0.18) 0%, transparent 58%),
+      radial-gradient(90% 120% at 0% 100%, rgb(47 158 104 / 0.22) 0%, transparent 62%);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+  }
+
+  /* Kartu yang mengangkat saat disentuh: satu-satunya gerak di halaman daftar.
+     `prefers-reduced-motion` mematikan ini lewat aturan global di bawah. */
+  .nf-lift {
+    @apply transition duration-200 hover:-translate-y-0.5 hover:border-leaf/50 hover:shadow-float;
+  }
+
   /* ── Two-column data tables on phones ─────────────────────────────────
      A `w-32` label column beside long Indonesian words ("Kontraindikasi")
      squeezes the value into a narrow ribbon on a 360px screen. Under `sm`

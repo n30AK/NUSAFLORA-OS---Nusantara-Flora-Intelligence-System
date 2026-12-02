@@ -38,7 +38,20 @@ export interface Manuscript {
   readonly summary: string;
   readonly plantCount: number | null;
   readonly recipeCount: number | null;
+  /**
+   * Halaman digitalisasi yang benar-benar menunjuk naskah ini.
+   *
+   * Hanya boleh diisi bila tautannya menuju **naskah atau koleksi yang
+   * memuatnya**, bukan ke beranda perpustakaan. Tautan ke beranda bukan
+   * sumber: pembaca yang mengkliknya tidak sampai ke kitab yang ia baca.
+   */
   readonly sourceUrl?: string;
+  /** Apa yang pembaca temui di balik `sourceUrl`, ditulis apa adanya. */
+  readonly sourceLabel?: string;
+  /**
+   * `true` hanya bila `sourceUrl` ada. Naskah yang disebut "telah
+   * didigitalkan" tanpa alamat yang bisa dibuka adalah klaim tanpa bukti.
+   */
   readonly digitized: boolean;
 }
 
@@ -113,6 +126,7 @@ export const MANUSCRIPTS: readonly Manuscript[] = [
     plantCount: 104,
     recipeCount: 85,
     sourceUrl: "https://ki-demang.com/centhini/",
+    sourceLabel: "ki-demang.com · alih aksara Serat Centhini",
     digitized: true,
   },
   {
@@ -167,6 +181,8 @@ export const MANUSCRIPTS: readonly Manuscript[] = [
       "Lontar tentang khasiat tumbuhan obat (taru = pohon, pramana = pengetahuan/khasiat). Menjadi rujukan utama etnobotani Bali.",
     plantCount: null,
     recipeCount: null,
+    sourceUrl: "https://archive.org/details/Bali",
+    sourceLabel: "Internet Archive · Balinese Digital Library (citra lontar)",
     digitized: true,
   },
   {
@@ -190,6 +206,8 @@ export const MANUSCRIPTS: readonly Manuscript[] = [
       "Korpus usada: Usada Ila (lepra), Usada Carekan Tingkeb (katalog tanaman obat), Usada Tua (geriatri), Usada Dalem (penyakit dalam).",
     plantCount: null,
     recipeCount: null,
+    sourceUrl: "https://archive.org/details/Bali",
+    sourceLabel: "Internet Archive · Balinese Digital Library (citra lontar)",
     digitized: true,
   },
   {
@@ -203,12 +221,12 @@ export const MANUSCRIPTS: readonly Manuscript[] = [
     script: "Jawi",
     originRegion: "Riau, Aceh, Semenanjung Melayu",
     custodian: "Berbagai perpustakaan dan koleksi keluarga",
-    accessNote: "Sebagian manuskrip telah didigitalkan",
+    accessNote: "Naskah fisik tersebar; pindaian utuh belum tersedia daring",
     summary:
       "Kitab pengobatan Melayu beraksara Jawi: daftar penyakit, bahan alam, dan cara pengolahan; jembatan antara tradisi Melayu dan ilmu Yunani-Arab.",
     plantCount: null,
     recipeCount: null,
-    digitized: true,
+    digitized: false,
   },
   {
     id: "lontara-pabbura",
@@ -262,7 +280,8 @@ export const MANUSCRIPTS: readonly Manuscript[] = [
       "Katalog tumbuhan Ambon karya Georgius Everhardus Rumphius (abad ke-17–18), salah satu rujukan botani Nusantara tertua yang terdokumentasi ilmiah.",
     plantCount: null,
     recipeCount: null,
-    sourceUrl: "https://www.biodiversitylibrary.org/",
+    sourceUrl: "https://www.biodiversitylibrary.org/bibliography/569",
+    sourceLabel: "BHL · Herbarium Amboinense, 1741–1750 (domain publik)",
     digitized: true,
   },
   {
@@ -281,7 +300,8 @@ export const MANUSCRIPTS: readonly Manuscript[] = [
       "Katalog tumbuhan Malabar karya van Reede; relevan sebagai pembanding sejarah botanisasi kawasan maritim Asia Selatan–Tenggara.",
     plantCount: null,
     recipeCount: null,
-    sourceUrl: "https://www.biodiversitylibrary.org/",
+    sourceUrl: "https://www.biodiversitylibrary.org/bibliography/707",
+    sourceLabel: "BHL · Hortus Indicus Malabaricus, 1678–1703 (domain publik)",
     digitized: true,
   },
   /*

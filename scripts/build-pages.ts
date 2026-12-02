@@ -23,7 +23,7 @@
  * Jalankan: `npm run pages:build`
  */
 
-import { mkdir, writeFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { FLORA } from "../src/lib/codex/flora.ts";
 import {
@@ -36,8 +36,11 @@ import { CITATIONS, MANUSCRIPTS, CLINICAL_LABEL } from "../src/lib/codex/manuscr
 import { FARMING_PRACTICES } from "../src/lib/codex/farming.ts";
 import { AGRONOMY } from "../src/lib/codex/cultivation.ts";
 import { KINGDOMS } from "../src/lib/domain/kingdoms.ts";
+import { usableUrl } from "../src/lib/url/source-url.ts";
 
 const OUT = join(process.cwd(), "docs");
+/** Sumber gambar; disalin ke `docs/img` oleh `main`. */
+const SRC_IMG = join(process.cwd(), "public", "img");
 const BASE = "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System";
 
 /* ── Bantuan ─────────────────────────────────────────────────────────────── */
@@ -117,6 +120,21 @@ header.site nav{margin-left:auto;display:flex;gap:.25rem;flex-wrap:wrap}
 header.site nav a{color:rgba(255,255,255,.8);text-decoration:none;font-size:.75rem;font-weight:700;padding:.35rem .6rem;border-radius:999px}
 header.site nav a:hover,header.site nav a[aria-current]{background:rgba(255,255,255,.15);color:var(--gold)}
 main{padding:2rem 0 4rem}
+/* .hero: panel kepala halaman. Gambar latar disajikan dari akar situs;
+   bila gambar gagal dimuat, panel tetap gelap dan teks tetap terbaca. */
+.hero{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.75rem}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:68% 70%}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,var(--deep) 0%,rgba(11,61,46,.86) 52%,rgba(11,61,46,.15) 100%)}
+.hero .inner{position:relative;padding:2.2rem 1.25rem 2.4rem}
+@media(min-width:48rem){.hero .inner{padding:3.2rem 2.6rem 3.4rem}}
+.hero .tag{display:inline-block;border:1px solid rgba(201,168,106,.45);border-radius:999px;padding:.22rem .7rem;font-size:.6rem;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--gold)}
+.hero h1{color:#fff;font-size:clamp(1.7rem,4.6vw,2.7rem);max-width:22ch;margin:.9rem 0 .7rem}
+.hero h1 em{font-style:normal;color:var(--gold)}
+.hero .lede{color:rgba(255,255,255,.78);max-width:34rem}
+.stat{display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;margin:1.5rem 0}
+@media(min-width:40rem){.stat{grid-template-columns:repeat(4,1fr)}}
+.stat div{background:#fff;padding:.9rem .6rem;text-align:center}
+.stat b{display:block;font-size:1.5rem;color:var(--deep);font-variant-numeric:tabular-nums}
 h1{font-size:clamp(1.6rem,4vw,2.3rem);line-height:1.15;margin:.2rem 0 .6rem;letter-spacing:-.02em}
 h2{font-size:1.05rem;margin:2rem 0 .6rem}
 p{max-width:44rem}
@@ -229,9 +247,15 @@ function homePage(): string {
   for (const f of FLORA) for (const k of f.kingdoms) kingdoms.set(k, (kingdoms.get(k) ?? 0) + 1);
 
   const body = `
-<p class="eyebrow">Kitab obat nusantara</p>
-<h1>Setiap entri menyebut sumbernya</h1>
-<p class="lede">Bukan katalog yang mengklaim puluhan ribu tanaman. Korpus ini kecil dan setiap barisnya dapat ditelusuri ke naskah, sitasi, atau praktik lahan yang disebutkan. Yang tidak diketahui, dikatakan tidak diketahui.</p>
+<div class="hero">
+  <img src="img/hero-kitab.jpg" alt="Lontar terbuka di meja kayu, diapit kunyit, lengkuas, dan kayu manis" loading="eager">
+  <div class="veil"></div>
+  <div class="inner">
+    <span class="tag">Kitab obat nusantara</span>
+    <h1>Setiap entri menyebut sumbernya</h1>
+    <p class="lede">Bukan katalog yang mengklaim puluhan ribu tanaman. Korpus ini kecil dan setiap barisnya dapat ditelusuri ke naskah, sitasi, atau praktik lahan yang disebutkan. Yang tidak diketahui, dikatakan tidak diketahui.</p>
+  </div>
+</div>
 
 <div class="stat">
   <div><b>${nf(FLORA.length)}</b><span>Spesies</span></div>
@@ -355,7 +379,12 @@ function manuscriptsIndex(): string {
 <tr><th>Naskah</th><th>Era</th><th>Resep dideklarasikan</th><th>Dikutip</th></tr>
 ${MANUSCRIPTS.map((m) => {
   const used = RECIPES.filter((r) => r.manuscriptId === m.id).length;
-  return `<tr><td><strong>${esc(m.title)}</strong><br><span style="font-size:.75rem;color:var(--muted)">${esc(m.originRegion)}</span></td><td>${esc(m.era)}</td><td class="mono">${m.recipeCount === null ? '<span style="color:var(--muted)">tidak disebut</span>' : nf(m.recipeCount)}</td><td class="mono">${used}</td></tr>`;
+  // Tautan hanya bila menunjuk naskah/koleksi, bukan beranda perpustakaan.
+  const href = usableUrl(m.sourceUrl);
+  const title = href
+    ? `<a href="${esc(href)}" rel="noopener">${esc(m.title)}</a><br><span style="font-size:.72rem;color:var(--leaf)">${esc(m.sourceLabel ?? "sumber digital")} ↗</span>`
+    : `<strong>${esc(m.title)}</strong>`;
+  return `<tr><td>${title}<br><span style="font-size:.75rem;color:var(--muted)">${esc(m.originRegion)}</span></td><td>${esc(m.era)}</td><td class="mono">${m.recipeCount === null ? '<span style="color:var(--muted)">tidak disebut</span>' : nf(m.recipeCount)}</td><td class="mono">${used}</td></tr>`;
 }).join("\n")}
 </table>
 <div class="note">Naskah yang tidak menyebut jumlah resep tidak diberi angka. Kesenjangan antara yang dideklarasikan dan yang dikurasi adalah keadaan yang sebenarnya, dan di aplikasi lengkap dapat dihitung ulang.</div>`;
@@ -523,6 +552,17 @@ async function main() {
   // arsitektur dan lisensi di sana bukan hasil pembangunan.
   for (const dir of ["spesies", "naskah", "resep", "lahan", "kebijakan", "tentang"]) {
     await rm(join(OUT, dir), { recursive: true, force: true });
+  }
+
+  /*
+   * Salin aset gambar dari `public/img`. Pembangun hanya boleh menghapus
+   * keluarannya sendiri, tetapi gambar hero adalah bagian dari keluaran
+   * situs — kalau tidak disalin di sini, `docs/img/` akan hilang setiap kali
+   * ada orang menjalankan pembangunan dari keadaan bersih.
+   */
+  await mkdir(join(OUT, "img"), { recursive: true });
+  for (const img of ["hero-kitab.jpg"]) {
+    await copyFile(join(SRC_IMG, img), join(OUT, "img", img));
   }
 
   await write("", homePage());
