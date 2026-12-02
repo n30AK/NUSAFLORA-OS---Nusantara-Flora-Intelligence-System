@@ -86,6 +86,30 @@ export function AppShell({
 
   return (
     <div className="min-h-dvh bg-cream">
+      {/*
+        Topbar MediCio: pita tosca tipis berisi status korpus dan nomor darurat.
+        Isinya bukan hiasan — MediCio memakai topbar untuk kontak, dan di sini
+        isinya dua hal yang memang perlu terlihat sebelum apa pun: korpus dapat
+        dibaca luring, dan 119 disebut lebih dulu daripada resep apa pun.
+
+        Disembunyikan di bawah `sm` supaya tidak memakan 32px layar ponsel,
+        dan `no-print` supaya tidak muncul di halaman cetak.
+      */}
+      <div className="no-print hidden bg-gold text-deep sm:block">
+        <div className="mx-auto flex h-8 max-w-[100rem] items-center justify-between gap-4 px-4 text-[11px] font-semibold">
+          <p className="flex items-center gap-1.5">
+            <span aria-hidden="true" className="inline-block h-1.5 w-1.5 rounded-full bg-deep" />
+            Korpus lengkap — dapat dibaca luring, tanpa akun
+          </p>
+          <p className="flex items-center gap-3">
+            <span className="hidden md:inline text-deep/75">Darurat: hubungi 119</span>
+            <Link href="/kebijakan" className="underline underline-offset-2 hover:no-underline">
+              Batas &amp; kebijakan
+            </Link>
+          </p>
+        </div>
+      </div>
+
       <header className="no-print sticky top-0 z-40 border-b border-white/10 bg-deep text-white">
         <div className="flex h-14 items-center gap-2 px-3 sm:px-4">
           <button
@@ -125,10 +149,10 @@ export function AppShell({
           >
             <LogoMark size={32} variant="terang" title="" />
             <span className="min-w-0 leading-none">
-              <span className="block truncate text-[13px] font-extrabold tracking-[0.14em]">
+              <span className="block truncate font-heading text-[14px] font-extrabold tracking-[0.1em]">
                 NUSAFLORA
               </span>
-              <span className="mt-1 block truncate text-[9px] font-semibold tracking-[0.26em] text-gold uppercase">
+              <span className="mt-1 block truncate font-nav text-[9px] font-medium tracking-[0.22em] text-gold uppercase">
                 Kitab Obat Nusantara
               </span>
             </span>

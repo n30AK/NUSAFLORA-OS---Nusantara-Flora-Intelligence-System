@@ -105,7 +105,7 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
           <TierBadge tier={tier} label={EVIDENCE_TIER_LABEL[tier as 1]} />
           <ConservationBadge code={flora.conservation} />
           {flora.toxic ? <span className="nf-badge bg-danger text-white">Beracun</span> : null}
-          {flora.protectedId ? <span className="nf-badge bg-deep text-gold">Dilindungi Indonesia</span> : null}
+          {flora.protectedId ? <span className="nf-badge bg-deep text-teal-deep">Dilindungi Indonesia</span> : null}
           {flora.endemic ? <span className="nf-badge bg-gold-soft text-deep">Endemik</span> : null}
           {flora.kingdoms.map((k) => (
             <span key={k} className="nf-badge bg-line/50 text-deep">

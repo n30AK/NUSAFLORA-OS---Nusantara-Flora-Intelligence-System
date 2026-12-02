@@ -110,7 +110,7 @@ export default function SertifikasiPage() {
         <ol className="divide-y divide-line/60 overflow-hidden rounded-card border border-line/70 bg-white">
           {IRCC_FIELDS.map((f) => (
             <li key={f.n} className="flex gap-3 px-4 py-3">
-              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-deep font-mono text-[10px] font-bold text-gold">
+              <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-deep font-mono text-[10px] font-bold text-teal-deep">
                 {f.n}
               </span>
               <div className="min-w-0">
@@ -155,7 +155,7 @@ export default function SertifikasiPage() {
                 </span>
                 <span className="block truncate text-[10px] italic text-muted">{f.scientificName}</span>
               </span>
-              <span aria-hidden="true" className="shrink-0 text-gold">❧</span>
+              <span aria-hidden="true" className="shrink-0 text-teal-deep">❧</span>
             </Link>
           ))}
           {RECIPES.map((r) => (
@@ -170,7 +170,7 @@ export default function SertifikasiPage() {
                 </span>
                 <span className="block truncate text-[10px] text-muted">Resep · {r.regionalContext}</span>
               </span>
-              <span aria-hidden="true" className="shrink-0 text-gold">✎</span>
+              <span aria-hidden="true" className="shrink-0 text-teal-deep">✎</span>
             </Link>
           ))}
         </div>

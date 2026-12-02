@@ -39,14 +39,14 @@ export default function KontribusiPage() {
 
       {/* ── The rule, stated before the form ────────────────────────── */}
       <div className="rounded-card border-2 border-deep/25 bg-deep p-4 text-white md:p-5">
-        <p className="text-[11px] font-extrabold tracking-[0.16em] text-gold uppercase">
+        <p className="text-[11px] font-extrabold tracking-[0.16em] text-teal-deep uppercase">
           Satu aturan yang tidak bisa ditawar
         </p>
         <p className="mt-1.5 text-[13px] leading-relaxed text-white/85">
           <strong className="text-white">Mengirim bukan menerbitkan.</strong> Tidak ada satu
           kontribusi pun yang langsung tampil di kitab. Yang Anda kirim adalah usulan; kurator
           manusia yang memutuskan, dan bila lolos ia tampil sebagai{" "}
-          <strong className="text-gold">varian lisan</strong> — label yang jujur menyatakan
+          <strong className="text-teal-deep">varian lisan</strong> — label yang jujur menyatakan
           bahwa sumbernya adalah praktik hidup, bukan naskah atau uji klinis.
         </p>
       </div>
@@ -62,7 +62,7 @@ export default function KontribusiPage() {
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {SUBMISSION_STAGES.map((s) => (
             <li key={s.n} className="rounded-card border border-line/80 bg-white p-3">
-              <p className="font-mono text-[11px] font-extrabold text-gold">{s.n}</p>
+              <p className="font-mono text-[11px] font-extrabold text-teal-deep">{s.n}</p>
               <p className="mt-0.5 text-[13px] font-extrabold text-deep">{s.t}</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">{s.d}</p>
             </li>

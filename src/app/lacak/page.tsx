@@ -80,7 +80,7 @@ export default function LacakPage() {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-mono text-[10px] font-extrabold text-gold">
+                      <span className="font-mono text-[10px] font-extrabold text-teal-deep">
                         {String(s.order).padStart(2, "0")}
                       </span>
                       <span className="text-[13px] font-extrabold text-deep">{s.label}</span>

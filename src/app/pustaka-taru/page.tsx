@@ -99,7 +99,7 @@ export default function PustakaTaruPage() {
         <ol className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {COMPANION_AGENTS.map((a) => (
             <li key={a.n} className="rounded-card border border-line/80 bg-white p-3">
-              <p className="font-mono text-[10px] font-extrabold text-gold">{a.n}</p>
+              <p className="font-mono text-[10px] font-extrabold text-teal-deep">{a.n}</p>
               <p className="mt-0.5 text-[12px] font-extrabold text-deep">{a.t}</p>
               <p className="mt-1 text-[11px] leading-relaxed text-muted">{a.d}</p>
             </li>

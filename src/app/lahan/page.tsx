@@ -107,7 +107,7 @@ export default function LahanPage() {
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-baseline gap-x-2">
-                      <span aria-hidden="true" className="font-mono text-[11px] font-bold text-gold">
+                      <span aria-hidden="true" className="font-mono text-[11px] font-bold text-teal-deep">
                         {String(idx + 1).padStart(2, "0")}
                       </span>
                       <h3 className="text-[16px] font-extrabold text-deep">{p.name}</h3>
@@ -202,7 +202,7 @@ export default function LahanPage() {
                     <p className="mt-1 text-[12px] leading-relaxed text-ink/85">{p.modernRelevance}</p>
                     <p className="mt-1.5 text-[11px] leading-snug text-muted italic">{p.evidence}</p>
                     {p.unescoDetail ? (
-                      <p className="mt-1 font-mono text-[10px] text-gold">{p.unescoDetail}</p>
+                      <p className="mt-1 font-mono text-[10px] text-teal-deep">{p.unescoDetail}</p>
                     ) : null}
                     <div className="mt-2 flex flex-wrap gap-1">
                       {citations.map((c) => (
@@ -260,7 +260,7 @@ export default function LahanPage() {
             },
           ].map((x) => (
             <li key={x.n} className="flex gap-3">
-              <span className="font-mono text-[11px] font-extrabold text-gold">{x.n}</span>
+              <span className="font-mono text-[11px] font-extrabold text-teal-deep">{x.n}</span>
               <div>
                 <p className="text-[13px] font-extrabold text-deep">{x.t}</p>
                 <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{x.d}</p>

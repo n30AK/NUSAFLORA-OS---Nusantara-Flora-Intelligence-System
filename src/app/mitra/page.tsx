@@ -108,7 +108,7 @@ export default function MitraPage() {
             },
           ].map((s) => (
             <li key={s.n} className="rounded-card border border-line/80 bg-white p-4">
-              <p className="font-mono text-xs font-extrabold text-gold">{s.n}</p>
+              <p className="font-mono text-xs font-extrabold text-teal-deep">{s.n}</p>
               <h3 className="mt-1 text-sm font-extrabold text-deep">{s.t}</h3>
               <p className="mt-1.5 text-[12px] leading-relaxed text-muted">{s.d}</p>
             </li>

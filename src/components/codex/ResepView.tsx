@@ -134,7 +134,7 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
           <>
             {list.length} dari {RECIPE_STATS.total} resep terkurasi. Saringan aktif:{" "}
             <strong className="text-white">{filterLabel(filter)}</strong>.{" "}
-            <Link href="/resep" className="font-bold text-gold underline underline-offset-2">
+            <Link href="/resep" className="font-bold text-teal-deep underline underline-offset-2">
               Lihat semua
             </Link>
           </>

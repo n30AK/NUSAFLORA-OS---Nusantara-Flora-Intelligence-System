@@ -95,13 +95,13 @@ export default async function HomePage() {
         />
 
         <div className="relative px-5 py-10 md:px-11 md:py-16">
-          <p className="inline-flex items-center gap-2 rounded-pill border border-gold/35 bg-deep/60 px-3 py-1 text-[10px] font-extrabold tracking-[0.24em] text-gold uppercase backdrop-blur">
+          <p className="inline-flex items-center gap-2 rounded-pill border border-gold/35 bg-deep/60 px-3 py-1 text-[10px] font-extrabold tracking-[0.24em] text-teal-deep uppercase backdrop-blur">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-gold" />
             Nusantara Flora Intelligence System
           </p>
 
           <h1 className="mt-4 max-w-[17ch] text-balance text-[2rem] font-extrabold leading-[1.08] tracking-[-0.02em] md:max-w-[20ch] md:text-[3.05rem]">
-            Kitab obat yang tumbuh dari naskah, <span className="text-gold">bukan dari iklan.</span>
+            Kitab obat yang tumbuh dari naskah, <span className="text-teal-deep">bukan dari iklan.</span>
           </h1>
 
           <p className="mt-4 max-w-xl text-[0.94rem] leading-relaxed text-white/78 md:text-[1rem]">
@@ -303,7 +303,7 @@ export default async function HomePage() {
             },
           ].map((r) => (
             <li key={r.n} className="flex gap-3">
-              <span className="font-mono text-xs font-extrabold text-gold">{r.n}</span>
+              <span className="font-mono text-xs font-extrabold text-teal-deep">{r.n}</span>
               <div>
                 <p className="text-[13px] font-extrabold text-deep">{r.t}</p>
                 <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{r.d}</p>
@@ -329,7 +329,7 @@ export default async function HomePage() {
                 href={`/naskah/${m.id}`}
                 className="nf-lift group flex h-full flex-col rounded-card border border-line/80 bg-white p-3.5"
               >
-                <p className="text-[10px] font-extrabold tracking-wide text-gold uppercase">
+                <p className="text-[10px] font-extrabold tracking-wide text-teal-deep uppercase">
                   {m.yearApprox ? `± ${m.yearApprox}` : "Tarikh tak pasti"}
                 </p>
                 <h3 className="mt-1 text-[14px] font-extrabold leading-snug text-deep group-hover:text-leaf">

@@ -208,7 +208,7 @@ export default function KonservasiPage() {
             },
           ].map((x) => (
             <li key={x.n} className="flex gap-3">
-              <span className="font-mono text-[11px] font-extrabold text-gold">{x.n}</span>
+              <span className="font-mono text-[11px] font-extrabold text-teal-deep">{x.n}</span>
               <div>
                 <p className="text-[13px] font-extrabold text-deep">{x.t}</p>
                 <p className="mt-0.5 text-[12px] leading-relaxed text-muted">{x.d}</p>

@@ -45,7 +45,7 @@ export default async function BatchPublicPage({ params }: Props) {
       </nav>
 
       <header className="nf-card bg-gradient-to-br from-deep to-leaf text-white">
-        <p className="text-[11px] font-bold tracking-[0.18em] text-gold uppercase">
+        <p className="text-[11px] font-bold tracking-[0.18em] text-teal-deep uppercase">
           Verifikasi produk
         </p>
         <h1 className="mt-1 text-2xl font-extrabold">{batch.productName}</h1>
