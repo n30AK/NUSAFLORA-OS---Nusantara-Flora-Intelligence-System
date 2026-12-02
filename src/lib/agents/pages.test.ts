@@ -102,7 +102,7 @@ describe("halaman GitHub Pages", () => {
   it("menyebut batasnya: tidak memindai, tidak menerima kiriman, tidak punya akun", () => {
     // Halaman statis yang menampilkan tombol "Scan" akan membawa pengunjung
     // ke kegagalan. Batas ini harus tertulis di halaman yang dibaca.
-    const about = readFileSync(join(DOCS, "tentang", "index.html"), "utf8");
+    const about = readFileSync(join(DOCS, "kebijakan", "index.html"), "utf8");
     expect(about).toMatch(/Memindai foto|memindai foto/);
     expect(about).toMatch(/Mengirim kontribusi|mengirim kontribusi/);
     expect(about).toMatch(/Membuat akun|membuat akun/);

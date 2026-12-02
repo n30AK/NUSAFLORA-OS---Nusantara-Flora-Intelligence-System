@@ -185,7 +185,7 @@ function layout({
     ["naskah/", `Naskah (${MANUSCRIPTS.length})`],
     ["resep/", `Resep (${RECIPES.length})`],
     ["lahan/", `Lahan (${FARMING_PRACTICES.length})`],
-    ["tentang/", "Tentang"],
+    ["kebijakan/", "Kebijakan"],
   ] as const;
 
   return `<!doctype html>
@@ -257,7 +257,7 @@ ${FLORA.map(
   <strong>Halaman ini tidak dapat memindai foto, mengirim kontribusi, atau membuat akun.</strong>
   Kemampuan itu membutuhkan server, dan GitHub Pages hanya menyajikan berkas statis.
   Halaman ini sengaja tidak menampilkan tombol yang akan gagal — ia hanya menyajikan isi korpus untuk dibaca.
-  <a href="tentang/">Baca apa yang bisa dan tidak bisa dilakukan di sini</a>.
+  <a href="kebijakan/">Baca apa yang bisa dan tidak bisa dilakukan di sini</a>.
 </div>
 
 <h2>Pintu masuk</h2>
@@ -417,7 +417,7 @@ ${FARMING_PRACTICES.map(
 function aboutPage(): string {
   const curated = RECIPES.filter((r) => r.manuscriptId).length;
   const body = `
-<p class="eyebrow">Tentang halaman ini</p>
+<p class="eyebrow">Kebijakan &amp; batas</p>
 <h1>Apa yang bisa, dan apa yang tidak</h1>
 <p class="lede">Halaman ini adalah salinan baca-saja dari korpus NUSAFLORA. Ia dipublikasikan di GitHub Pages, yang hanya dapat menyajikan berkas — bukan menjalankan aplikasi.</p>
 
@@ -455,7 +455,7 @@ function aboutPage(): string {
     description:
       "Batas halaman statis NUSAFLORA: apa yang tersedia untuk dibaca, dan apa yang membutuhkan aplikasi lengkap.",
     body,
-    active: "tentang/",
+    active: "kebijakan/",
     up: "../",
   });
 }
@@ -521,7 +521,7 @@ async function write(rel: string, html: string) {
 async function main() {
   // Hanya hapus keluaran yang dibangun, bukan seluruh `docs/` — catatan
   // arsitektur dan lisensi di sana bukan hasil pembangunan.
-  for (const dir of ["spesies", "naskah", "resep", "lahan", "tentang"]) {
+  for (const dir of ["spesies", "naskah", "resep", "lahan", "kebijakan", "tentang"]) {
     await rm(join(OUT, dir), { recursive: true, force: true });
   }
 
@@ -532,7 +532,7 @@ async function main() {
   await write("resep", recipesIndex());
   for (const r of RECIPES) await write(join("resep", r.id), recipePage(r));
   await write("lahan", lahanIndex());
-  await write("tentang", aboutPage());
+  await write("kebijakan", aboutPage());
 
   await writeFile(join(OUT, ".nojekyll"), "", "utf8");
   await writeFile(
