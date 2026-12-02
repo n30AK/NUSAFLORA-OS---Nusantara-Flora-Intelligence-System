@@ -66,7 +66,8 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/triage",
     name: "Triage Gejala",
-    content: "Simpul gejala, masing-masing dengan tanda bahaya yang mendahului resep",
+    content:
+      "Simpul gejala, masing-masing dengan tanda bahaya yang mendahului resep",
     reach: "terjangkau",
     via: "Pencocokan kata kunci keluhan",
   },
@@ -108,14 +109,16 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/interaksi",
     name: "Interaksi Jamu–Obat",
-    content: "Interaksi antara ramuan dan obat medis (warfarin, antihipertensi)",
+    content:
+      "Interaksi antara ramuan dan obat medis (warfarin, antihipertensi)",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut interaksi/warfarin/obat",
   },
   {
     route: "/lacak",
     name: "Lacak Asal",
-    content: "Rantai Farm-to-Bottle 7 tahap, dengan tahap yang di luar cakupan dinyatakan",
+    content:
+      "Rantai Farm-to-Bottle 7 tahap, dengan tahap yang di luar cakupan dinyatakan",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut lacak/asal",
   },
@@ -239,9 +242,10 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/scan",
     name: "Herba-Scan",
-    content: "Menentukan golongan tumbuhan dari foto (bukan jenisnya), lalu memeriksa keamanannya",
+    content:
+      "Menentukan golongan tumbuhan dari foto (bukan jenisnya), lalu memeriksa keamanannya",
     reach: "terjangkau",
-    via: "Bisa dicapai dengan menyebut scan/kamera/identifikasi tumbuhan; juga saat ditanya \"kamu bisa lihat?\"",
+    via: 'Bisa dicapai dengan menyebut scan/kamera/identifikasi tumbuhan; juga saat ditanya "kamu bisa lihat?"',
   },
   {
     route: "/saya",
@@ -272,14 +276,24 @@ export const SURFACES: readonly Surface[] = [
      */
     route: "/luring",
     name: "Tanpa Koneksi",
-    content: "Halaman cadangan yang menyebut apa saja yang tetap terbaca ketika jaringan mati",
+    content:
+      "Halaman cadangan yang menyebut apa saja yang tetap terbaca ketika jaringan mati",
     reach: "terjangkau",
     via: "Muncul sendiri saat luring; tidak dicari lewat menu",
   },
   {
+    route: "/statistik",
+    name: "Statistik Pemakaian",
+    content:
+      "Jumlah pembukaan, pembaca, dan akun terdaftar — dihitung tanpa pelacakan dan terbuka untuk umum",
+    reach: "terjangkau",
+    via: "Bisa dicapai dengan menyebut statistik/pengguna/jumlah pemakai/analitik",
+  },
+  {
     route: "/kebijakan",
     name: "Syarat & Privasi",
-    content: "Data yang disimpan, lama penyimpanan, dan bagian yang masih contoh",
+    content:
+      "Data yang disimpan, lama penyimpanan, dan bagian yang masih contoh",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut privasi/data saya/syarat/batas layanan",
   },
@@ -293,21 +307,24 @@ export const SURFACES: readonly Surface[] = [
   {
     route: "/batas",
     name: "Batas Penyimpanan",
-    content: "Batas kiriman, larangan data pribadi, retensi, dan batas platform",
+    content:
+      "Batas kiriman, larangan data pribadi, retensi, dan batas platform",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut batas/kuota/privasi/data pribadi/kebijakan",
   },
   {
     route: "/telusur",
     name: "Penelusuran Hari Ini",
-    content: "Satu resep + satu tumbuhan per hari, dipilih oleh tanggal, tanpa streak",
+    content:
+      "Satu resep + satu tumbuhan per hari, dipilih oleh tanggal, tanpa streak",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menanyakan apa yang baru atau mulai dari mana",
   },
   {
     route: "/arsip",
     name: "Arsip Rujukan",
-    content: "Tautan eksternal terkurasi: lembaga, pustaka terbuka, kanal video",
+    content:
+      "Tautan eksternal terkurasi: lembaga, pustaka terbuka, kanal video",
     reach: "terjangkau",
     via: "Bisa dicapai dengan menyebut rujukan/video eksternal/sumber luar/pustaka digital",
   },

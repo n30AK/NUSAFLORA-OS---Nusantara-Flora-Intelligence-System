@@ -48,7 +48,7 @@ export const DATA_DIR = process.env.NUSAFLORA_DATA_DIR ?? join(process.cwd(), ".
  * berkas yang mungkin ada, dan pemanggil tidak dapat menyebut nama di luar
  * daftar itu.
  */
-export type StoreName = "submissions.json" | "accounts.json" | "audit.json";
+export type StoreName = "submissions.json" | "accounts.json" | "audit.json" | "usage.json";
 
 /**
  * Jalur ditulis sebagai pemanggilan literal per berkas, bukan
@@ -61,6 +61,12 @@ const PATHS: Readonly<Record<StoreName, string>> = {
   "submissions.json": join(DATA_DIR, "submissions.json"),
   "accounts.json": join(DATA_DIR, "accounts.json"),
   "audit.json": join(DATA_DIR, "audit.json"),
+  /*
+   * Statistik pemakaian. Isinya sengaja hanya angka harian dan sidik yang
+   * berubah setiap hari — tidak ada IP, tidak ada agen peramban, tidak ada
+   * halaman yang dibuka. Lihat usage-service.ts untuk alasannya.
+   */
+  "usage.json": join(DATA_DIR, "usage.json"),
 };
 
 export function dataPath(name: StoreName): string {

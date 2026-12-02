@@ -18,6 +18,22 @@ import { useEffect, useState } from "react";
  */
 export function ServiceWorker() {
   useEffect(() => {
+    /*
+     * Catat satu pembukaan aplikasi.
+     *
+     * Dikirim sebagai POST tanpa isi: server yang membuat sidik harian dari
+     * alamat dan agen permintaan, lalu membuang keduanya. Peramban tidak
+     * mengirim apa pun tentang pembaca selain yang memang selalu dikirim
+     * setiap permintaan HTTP.
+     *
+     * `keepalive` supaya penghitung tetap terkirim walau orang langsung
+     * berpindah halaman. Kegagalannya diabaikan: statistik tidak boleh
+     * menghalangi pembacaan.
+     */
+    void fetch("/api/statistik", { method: "POST", keepalive: true }).catch(() => undefined);
+  }, []);
+
+  useEffect(() => {
     if (typeof navigator === "undefined" || !("serviceWorker" in navigator))
       return;
     const aman =

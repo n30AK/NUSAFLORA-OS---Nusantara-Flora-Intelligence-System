@@ -271,6 +271,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     icon: "triage",
     items: [
       {
+        href: "/statistik",
+        label: "Statistik Pemakaian",
+        desc: "Berapa kali dibuka dan berapa pembaca — tanpa pelacakan.",
+        icon: "data",
+      },
+      {
         href: "/triage",
         label: "Triage Gejala",
         desc: "Tanda bahaya yang harus diperiksa lebih dulu.",
@@ -346,7 +352,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
 export const PRIMARY_NAV = [
   { href: "/", label: "Beranda", icon: "beranda", exact: true },
   { href: "/kitab", label: "Kitab", icon: "kitab", exact: false },
-  { href: "/scan", label: "Pindai", icon: "pindai", exact: false, center: true },
+  {
+    href: "/scan",
+    label: "Pindai",
+    icon: "pindai",
+    exact: false,
+    center: true,
+  },
   { href: "/lahan", label: "Lahan", icon: "lahan", exact: false },
   { href: "/saya", label: "Saya", icon: "ruang-kerja", exact: false },
 ] as const satisfies readonly {
@@ -378,7 +390,8 @@ export function activeIn(
         item.href === "/"
           ? pathname === "/"
           : pathname === item.href || pathname.startsWith(`${item.href}/`);
-      if (match && (!best || item.href.length > best.item.href.length)) best = { group, item };
+      if (match && (!best || item.href.length > best.item.href.length))
+        best = { group, item };
     }
   }
   return best;
