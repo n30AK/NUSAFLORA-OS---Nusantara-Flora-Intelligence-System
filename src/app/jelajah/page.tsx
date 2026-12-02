@@ -4,6 +4,7 @@ import { FLORA_BY_ID } from "@/lib/codex/flora";
 import { MANUSCRIPTS, CITATION_BY_ID } from "@/lib/codex/manuscripts";
 import { RECIPES, PROVENANCE_LABEL } from "@/lib/codex/recipes";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -60,34 +61,19 @@ export default async function JelajahPage({ searchParams }: { searchParams: SP }
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Jelajah Korpus" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Peta pengetahuan
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Jelajah korpus
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Kitab ini bukan daftar datar — ia graf. Naskah melahirkan resep, resep memakai tumbuhan,
-          tumbuhan menunjuk sitasi, sitasi kembali ke naskah. Mulai dari mana saja dan ikuti tautannya.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-3">
-          {[
-            { v: MANUSCRIPTS.length, l: "naskah" },
-            { v: RECIPES.length, l: "resep" },
-            { v: Object.keys(FLORA_BY_ID).length, l: "spesies" },
-            { v: Object.keys(CITATION_BY_ID).length, l: "sitasi" },
-            { v: totalEdges, l: "tautan" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-line/70 bg-white px-3 py-2">
-              <span className="font-mono text-base font-extrabold tabular-nums text-deep">{s.v}</span>
-              <span className="ml-1.5 text-[10px] font-bold tracking-wide text-muted uppercase">
-                {s.l}
-              </span>
-            </div>
-          ))}
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Peta pengetahuan"
+        title="Jelajah korpus"
+        stats={[
+          { value: MANUSCRIPTS.length, label: "Naskah", hint: "titik masuk" },
+          { value: RECIPES.length, label: "Resep", hint: "menghubungkan" },
+          { value: Object.keys(FLORA_BY_ID).length, label: "Spesies", hint: "dipakai resep" },
+          { value: totalEdges, label: "Tautan", hint: "graf, bukan daftar" },
+        ]}
+      >
+        Kitab ini bukan daftar datar — ia graf. Naskah melahirkan resep, resep memakai tumbuhan,
+        tumbuhan menunjuk sitasi, sitasi kembali ke naskah. Mulai dari mana saja dan ikuti tautannya.
+      </ModuleHeader>
 
       {/* ── Entry points ─────────────────────────────────────────────── */}
       <section aria-labelledby="masuk">

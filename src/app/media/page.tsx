@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { MEDIA_EXAMPLES, MEDIA_PRINCIPLES, evaluateMedia } from "@/lib/codex/media";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 import { FLORA } from "@/lib/codex/flora";
 
@@ -45,19 +46,20 @@ export default function MediaPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Media Komunitas" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Aset visual
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Media komunitas: foto, video, ilustrasi
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Wajah tumbuhan memang membantu orang belajar. Tetapi gambar terasa seperti bukti
-          padahal belum diperiksa siapa pun — jadi di aplikasi ini media punya aturannya
-          sendiri, dan aturan itu ditulis terbuka di halaman ini.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Aset visual"
+        title="Media komunitas: foto, video, ilustrasi"
+        stats={[
+          { value: MEDIA_EXAMPLES.length, label: "Contoh media", hint: "berlabel" },
+          { value: MEDIA_PRINCIPLES.length, label: "Prinsip", hint: "ditulis terbuka" },
+          { value: FLORA.length, label: "Spesies", hint: "punya ilustrasi data" },
+          { value: "0", label: "Foto stok", hint: "tidak dibundel" },
+        ]}
+      >
+        Wajah tumbuhan memang membantu orang belajar. Tetapi gambar terasa seperti bukti
+        padahal belum diperiksa siapa pun — jadi di aplikasi ini media punya aturannya
+        sendiri, dan aturan itu ditulis terbuka di halaman ini.
+      </ModuleHeader>
 
       {/* ── Prinsip ────────────────────────────────────────────────── */}
       <section aria-labelledby="prinsip">

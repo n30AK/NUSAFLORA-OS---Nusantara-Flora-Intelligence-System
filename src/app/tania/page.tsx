@@ -9,6 +9,7 @@ import {
   listPrices,
 } from "@/lib/services/tania-service";
 
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 export const metadata: Metadata = {
   title: "NUSA-TANIA · Pasar & Kontrak Petani",
   description:
@@ -50,16 +51,19 @@ export default function TaniaPage() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <p className="text-[11px] font-bold tracking-[0.18em] text-gold uppercase">
-          Modul Kedaulatan
-        </p>
-        <h1 className="mt-0.5 text-2xl font-extrabold text-deep">NUSA-TANIA</h1>
-        <p className="mt-1 max-w-prose text-[13px] text-muted">
-          Pasar komoditas herbal untuk petani kecil: harga acuan, tren dua minggu, dan
-          kontrak pabrik dengan estimasi bayaran transparan — tanpa potongan tersembunyi.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Modul Kedaulatan"
+        title="NUSA-TANIA"
+        stats={[
+          { value: listPrices().length, label: "Komoditas", hint: "harga acuan" },
+          { value: CONTRACT_OFFERS.length, label: "Kontrak", hint: "estimasi terbuka" },
+          { value: "14", label: "Hari tren", hint: "dua minggu" },
+          { value: "0", label: "Potongan", hint: "tanpa biaya tersembunyi" },
+        ]}
+      >
+        Pasar komoditas herbal untuk petani kecil: harga acuan, tren dua minggu, dan
+        kontrak pabrik dengan estimasi bayaran transparan — tanpa potongan tersembunyi.
+      </ModuleHeader>
 
       <div className="rounded-card border border-line bg-white p-3 text-[11px] text-muted">
         ⓘ Harga di bawah adalah <strong>data demo</strong> yang meniru format Bapanas.

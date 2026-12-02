@@ -10,6 +10,7 @@ import {
 } from "@/lib/codex/arsip";
 import { VIDEO_ATURAN, videoStatus } from "@/lib/codex/video-slot";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -28,19 +29,20 @@ export default function ArsipPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Arsip Rujukan" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Rujukan eksternal
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Arsip rujukan: ke mana mencari lebih jauh
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Korpus ini sengaja tidak mengklaim tahu segalanya. Halaman ini menunjukkan tempat
-          mencarinya — dan untuk setiap tautan, menyebutkan <em>alasannya</em> serta{" "}
-          <em>apa yang tidak diberikan</em> tautan itu.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Rujukan eksternal"
+        title="Arsip rujukan: ke mana mencari lebih jauh"
+        stats={[
+          { value: arsipStats().total, label: "Rujukan", hint: "satu per satu" },
+          { value: arsipStats().resmi, label: "Lembaga resmi", hint: "bukan blog" },
+          { value: arsipStats().diperiksa, label: "Sudah ditengok", hint: "belum satu pun — menyusul" },
+          { value: arsipStats().videoSpesifik, label: "Video spesifik", hint: "bukan hasil pencarian" },
+        ]}
+      >
+        Korpus ini sengaja tidak mengklaim tahu segalanya. Halaman ini menunjukkan tempat
+        mencarinya — dan untuk setiap tautan, menyebutkan <em>alasannya</em> serta{" "}
+        <em>apa yang tidak diberikan</em> tautan itu.
+      </ModuleHeader>
 
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[

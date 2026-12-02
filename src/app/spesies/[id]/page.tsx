@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { LeafFigure, readLeafSignature, leafFromDomainSignature } from "@/components/codex/LeafFigure";
 import type { Metadata } from "next";
 import { getSpecies, listPublished } from "@/lib/services/species-service";
 import { CITATIONS } from "@/lib/domain/kingdoms";
+import { getFlora } from "@/lib/codex";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { ScanCta } from "./ScanCta";
 
@@ -25,6 +27,17 @@ export default async function SpeciesPage({ params }: Props) {
   const { id } = await params;
   const s = getSpecies(id);
   if (!s) notFound();
+
+  /*
+   * Ilustrasi daun dibaca dari data korpus: deskripsi morfologi (`leaf`) di
+   * codex lebih kaya daripada ringkasan bentuk di domain. `getFlora` dipakai
+   * lebih dulu; `leafSignature` menjadi cadangan bagi spesies lama yang hanya
+   * punya ringkasan domain.
+   */
+  const taxon = getFlora(id);
+  const leaf =
+    readLeafSignature(taxon?.morphology.leaf) ??
+    (s.leafSignature ? leafFromDomainSignature(s.leafSignature) : null);
 
   return (
     <article className="space-y-4">
@@ -60,16 +73,42 @@ export default async function SpeciesPage({ params }: Props) {
           />
         </div>
 
-        <div
-          role="img"
-          aria-label={s.imageAlt}
-          className="mt-3 flex h-28 items-center justify-center rounded-xl border border-dashed border-gold bg-cream text-center text-[12px] font-semibold text-muted"
-        >
-          <span className="px-4">
-            Ilustrasi botanis: {s.leafSignature.shape} · tepi {s.leafSignature.margin} ·
-            pertulangan {s.leafSignature.venation}
-          </span>
-        </div>
+        {/* Ilustrasi dari data morfologi. Bila korpus tidak menyimpan bentuk
+            daun, tidak ada gambar — dan pembaca melihat alasannya, bukan kotak
+            kosong yang menyiratkan gambar yang hilang. */}
+        <figure className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-line/70 bg-gradient-to-b from-cream to-white p-3 sm:flex-row sm:items-center sm:gap-4">
+          {leaf ? (
+            <LeafFigure signature={leaf} size={132} className="shrink-0" />
+          ) : (
+            <span
+              aria-hidden="true"
+              className="grid h-[126px] w-[132px] shrink-0 place-items-center rounded-lg border border-dashed border-line text-center text-[10px] font-bold leading-tight text-muted"
+            >
+              Data<br />bentuk daun<br />belum ada
+            </span>
+          )}
+          <figcaption className="min-w-0 text-center sm:text-left">
+            <p className="text-[10px] font-extrabold tracking-[0.16em] text-leaf uppercase">
+              Ciri daun
+            </p>
+            {leaf ? (
+              <>
+                <p className="mt-1 text-[13px] font-bold text-deep">
+                  {leaf.shape} · tepi {leaf.margin} · {leaf.venation}
+                </p>
+                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
+                  Digambar dari deskripsi morfologi di korpus — bukan foto. Bentuk,
+                  tepi, dan pertulangan mengikuti data, bukan tafsiran.
+                </p>
+              </>
+            ) : (
+              <p className="mt-1 text-[11px] leading-relaxed text-muted">
+                Korpus belum mencatat bentuk daun spesies ini. Kami tidak mengarang
+                gambar; {s.imageAlt.toLowerCase()} — deskripsi itu yang tercatat.
+              </p>
+            )}
+          </figcaption>
+        </figure>
 
         <div className="mt-3 flex flex-wrap gap-1.5">
           <span className="nf-badge bg-ok-soft text-green-800">{s.verificationStatus}</span>

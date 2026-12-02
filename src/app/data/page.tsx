@@ -8,6 +8,7 @@ import { CULTIVATION_STATS } from "@/lib/codex/cultivation";
 import { DISTRIBUTION_STATS } from "@/lib/codex/distribution";
 import { riskRegister } from "@/lib/codex/risk";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -68,32 +69,20 @@ export default function DataPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Data Terbuka" }]} />
 
-      <header className="rounded-card border border-deep/20 bg-white px-5 py-7 md:px-8">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-leaf uppercase">
-          Data terbuka
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight text-deep md:text-[2.1rem]">
-          Korpus yang dapat diaudit, bukan dipresentasikan
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          Kementerian, BRIN, universitas, dan peninjau internasional tidak seharusnya menyalin angka
+      <ModuleHeader
+        eyebrow="Data terbuka"
+        title="Korpus yang dapat diaudit, bukan dipresentasikan"
+        stats={[
+          { value: CODEX_TOTALS.flora, label: "Spesies" },
+          { value: CODEX_TOTALS.recipes, label: "Resep" },
+          { value: CODEX_TOTALS.manuscripts, label: "Naskah" },
+          { value: CODEX_TOTALS.citations, label: "Sitasi" },
+        ]}
+      >
+        Kementerian, BRIN, universitas, dan peninjau internasional tidak seharusnya menyalin angka
           dari tangkapan layar. Setiap dataset di bawah dapat diunduh sebagai JSON berskema, lengkap
           dengan blok provenans yang menyebut metode, pengecualian, dan lisensinya.
-        </p>
-        <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { v: CODEX_TOTALS.flora, l: "Spesies" },
-            { v: CODEX_TOTALS.recipes, l: "Resep" },
-            { v: CODEX_TOTALS.manuscripts, l: "Naskah" },
-            { v: CODEX_TOTALS.citations, l: "Sitasi" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-line/70 bg-cream/60 px-3 py-2.5">
-              <p className="font-mono text-xl font-extrabold tabular-nums text-deep">{s.v}</p>
-              <p className="text-[10px] font-bold tracking-wide text-muted uppercase">{s.l}</p>
-            </div>
-          ))}
-        </div>
-      </header>
+      </ModuleHeader>
 
       {/* ── The contract ─────────────────────────────────────────────── */}
       <section className="rounded-card border-2 border-leaf/30 bg-leaf/5 p-4">

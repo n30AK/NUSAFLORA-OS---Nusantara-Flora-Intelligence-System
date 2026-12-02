@@ -3,6 +3,7 @@ import Link from "next/link";
 import { listBatches } from "@/lib/services/trace-service";
 import { TraceTimeline } from "./TraceTimeline";
 
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 export const metadata: Metadata = {
   title: "Farm-to-Bottle Traceability",
   description:
@@ -24,32 +25,20 @@ export default function TokoPage() {
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="text-2xl font-extrabold text-deep">Farm-to-Bottle</h1>
-        <p className="mt-1 max-w-prose text-[13px] text-muted">
-          Setiap botol membawa rantai bukti: petani, lahan, panen, uji lab, produksi CPOTB,
-          sertifikasi NIE & Halal, sampai rak. Setiap langkah di-hash dan saling terikat —
-          mengubah satu data masa lalu akan mematahkan seluruh rantai.
-        </p>
-
-        <div className="mt-3 rounded-xl border-2 border-warn/40 bg-warn-soft/50 px-3.5 py-2.5">
-          <p className="text-[11px] font-extrabold text-amber-950">
-            ⓘ Bets di halaman ini ilustratif
-          </p>
-          <p className="mt-0.5 text-[11px] leading-relaxed text-amber-950/85">
-            Mekanisme hash-chain-nya nyata dan dapat Anda periksa sendiri, tetapi nama petani,
-            laboratorium, dan nomor <strong>NIE/Halal</strong> di dalamnya adalah{" "}
-            <strong>contoh</strong> — bukan registrasi BPOM atau sertifikat BPJPH. Produk nyata
-            wajib memiliki NIE yang dapat diverifikasi di laman resmi BPOM.
-          </p>
-        </div>
-
-        <div className="mt-3 flex flex-wrap gap-2">
-          <Link href="/lacak" className="nf-btn-gold min-h-10 px-4 text-xs">
-            Lacak asal — 7 tahap →
-          </Link>
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Farm-to-Bottle"
+        title="Setiap botol membawa rantai bukti"
+        stats={[
+          { value: listBatches().length, label: "Batch", hint: "bisa dilacak" },
+          { value: 7, label: "Tahap", hint: "petani ke rak" },
+          { value: listBatches().filter((b) => b.integrity.valid).length, label: "Rantai sah", hint: "hash cocok" },
+          { value: "NIE", label: "Izin edar", hint: "dicatat, bukan diklaim" },
+        ]}
+      >
+        Setiap botol membawa rantai bukti: petani, lahan, panen, uji lab, produksi CPOTB,
+        sertifikasi NIE & Halal, sampai rak. Setiap langkah di-hash dan saling terikat —
+        mengubah satu data masa lalu akan mematahkan seluruh rantai.
+      </ModuleHeader>
 
       <section aria-label="Prinsip verifikasi" className="grid gap-2 sm:grid-cols-3">
         <div className="rounded-card border border-line bg-white p-3">

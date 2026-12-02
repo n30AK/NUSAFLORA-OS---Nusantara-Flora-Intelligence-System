@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getCodexSummary, MANUSCRIPTS, RECIPES, getCitations } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import {
   DataSourceNote,
   SectionHeading,
@@ -31,32 +32,30 @@ export default async function NaskahPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Naskah" }]} />
 
-      <header className="nf-header-deep rounded-card border border-line/70 bg-gradient-to-br from-deep via-deep to-leaf/90 px-5 py-7 text-white md:px-8 md:py-9">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
-          Perpustakaan Naskah
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight md:text-[2.1rem]">
-          Sepuluh naskah, seribu tahun pengetahuan
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
-          Dari Serat Centhini yang ditulis di Surakarta hingga lontar usada Bali dan
-          herbarium Rumphius di Ambon. Kami menampilkan kutipan dengan hormat — termasuk
-          pengakuan atas naskah yang masih dianggap sakral dan tidak boleh dibaca bebas.
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { v: summary.manuscripts, l: "Naskah dalam korpus" },
-            { v: summary.manuscripts_digitized, l: "Sudah digitalisasi" },
-            { v: totalRecipes.toLocaleString("id-ID"), l: "Resep disebut naskah" },
-            { v: summary.citations, l: "Sitasi pendukung" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5">
-              <p className="font-mono text-xl font-extrabold tabular-nums text-gold">{s.v}</p>
-              <p className="text-[10px] font-bold tracking-wide text-white/60 uppercase">{s.l}</p>
-            </div>
-          ))}
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Perpustakaan naskah"
+        title="Sepuluh naskah, seribu tahun pengetahuan"
+        stats={[
+          { value: summary.manuscripts, label: "Naskah", hint: "dalam korpus" },
+          {
+            value: summary.manuscripts_digitized,
+            label: "Digitalisasi",
+            hint: "bertautan ke pindaian",
+          },
+          {
+            value: totalRecipes.toLocaleString("id-ID"),
+            label: "Resep disebut",
+            hint: "oleh naskah",
+            href: "/resep",
+          },
+          { value: summary.citations, label: "Sitasi", hint: "pendukung" },
+        ]}
+      >
+        Dari Serat Centhini yang ditulis di Surakarta hingga lontar usada Bali dan herbarium
+        Rumphius di Ambon. Kami menampilkan kutipan dengan hormat — termasuk pengakuan atas
+        naskah yang masih dianggap sakral dan tidak boleh dibaca bebas. Tautan digitalisasi
+        hanya ditampilkan bila menunjuk naskahnya, bukan beranda perpustakaan.
+      </ModuleHeader>
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <SectionHeading

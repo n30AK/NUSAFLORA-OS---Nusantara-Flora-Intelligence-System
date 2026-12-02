@@ -3,6 +3,7 @@ import Link from "next/link";
 import { STAGES, CHAIN_CAVEAT, stageProgress } from "@/lib/codex/trace-chain";
 import { listBatches } from "@/lib/services/trace-service";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -31,31 +32,20 @@ export default function LacakPage() {
         ]}
       />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Rantai bukti · 7 tahap
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Lacak asal, tahap demi tahap
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Rantai dari petani ke rak terdiri dari tujuh tahap. Untuk setiap tahap,
-          halaman ini menyebutkan bukti yang harus ada, dokumen yang benar-benar
-          diminta regulator, siapa yang bertanggung jawab, dan bagaimana catatan itu
-          biasanya gagal.
-        </p>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <span className="rounded-pill bg-ok-soft px-2.5 py-1 text-[10px] font-extrabold text-green-900 uppercase">
-            {p.tercakup} tercakup
-          </span>
-          <span className="rounded-pill bg-warn-soft px-2.5 py-1 text-[10px] font-extrabold text-amber-900 uppercase">
-            {p.sebagian} sebagian
-          </span>
-          <span className="rounded-pill bg-line/60 px-2.5 py-1 text-[10px] font-extrabold text-muted uppercase">
-            {p["di luar cakupan"]} di luar cakupan
-          </span>
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Rantai bukti · 7 tahap"
+        title="Lacak asal, tahap demi tahap"
+        stats={[
+          { value: 7, label: "Tahap", hint: "petani ke rak" },
+          { value: p.tercakup, label: "Tercakup penuh", hint: "oleh aplikasi" },
+          { value: p.sebagian, label: "Sebagian", hint: "hanya tersentuh" },
+          { value: p["di luar cakupan"], label: "Di luar cakupan", hint: "dinyatakan terbuka" },
+        ]}
+      >
+        Rantai dari petani ke rak terdiri dari tujuh tahap. Untuk setiap tahap, halaman ini
+        menyebutkan bukti yang harus ada, dokumen yang benar-benar diminta regulator, siapa
+        yang bertanggung jawab, dan bagaimana catatan itu biasanya gagal.
+      </ModuleHeader>
 
       <div className="rounded-card border-2 border-warn/40 bg-warn-soft/40 p-4">
         <p className="text-[12px] font-extrabold text-deep">Baca ini sebelum menelusuri</p>

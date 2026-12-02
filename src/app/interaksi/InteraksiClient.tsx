@@ -26,7 +26,7 @@ interface TriageItem extends Verdict {
   matchedSpecies: string[];
 }
 
-const DRUG_PRESETS = [
+export const DRUG_PRESETS = [
   "Warfarin (Pengencer Darah)",
   "Amlodipin (Darah Tinggi)",
   "Metformin (Diabetes)",
@@ -96,13 +96,6 @@ export function InteraksiClient({ species }: { species: SpeciesOption[] }) {
 
   return (
     <div className="space-y-4">
-      <header>
-        <h1 className="text-2xl font-extrabold text-deep">Cek Interaksi Jamu & Obat</h1>
-        <p className="mt-1 text-[13px] text-muted">
-          Tujuh dari sepuluh orang mencampur herbal dan obat dokter tanpa tahu risikonya.
-          Periksa dulu — gratis, offline-ready, tanpa akun.
-        </p>
-      </header>
 
       <div className="nf-card bg-danger-soft border-danger/40">
         <p className="text-[12px] font-extrabold text-red-900">

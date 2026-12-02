@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { FLORA } from "@/lib/codex/flora";
 import { RECIPES } from "@/lib/codex/recipes";
 import { MANUSCRIPTS } from "@/lib/codex/manuscripts";
@@ -85,19 +86,20 @@ export default function KebijakanPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Kebijakan" }]} />
 
-      <header className="rounded-card border border-deep/20 bg-white px-5 py-7 md:px-8">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-leaf uppercase">
-          Syarat, privasi & batas
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight text-deep md:text-[2.1rem]">
-          Apa yang kami simpan, dan apa yang masih contoh
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          Halaman ini ada bukan untuk melindungi kami dari tuntutan, melainkan supaya Anda tahu
+      <ModuleHeader
+        eyebrow="Syarat, privasi & batas"
+        title="Apa yang kami simpan, dan apa yang masih contoh"
+        stats={[
+          { value: FLORA.length, label: "Spesies", hint: "nama & morfologi" },
+          { value: RECIPES.length, label: "Resep", hint: "bahan & takaran" },
+          { value: MANUSCRIPTS.length, label: "Naskah", hint: "judul & kustodian" },
+          { value: CITATIONS.length, label: "Sitasi", hint: "bertier bukti" },
+        ]}
+      >
+        Halaman ini ada bukan untuk melindungi kami dari tuntutan, melainkan supaya Anda tahu
           persis apa yang Anda berikan ketika memberi. Kalau ada bagian yang belum jujur di sini,
           itu kesalahan kami.
-        </p>
-      </header>
+      </ModuleHeader>
 
       <section aria-labelledby="data" className="space-y-2.5">
         <h2 id="data" className="text-sm font-extrabold text-deep">

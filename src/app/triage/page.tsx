@@ -3,6 +3,7 @@ import Link from "next/link";
 import { TRIAGE_NODES, type PatientGroup } from "@/lib/agents/triage";
 import { triage } from "@/lib/agents/triage";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -30,19 +31,21 @@ export default async function TriagePage({ searchParams }: { searchParams: SP })
     <div className="space-y-6">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Triage Gejala" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-danger uppercase">
-          Keselamatan lebih dulu
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Triage gejala
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Sebutkan keluhan Anda. Halaman ini menampilkan <strong className="text-danger">tanda
-          bahaya</strong> lebih dulu — sebelum satu resep pun. Itu urutan yang benar, dan sebagian
-          besar aplikasi kesehatan membaliknya.
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Keselamatan lebih dulu"
+        title="Triage gejala"
+        tone="danger"
+        stats={[
+          { value: TRIAGE_NODES.length, label: "Gejala", hint: "bercabang, bukan kuis" },
+          { value: "0", label: "Resep di awal", hint: "bahaya dulu" },
+          { value: "0", label: "Diagnosis", hint: "bukan alat medis" },
+          { value: "119", label: "Darurat", hint: "bila ragu" },
+        ]}
+      >
+        Sebutkan keluhan Anda. Halaman ini menampilkan <strong className="text-white">tanda
+        bahaya</strong> lebih dulu — sebelum satu resep pun. Itu urutan yang benar, dan sebagian
+        besar aplikasi kesehatan membaliknya.
+      </ModuleHeader>
 
       {/* ── Emergency strip, always visible ──────────────────────────── */}
       <a

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CATEGORY_SLUG, FARMING_PRACTICES, getCitations } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading, TierBadge } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -20,32 +21,24 @@ export default function LahanPage() {
     <div className="space-y-8">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Pengetahuan Lahan" }]} />
 
-      <header className="rounded-card border border-line/70 bg-gradient-to-br from-[#0B3D2E] via-[#123f2f] to-[#1B7A4D] px-5 py-7 text-white md:px-8 md:py-9">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-gold uppercase">
-          Ilmu dari tanah
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight md:text-[2.1rem]">
-          Pengetahuan Lahan Nusantara
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/75">
-          Bahan baku jamu lahir dari tanah yang dikelola dengan cara tertentu. Halaman ini
-          mendokumentasikan cara itu secara teknis — mekanisme, langkah kerja, angka yang pernah
-          diukur beserta sumbernya, dan batasannya.
-        </p>
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { v: FARMING_PRACTICES.length, l: "Praktik terkurasi" },
-            { v: unesco.length, l: "Diakui UNESCO" },
-            { v: withMetrics.length, l: "Punya metrik terukur" },
-            { v: new Set(FARMING_PRACTICES.map((p) => p.region)).size, l: "Wilayah asal" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-white/15 bg-white/5 px-3 py-2.5">
-              <p className="font-mono text-xl font-extrabold tabular-nums text-gold">{s.v}</p>
-              <p className="text-[10px] font-bold tracking-wide text-white/60 uppercase">{s.l}</p>
-            </div>
-          ))}
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Ilmu dari tanah"
+        title="Pengetahuan Lahan Nusantara"
+        stats={[
+          { value: FARMING_PRACTICES.length, label: "Praktik", hint: "terkurasi" },
+          { value: unesco.length, label: "Diakui UNESCO", hint: "subak, sasi, dll." },
+          { value: withMetrics.length, label: "Punya metrik", hint: "angka terukur" },
+          {
+            value: new Set(FARMING_PRACTICES.map((p) => p.region)).size,
+            label: "Wilayah",
+            hint: "asal praktik",
+          },
+        ]}
+      >
+        Bahan baku jamu lahir dari tanah yang dikelola dengan cara tertentu. Halaman ini
+        mendokumentasikan cara itu secara teknis — mekanisme, langkah kerja, angka yang pernah
+        diukur beserta sumbernya, dan batasannya.
+      </ModuleHeader>
 
       {/* ── Why this belongs in a pharmacopoeia ──────────────────────── */}
       <section aria-labelledby="mengapa" className="rounded-card border border-line/70 bg-white p-4 md:p-5">

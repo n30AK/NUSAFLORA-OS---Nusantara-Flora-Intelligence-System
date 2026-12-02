@@ -13,6 +13,7 @@ import { getManuscript } from "@/lib/codex";
 import { auditRecipe } from "@/lib/agents/orchestrator";
 import { Breadcrumb, type Crumb } from "@/components/codex/Breadcrumb";
 import { SectionHeading, VerdictPill } from "@/components/codex/CodexUI";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 
 /**
  * Shared body for /resep and its dedicated filter pages.
@@ -94,31 +95,56 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
     <div className="space-y-7">
       <Breadcrumb items={crumbs} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Warisan tertulis
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          {isFiltered ? filterLabel(filter) : "Resep & Ramuan Nusantara"}
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          {isFiltered ? (
-            <>
-              {list.length} dari {RECIPE_STATS.total} resep terkurasi. Saringan aktif:{" "}
-              <strong className="text-deep">{filterLabel(filter)}</strong>.{" "}
-              <Link href="/resep" className="font-bold text-leaf underline underline-offset-2">
-                Lihat semua
-              </Link>
-            </>
-          ) : (
-            <>
-              {RECIPE_STATS.total} resep dari sembilan tradisi naskah. Setiap resep menyebut dari
-              mana ia datang, bagaimana ia diwariskan, dan sejauh mana buktinya — tidak ada yang
-              dinaikkan.
-            </>
-          )}
-        </p>
-      </header>
+      <ModuleHeader
+        eyebrow="Warisan tertulis"
+        title={isFiltered ? filterLabel(filter) : "Resep & Ramuan Nusantara"}
+        stats={
+          isFiltered
+            ? [
+                { value: list.length, label: "Hasil saringan", hint: `dari ${RECIPE_STATS.total}` },
+                {
+                  value: Object.keys(RECIPE_STATS.byManuscript).length,
+                  label: "Naskah sumber",
+                  hint: "tradisi asal",
+                },
+                {
+                  value: Object.keys(RECIPE_STATS.byRoute).length,
+                  label: "Jalur pakai",
+                  hint: "dalam, luar, uap",
+                },
+                { value: RECIPE_STATS.directQuotes, label: "Kutipan langsung", hint: "dari naskah" },
+              ]
+            : [
+                { value: RECIPE_STATS.total, label: "Resep", hint: "terkurasi" },
+                {
+                  value: Object.keys(RECIPE_STATS.byManuscript).length,
+                  label: "Naskah",
+                  hint: "tradisi sumber",
+                },
+                {
+                  value: Object.keys(RECIPE_STATS.byRoute).length,
+                  label: "Jalur pakai",
+                  hint: "cara pemberian",
+                },
+                { value: RECIPE_STATS.directQuotes, label: "Kutipan langsung", hint: "dari naskah" },
+              ]
+        }
+      >
+        {isFiltered ? (
+          <>
+            {list.length} dari {RECIPE_STATS.total} resep terkurasi. Saringan aktif:{" "}
+            <strong className="text-white">{filterLabel(filter)}</strong>.{" "}
+            <Link href="/resep" className="font-bold text-gold underline underline-offset-2">
+              Lihat semua
+            </Link>
+          </>
+        ) : (
+          <>
+            {RECIPE_STATS.total} resep dari {Object.keys(RECIPE_STATS.byManuscript).length} tradisi naskah. Setiap resep menyebut dari mana
+            ia datang, bagaimana ia diwariskan, dan sejauh mana buktinya — tidak ada yang dinaikkan.
+          </>
+        )}
+      </ModuleHeader>
 
       {/* ── Literacy: what the numbers actually mean ─────────────────── */}
       {!isFiltered ? (

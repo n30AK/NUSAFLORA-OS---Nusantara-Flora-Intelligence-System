@@ -12,7 +12,13 @@ import {
 } from "@/lib/codex";
 import { auditFlora } from "@/lib/agents/orchestrator";
 import { issueFloraCertificate } from "@/lib/codex/certification";
+import { getSpecies } from "@/lib/services/species-service";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import {
+  LeafFigure,
+  leafFromDomainSignature,
+  readLeafSignature,
+} from "@/components/codex/LeafFigure";
 import {
   ConservationBadge,
   Prose,
@@ -51,6 +57,13 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
   const citations = getCitations(flora.citationIds);
   const tier = strongestTier(flora);
   const cert = issueFloraCertificate(flora.id);
+  /* Ciri daun: utamakan prosa morfologi di korpus; bila tidak ada, jatuhkan ke
+     `leafSignature` domain (Latin) yang diterjemahkan ke istilah Indonesia. */
+  const domainLeaf = getSpecies(flora.id)?.leafSignature;
+  const leaf =
+    readLeafSignature(flora.morphology.leaf) ??
+    (domainLeaf ? leafFromDomainSignature(domainLeaf) : null);
+
   const manuscripts = [...new Set(recipes.map((r) => r.manuscriptId))]
     .map(getManuscript)
     .filter((m): m is NonNullable<typeof m> => Boolean(m));
@@ -65,7 +78,9 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
         ]}
       />
 
-      <header className="rounded-card border border-line/70 bg-white p-5 md:p-7">
+      <header className="nf-header-deep overflow-hidden rounded-card border border-line/70 bg-white p-5 md:p-7">
+        <div className="grid items-start gap-5 md:grid-cols-[1fr_auto]">
+        <div className="min-w-0">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="text-2xl font-extrabold leading-tight text-deep md:text-3xl">
@@ -98,6 +113,7 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
             </span>
           ))}
         </div>
+        </div>
 
         {flora.toxic ? (
           <div role="alert" className="mt-4 rounded-xl border border-danger/40 bg-danger-soft p-3">
@@ -114,6 +130,27 @@ export default async function MonographPage({ params }: { params: Promise<{ id: 
         <p className="mt-4 rounded-xl bg-cream px-3 py-2.5 text-[13px] leading-relaxed text-ink/85">
           <strong className="text-deep">Klaim yang diizinkan:</strong> {flora.claimAllowed}
         </p>
+        </div>
+
+        {/* Ciri daun, digambar dari data morfologi. Bukan foto, dan tidak
+            diklaim sebagai foto. Bila data tidak ada, ruangnya tidak diisi
+            kotak kosong — teks di sebelahnya sudah menyebut alasannya. */}
+        {leaf ? (
+          <figure className="hidden justify-self-end rounded-xl border border-line/70 bg-gradient-to-b from-cream to-white px-3 pb-2 pt-3 md:block">
+            <LeafFigure signature={leaf} size={150} />
+            <figcaption className="mt-1 w-[150px] text-center">
+              <span className="block text-[9px] font-extrabold tracking-[0.16em] text-leaf uppercase">
+                Ciri daun
+              </span>
+              <span className="mt-0.5 block text-[10px] font-bold leading-snug text-deep">
+                {leaf.shape} · tepi {leaf.margin}
+              </span>
+              <span className="block text-[9px] leading-snug text-muted">
+                pertulangan {leaf.venation}
+              </span>
+            </figcaption>
+          </figure>
+        ) : null}
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">

@@ -4,6 +4,7 @@ import { AGRONOMY, CULTIVATION_STATS } from "@/lib/codex/cultivation";
 import { FLORA_BY_ID } from "@/lib/codex/flora";
 import { getManuscript } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -23,40 +24,28 @@ export default function BudidayaPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Budidaya" }]} />
 
-      <header>
-        <p className="mb-1.5 text-[10px] font-extrabold tracking-[0.28em] text-leaf uppercase">
-          Dari kebun ke simplisia
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold text-deep md:text-3xl">
-          Cara membudidayakan tanaman obat
-        </h1>
-        <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted">
-          Mengetahui khasiat tanpa mengetahui cara menanamnya hanya berguna bagi orang yang sudah
-          punya kebun. Halaman ini menurunkan setiap angka agronomi ke sumber yang bisa Anda periksa
-          sendiri — Balittro, Kementerian Pertanian, dan BPS.
-        </p>
-      </header>
-
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-        {[
-          { v: CULTIVATION_STATS.documented, l: "Spesies terpandu" },
-          { v: CULTIVATION_STATS.byDifficulty.mudah, l: "Tingkat mudah" },
-          { v: CULTIVATION_STATS.byDifficulty.sedang, l: "Tingkat sedang" },
+      <ModuleHeader
+        eyebrow="Dari kebun ke simplisia"
+        title="Cara membudidayakan tanaman obat"
+        stats={[
+          { value: CULTIVATION_STATS.documented, label: "Spesies terpandu", hint: "ada panduan" },
+          { value: CULTIVATION_STATS.byDifficulty.mudah, label: "Tingkat mudah", hint: "pemula" },
+          { value: CULTIVATION_STATS.byDifficulty.sedang, label: "Tingkat sedang", hint: "perlu jadwal" },
           {
-            v: CULTIVATION_STATS.shortCycleRangeDays
+            value: CULTIVATION_STATS.shortCycleRangeDays
               ? `${Math.round(CULTIVATION_STATS.shortCycleRangeDays.min / 30)}–${Math.round(
                   CULTIVATION_STATS.shortCycleRangeDays.max / 30,
                 )} bln`
               : "—",
-            l: "Panen tanaman semusim",
+            label: "Panen semusim",
+            hint: "rentang hari",
           },
-        ].map((s) => (
-          <div key={s.l} className="rounded-card border border-line/80 bg-white p-3">
-            <p className="font-mono text-xl font-extrabold tabular-nums text-deep">{s.v}</p>
-            <p className="text-[10px] font-bold tracking-wide text-muted uppercase">{s.l}</p>
-          </div>
-        ))}
-      </div>
+        ]}
+      >
+        Mengetahui khasiat tanpa mengetahui cara menanamnya hanya berguna bagi orang yang sudah
+        punya kebun. Halaman ini menurunkan setiap angka agronomi ke sumber yang bisa Anda periksa
+        sendiri — Balittro, Kementerian Pertanian, dan BPS.
+      </ModuleHeader>
 
       <div className="rounded-card border-2 border-warn/40 bg-warn-soft/40 p-4">
         <p className="text-[12px] font-extrabold text-deep">

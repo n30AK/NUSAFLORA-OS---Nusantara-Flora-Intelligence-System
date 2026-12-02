@@ -3,6 +3,7 @@ import Link from "next/link";
 import { BAND_COLOR, BAND_LABEL, lossAnalysis, riskRegister, riskSummary } from "@/lib/codex/risk";
 import { getManuscript } from "@/lib/codex";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { ConservationBadge, SectionHeading } from "@/components/codex/CodexUI";
 
 export const metadata: Metadata = {
@@ -21,33 +22,21 @@ export default function KonservasiPage() {
     <div className="space-y-7">
       <Breadcrumb items={[{ href: "/", label: "Beranda" }, { label: "Konservasi" }]} />
 
-      <header className="rounded-card border border-danger/25 bg-white px-5 py-7 md:px-8">
-        <p className="mb-2 text-[10px] font-extrabold tracking-[0.3em] text-danger uppercase">
-          Indeks risiko
-        </p>
-        <h1 className="text-balance text-2xl font-extrabold leading-tight text-deep md:text-[2.1rem]">
-          Flora obat yang bisa hilang lebih dulu
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted">
-          Farmakopoeia yang bagus tidak berguna bila tumbuhannya sudah tidak ada. Halaman ini
-          memeringkat spesies dalam korpus menurut tekanan kepunahan dan pemanfaatan — lalu
-          menunjukkan resep mana yang akan hilang bersamanya.
-        </p>
-
-        <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {[
-            { v: summary.byBand.kritis, l: "Kritis", cls: "text-danger" },
-            { v: summary.byBand.tinggi, l: "Risiko tinggi", cls: "text-danger" },
-            { v: summary.protectedCount, l: "Dilindungi hukum", cls: "text-deep" },
-            { v: summary.endemicCount, l: "Endemik", cls: "text-deep" },
-          ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-line/70 bg-cream/60 px-3 py-2.5">
-              <p className={`font-mono text-xl font-extrabold tabular-nums ${s.cls}`}>{s.v}</p>
-              <p className="text-[10px] font-bold tracking-wide text-muted uppercase">{s.l}</p>
-            </div>
-          ))}
-        </div>
-      </header>
+      <ModuleHeader
+        eyebrow="Indeks risiko"
+        title="Flora obat yang bisa hilang lebih dulu"
+        tone="danger"
+        stats={[
+          { value: summary.byBand.kritis, label: "Kritis", hint: "tekanan tertinggi" },
+          { value: summary.byBand.tinggi, label: "Risiko tinggi", hint: "perlu pantauan" },
+          { value: summary.protectedCount, label: "Dilindungi", hint: "dasar hukum" },
+          { value: summary.endemicCount, label: "Endemik", hint: "hanya di satu wilayah" },
+        ]}
+      >
+        Farmakopoeia yang bagus tidak berguna bila tumbuhannya sudah tidak ada. Halaman ini
+        memeringkat spesies dalam korpus menurut tekanan kepunahan dan pemanfaatan — lalu
+        menunjukkan resep mana yang akan hilang bersamanya.
+      </ModuleHeader>
 
       {/* ── Caveat stated before the table ───────────────────────────── */}
       <div className="rounded-card border-2 border-warn/40 bg-warn-soft/40 p-4">
