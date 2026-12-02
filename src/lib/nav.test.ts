@@ -58,7 +58,7 @@ const ROUTES = routes(APP);
  * orang cari di menu. Menaruhnya di menu justru salah — menu menjawab "mau ke
  * mana", sedangkan halaman itu menjawab "siapa Anda sekarang".
  */
-const DI_LUAR_MENU = /^\/($|masuk(\/lupa)?$|scan$|spesies\/|kitab\/|naskah\/|resep\/|budidaya\/|sertifikat\/|toko\/|lahan\/|kingdom\/|pustaka-taru\/)/;
+const DI_LUAR_MENU = /^\/($|masuk(\/lupa)?$|luring$|scan$|spesies\/|kitab\/|naskah\/|resep\/|budidaya\/|sertifikat\/|toko\/|lahan\/|kingdom\/|pustaka-taru\/)/;
 
 describe("menu tidak dapat berbohong tentang isi aplikasi", () => {
   it("setiap tautan menu menunjuk halaman yang benar-benar dirender", () => {

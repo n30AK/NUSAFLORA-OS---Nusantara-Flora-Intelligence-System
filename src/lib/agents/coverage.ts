@@ -265,6 +265,18 @@ export const SURFACES: readonly Surface[] = [
     via: "Bisa dicapai dengan menyebut masuk/daftar/akun/kata sandi",
   },
   {
+    /*
+     * Halaman ini HANYA muncul saat perangkat tanpa koneksi dan halaman yang
+     * diminta belum pernah dibuka. Ia tidak ada di menu karena tidak ada yang
+     * perlu mencarinya — ia datang sendiri saat dibutuhkan.
+     */
+    route: "/luring",
+    name: "Tanpa Koneksi",
+    content: "Halaman cadangan yang menyebut apa saja yang tetap terbaca ketika jaringan mati",
+    reach: "terjangkau",
+    via: "Muncul sendiri saat luring; tidak dicari lewat menu",
+  },
+  {
     route: "/kebijakan",
     name: "Syarat & Privasi",
     content: "Data yang disimpan, lama penyimpanan, dan bagian yang masih contoh",

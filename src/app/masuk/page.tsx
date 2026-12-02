@@ -6,6 +6,7 @@ import { cookies } from "next/headers";
 import { LogoLockup } from "@/components/brand/Logo";
 import { Icon } from "@/components/brand/Icon";
 import { SESSION_COOKIE, sessionAccount } from "@/lib/services/account-service";
+import { TombolPasang } from "@/components/pwa/ServiceWorker";
 import { AccountForms } from "./AccountForms";
 
 export const metadata: Metadata = {
@@ -122,13 +123,16 @@ export default async function MasukPage({
               ))}
             </ul>
 
-            <Link
-              href="/"
-              className="mt-7 inline-flex items-center gap-1.5 rounded-btn border border-white/25 bg-white/10 px-3 py-2 text-[12px] font-semibold text-white transition hover:bg-white/20"
-            >
-              Baca tanpa akun
-              <span aria-hidden="true">→</span>
-            </Link>
+            <div className="mt-7 flex flex-wrap items-center gap-2">
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 rounded-btn bg-gold px-3 py-2 text-[12px] font-semibold text-deep transition hover:bg-gold-soft"
+              >
+                Baca tanpa akun
+                <span aria-hidden="true">→</span>
+              </Link>
+              <TombolPasang className="!min-h-0 !border-white/25 !bg-white/10 !px-3 !py-2 !text-[12px] !text-white hover:!bg-white/20" />
+            </div>
           </div>
 
           {/* ── Panel kanan: formulir ─────────────────────────────────────── */}

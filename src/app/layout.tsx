@@ -4,12 +4,13 @@ import type { Metadata, Viewport } from "next";
  * Memuatnya dari Google Fonts berarti setiap kunjungan mengirim alamat IP
  * pembaca ke pihak ketiga, dan korpus ini menyatakan tidak melakukannya.
  */
-import "@fontsource-variable/roboto";        // isi & paragraf
-import "@fontsource-variable/raleway";       // judul
-import "@fontsource/poppins/500.css";        // navigasi (500 = medium)
+import "@fontsource-variable/roboto"; // isi & paragraf
+import "@fontsource-variable/raleway"; // judul
+import "@fontsource/poppins/500.css"; // navigasi (500 = medium)
 import "@fontsource/poppins/600.css";
 import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
+import { ServiceWorker } from "@/components/pwa/ServiceWorker";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { navCounts } from "@/lib/nav-counts";
 
@@ -40,6 +41,16 @@ export const metadata: Metadata = {
   },
   robots: { index: true, follow: true },
   formatDetection: { telephone: false },
+  /*
+   * iOS tidak membaca manifest untuk mode berdiri sendiri; ia membaca
+   * `appleWebApp`. Tanpa ini, aplikasi yang dipasang di iPhone tetap terbuka
+   * dengan bilah alamat Safari — terasa seperti pintasan, bukan aplikasi.
+   */
+  appleWebApp: {
+    capable: true,
+    title: "NUSAFLORA",
+    statusBarStyle: "black-translucent",
+  },
 };
 
 export const viewport: Viewport = {
@@ -50,7 +61,11 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="id" suppressHydrationWarning>
       <body>
@@ -63,6 +78,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <PreferencesProvider>
           <AppShell counts={navCounts()}>{children}</AppShell>
         </PreferencesProvider>
+        {/* Didaftarkan di luar AppShell: service worker bekerja untuk seluruh
+            asal, bukan untuk satu pohon komponen. */}
+        <ServiceWorker />
       </body>
     </html>
   );
