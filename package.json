@@ -22,7 +22,6 @@
     "tokens:check": "node --test scripts/build-tokens.test.mjs && node scripts/build-tokens.mjs --check"
   },
   "dependencies": {
-    "@fontsource-variable/plus-jakarta-sans": "^5.3.0",
     "@fontsource-variable/raleway": "^5.3.0",
     "@fontsource-variable/roboto": "^5.3.0",
     "@fontsource/poppins": "^5.3.0",
