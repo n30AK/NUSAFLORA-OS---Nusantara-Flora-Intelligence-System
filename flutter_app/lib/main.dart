@@ -1,22 +1,30 @@
 import 'package:flutter/material.dart';
-import 'config/supabase_config.dart';
-import 'theme/nusa_theme.dart';
-import 'screens/home_screen.dart';
 
-Future<void> main() async {
+import 'screens/home_screen.dart';
+import 'theme/nusa_theme.dart';
+
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  await SupabaseConfig.initialize();
   runApp(const NusaFloraApp());
 }
 
+/// NUSAFLORA OS reference client.
+///
+/// The web app (see repository root) is the production surface; this client
+/// consumes the same HTTP API and design tokens (lib/theme/tokens.g.dart is
+/// generated from design-tokens/tokens.json).
 class NusaFloraApp extends StatelessWidget {
-  const NusaFloraApp({super.key});
+  const NusaFloraApp({super.key, this.seniorMode = false});
+
+  /// "Mode Mbah" — larger type ramp for older users.
+  final bool seniorMode;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'NUSAFLORA OS',
       debugShowCheckedModeBanner: false,
-      theme: NusaTheme.light,
+      theme: NusaTheme.light(seniorMode: seniorMode),
       home: const HomeScreen(),
     );
   }

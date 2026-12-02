@@ -1,43 +1,116 @@
 import 'package:flutter/material.dart';
-import '../theme/nusa_theme.dart';
+
+import 'interaction_screen.dart';
 import 'scan_screen.dart';
+import '../theme/nusa_theme.dart';
+import '../theme/tokens.g.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
+  static const _kingdoms = <(String, String)>[
+    ('🌿', 'Medika'),
+    ('☠️', 'Venemum'),
+    ('🥭', 'Pangan'),
+    ('🌾', 'Tani'),
+    ('🪴', 'Horti'),
+    ('🌲', 'Silva'),
+    ('🌱', 'Gulma'),
+  ];
+
   @override
   Widget build(BuildContext context) {
-    final kingdoms = [
-      ('🌿', 'Medika'), ('☠️', 'Venemum'), ('🥭', 'Pangan'), ('🌾', 'Tani'),
-      ('🪴', 'Horti'), ('🌲', 'Silva'), ('🌱', 'Gulma'), ('🛒', 'Toko'),
-    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('NUSAFLORA OS'), actions: const [Icon(Icons.notifications)]),
+      appBar: AppBar(
+        title: const Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('NUSAFLORA OS', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
+            Text(
+              'Satu kamera untuk 30.000 tanaman',
+              style: TextStyle(fontSize: 10, color: NusaTokens.colorAccentGold),
+            ),
+          ],
+        ),
+      ),
       body: ListView(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(NusaTokens.spacingMd),
         children: [
-          const Text('Selamat Pagi, Bu Sari 👋', style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold)),
-          const SizedBox(height: 4),
-          const Text('Mau scan tanaman apa hari ini?', style: TextStyle(color: Colors.grey)),
-          const SizedBox(height: 16),
-          Card(child: ListTile(leading: const Icon(Icons.wb_sunny), title: const Text('Cuaca & Musim Tanam'), subtitle: const Text('Wonogiri: Cerah, cocok tanam Jahe. Panen Kunyit 20 hari lagi.'))),
-          const SizedBox(height: 16),
-          GridView.builder(
-            shrinkWrap: true, physics: const NeverScrollableScrollPhysics(),
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 4, mainAxisSpacing: 10, crossAxisSpacing: 10),
-            itemCount: kingdoms.length,
-            itemBuilder: (_, i) => Card(child: InkWell(onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScanScreen())), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(kingdoms[i].$1, style: const TextStyle(fontSize: 24)), Text(kingdoms[i].$2, style: const TextStyle(fontSize: 11, fontWeight: FontWeight.bold))]))),
+          Card(
+            color: NusaTokens.colorPrimaryDeep,
+            child: Padding(
+              padding: const EdgeInsets.all(NusaTokens.spacingMd),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Selamat pagi',
+                    style: TextStyle(color: NusaTokens.colorAccentGold, fontSize: 11),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    'Pindai tanaman, cek interaksi jamu–obat.',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                        ),
+                  ),
+                  const SizedBox(height: NusaTokens.spacingMd),
+                  FilledButton.icon(
+                    onPressed: () => Navigator.of(context).push(
+                      MaterialPageRoute(builder: (_) => const ScanScreen()),
+                    ),
+                    icon: const Icon(Icons.camera_alt),
+                    label: const Text('Mulai Herba-Scan'),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 16),
-          Card(color: const Color(0xFFFEF3C7), child: ListTile(title: const Text('⚠️ Waspada Interaksi Jamu & Obat Dokter', style: TextStyle(fontWeight: FontWeight.bold)), subtitle: const Text('70% orang campur obat tanpa tahu bahaya.'), trailing: const Icon(Icons.arrow_forward_ios))),
+          const SizedBox(height: NusaTokens.spacingMd),
+          Text('7 Kingdom', style: Theme.of(context).textTheme.titleSmall),
+          const SizedBox(height: NusaTokens.spacingSm),
+          GridView.count(
+            crossAxisCount: 4,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: NusaTokens.spacingSm,
+            crossAxisSpacing: NusaTokens.spacingSm,
+            children: [
+              for (final (emoji, name) in _kingdoms)
+                Card(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(emoji, style: const TextStyle(fontSize: 22)),
+                      const SizedBox(height: 2),
+                      Text(
+                        name,
+                        style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w800),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: NusaTokens.spacingMd),
+          Card(
+            color: NusaTokens.colorWarningSoft,
+            child: ListTile(
+              leading: const Icon(Icons.warning_amber),
+              title: const Text(
+                'Tombol Panik Interaksi',
+                style: TextStyle(fontWeight: FontWeight.w800),
+              ),
+              subtitle: const Text('Cek herbal Anda terhadap obat dokter.'),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const InteractionScreen()),
+              ),
+            ),
+          ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ScanScreen())),
-        icon: const Icon(Icons.camera_alt),
-        label: const Text('HERBA-SCAN'),
-      ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.centerFloat,
     );
   }
 }

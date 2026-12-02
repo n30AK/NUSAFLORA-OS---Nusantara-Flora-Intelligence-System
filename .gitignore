@@ -1,0 +1,53 @@
+# ── Node / Next.js ────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+build/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# ── Env & secrets ─────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+
+# ── Logs & OS noise ───────────────────────────────────────────────
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+
+# ── Editors ───────────────────────────────────────────────────────
+.idea/
+.vscode/
+!.vscode/extensions.json
+!.vscode/settings.json
+
+# ── Python (tooling) ──────────────────────────────────────────────
+__pycache__/
+*.pyc
+.venv/
+
+# ── Flutter / Dart ────────────────────────────────────────────────
+flutter_app/.dart_tool/
+flutter_app/.packages
+flutter_app/build/
+flutter_app/pubspec.lock
+flutter_app/ios/Pods/
+flutter_app/android/.gradle/
+flutter_app/android/local.properties
+**/*.iml
+
+# ── Foto kalibrasi scan ───────────────────────────────────────────
+# Delapan foto tanaman nyata yang dipakai untuk menguji pengukur daun.
+# Disimpan lokal sebagai bahan uji; bukan aset aplikasi, jadi tidak
+# ikut ke riwayat Git.
+image-search/
+
+# Data pengguna: kiriman, akun, sesi. Jangan pernah masuk repositori.
+.data/

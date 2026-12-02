@@ -1,0 +1,58 @@
+NUSAFLORA OS — Nusantara Flora Intelligence System
+Source-Available, Sovereignty-First License (v1.0)
+
+Copyright (c) 2026 NUSAFLORA OS contributors.
+
+PREAMBLE
+This project carries knowledge entrusted by Indonesian communities. Use of the
+herbal, botanical and traditional-knowledge data is therefore governed by both
+copyright and the access-and-benefit-sharing obligations described below.
+
+1. PERMITTED USE
+   You may read, run, copy, modify and distribute the source code for
+   non-commercial research, education, public-health and personal use.
+
+2. TRADITIONAL KNOWLEDGE (TKDL / NUSA-PUSAKA)
+   Any record derived from community knowledge, whether present in this
+   repository or produced by using it, remains subject to the Nagoya Protocol
+   as ratified by Indonesia (UU 11/2013), the Indonesian TKDL framework, and
+   the Free, Prior and Informed Consent (FPIC) of the originating community.
+   Redistribution for commercial purposes requires a Mutually Agreed Terms
+   (MAT) agreement. The minimum community benefit share enforced by this
+   software is 30%; higher shares in individual MAT agreements prevail.
+
+3. COMMERCIAL USE
+   Commercial use, including incorporation into a paid product or service,
+   requires prior written permission from the maintainers and, where the data
+   is community-derived, an MAT agreement with the originating community.
+
+4. NO MEDICAL ADVICE
+   The software provides curated educational information. It is not a medical
+   device, does not diagnose, and does not replace a licensed health
+   professional. See DISCLAIMER section 6.
+
+5. ATTRIBUTION
+   You must preserve this license and attribute "NUSAFLORA OS" in any public
+   derivative work. Where the knowledge originates from a named community,
+   that community must also be attributed unless its consent explicitly
+   requires confidentiality.
+
+6. DISCLAIMER OF WARRANTY AND LIABILITY
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS
+   IN THE SOFTWARE.
+
+   CURATED BOTANICAL AND PHARMACOLOGICAL INFORMATION IS PROVIDED FOR EDUCATION
+   ONLY. IT IS NOT DIAGNOSIS OR PRESCRIPTION. IN A POISONING EMERGENCY, CONTACT
+   INDONESIAN EMERGENCY SERVICES (119) OR THE NEAREST EMERGENCY DEPARTMENT.
+
+7. TERMINATION
+   Any breach of sections 2 or 3 terminates your rights under this license
+   immediately.
+
+Requests for commercial licensing: legal@nusaflora.id
+Data-protection enquiries: privasi@nusaflora.id
