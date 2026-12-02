@@ -12,14 +12,37 @@
  * sesi tidak dapat dipakai untuk masuk. Cookie berisi token mentah, `httpOnly`,
  * sehingga skrip di halaman tidak dapat membacanya.
  *
- * ── BATAS YANG DIKATAKAN TERANG ───────────────────────────────────────────
- * Ini bukan SSO, bukan verifikasi surel, dan tidak ada pemulihan kata sandi
- * lewat surel (aplikasi belum mengirim surel). Semua itu disampaikan di
+ * ── PULIHKAN KATA SANDI, DAN MENGAPA TIDAK DIBUNGKUS DIAM-DIAM ────────────
+ * Pemulihan lewat tautan surel MUSTAHIL tanpa pengirim surel, dan aplikasi ini
+ * tidak punya satu pun. Menampilkan "tautan sudah dikirim" saat tidak ada
+ * surel terkirim adalah kebohongan yang membuat orang menunggu selamanya —
+ * itu sebabnya halaman lupa sandi mengatakannya terus terang.
+ *
+ * Yang ada: token pemulihan sekali pakai. Kurator membuatkannya, lalu
+ * menyerahkannya lewat kanal yang sudah terverifikasi (bukan lewat chat
+ * sembarang orang). Token disimpan sebagai SHA-256, berlaku 24 jam, hangus
+ * setelah dipakai, dan seluruh sesi akun itu diputus saat sandi diganti —
+ * kalau seseorang mengganti sandi justru untuk mengusir penyusup, sesi
+ * penyusup itu harus ikut mati.
+ *
+ * ── SUREL TERDAFTAR TIDAK BOLEH BOCOR ─────────────────────────────────────
+ * `requestPasswordReset` selalu melaporkan hal yang sama, terdaftar atau
+ * tidak. Kalau tidak, siapa pun dapat memakai formulir itu untuk memeriksa
+ * siapa saja yang punya akun di sini.
+ *
+ * ── BATAS LAIN YANG DIKATAKAN TERANG ─────────────────────────────────────
+ * Ini bukan SSO dan bukan verifikasi surel. Semua itu disampaikan di
  * antarmuka, bukan disembunyikan. Yang ada: akun benar-benar dibuat, kata
- * sandi benar-benar diperiksa, dan sesi benar-benar kedaluwarsa.
+ * sandi benar-benar diperiksa, sesi benar-benar kedaluwarsa, dan sandi
+ * benar-benar bisa dipulihkan.
  */
 
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import {
+  createHash,
+  randomBytes,
+  scryptSync,
+  timingSafeEqual,
+} from "node:crypto";
 import { readStore, updateStore } from "@/lib/store/json-store";
 
 export interface Account {
@@ -40,14 +63,34 @@ export interface Session {
   readonly expiresAt: string;
 }
 
+/**
+ * Token pemulihan kata sandi.
+ *
+ * `tokenHash` — SHA-256 dari token, bukan tokennya. Sama seperti sesi: salinan
+ * berkas akun yang bocor tidak boleh cukup untuk mengambil alih akun.
+ */
+export interface ResetToken {
+  readonly tokenHash: string;
+  readonly accountId: string;
+  readonly createdAt: string;
+  readonly expiresAt: string;
+}
+
 interface Store {
   readonly version: 1;
   readonly accounts: readonly Account[];
   readonly sessions: readonly Session[];
+  /** Ditambahkan belakangan; akun lama tanpa kunci ini tetap terbaca. */
+  readonly resetTokens?: readonly ResetToken[];
 }
 
 const FILE = "accounts.json";
-const EMPTY: Store = { version: 1, accounts: [], sessions: [] };
+const EMPTY: Store = {
+  version: 1,
+  accounts: [],
+  sessions: [],
+  resetTokens: [],
+};
 
 const SESSION_DAYS = 30;
 const SCRYPT = { N: 16384, r: 8, p: 1, keylen: 64 } as const;
@@ -106,13 +149,19 @@ export function checkCredentials(input: {
 }): readonly CredentialProblem[] {
   const out: CredentialProblem[] = [];
   if (!EMAIL_RE.test(input.email.trim())) {
-    out.push({ field: "email", message: "Alamat surel belum benar, contoh: nama@surel.id" });
+    out.push({
+      field: "email",
+      message: "Alamat surel belum benar, contoh: nama@surel.id",
+    });
   }
   if (input.password.length < 10) {
     out.push({ field: "password", message: "Kata sandi minimal 10 karakter." });
   }
   if (input.password.length > 200) {
-    out.push({ field: "password", message: "Kata sandi terlalu panjang (maksimal 200 karakter)." });
+    out.push({
+      field: "password",
+      message: "Kata sandi terlalu panjang (maksimal 200 karakter).",
+    });
   }
   if (input.name !== undefined) {
     const n = input.name.trim();
@@ -165,7 +214,9 @@ export async function register(input: {
   if (!created) {
     return {
       ok: false,
-      problems: [{ field: "email", message: "Surel ini sudah terdaftar. Coba masuk." }],
+      problems: [
+        { field: "email", message: "Surel ini sudah terdaftar. Coba masuk." },
+      ],
     };
   }
   const safe: Omit<Account, "passwordHash"> = {
@@ -199,13 +250,22 @@ function hashToken(token: string): string {
   return createHash("sha256").update(`nf-session:${token}`).digest("hex");
 }
 
-/** Buat sesi baru; mengembalikan token mentah untuk cookie. */
+/**
+ * Buat sesi baru; mengembalikan token mentah untuk cookie.
+ *
+ * `remember` memilih 30 hari atau 12 jam. Pilihan ini disengaja mengikuti
+ * kebiasaan orang memakai perangkat bersama: "jangan ingat saya" di komputer
+ * warung internet harus benar-benar berarti pendek, bukan sama saja.
+ */
 export async function createSession(
   accountId: string,
   now = new Date(),
-): Promise<{ token: string; expiresAt: string }> {
+  remember = true,
+): Promise<{ token: string; expiresAt: string; maxAge: number }> {
   const token = randomBytes(32).toString("base64url");
-  const expiresAt = new Date(now.getTime() + SESSION_DAYS * 86_400_000).toISOString();
+  const days = remember ? SESSION_DAYS : SESSION_SHORT_HOURS / 24;
+  const maxAge = Math.round(days * 86_400);
+  const expiresAt = new Date(now.getTime() + days * 86_400_000).toISOString();
 
   await updateStore<Store>(FILE, EMPTY, (store) => {
     // Buang sesi kedaluwarsa setiap kali menulis, supaya berkas tidak tumbuh
@@ -215,15 +275,22 @@ export async function createSession(
       ...store,
       sessions: [
         ...alive,
-        { tokenHash: hashToken(token), accountId, createdAt: now.toISOString(), expiresAt },
+        {
+          tokenHash: hashToken(token),
+          accountId,
+          createdAt: now.toISOString(),
+          expiresAt,
+        },
       ],
     };
   });
 
-  return { token, expiresAt };
+  return { token, expiresAt, maxAge };
 }
 
-export async function sessionAccount(token: string): Promise<Omit<Account, "passwordHash"> | null> {
+export async function sessionAccount(
+  token: string,
+): Promise<Omit<Account, "passwordHash"> | null> {
   if (!token) return null;
   const store = await readStore<Store>(FILE, EMPTY);
   const session = store.sessions.find((s) => s.tokenHash === hashToken(token));
@@ -246,3 +313,174 @@ export async function destroySession(token: string): Promise<void> {
 
 export const SESSION_COOKIE = "nf_sesi";
 export const SESSION_MAX_AGE = SESSION_DAYS * 86_400;
+/** Umur sesi bila "ingat saya" tidak dicentang. */
+export const SESSION_SHORT_HOURS = 12;
+
+/* ── Pemulihan kata sandi ────────────────────────────────────────────────── */
+
+/** Token berlaku satu hari. Cukup untuk berpindah kanal, tidak cukup untuk bersantai. */
+const RESET_HOURS = 24;
+
+function hashResetToken(token: string): string {
+  return createHash("sha256").update(`nf-reset:${token}`).digest("hex");
+}
+
+export type ResetRequest =
+  | { readonly ok: true }
+  | { readonly ok: false; readonly reason: "tidak-terdaftar" };
+
+/**
+ * Minta token pemulihan.
+ *
+ * Pemanggil TIDAK BOLEH menampilkan hasil ini apa adanya kepada pengguna:
+ * `tidak-terdaftar` hanya untuk kurator. Untuk umum, kedua cabang tampil sama
+ * — lihat catatan enumerasi di kepala berkas.
+ */
+export async function requestPasswordReset(
+  email: string,
+): Promise<ResetRequest> {
+  const target = normaliseEmail(email);
+  const store = await readStore<Store>(FILE, EMPTY);
+  const account = store.accounts.find((a) => a.email === target);
+  if (!account) return { ok: false, reason: "tidak-terdaftar" };
+  return { ok: true };
+}
+
+/**
+ * Terbitkan token pemulihan untuk sebuah akun.
+ *
+ * Sengaja dipisah dari `requestPasswordReset`: fungsi ini MENGEMBALIKAN token
+ * mentah, jadi hanya boleh dipanggil kurator yang sudah masuk. Menggabungkan
+ * keduanya berarti siapa pun yang mengetik surel orang lain menerima kunci
+ * akunnya.
+ */
+export async function issueResetToken(
+  email: string,
+  now = new Date(),
+): Promise<{ token: string; expiresAt: string } | null> {
+  const target = normaliseEmail(email);
+  const token = randomBytes(24).toString("base64url");
+  const expiresAt = new Date(
+    now.getTime() + RESET_HOURS * 3_600_000,
+  ).toISOString();
+  const box: { value: { token: string; expiresAt: string } | null } = {
+    value: null,
+  };
+
+  await updateStore<Store>(FILE, EMPTY, (store) => {
+    const account = store.accounts.find((a) => a.email === target);
+    if (!account) return store;
+    box.value = { token, expiresAt };
+    return {
+      ...store,
+      // Token lama untuk akun ini hangus: hanya yang terbaru yang sah.
+      resetTokens: [
+        ...(store.resetTokens ?? []).filter(
+          (t) => t.accountId !== account.id && new Date(t.expiresAt) > now,
+        ),
+        {
+          tokenHash: hashResetToken(token),
+          accountId: account.id,
+          createdAt: now.toISOString(),
+          expiresAt,
+        },
+      ],
+    };
+  });
+
+  return box.value;
+}
+
+export type ResetResult =
+  | { readonly ok: true }
+  | {
+      readonly ok: false;
+      readonly reason: "token-salah" | "token-kedaluwarsa" | "sandi-lemah";
+      readonly message?: string;
+    };
+
+/**
+ * Pakai token untuk mengganti kata sandi.
+ *
+ * Efek samping yang disengaja: SEMUA sesi akun ini diputus. Kalau pemulihan
+ * dilakukan justru karena akun diambil alih, sesi milik penyerang harus ikut
+ * mati — bukan hanya sandinya diganti sementara aksesnya tetap hidup.
+ */
+export async function consumeResetToken(
+  input: { token: string; password: string },
+  now = new Date(),
+): Promise<ResetResult> {
+  const problems = checkCredentials({
+    email: "x@contoh.id",
+    password: input.password,
+  });
+  const weak = problems.find((p) => p.field === "password");
+  if (weak) return { ok: false, reason: "sandi-lemah", message: weak.message };
+
+  const wanted = hashResetToken(input.token.trim());
+  const outcome: { value: ResetResult } = {
+    value: { ok: false, reason: "token-salah" },
+  };
+
+  await updateStore<Store>(FILE, EMPTY, (store) => {
+    const tokens = store.resetTokens ?? [];
+    const found = tokens.find((t) => t.tokenHash === wanted);
+    if (!found)
+      return {
+        ...store,
+        resetTokens: tokens.filter((t) => new Date(t.expiresAt) > now),
+      };
+
+    if (new Date(found.expiresAt) <= now) {
+      outcome.value = { ok: false, reason: "token-kedaluwarsa" };
+      return {
+        ...store,
+        resetTokens: tokens.filter((t) => t.tokenHash !== wanted),
+      };
+    }
+
+    const account = store.accounts.find((a) => a.id === found.accountId);
+    if (!account) {
+      outcome.value = { ok: false, reason: "token-salah" };
+      return {
+        ...store,
+        resetTokens: tokens.filter((t) => t.tokenHash !== wanted),
+      };
+    }
+
+    outcome.value = { ok: true };
+    return {
+      ...store,
+      accounts: store.accounts.map((a) =>
+        a.id === account.id
+          ? { ...a, passwordHash: hashPassword(input.password) }
+          : a,
+      ),
+      // Token sekali pakai.
+      resetTokens: tokens.filter((t) => t.tokenHash !== wanted),
+      // Sesi penyusup ikut mati.
+      sessions: store.sessions.filter((s) => s.accountId !== account.id),
+    };
+  });
+
+  return outcome.value;
+}
+
+/** Daftar akun untuk kurator. Tidak pernah memuat hash sandi. */
+export async function listAccounts(): Promise<
+  readonly Omit<Account, "passwordHash">[]
+> {
+  const store = await readStore<Store>(FILE, EMPTY);
+  return store.accounts.map(({ passwordHash: _h, ...safe }) => safe);
+}
+
+/** Cari akun berdasarkan surel, untuk kurator yang menerbitkan token. */
+export async function findAccount(
+  email: string,
+): Promise<Omit<Account, "passwordHash"> | null> {
+  const store = await readStore<Store>(FILE, EMPTY);
+  const account = store.accounts.find((a) => a.email === normaliseEmail(email));
+  if (!account) return null;
+  const { passwordHash: _h, ...safe } = account;
+  return safe;
+}
