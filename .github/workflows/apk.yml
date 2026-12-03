@@ -90,6 +90,22 @@ jobs:
           JSON
           cat "$HOME/.bubblewrap/config.json"
 
+          # ── Diagnosa lebih dulu ──────────────────────────────────────────
+          # Log Actions tidak selalu dapat dibaca dari luar, dan kegagalan
+          # Bubblewrap sering berupa pesan satu baris tanpa konteks. Karena
+          # itu keadaan lingkungan dicetak SEBELUM build: bila nanti gagal,
+          # penyebabnya terlihat dari keluaran ini.
+          echo "── lingkungan ──"
+          echo "java:            $(java -version 2>&1 | head -1)"
+          echo "JAVA_HOME:       ${JAVA_HOME:-<kosong>}"
+          echo "JAVA_HOME_17:    ${JAVA_HOME_17_X64:-<kosong>}"
+          echo "ANDROID_HOME:    ${ANDROID_HOME:-<kosong>}"
+          echo "ANDROID_SDK_ROOT:${ANDROID_SDK_ROOT:-<kosong>}"
+          echo "bubblewrap:      $(bubblewrap --version 2>&1 | head -1)"
+          ls "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" 2>/dev/null | head -10 || echo "SDK tidak terbaca"
+          echo "── konfigurasi ──"
+          cat "$HOME/.bubblewrap/config.json"
+
           mkdir -p apk && cd apk
           cp ../twa-manifest.json .
 
@@ -101,14 +117,27 @@ jobs:
               --skipPwaValidation \
               --signingKeyPath "$GITHUB_WORKSPACE/keystore.jks" \
               --signingKeyAlias "${ALIAS:-nusaflora}" \
-              --password "$PASSWORD"
+              --password "$PASSWORD" 2>&1 | tee bubblewrap.log
+            STATUS=${PIPESTATUS[0]}
             rm -f pass.txt
+            test $STATUS -eq 0
           else
-            bubblewrap build --skipPwaValidation
+            bubblewrap build --skipPwaValidation 2>&1 | tee bubblewrap.log
+            test ${PIPESTATUS[0]} -eq 0
           fi
 
           ls -la
           find . -name "*.apk"
+          if [ -f bubblewrap.log ]; then echo "── ekor log bubblewrap ──"; tail -40 bubblewrap.log; fi
+
+      - name: Unggah log build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bubblewrap-log
+          path: apk/*.log
+          retention-days: 7
+          if-no-files-found: ignore
 
       - name: Kumpulkan APK
         run: |
