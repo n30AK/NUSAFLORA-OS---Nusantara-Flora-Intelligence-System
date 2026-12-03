@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 600" width="900" height="600">
+  
+    <defs>
+      <radialGradient id="latar-sp-anggrek-bulan" cx="46%" cy="34%" r="76%">
+        <stop offset="0%" stop-color="#3E5B33"/>
+        <stop offset="46%" stop-color="#22351D"/>
+        <stop offset="100%" stop-color="#0C150A"/>
+      </radialGradient>
+      <linearGradient id="daun-sp-anggrek-bulan" x1="0" y1="1" x2="0.72" y2="0">
+        <stop offset="0%" stop-color="#1B3A22"/>
+        <stop offset="52%" stop-color="#2E5B2E"/>
+        <stop offset="100%" stop-color="#3F7A34"/>
+      </linearGradient>
+      <filter id="lembut-sp-anggrek-bulan"><feGaussianBlur stdDeviation="16"/></filter>
+    </defs>
+    <rect width="900" height="600" fill="url(#latar-sp-anggrek-bulan)"/>
+    <!-- Daun latar, diblur: meniru kedalaman bidang foto makro. -->
+    <g filter="url(#lembut-sp-anggrek-bulan)" opacity=".55">
+      <g transform="translate(700 560) rotate(-34) scale(420 420)">
+    <defs><clipPath id="potong-sp-anggrek-bulan-700-560--34"><path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z"/></clipPath></defs>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="url(#daun-sp-anggrek-bulan)"/>
+    <g clip-path="url(#potong-sp-anggrek-bulan-700-560--34)">
+      
+      <path d="M0 0 L0 -0.95" stroke="#3F7A34" stroke-opacity=".55" stroke-width="0.013" fill="none"/><path d="M0 -0.14285714285714285 L-0.22143569924620218 -0.23285714285714285 M0 -0.14285714285714285 L0.22143569924620218 -0.23285714285714285" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.2857142857142857 L-0.2784344965557117 -0.37571428571428567 M0 -0.2857142857142857 L0.2784344965557117 -0.37571428571428567" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.42857142857142855 L-0.29992447048275195 -0.5185714285714286 M0 -0.42857142857142855 L0.29992447048275195 -0.5185714285714286" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.5714285714285714 L-0.2831649990925103 -0.6614285714285714 M0 -0.5714285714285714 L0.2831649990925103 -0.6614285714285714" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.7142857142857143 L-0.23029342210740325 -0.8042857142857143 M0 -0.7142857142857143 L0.23029342210740325 -0.8042857142857143" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.8571428571428571 L-0.14805246541930409 -0.9471428571428571 M0 -0.8571428571428571 L0.14805246541930409 -0.9471428571428571" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/>
+      <ellipse cx="-0.10" cy="-0.62" rx="0.085" ry="0.26" fill="#ffffff" opacity=".13" transform="rotate(-16 -0.1 -0.62)"/>
+    </g>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="none" stroke="#1B3A22" stroke-opacity=".45" stroke-width="0.005"/>
+  </g>
+      <g transform="translate(120 590) rotate(28) scale(380 380)">
+    <defs><clipPath id="potong-sp-anggrek-bulan-120-590-28"><path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z"/></clipPath></defs>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="url(#daun-sp-anggrek-bulan)"/>
+    <g clip-path="url(#potong-sp-anggrek-bulan-120-590-28)">
+      
+      <path d="M0 0 L0 -0.95" stroke="#3F7A34" stroke-opacity=".55" stroke-width="0.013" fill="none"/><path d="M0 -0.14285714285714285 L-0.22143569924620218 -0.23285714285714285 M0 -0.14285714285714285 L0.22143569924620218 -0.23285714285714285" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.2857142857142857 L-0.2784344965557117 -0.37571428571428567 M0 -0.2857142857142857 L0.2784344965557117 -0.37571428571428567" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.42857142857142855 L-0.29992447048275195 -0.5185714285714286 M0 -0.42857142857142855 L0.29992447048275195 -0.5185714285714286" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.5714285714285714 L-0.2831649990925103 -0.6614285714285714 M0 -0.5714285714285714 L0.2831649990925103 -0.6614285714285714" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.7142857142857143 L-0.23029342210740325 -0.8042857142857143 M0 -0.7142857142857143 L0.23029342210740325 -0.8042857142857143" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.8571428571428571 L-0.14805246541930409 -0.9471428571428571 M0 -0.8571428571428571 L0.14805246541930409 -0.9471428571428571" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/>
+      <ellipse cx="-0.10" cy="-0.62" rx="0.085" ry="0.26" fill="#ffffff" opacity=".13" transform="rotate(-16 -0.1 -0.62)"/>
+    </g>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="none" stroke="#1B3A22" stroke-opacity=".45" stroke-width="0.005"/>
+  </g>
+    </g>
+  
+      <!-- Daun utama: besar, jelas, memenuhi bingkai. -->
+      <g transform="translate(430 560) rotate(-16) scale(470 470)">
+    <defs><clipPath id="potong-sp-anggrek-bulan-430-560--16"><path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z"/></clipPath></defs>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="url(#daun-sp-anggrek-bulan)"/>
+    <g clip-path="url(#potong-sp-anggrek-bulan-430-560--16)">
+      
+      <path d="M0 0 L0 -0.95" stroke="#3F7A34" stroke-opacity=".55" stroke-width="0.013" fill="none"/><path d="M0 -0.14285714285714285 L-0.22143569924620218 -0.23285714285714285 M0 -0.14285714285714285 L0.22143569924620218 -0.23285714285714285" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.2857142857142857 L-0.2784344965557117 -0.37571428571428567 M0 -0.2857142857142857 L0.2784344965557117 -0.37571428571428567" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.42857142857142855 L-0.29992447048275195 -0.5185714285714286 M0 -0.42857142857142855 L0.29992447048275195 -0.5185714285714286" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.5714285714285714 L-0.2831649990925103 -0.6614285714285714 M0 -0.5714285714285714 L0.2831649990925103 -0.6614285714285714" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.7142857142857143 L-0.23029342210740325 -0.8042857142857143 M0 -0.7142857142857143 L0.23029342210740325 -0.8042857142857143" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.8571428571428571 L-0.14805246541930409 -0.9471428571428571 M0 -0.8571428571428571 L0.14805246541930409 -0.9471428571428571" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/>
+      <ellipse cx="-0.10" cy="-0.62" rx="0.085" ry="0.26" fill="#ffffff" opacity=".13" transform="rotate(-16 -0.1 -0.62)"/>
+    </g>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="none" stroke="#1B3A22" stroke-opacity=".45" stroke-width="0.005"/>
+  </g>
+      <g transform="translate(560 520) rotate(26) scale(330 330)">
+    <defs><clipPath id="potong-sp-anggrek-bulan-560-520-26"><path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z"/></clipPath></defs>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="url(#daun-sp-anggrek-bulan)"/>
+    <g clip-path="url(#potong-sp-anggrek-bulan-560-520-26)">
+      
+      <path d="M0 0 L0 -0.95" stroke="#3F7A34" stroke-opacity=".55" stroke-width="0.013" fill="none"/><path d="M0 -0.14285714285714285 L-0.22143569924620218 -0.23285714285714285 M0 -0.14285714285714285 L0.22143569924620218 -0.23285714285714285" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.2857142857142857 L-0.2784344965557117 -0.37571428571428567 M0 -0.2857142857142857 L0.2784344965557117 -0.37571428571428567" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.42857142857142855 L-0.29992447048275195 -0.5185714285714286 M0 -0.42857142857142855 L0.29992447048275195 -0.5185714285714286" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.5714285714285714 L-0.2831649990925103 -0.6614285714285714 M0 -0.5714285714285714 L0.2831649990925103 -0.6614285714285714" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.7142857142857143 L-0.23029342210740325 -0.8042857142857143 M0 -0.7142857142857143 L0.23029342210740325 -0.8042857142857143" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.8571428571428571 L-0.14805246541930409 -0.9471428571428571 M0 -0.8571428571428571 L0.14805246541930409 -0.9471428571428571" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/>
+      <ellipse cx="-0.10" cy="-0.62" rx="0.085" ry="0.26" fill="#ffffff" opacity=".13" transform="rotate(-16 -0.1 -0.62)"/>
+    </g>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="none" stroke="#1B3A22" stroke-opacity=".45" stroke-width="0.005"/>
+  </g>
+      <g transform="translate(300 500) rotate(-46) scale(250 250)">
+    <defs><clipPath id="potong-sp-anggrek-bulan-300-500--46"><path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z"/></clipPath></defs>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="url(#daun-sp-anggrek-bulan)"/>
+    <g clip-path="url(#potong-sp-anggrek-bulan-300-500--46)">
+      
+      <path d="M0 0 L0 -0.95" stroke="#3F7A34" stroke-opacity=".55" stroke-width="0.013" fill="none"/><path d="M0 -0.14285714285714285 L-0.22143569924620218 -0.23285714285714285 M0 -0.14285714285714285 L0.22143569924620218 -0.23285714285714285" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.2857142857142857 L-0.2784344965557117 -0.37571428571428567 M0 -0.2857142857142857 L0.2784344965557117 -0.37571428571428567" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.42857142857142855 L-0.29992447048275195 -0.5185714285714286 M0 -0.42857142857142855 L0.29992447048275195 -0.5185714285714286" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.5714285714285714 L-0.2831649990925103 -0.6614285714285714 M0 -0.5714285714285714 L0.2831649990925103 -0.6614285714285714" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.7142857142857143 L-0.23029342210740325 -0.8042857142857143 M0 -0.7142857142857143 L0.23029342210740325 -0.8042857142857143" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/><path d="M0 -0.8571428571428571 L-0.14805246541930409 -0.9471428571428571 M0 -0.8571428571428571 L0.14805246541930409 -0.9471428571428571" stroke="#3F7A34" stroke-opacity=".38" stroke-width="0.009" fill="none"/>
+      <ellipse cx="-0.10" cy="-0.62" rx="0.085" ry="0.26" fill="#ffffff" opacity=".13" transform="rotate(-16 -0.1 -0.62)"/>
+    </g>
+    <path d="M0 0 C-0.30 -0.16 -0.34 -0.52 0 -1 C0.34 -0.52 0.30 -0.16 0 0 Z" fill="none" stroke="#1B3A22" stroke-opacity=".45" stroke-width="0.005"/>
+  </g>
+    
+  <circle cx="40" cy="30" r="0.7" fill="#EAF6D0" opacity="0.06"/><circle cx="213" cy="127" r="1.9" fill="#EAF6D0" opacity="0.10"/><circle cx="386" cy="224" r="1.5" fill="#EAF6D0" opacity="0.13"/><circle cx="559" cy="321" r="1.2" fill="#EAF6D0" opacity="0.17"/><circle cx="732" cy="418" r="0.8" fill="#EAF6D0" opacity="0.20"/><circle cx="75" cy="515" r="2.0" fill="#EAF6D0" opacity="0.24"/><circle cx="248" cy="72" r="1.6" fill="#EAF6D0" opacity="0.06"/><circle cx="421" cy="169" r="1.2" fill="#EAF6D0" opacity="0.10"/><circle cx="594" cy="266" r="0.9" fill="#EAF6D0" opacity="0.13"/><circle cx="767" cy="363" r="2.1" fill="#EAF6D0" opacity="0.17"/><circle cx="110" cy="460" r="1.7" fill="#EAF6D0" opacity="0.20"/><circle cx="283" cy="557" r="1.3" fill="#EAF6D0" opacity="0.24"/><circle cx="456" cy="114" r="1.0" fill="#EAF6D0" opacity="0.06"/><circle cx="629" cy="211" r="2.2" fill="#EAF6D0" opacity="0.10"/><circle cx="802" cy="308" r="1.8" fill="#EAF6D0" opacity="0.13"/><circle cx="145" cy="405" r="1.4" fill="#EAF6D0" opacity="0.17"/><circle cx="318" cy="502" r="1.1" fill="#EAF6D0" opacity="0.20"/><circle cx="491" cy="59" r="0.7" fill="#EAF6D0" opacity="0.24"/><circle cx="664" cy="156" r="1.9" fill="#EAF6D0" opacity="0.06"/><circle cx="837" cy="253" r="1.5" fill="#EAF6D0" opacity="0.10"/><circle cx="180" cy="350" r="1.2" fill="#EAF6D0" opacity="0.13"/><circle cx="353" cy="447" r="0.8" fill="#EAF6D0" opacity="0.17"/><circle cx="526" cy="544" r="2.0" fill="#EAF6D0" opacity="0.20"/><circle cx="699" cy="101" r="1.6" fill="#EAF6D0" opacity="0.24"/><circle cx="42" cy="198" r="1.2" fill="#EAF6D0" opacity="0.06"/><circle cx="215" cy="295" r="0.9" fill="#EAF6D0" opacity="0.10"/><circle cx="388" cy="392" r="2.1" fill="#EAF6D0" opacity="0.13"/><circle cx="561" cy="489" r="1.7" fill="#EAF6D0" opacity="0.17"/><circle cx="734" cy="46" r="1.3" fill="#EAF6D0" opacity="0.20"/><circle cx="77" cy="143" r="1.0" fill="#EAF6D0" opacity="0.24"/><circle cx="250" cy="240" r="2.2" fill="#EAF6D0" opacity="0.06"/><circle cx="423" cy="337" r="1.8" fill="#EAF6D0" opacity="0.10"/><circle cx="596" cy="434" r="1.4" fill="#EAF6D0" opacity="0.13"/><circle cx="769" cy="531" r="1.1" fill="#EAF6D0" opacity="0.17"/><circle cx="112" cy="88" r="0.7" fill="#EAF6D0" opacity="0.20"/><circle cx="285" cy="185" r="1.9" fill="#EAF6D0" opacity="0.24"/><circle cx="458" cy="282" r="1.5" fill="#EAF6D0" opacity="0.06"/><circle cx="631" cy="379" r="1.2" fill="#EAF6D0" opacity="0.10"/><circle cx="804" cy="476" r="0.8" fill="#EAF6D0" opacity="0.13"/><circle cx="147" cy="33" r="2.0" fill="#EAF6D0" opacity="0.17"/><circle cx="320" cy="130" r="1.6" fill="#EAF6D0" opacity="0.20"/><circle cx="493" cy="227" r="1.2" fill="#EAF6D0" opacity="0.24"/><circle cx="666" cy="324" r="0.9" fill="#EAF6D0" opacity="0.06"/><circle cx="839" cy="421" r="2.1" fill="#EAF6D0" opacity="0.10"/><circle cx="182" cy="518" r="1.7" fill="#EAF6D0" opacity="0.13"/><circle cx="355" cy="75" r="1.3" fill="#EAF6D0" opacity="0.17"/><circle cx="528" cy="172" r="1.0" fill="#EAF6D0" opacity="0.20"/><circle cx="701" cy="269" r="2.2" fill="#EAF6D0" opacity="0.24"/><circle cx="44" cy="366" r="1.8" fill="#EAF6D0" opacity="0.06"/><circle cx="217" cy="463" r="1.4" fill="#EAF6D0" opacity="0.10"/><circle cx="390" cy="560" r="1.1" fill="#EAF6D0" opacity="0.13"/><circle cx="563" cy="117" r="0.7" fill="#EAF6D0" opacity="0.17"/><circle cx="736" cy="214" r="1.9" fill="#EAF6D0" opacity="0.20"/><circle cx="79" cy="311" r="1.5" fill="#EAF6D0" opacity="0.24"/>
+  <!-- Vignette: sudut menggelap, seperti lensa. -->
+  <rect width="900" height="600" fill="url(#vignette-sp-anggrek-bulan)"/>
+  <defs>
+    <radialGradient id="vignette-sp-anggrek-bulan" cx="50%" cy="48%" r="72%">
+      <stop offset="60%" stop-color="#000000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity=".45"/>
+    </radialGradient>
+  </defs>
+</svg>

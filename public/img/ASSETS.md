@@ -135,9 +135,18 @@ tidak boleh diberi tautan lisensi palsu. Keduanya diuji.
 
 ## Di mana atribusinya terlihat
 
-- **Di gambar** — kredit kecil di pojok bawah, menuju `/kredit-foto`.
-- **Di `/kredit-foto`** — daftar lengkap: pemotret, lisensi, teks lisensi,
-  dan tautan halaman berkas.
+Tiga tempat, dan ketiganya wajib:
+
+1. **Di aplikasi** (`/kitab/[id]`) — pita kredit di bawah foto, menuju `/kredit-foto`.
+2. **Di situs statis** (`docs/spesies/<id>/`) — pita yang sama; tautannya relatif,
+   karena halaman itu berdiri sendiri tanpa server.
+3. **Di halaman kredit** (`/kredit-foto` dan `docs/kredit-foto/`) — daftar
+   lengkap: pemotret, lisensi, teks lisensi, tautan berkas, dan catatan bila ada.
+
+Situs statis dibangun terpisah dari aplikasi (`scripts/build-pages.ts`). Karena
+itu keduanya harus diperbarui bersamaan: menambah foto di aplikasi tanpa
+membangun ulang `docs/` berarti situs publik tertinggal. `npm run pages:build`
+melakukannya, dan `kredit-foto-pages.test.ts` memeriksa hasilnya.
 
 Atribusi yang hanya ada di kode tidak dihitung sebagai atribusi.
 

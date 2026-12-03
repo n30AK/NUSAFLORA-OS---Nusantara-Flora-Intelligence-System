@@ -32,11 +32,16 @@ import {
   PROVENANCE_LABEL,
   ROUTE_LABEL,
 } from "../src/lib/codex/recipes.ts";
-import { CITATIONS, MANUSCRIPTS, CLINICAL_LABEL } from "../src/lib/codex/manuscripts.ts";
+import {
+  CITATIONS,
+  MANUSCRIPTS,
+  CLINICAL_LABEL,
+} from "../src/lib/codex/manuscripts.ts";
 import { FARMING_PRACTICES } from "../src/lib/codex/farming.ts";
 import { AGRONOMY } from "../src/lib/codex/cultivation.ts";
 import { KINGDOMS } from "../src/lib/domain/kingdoms.ts";
 import { usableUrl } from "../src/lib/url/source-url.ts";
+import { FOTO_FLORA, fotoFlora } from "../src/lib/codex/foto-flora.ts";
 
 const OUT = join(process.cwd(), "docs");
 /** Sumber gambar; disalin ke `docs/img` oleh `main`. */
@@ -69,7 +74,10 @@ function kingdomName(id: string): string {
 }
 
 /** Hari → "120 hari" atau "15–30 tahun" untuk tanaman tahunan. */
-function harvestSpan(days: { readonly min: number; readonly max: number }): string {
+function harvestSpan(days: {
+  readonly min: number;
+  readonly max: number;
+}): string {
   const long = days.min >= 365;
   if (long) {
     const toYears = (d: number) => Math.max(1, Math.round(d / 365));
@@ -200,6 +208,25 @@ ol.steps li{margin:.2rem 0}
 .chips a{text-decoration:none}
 /* .hero-mod: kepala halaman modul. Sama seperti beranda tetapi tanpa foto —
    supaya delapan halaman tidak berebut satu gambar yang sama. */
+/* Foto flora: bingkai tetap supaya tata letak tidak melompat saat foto datang
+   (foto diunduh langsung dari Commons, jadi kedatangannya tidak dijamin). */
+.foto{position:relative;margin:1.1rem 0 1.6rem;border-radius:var(--radius);overflow:hidden;background:#E8EFEF;aspect-ratio:16/9;max-height:26rem}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto .kredit{position:absolute;inset:auto 0 0 0;background:rgba(11,61,46,.82);color:rgba(255,255,255,.9);
+  font-size:.66rem;font-weight:600;padding:.3rem .6rem;text-decoration:none;display:block}
+.foto .kredit:hover{color:#fff;text-decoration:underline}
+.foto.sintetis::after{content:"Ilustrasi sintetis";position:absolute;right:.45rem;bottom:.45rem;
+  background:rgba(11,61,46,.88);color:var(--gold);font-size:.55rem;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;padding:.2rem .45rem;border-radius:999px}
+.foto .sintetis{position:absolute;right:.45rem;bottom:.45rem;background:rgba(11,61,46,.88);color:var(--gold);
+  font-size:.55rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .45rem;border-radius:999px}
+/* Kartu daftar: gambar kecil di atas, tanpa kredit (kredit ada di halaman spesies). */
+.card .thumb{aspect-ratio:16/9;border-radius:10px;overflow:hidden;background:#E8EFEF;margin-bottom:.55rem}
+.card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.card .thumb.sintetis{position:relative}
+.card .thumb.sintetis::after{content:"Ilustrasi sintetis";position:absolute;right:.3rem;bottom:.3rem;
+  background:rgba(11,61,46,.88);color:var(--gold);font-size:.5rem;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;padding:.15rem .35rem;border-radius:999px}
 .hero-mod{position:relative;overflow:hidden;border-radius:22px;background:var(--deep);color:#fff;margin-bottom:1.5rem;
   background-image:radial-gradient(120% 140% at 100% 0%,rgba(201,168,106,.18) 0%,transparent 58%),radial-gradient(90% 120% at 0% 100%,rgba(27,122,77,.28) 0%,transparent 62%)}
 .hero-mod .inner{padding:1.9rem 1.25rem 2rem}
@@ -257,6 +284,7 @@ function layout({
     ["resep/", `Resep (${RECIPES.length})`],
     ["lahan/", `Lahan (${FARMING_PRACTICES.length})`],
     ["kebijakan/", "Kebijakan"],
+    ["kredit-foto/", "Kredit foto"],
   ] as const;
 
   return `<!doctype html>
@@ -299,6 +327,130 @@ function layout({
 </html>`;
 }
 
+/* ── Gambar flora ────────────────────────────────────────────────────────── */
+
+/**
+ * Gambar flora untuk situs statis.
+ *
+ * ── MENGAPA FOTO DIAMBIL LANGSUNG DARI COMMONS ───────────────────────────
+ * Foto tidak pernah disalin ke `docs/img/`. Alasan pertama sama dengan di
+ * aplikasi: berkas pemotret lain tetap karya mereka, dan atribusinya harus
+ * selalu menunjuk ke sumber asli. Alasan kedua khusus Pages: kalau foto disalin
+ * ke repo, ukuran `docs/` membengkak dan setiap deploy memuat ulang berkas
+ * yang tidak pernah berubah.
+ *
+ * Konsekuensinya jujur: bila peramban tidak dapat menjangkau Commons, gambar
+ * tidak tampil. Untuk itu setiap foto diberi `onerror` yang menukarnya dengan
+ * ilustrasi yang SUDAH dibundel — dan labelnya berubah jadi "Ilustrasi
+ * sintetis", karena yang terlihat memang bukan foto.
+ */
+function gambarFlora(
+  f: (typeof FLORA)[number],
+  opts: { kartu?: boolean; tautanKredit?: boolean } = {},
+): string {
+  const foto = fotoFlora(f.id);
+  const ilustrasi = `../../img/flora/ilustrasi-${f.id}.svg`;
+
+  if (!foto) {
+    const alt = esc(`Ilustrasi sintetis ${f.commonName}. Bukan foto spesimen.`);
+    return opts.kartu
+      ? `<div class="thumb sintetis"><img src="${ilustrasi}" alt="${alt}" loading="lazy"></div>`
+      : `<figure class="foto"><img src="${ilustrasi}" alt="${alt}" loading="lazy"><span class="sintetis">Ilustrasi sintetis</span></figure>`;
+  }
+
+  const alt = esc(
+    `${f.commonName} — foto oleh ${foto.kredit}, lisensi ${foto.lisensi}`,
+  );
+  // Bila foto gagal (luring/Commons tidak terjangkau), tukar dengan ilustrasi
+  // dan tandai wadahnya supaya label "Ilustrasi sintetis" muncul lewat CSS.
+  const onerr = `this.onerror=null;this.src='${ilustrasi}';this.closest('.foto,.thumb').classList.add('sintetis')`;
+
+  if (opts.kartu) {
+    const isi = `<img src="${foto.url}" alt="${alt}" loading="lazy" onerror="${esc(onerr)}">`;
+    /*
+     * Kartu dibungkus <a> ke halaman spesies oleh pemanggilnya, dan tautan
+     * bertingkat tidak sah. Karena itu kartu memakai <div> berisi gambar;
+     * kredit lengkapnya tetap ada di halaman spesies, satu klik dari sini.
+     */
+    return `<div class="thumb">${isi}</div>`;
+  }
+  return `<figure class="foto"><img src="${foto.url}" alt="${alt}" loading="lazy" onerror="${esc(onerr)}"><a class="kredit" href="../../kredit-foto/">Foto: ${esc(foto.kredit)} · ${esc(foto.lisensi)} ↗</a></figure>`;
+}
+
+/* ── Kredit foto ─────────────────────────────────────────────────────────── */
+
+/**
+ * Halaman kredit di situs statis.
+ *
+ * ── MENGAPA INI WAJIB, BUKAN PELENGKAP ──────────────────────────────────
+ * Kredit di pojok gambar kecil sekali, dan di kartu daftar malah tidak ada.
+ * Untuk lisensi CC BY dan CC BY-SA, atribusi adalah SYARAT pemakaian — bukan
+ * kesopanan. Halaman ini yang memenuhinya. Tanpa halaman ini, tautan "Foto:"
+ * di setiap gambar akan menjadi tautan mati, dan atribusinya hilang.
+ */
+function kreditPage(): string {
+  const urut = [
+    "Public domain",
+    "CC0",
+    "CC BY 2.5",
+    "CC BY 3.0",
+    "CC BY 4.0",
+    "CC BY-SA 2.5",
+    "CC BY-SA 3.0",
+    "CC BY-SA 4.0",
+  ];
+  const grup = urut
+    .map((l) => ({ l, foto: FOTO_FLORA.filter((f) => f.lisensi === l) }))
+    .filter((g) => g.foto.length > 0);
+
+  const body = `
+${modHero({
+  tag: "Atribusi",
+  title: `${nf(FOTO_FLORA.length)} foto, dan siapa yang membuatnya`,
+  lede: "Setiap foto di situs ini milik seseorang. Halaman ini menyebut nama mereka, lisensi yang mereka pilih, dan tautan ke berkas aslinya.",
+  stats: grup.slice(0, 4).map((g) => ({ v: g.foto.length, l: g.l, h: "foto" })),
+})}
+
+<div class="note">
+  <p style="margin:0 0 .6rem"><strong>Foto ini tidak disalin ke situs ini.</strong> Berkasnya dimuat langsung dari Wikimedia Commons, sehingga pemotret tetap memegang kendali atas karyanya dan atribusi selalu menunjuk ke sumber asli.</p>
+  <p style="margin:0"><strong>Batas pemakaian:</strong> foto adalah dokumentasi visual, bukan alat identifikasi. Sebagian menampilkan varietas atau kultivar yang berbeda dari yang dibahas korpus. Untuk mengenali tanaman dengan yakin, rujukannya ciri morfologi di halaman spesies, bukan foto.</p>
+</div>
+
+${grup
+  .map(
+    (
+      g,
+    ) => `<h2>${esc(g.l)} <span style="font-weight:400;color:var(--muted);font-size:.8em">· ${g.foto.length} foto</span></h2>
+<ul style="list-style:none;padding:0;margin:0 0 1.4rem;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden">
+${g.foto
+  .map((f) => {
+    const flora = FLORA.find((x) => x.id === f.floraId);
+    const nama = flora
+      ? `<a href="../spesies/${f.floraId}/">${esc(flora.commonName)}</a> <em style="color:var(--muted)">${esc(flora.scientificName)}</em>`
+      : esc(f.floraId);
+    const lis = f.lisensiUrl
+      ? `<a href="${esc(f.lisensiUrl)}" rel="noopener license">teks lisensi</a>`
+      : "domain publik";
+    return `<li style="padding:.6rem .8rem;border-bottom:1px solid var(--line)">
+  <div style="font-weight:700">${nama}</div>
+  <div style="font-size:.78rem;color:var(--muted)">Foto oleh <strong style="color:var(--ink)">${esc(f.kredit)}</strong> · ${lis} · <a href="${esc(f.halaman)}" rel="noopener">halaman berkas ↗</a></div>
+  ${f.catatan ? `<div style="font-size:.75rem;color:var(--muted);font-style:italic;border-left:2px solid var(--gold);padding-left:.5rem;margin-top:.3rem">${esc(f.catatan)}</div>` : ""}
+</li>`;
+  })
+  .join("\n")}
+</ul>`,
+  )
+  .join("\n")}
+`;
+  return layout({
+    title: `Kredit ${FOTO_FLORA.length} foto flora`,
+    description:
+      "Pemotret, lisensi, dan tautan berkas asli setiap foto flora NUSAFLORA di Wikimedia Commons.",
+    body,
+    active: "",
+    up: "../",
+  });
+}
 
 /* ── Kepala halaman modul ─────────────────────────────────────────────────── */
 
@@ -319,7 +471,11 @@ function modHero({
   tag: string;
   title: string;
   lede: string;
-  stats?: readonly { readonly v: string | number; readonly l: string; readonly h?: string }[];
+  stats?: readonly {
+    readonly v: string | number;
+    readonly l: string;
+    readonly h?: string;
+  }[];
 }): string {
   return `<div class="hero-mod"><div class="inner">
 <span class="tag">${tag}</span>
@@ -341,28 +497,12 @@ ${
 /* ── Membaca ciri daun dari prosa morfologi ──────────────────────────────── */
 
 /**
- * Empat siluet daun, dipakai kartu spesies dan halaman naskah.
- *
- * Sumbernya sama dengan `LeafFigure` di aplikasi: deskripsi bebas
- * `morphology.leaf`, dipetakan ke bentuk/tepi/tulang. Bedanya, di sini
- * render-nya SVG sebaris sederhana — bukan React — karena situs ini statis.
- * Bila data tidak ada, TIDAK digambar apa pun.
+/*
+ * `LEAF_SHAPE` dihapus bersama `leafSvg`. Peta siluet itu hanya dipakai oleh
+ * satu fungsi, dan fungsi itu digantikan foto. Kalau kelak siluet daun
+ * dibutuhkan lagi, sumbernya tetap ada di aplikasi: `LeafFigure` memakai
+ * `src/lib/codex/media.ts`, bukan peta lokal di sini.
  */
-const LEAF_SHAPE: Readonly<Record<string, string>> = {
-  lanset:
-    "M100,168 C86,150 76,118 76,84 C76,56 88,32 100,22 C112,32 124,56 124,84 C124,118 114,150 100,170 Z",
-  eliptik:
-    "M100,170 C80,148 68,116 68,86 C68,56 82,30 100,22 C118,30 132,56 132,86 C132,116 120,148 100,170 Z",
-  telur:
-    "M100,170 C76,150 62,116 64,84 C66,52 82,28 100,20 C118,28 134,52 136,84 C138,116 124,150 100,170 Z",
-  hati: "M100,170 C72,150 58,118 62,88 C66,58 84,34 100,20 C116,34 134,58 138,88 C142,118 128,150 100,170 Z",
-  memanjang:
-    "M100,170 C84,150 74,118 74,86 C74,56 86,30 100,22 C114,30 126,56 126,86 C126,118 116,150 100,170 Z",
-  segitiga:
-    "M100,170 C80,140 66,104 66,72 C66,50 82,30 100,20 C118,30 134,50 134,72 C134,104 120,140 100,170 Z",
-  majemuk:
-    "M100,170 C78,152 60,118 62,84 C64,54 82,28 100,20 C118,28 136,54 138,84 C140,118 122,152 100,170 Z",
-};
 
 /** Kata kunci prosa → bentuk. Urutan penting: `majemuk` sebelum bentuk lain. */
 function leafShapeOf(prose: string | undefined): string | null {
@@ -378,19 +518,19 @@ function leafShapeOf(prose: string | undefined): string | null {
   return null;
 }
 
-function leafSvg(prose: string | undefined, size = 96): string {
-  const shape = leafShapeOf(prose);
-  if (!shape) return "";
-  return `<svg class="leaf" viewBox="0 0 200 190" width="${size}" height="${Math.round(
-    size * 0.95,
-  )}" role="img" aria-label="Ilustrasi daun: bentuk ${shape}"><defs><linearGradient id="lg-${shape}" x1="0" y1="1" x2="0.4" y2="0"><stop offset="0%" stop-color="#0B3D2E"/><stop offset="55%" stop-color="#1B7A4D"/><stop offset="100%" stop-color="#2F9E68"/></linearGradient></defs><path d="M100,168 L100,184" stroke="#0B3D2E" stroke-width="3" stroke-linecap="round" opacity=".85"/><path d="${LEAF_SHAPE[shape]}" fill="url(#lg-${shape})" stroke="#0B3D2E" stroke-width="1.6"/></svg>`;
-}
+/*
+ * `leafSvg` dihapus, bukan dinonaktifkan: kartu spesies kini memakai foto
+ * (atau ilustrasi berlabel sebagai cadangan), dan kontainer SVG placeholder
+ * tidak dipakai di halaman mana pun. Membiarkannya berarti meninggalkan
+ * jalur kedua yang perlahan menyimpang dari yang pertama.
+ */
 
 /* ── Halaman ─────────────────────────────────────────────────────────────── */
 
 function homePage(): string {
   const kingdoms = new Map<string, number>();
-  for (const f of FLORA) for (const k of f.kingdoms) kingdoms.set(k, (kingdoms.get(k) ?? 0) + 1);
+  for (const f of FLORA)
+    for (const k of f.kingdoms) kingdoms.set(k, (kingdoms.get(k) ?? 0) + 1);
 
   const body = `
 <div class="hero">
@@ -419,9 +559,13 @@ function homePage(): string {
 <ul class="grid">
 ${FLORA.map(
   (f) => `<li><a class="card" href="spesies/${f.id}/">
+  ${gambarFlora(f, { kartu: true, tautanKredit: true })}
   <div class="row"><span class="genus">${initials(f.scientificName)}</span>
   <span><strong>${esc(f.commonName)}</strong><br><em style="color:var(--muted);font-size:.8rem">${esc(f.scientificName)}</em></span></div>
-  <div style="margin-top:.5rem">${f.kingdoms.slice(0, 3).map((k) => `<span class="badge">${esc(k)}</span>`).join(" ")}</div>
+  <div style="margin-top:.5rem">${f.kingdoms
+    .slice(0, 3)
+    .map((k) => `<span class="badge">${esc(k)}</span>`)
+    .join(" ")}</div>
 </a></li>`,
 ).join("\n")}
 </ul>
@@ -452,7 +596,9 @@ ${FLORA.map(
 function speciesIndex(): string {
   const withLeaf = FLORA.filter((f) => leafShapeOf(f.morphology.leaf)).length;
   const protectedCount = FLORA.filter((f) => f.protectedId).length;
-  const thu = FLORA.filter((f) => ["VU", "EN", "CR"].includes(f.conservation)).length;
+  const thu = FLORA.filter((f) =>
+    ["VU", "EN", "CR"].includes(f.conservation),
+  ).length;
 
   const body = `
 ${modHero({
@@ -469,7 +615,7 @@ ${modHero({
 <ul class="grid">
 ${FLORA.map(
   (f) => `<li><a class="card" href="${f.id}/">
-  ${leafSvg(f.morphology.leaf, 74)}
+  ${gambarFlora(f, { kartu: true, tautanKredit: true })}
   <div class="row" style="margin-top:.5rem"><span class="genus">${initials(f.scientificName)}</span>
   <span><strong>${esc(f.commonName)}</strong><br><em style="color:var(--muted);font-size:.8rem">${esc(f.scientificName)}</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">${esc(f.family)} · ${f.kingdoms.map((k) => esc(kingdomName(k).replace("Flora ", ""))).join(" · ")}</div>
@@ -487,7 +633,9 @@ ${FLORA.map(
 }
 
 function speciesPage(f: (typeof FLORA)[number]): string {
-  const usedIn = RECIPES.filter((r) => r.ingredients.some((i) => i.floraId === f.id));
+  const usedIn = RECIPES.filter((r) =>
+    r.ingredients.some((i) => i.floraId === f.id),
+  );
   const ag = AGRONOMY.find((a) => a.floraId === f.id);
   const cites = f.citationIds;
 
@@ -495,6 +643,8 @@ function speciesPage(f: (typeof FLORA)[number]): string {
 <p class="eyebrow"><a href="../../spesies/" style="text-decoration:none">Spesies</a></p>
 <h1>${esc(f.commonName)}</h1>
 <p class="lede"><em>${esc(f.scientificName)}</em> · ${esc(f.family)}</p>
+
+${gambarFlora(f)}
 
 <div style="margin:.8rem 0">${f.kingdoms.map((k) => `<span class="badge">${esc(kingdomName(k))}</span>`).join(" ")} <span class="badge">${esc(iucn(f))}</span> ${f.protectedId ? '<span class="badge warn">Dilindungi di Indonesia</span>' : ""} ${f.toxic ? '<span class="badge warn">Beracun — jangan ditelan</span>' : ""}</div>
 
@@ -515,7 +665,8 @@ ${
 <ul class="grid">${usedIn
         .slice(0, 8)
         .map(
-          (r) => `<li><a class="card" href="../../resep/${r.id}/"><strong>${esc(r.title)}</strong><br><span style="font-size:.78rem;color:var(--muted)">${esc(r.indication)}</span></a></li>`,
+          (r) =>
+            `<li><a class="card" href="../../resep/${r.id}/"><strong>${esc(r.title)}</strong><br><span style="font-size:.78rem;color:var(--muted)">${esc(r.indication)}</span></a></li>`,
         )
         .join("")}</ul>`
     : `<div class="note">Belum ada resep dalam korpus yang memakai spesies ini. Itu bukan berarti tidak ada di lapangan — hanya berarti belum ada naskah yang kami kurasi.</div>`
@@ -631,7 +782,8 @@ ${
 
 function recipesIndex(): string {
   const byRoute = new Map<string, number>();
-  for (const r of RECIPES) byRoute.set(r.route, (byRoute.get(r.route) ?? 0) + 1);
+  for (const r of RECIPES)
+    byRoute.set(r.route, (byRoute.get(r.route) ?? 0) + 1);
 
   /*
    * Judul tiap baris adalah tautan ke halaman resepnya. Versi sebelumnya
@@ -648,7 +800,11 @@ ${modHero({
     { v: RECIPES.length, l: "Resep", h: "terkurasi" },
     { v: MANUSCRIPTS.length, l: "Naskah sumber", h: "bukan blog" },
     { v: byRoute.size, l: "Jalur pakai", h: "dalam · luar · kumur" },
-    { v: RECIPES.filter((r) => r.mantra).length, l: "Kutipan mantra", h: "dari naskah" },
+    {
+      v: RECIPES.filter((r) => r.mantra).length,
+      l: "Kutipan mantra",
+      h: "dari naskah",
+    },
   ],
 })}
 <table>
@@ -688,7 +844,8 @@ ${modHero({
 })}
 <ul class="grid">
 ${FARMING_PRACTICES.map(
-  (p) => `<li><a class="card" href="${p.id}/"><strong>${esc(p.name)}</strong>${p.localName ? ` <span style="font-size:.78rem;color:var(--muted);font-style:italic">${esc(p.localName)}</span>` : ""}<br><span class="badge">${esc(p.category)}</span>${p.unesco ? ' <span class="badge warn">UNESCO</span>' : ""}<p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">${esc(p.summary)}</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>`,
+  (p) =>
+    `<li><a class="card" href="${p.id}/"><strong>${esc(p.name)}</strong>${p.localName ? ` <span style="font-size:.78rem;color:var(--muted);font-style:italic">${esc(p.localName)}</span>` : ""}<br><span class="badge">${esc(p.category)}</span>${p.unesco ? ' <span class="badge warn">UNESCO</span>' : ""}<p style="font-size:.82rem;color:var(--muted);margin:.5rem 0 0">${esc(p.summary)}</p><p style="font-size:.72rem;color:var(--leaf);margin:.5rem 0 0;font-weight:700">Baca mekanismenya →</p></a></li>`,
 ).join("\n")}
 </ul>`;
   return layout({
@@ -743,7 +900,10 @@ ${
   p.metrics.length
     ? `<h2>Angka yang dicatat</h2>
 <div class="stat">${p.metrics
-        .map((x) => `<div><b>${esc(String(x.value))}${x.unit ? ` <span style="font-size:.7rem;font-weight:600">${esc(x.unit)}</span>` : ""}</b><span>${esc(x.label)}</span></div>`)
+        .map(
+          (x) =>
+            `<div><b>${esc(String(x.value))}${x.unit ? ` <span style="font-size:.7rem;font-weight:600">${esc(x.unit)}</span>` : ""}</b><span>${esc(x.label)}</span></div>`,
+        )
         .join("")}</div>`
     : ""
 }
@@ -751,7 +911,10 @@ ${
 ${
   species.length
     ? `<h2>Tanaman yang dipadukan</h2><div class="chips">${species
-        .map((f) => `<a class="badge" href="../../spesies/${f.id}/">${esc(f.commonName)}</a>`)
+        .map(
+          (f) =>
+            `<a class="badge" href="../../spesies/${f.id}/">${esc(f.commonName)}</a>`,
+        )
         .join("")}</div>`
     : ""
 }
@@ -778,9 +941,7 @@ ${
     : `<p style="color:var(--muted)">Belum ada sitasi yang tercantum untuk praktik ini.</p>`
 }
 ${
-  p.unescoDetail
-    ? `<h2>Pengakuan UNESCO</h2><p>${esc(p.unescoDetail)}</p>`
-    : ""
+  p.unescoDetail ? `<h2>Pengakuan UNESCO</h2><p>${esc(p.unescoDetail)}</p>` : ""
 }
 `;
   return layout({
@@ -899,7 +1060,14 @@ async function write(rel: string, html: string) {
 async function main() {
   // Hanya hapus keluaran yang dibangun, bukan seluruh `docs/` — catatan
   // arsitektur dan lisensi di sana bukan hasil pembangunan.
-  for (const dir of ["spesies", "naskah", "resep", "lahan", "kebijakan", "tentang"]) {
+  for (const dir of [
+    "spesies",
+    "naskah",
+    "resep",
+    "lahan",
+    "kebijakan",
+    "tentang",
+  ]) {
     await rm(join(OUT, dir), { recursive: true, force: true });
   }
 
@@ -914,16 +1082,35 @@ async function main() {
     await copyFile(join(SRC_IMG, img), join(OUT, "img", img));
   }
 
+  /*
+   * Ilustrasi cadangan WAJIB disalin.
+   *
+   * Setiap foto di situs ini memakai `onerror` yang menukarnya dengan
+   * `img/flora/ilustrasi-<id>.svg` bila Commons tidak terjangkau. Sebelum ini,
+   * berkas itu tidak pernah ada di `docs/` — jadi cadangannya sendiri 404, dan
+   * pengunjung melihat kotak kosong. Cadangan yang tidak ada bukan cadangan.
+   */
+  await mkdir(join(OUT, "img", "flora"), { recursive: true });
+  for (const f of FLORA) {
+    await copyFile(
+      join(SRC_IMG, "flora", `ilustrasi-${f.id}.svg`),
+      join(OUT, "img", "flora", `ilustrasi-${f.id}.svg`),
+    );
+  }
+
   await write("", homePage());
   await write("spesies", speciesIndex());
   for (const f of FLORA) await write(join("spesies", f.id), speciesPage(f));
   await write("naskah", manuscriptsIndex());
-  for (const m of MANUSCRIPTS) await write(join("naskah", m.id), manuscriptPage(m));
+  for (const m of MANUSCRIPTS)
+    await write(join("naskah", m.id), manuscriptPage(m));
   await write("resep", recipesIndex());
   for (const r of RECIPES) await write(join("resep", r.id), recipePage(r));
   await write("lahan", lahanIndex());
-  for (const p of FARMING_PRACTICES) await write(join("lahan", p.id), practicePage(p));
+  for (const p of FARMING_PRACTICES)
+    await write(join("lahan", p.id), practicePage(p));
   await write("kebijakan", aboutPage());
+  await write("kredit-foto", kreditPage());
 
   await writeFile(join(OUT, ".nojekyll"), "", "utf8");
   await writeFile(
@@ -932,7 +1119,12 @@ async function main() {
     "utf8",
   );
 
-  const pages = 5 + FLORA.length + MANUSCRIPTS.length + RECIPES.length + FARMING_PRACTICES.length;
+  const pages =
+    5 +
+    FLORA.length +
+    MANUSCRIPTS.length +
+    RECIPES.length +
+    FARMING_PRACTICES.length;
   console.info(
     `Halaman statis dibangun: ${pages} (beranda, ${FLORA.length} spesies, ${MANUSCRIPTS.length} naskah, ${RECIPES.length} resep, ${FARMING_PRACTICES.length} praktik lahan, kebijakan)`,
   );
