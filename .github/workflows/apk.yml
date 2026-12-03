@@ -304,12 +304,29 @@ jobs:
       - name: Kumpulkan APK
         run: |
           mkdir -p keluaran
-          APK=$(find apk -name "*.apk" | head -1)
+
+          # ── DI MANA BERKASNYA SEBENARNYA ────────────────────────────
+          # Bubblewrap menulis hasilnya ke AKAR proyek, bukan ke dalam
+          # folder proyek Android:
+          #
+          #   cli/dist/lib/cmds/build.js:33
+          #     const APK_SIGNED_FILE_NAME = './app-release-signed.apk';
+          #
+          # Langkah ini dulu mencari `find apk -name "*.apk"` — yaitu di
+          # DALAM folder `apk/` — sehingga tidak pernah menemukan apa pun
+          # meski build berhasil. Itu sebabnya langkah "Bangun APK" tampak
+          # sukses sementara "Kumpulkan APK" selalu gagal.
+          echo "── semua APK/AAB di workspace ──"
+          find . -name "*.apk" -o -name "*.aab" 2>/dev/null | grep -v node_modules | head -20
+
+          APK=$(find . -maxdepth 3 -name "*.apk" -not -path "./node_modules/*" 2>/dev/null | head -1)
           if [ -z "$APK" ]; then
-            echo "::error::Bubblewrap tidak menghasilkan APK. Penyebab paling sering: Bubblewrap menolak berjalan pada Java 17 bila versi JDK-nya tidak cocok, atau ia meminta persetujuan lisensi SDK yang tidak ada di lingkungan non-interaktif."
+            echo "::error::Tidak ada APK di workspace setelah build. Periksa log bubblewrap (artifak bubblewrap-log)."
             exit 1
           fi
+          echo "menyalin: $APK"
           cp "$APK" "keluaran/nusaflora-${GITHUB_REF_NAME:-uji}.apk"
+          ls -la keluaran/
 
       - uses: actions/upload-artifact@v4
         with:
