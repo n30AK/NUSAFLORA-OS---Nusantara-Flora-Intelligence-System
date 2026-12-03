@@ -302,60 +302,46 @@ jobs:
           if-no-files-found: ignore
 
       - name: Kumpulkan APK
+        # TIDAK memakai working-directory. `working-directory` membuat
+        # langkah gagal seketika (sebelum satu baris pun berjalan) bila
+        # foldernya tidak ada, dan kegagalan itu tidak menghasilkan anotasi
+        # maupun ringkasan apa pun. Skrip di bawah berdiri sendiri dan
+        # menjelaskan sendiri apa yang tidak ditemukannya.
         run: |
-          # Working-directory menunjuk `apk`, jadi keluaran ada di sini.
-          # Bila tidak ada, langkah gagal dalam sekejap tanpa anotasi.
-          if [ ! -d . ]; then exit 1; fi
-          {
-            echo "## Diagnostik pengumpulan"
-            echo '```'
-            echo "pwd: $(pwd)"
-            ls -la
-            echo "--- berkas .apk ---"
-            find . -name '*.apk' 2>/dev/null
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
+          set -u
+          echo "pwd: $(pwd)"
+          echo "── isi akar ──"
+          ls -la | head -25
+          echo "── isi apk/ (bila ada) ──"
+          ls -la apk 2>/dev/null | head -25 || echo "folder apk/ TIDAK ADA"
+          echo "── semua .apk ──"
+          find . -name "*.apk" -not -path "./node_modules/*" 2>/dev/null | head -10
+
           mkdir -p keluaran
 
-          # ── DI MANA BERKASNYA SEBENARNYA ────────────────────────────
-          # Bubblewrap menulis hasilnya ke AKAR proyek, bukan ke dalam
-          # folder proyek Android:
-          #
-          #   cli/dist/lib/cmds/build.js:33
-          #     const APK_SIGNED_FILE_NAME = './app-release-signed.apk';
-          #
-          # Langkah ini dulu mencari `find apk -name "*.apk"` — yaitu di
-          # DALAM folder `apk/` — sehingga tidak pernah menemukan apa pun
-          # meski build berhasil. Itu sebabnya langkah "Bangun APK" tampak
-          # sukses sementara "Kumpulkan APK" selalu gagal.
-          echo "── semua APK/AAB di workspace ──"
-          find . -name "*.apk" -o -name "*.aab" 2>/dev/null | grep -v node_modules | head -20
-
-          APK=$(find . -maxdepth 3 -name "*.apk" -not -path "./node_modules/*" 2>/dev/null | head -1)
+          # Bubblewrap menulis './app-release-signed.apk' relatif terhadap
+          # direktori kerjanya — yaitu `apk/`, karena langkah Bangun APK
+          # memakai `cd apk`. Dicari di mana pun ia berada.
+          APK=$(find . -name "*.apk" -not -path "./node_modules/*" 2>/dev/null | head -1)
           if [ -z "$APK" ]; then
-            echo "::error::Tidak ada APK di workspace setelah build. Periksa log bubblewrap (artifak bubblewrap-log)."
+            echo "::error::Tidak ada berkas .apk di workspace. Build melaporkan sukses tetapi tidak menulis APK — periksa artifak bubblewrap-log."
             exit 1
           fi
-          echo "menyalin: $APK"
+          echo "menemukan: $APK"
           cp "$APK" "keluaran/nusaflora-${GITHUB_REF_NAME:-uji}.apk"
           ls -la keluaran/
-        # Build berjalan di dalam folder `apk` (langkah Bangun APK: `cd apk`),
-        # jadi bubblewrap menulis ./app-release-signed.apk DI SANA, bukan di
-        # akar checkout. Tanpa working-directory ini, langkah pencarian
-        # mencari di akar, tidak menemukan apa pun, dan gagal tanpa pesan.
-        working-directory: apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: nusaflora-apk
-          path: apk/keluaran/*.apk
+          path: keluaran/*.apk
           retention-days: 30
 
       - name: Lampirkan ke rilis
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: apk/keluaran/*.apk
+          files: keluaran/*.apk
           name: "NUSAFLORA ${{ github.ref_name }}"
           body: |
             APK NUSAFLORA — pembungkus tipis di sekitar situs publik.
