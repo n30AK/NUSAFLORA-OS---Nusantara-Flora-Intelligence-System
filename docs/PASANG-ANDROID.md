@@ -121,12 +121,25 @@ JavaScript karena memakai `details`/`summary` bawaan peramban.
 ## Kamera di dalam pratinjau
 
 Bila aplikasi dibuka **di dalam bingkai** (pratinjau sandbox), kamera
-langsung di halaman dapat diblokir kebijakan keamanan bingkai induk. Itu
-bukan penolakan izin oleh Anda. Jalur yang pasti berhasil di ponsel:
+langsung di halaman **tidak dapat** dipakai. Ini batasan yang tidak bisa
+dipaksakan dari kode aplikasi: izin kamera di dalam `<iframe>` dimiliki
+dokumen induk lewat `allow="camera"`, di luar kendali halaman kita.
 
-1. ketuk **Buka kamera perangkat** — aplikasi kamera Android terbuka, foto
-   diambil, lalu kembali ke halaman; atau
-2. ketuk **Pilih galeri**.
+Yang aplikasi lakukan — dan ini yang penting — adalah **tidak menghalangi**
+jalur yang berhasil:
+
+1. ia memeriksa izin lebih dulu, lalu mengubah tombol utama menjadi
+   **«Ambil foto»**;
+2. mengetuknya langsung membuka **aplikasi kamera Android**, tanpa galat
+   di antaranya;
+3. foto yang dipotret kembali ke halaman dan langsung dibaca.
+
+Pilihan lain: **Pilih galeri**.
+
+Jadi bila Anda melihat pesan bahwa kamera langsung tidak tersedia, itu
+bukan kerusakan dan bukan penolakan Anda — gunakan tombol «Ambil foto» di
+bawahnya. Di aplikasi yang dibuka **langsung** (bukan di dalam bingkai),
+kamera langsung berfungsi normal dan pratinjau video muncul di halaman.
 
 ## Soal APK
 
