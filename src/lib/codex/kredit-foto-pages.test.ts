@@ -46,7 +46,6 @@ describe("situs statis docs/: gambar flora", () => {
   });
 
   it("berkas foto benar-benar tersalin ke docs/img/foto", async () => {
-    const { readdir } = await import("node:fs/promises");
     const ada = await readdir("docs/img/foto");
     expect(ada.length).toBe(25);
     for (const f of ada) expect(f).toMatch(/^foto-sp-[a-z-]+\.webp$/);
@@ -74,7 +73,6 @@ describe("situs statis docs/: foto tidak lagi vektor", () => {
   it("halaman resep yang menyebut tanaman terdaftar memuat foto", async () => {
     // "Sayur Kelor" tanpa gambar kelor adalah halaman yang gagal menjelaskan
     // dirinya. Setiap resep yang bahannya ada di korpus harus menampilkannya.
-    const { readdir } = await import("node:fs/promises");
     const { RECIPES } = await import("./recipes");
     const { FLORA } = await import("./flora");
     const idKorpus = new Set(FLORA.map((f) => f.id));
@@ -86,7 +84,9 @@ describe("situs statis docs/: foto tidak lagi vektor", () => {
 
     const kurang: string[] = [];
     for (const r of harus) {
-      const isi = await readFile(`docs/resep/${r.id}/index.html`, "utf8").catch(() => "");
+      const isi = await readFile(`docs/resep/${r.id}/index.html`, "utf8").catch(
+        () => "",
+      );
       if (!isi.includes("img/foto/")) kurang.push(r.id);
     }
     expect(kurang).toEqual([]);

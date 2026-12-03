@@ -28,12 +28,7 @@
 import type { ClinicalStatus } from "./manuscripts";
 
 export type RecipeRoute =
-  | "dalam"
-  | "luar"
-  | "kumur"
-  | "hirup"
-  | "mandi"
-  | "rajah";
+  "dalam" | "luar" | "kumur" | "hirup" | "mandi" | "rajah";
 
 export type RecipeCategory =
   | "penyakit-dalam"
@@ -43,7 +38,8 @@ export type RecipeCategory =
   | "pencegahan"
   | "kebugaran";
 
-export type RecipeProvenance = "direct_quote" | "attributed" | "regional_variant";
+export type RecipeProvenance =
+  "direct_quote" | "attributed" | "regional_variant";
 
 export interface RecipeIngredient {
   readonly floraId: string | null;
@@ -88,8 +84,7 @@ export const ROUTE_LABEL: Readonly<Record<RecipeRoute, string>> = {
 export const ROUTE_DESCRIPTION: Readonly<Record<RecipeRoute, string>> = {
   dalam:
     "Ramuan diminum: dekok, infus, atau seduhan. Ini jalur dengan risiko interaksi obat tertinggi.",
-  luar:
-    "Ramuan dioleskan, ditempel, atau digosokkan: boreh, tapel, param, lulur. Penyerapan sistemik lebih kecil, tetapi iritasi kulit tetap mungkin.",
+  luar: "Ramuan dioleskan, ditempel, atau digosokkan: boreh, tapel, param, lulur. Penyerapan sistemik lebih kecil, tetapi iritasi kulit tetap mungkin.",
   kumur:
     "Ramuan dipakai untuk berkumur dan dibuang, tidak ditelan. Umumnya untuk keluhan mulut dan tenggorokan.",
   hirup:
@@ -155,7 +150,11 @@ function build(seeds: readonly RecipeSeed[]): readonly Recipe[] {
     route: s.route,
     category: s.cat,
     provenance: s.prov,
-    ingredients: s.ing.map(([floraId, name, note]) => ({ floraId, name, note })),
+    ingredients: s.ing.map(([floraId, name, note]) => ({
+      floraId,
+      name,
+      note,
+    })),
     preparation: s.prep,
     dosage: s.dose,
     mantra: s.mantra,
@@ -187,7 +186,8 @@ const CENTHINI: readonly RecipeSeed[] = [
     ],
     prep: ["Dihaluskan", "Dicampur minyak kelapa", "Diminum"],
     dose: "Diminum sembari merapal doa.",
-    mantra: "wonten malih jampi watuk lisah klapa kunci asem-kawak nanging mawi donga",
+    mantra:
+      "wonten malih jampi watuk lisah klapa kunci asem-kawak nanging mawi donga",
     reg: "Jawa, Kasunanan Surakarta",
     locus: "Jilid III, tembang Lonthang, kaca 323",
     notes:
@@ -204,10 +204,14 @@ const CENTHINI: readonly RecipeSeed[] = [
     prov: "direct_quote",
     ing: [
       ["sp-jahe-merah", "Jahe", "rimpang dibakar"],
-      [null, "Daun sirih", "dilayukan"],
-      [null, "Kayu manis", "sebatang"],
+      ["sp-sirih", "Daun sirih", "dilayukan"],
+      ["sp-kayu-manis", "Kayu manis", "sebatang"],
     ],
-    prep: ["Bahan dibakar di atas bara", "Aroma dihirup", "Air rebusan diminum hangat"],
+    prep: [
+      "Bahan dibakar di atas bara",
+      "Aroma dihirup",
+      "Air rebusan diminum hangat",
+    ],
     dose: "Hirup uap 3–5 menit; seduhan 1 cangkir.",
     reg: "Jawa, Kasunanan Surakarta",
     locus: "Jilid III, tembang kinanthi",
@@ -232,7 +236,8 @@ const CENTHINI: readonly RecipeSeed[] = [
     dose: "1 cangkir, maksimal 2 kali sehari.",
     reg: "Jawa, Kasunanan Surakarta",
     locus: "Jilid III",
-    notes: "Sembung mengandung sineol dan borneol; dipakai luas di Jawa untuk kepala berat.",
+    notes:
+      "Sembung mengandung sineol dan borneol; dipakai luas di Jawa untuk kepala berat.",
     cit: ["sukenti-2002"],
   },
   {
@@ -253,7 +258,8 @@ const CENTHINI: readonly RecipeSeed[] = [
     dose: "1 cangkir setelah makan.",
     reg: "Jawa, Kasunanan Surakarta",
     locus: "Adas-pulasari, ramuan klasik Jawa",
-    notes: "Kombinasi adas–pulasari adalah pasangan tetap dalam farmakope Jawa; keduanya karminatif.",
+    notes:
+      "Kombinasi adas–pulasari adalah pasangan tetap dalam farmakope Jawa; keduanya karminatif.",
     cit: ["sukenti-2002", "jamupedia-2021"],
   },
   {
@@ -291,7 +297,13 @@ const CENTHINI: readonly RecipeSeed[] = [
       [null, "Kencur", "Kaempferia galanga"],
       [null, "Cekur/jeruk purut", "kulit"],
     ],
-    prep: ["Beras disangrai lalu ditumbuk", "Semua bahan digiling basah", "Dioleskan ke badan", "Dibiarkan kering 20 menit", "Dibilas"],
+    prep: [
+      "Beras disangrai lalu ditumbuk",
+      "Semua bahan digiling basah",
+      "Dioleskan ke badan",
+      "Dibiarkan kering 20 menit",
+      "Dibilas",
+    ],
     dose: "Dua kali seminggu; hindari kulit luka terbuka.",
     reg: "Jawa, Kasunanan Surakarta",
     locus: "Boreh adalah sediaan luar khas Jawa, setara param",
@@ -308,12 +320,18 @@ const CENTHINI: readonly RecipeSeed[] = [
     cat: "perawatan",
     prov: "direct_quote",
     ing: [
-      [null, "Kunyit", "rimpang"],
+      ["sp-kunyit", "Kunyit", "rimpang"],
       [null, "Beras", "tepung halus"],
       [null, "Jeruk nipis", "perasan"],
       [null, "Daun pandan wangi", "untuk aroma"],
     ],
-    prep: ["Digiling menjadi pasta", "Dicampur perasan jeruk", "Dioles tipis", "Dibiarkan 15 menit", "Dibilas air hangat"],
+    prep: [
+      "Digiling menjadi pasta",
+      "Dicampur perasan jeruk",
+      "Dioles tipis",
+      "Dibiarkan 15 menit",
+      "Dibilas air hangat",
+    ],
     dose: "Sebelum mandi, 1–2 kali seminggu.",
     reg: "Jawa, Kasunanan Surakarta",
     locus: "Jilid III — bagian perawatan tubuh",
@@ -354,8 +372,8 @@ const CENTHINI: readonly RecipeSeed[] = [
     ing: [
       [null, "Daun secang", "kayu secang"],
       [null, "Cengkih", "3 butir"],
-      [null, "Kayu manis", "sebatang"],
-      [null, "Pala", "seiris"],
+      ["sp-kayu-manis", "Kayu manis", "sebatang"],
+      ["sp-pala", "Pala", "seiris"],
       [null, "Gula batu", "pemanis"],
     ],
     prep: ["Semua bahan direbus", "Diminum hangat"],
@@ -373,7 +391,11 @@ const CENTHINI: readonly RecipeSeed[] = [
     route: "rajah",
     cat: "pencegahan",
     prov: "direct_quote",
-    ing: [[null, "Daun sirih", "3 lembar"], [null, "Beras kuning", "segenggam"], [null, "Kemenyan", "sedikit"]],
+    ing: [
+      ["sp-sirih", "Daun sirih", "3 lembar"],
+      [null, "Beras kuning", "segenggam"],
+      [null, "Kemenyan", "sedikit"],
+    ],
     prep: ["Sirih dilipat", "Dibacakan mantra", "Disematkan di balik pakaian"],
     dose: "Satu kali sebelum bepergian.",
     mantra: "niat ingsun tolak bala dudu maksiat",
@@ -395,7 +417,7 @@ const CENTHINI: readonly RecipeSeed[] = [
       ["sp-sirih", "Sirih", "daun"],
       [null, "Pinang", "Areca catechu"],
       [null, "Kapur sirih", "secuil"],
-      [null, "Tembakau", "seiris (opsional)"],
+      ["sp-tembakau", "Tembakau", "seiris (opsional)"],
     ],
     prep: ["Daun sirih dilipat", "Diisi pinang dan kapur", "Dikunyah perlahan"],
     dose: "Satu bungkus; ludahkan airnya, jangan ditelan.",
@@ -438,10 +460,14 @@ const CENTHINI: readonly RecipeSeed[] = [
     ing: [
       [null, "Beras", "sangrai"],
       [null, "Daun sembung", "dikeringkan"],
-      [null, "Kapulaga", "bubuk"],
+      ["sp-kapulaga", "Kapulaga", "bubuk"],
       ["sp-jahe-merah", "Jahe", "parut"],
     ],
-    prep: ["Digiling", "Dioleskan ke perut dan punggung", "Dibungkus kain hangat"],
+    prep: [
+      "Digiling",
+      "Dioleskan ke perut dan punggung",
+      "Dibungkus kain hangat",
+    ],
     dose: "Setiap pagi selama 40 hari nifas.",
     reg: "Jawa, praktik nifas",
     notes:
@@ -457,7 +483,7 @@ const CENTHINI: readonly RecipeSeed[] = [
     cat: "gigitan-racun",
     prov: "attributed",
     ing: [
-      [null, "Daun tapen/lidah buaya", "digiling"],
+      ["sp-lidah-buaya", "Daun tapen/lidah buaya", "digiling"],
       [null, "Garam", "secubit"],
       [null, "Kain bersih", "untuk bidai"],
     ],
@@ -550,7 +576,12 @@ const KAWRUH: readonly RecipeSeed[] = [
       [null, "Gula jawa", "pemanis"],
       [null, "Asam jawa", "perasa"],
     ],
-    prep: ["Daun asam ditumbuk", "Direbus bersama kunyit", "Disaring", "Ditambah gula jawa"],
+    prep: [
+      "Daun asam ditumbuk",
+      "Direbus bersama kunyit",
+      "Disaring",
+      "Ditambah gula jawa",
+    ],
     dose: "1 cangkir, 1–2 kali sehari.",
     reg: "Jawa Timur, Madura",
     notes:
@@ -593,7 +624,8 @@ const KAWRUH: readonly RecipeSeed[] = [
     prep: ["Direbus", "Disaring", "Diminum hangat"],
     dose: "1 cangkir.",
     reg: "Jawa Tengah",
-    notes: "Adas-pulasari adalah pasangan karminatif klasik; keduanya mengandung minyak atsiri yang merelaksasi otot polos usus.",
+    notes:
+      "Adas-pulasari adalah pasangan karminatif klasik; keduanya mengandung minyak atsiri yang merelaksasi otot polos usus.",
     cit: ["jamupedia-2021"],
   },
   {
@@ -610,10 +642,15 @@ const KAWRUH: readonly RecipeSeed[] = [
       [null, "Gula batu", "pemanis"],
       [null, "Cengkih", "2 butir"],
     ],
-    prep: ["Jahe dibakar lalu digeprek", "Direbus dengan bahan lain", "Diminum hangat"],
+    prep: [
+      "Jahe dibakar lalu digeprek",
+      "Direbus dengan bahan lain",
+      "Diminum hangat",
+    ],
     dose: "1 cangkir, 2–3 kali sehari.",
     reg: "Jawa Tengah",
-    notes: "Jahe emprit punya rasa lebih pedas dibanding jahe gajah karena kadar gingerol lebih tinggi.",
+    notes:
+      "Jahe emprit punya rasa lebih pedas dibanding jahe gajah karena kadar gingerol lebih tinggi.",
     cit: ["fhi-2"],
   },
   {
@@ -632,7 +669,8 @@ const KAWRUH: readonly RecipeSeed[] = [
     prep: ["Direbus", "Disaring"],
     dose: "1 cangkir, 1 kali sehari.",
     reg: "Jawa Tengah",
-    notes: "Xanthorrhizol temulawak adalah penanda FHI untuk temulawak. Beban hati perlu dipantau pada pemakaian >2 minggu.",
+    notes:
+      "Xanthorrhizol temulawak adalah penanda FHI untuk temulawak. Beban hati perlu dipantau pada pemakaian >2 minggu.",
     cit: ["fhi-2"],
   },
   {
@@ -646,13 +684,14 @@ const KAWRUH: readonly RecipeSeed[] = [
     ing: [
       [null, "Temu kunci", "rimpang"],
       ["sp-sirih", "Sirih", "daun"],
-      [null, "Kunyit", "iris"],
+      ["sp-kunyit", "Kunyit", "iris"],
       [null, "Gula jawa", "pemanis"],
     ],
     prep: ["Direbus", "Disaring", "Diminum"],
     dose: "1 cangkir, 2 kali sehari.",
     reg: "Jawa Tengah",
-    notes: "Kunci sirih dianggap 'jamu kewanitaan'. Klaim keputihan tidak didukung uji klinis; bila berbau menyengat atau gatal, itu tanda infeksi yang butuh dokter bukan jamu.",
+    notes:
+      "Kunci sirih dianggap 'jamu kewanitaan'. Klaim keputihan tidak didukung uji klinis; bila berbau menyengat atau gatal, itu tanda infeksi yang butuh dokter bukan jamu.",
     cit: ["jamupedia-2021"],
   },
   {
@@ -686,7 +725,8 @@ const KAWRUH: readonly RecipeSeed[] = [
     prep: ["Diseduh", "Diminum atau dikunyah"],
     dose: "1 cangkir atau beberapa lembar daun segar.",
     reg: "Jawa Tengah",
-    notes: "Kemangi mengandung eugenol dan linalool; aktivitas antibakteri mulut didukung data in vitro.",
+    notes:
+      "Kemangi mengandung eugenol dan linalool; aktivitas antibakteri mulut didukung data in vitro.",
     cit: ["jamupedia-2021"],
   },
   {
@@ -704,7 +744,8 @@ const KAWRUH: readonly RecipeSeed[] = [
     prep: ["Direbus", "Diminum hangat"],
     dose: "1 cangkir sebelum tidur.",
     reg: "Jawa",
-    notes: "Aroma 2-asetil-1-pirolin; efek menenangkan belum diuji klinis, tetapi tradisinya kuat.",
+    notes:
+      "Aroma 2-asetil-1-pirolin; efek menenangkan belum diuji klinis, tetapi tradisinya kuat.",
     cit: ["jamupedia-2021"],
   },
   {
@@ -734,7 +775,8 @@ const KAWRUH: readonly RecipeSeed[] = [
     prep: ["Direbus", "Dingin lalu dipakai kumur atau bilasan rambut"],
     dose: "Kumur 30 detik atau bilas rambut, 2 kali seminggu.",
     reg: "Jawa",
-    notes: "Lendir bunga kembang sepatu (mucilage) melapisi mukosa. Aman untuk kumur; jangan diminum.",
+    notes:
+      "Lendir bunga kembang sepatu (mucilage) melapisi mukosa. Aman untuk kumur; jangan diminum.",
     cit: ["jamupedia-2021"],
   },
   {
@@ -749,10 +791,16 @@ const KAWRUH: readonly RecipeSeed[] = [
       [null, "Bawang putih", "3 siung, dicincang"],
       [null, "Madu", "1 sendok makan"],
     ],
-    prep: ["Bawang dicincang halus", "Dicampur madu", "Diamkan 10 menit", "Diminum"],
+    prep: [
+      "Bawang dicincang halus",
+      "Dicampur madu",
+      "Diamkan 10 menit",
+      "Diminum",
+    ],
     dose: "1 sendok, 2 kali sehari.",
     reg: "Jawa",
-    notes: "Alisin dari bawang putih bersifat labil; perlu diamkan sebelum dikonsumsi agar terbentuk.",
+    notes:
+      "Alisin dari bawang putih bersifat labil; perlu diamkan sebelum dikonsumsi agar terbentuk.",
     cit: ["jamupedia-2021"],
   },
   {
@@ -768,7 +816,8 @@ const KAWRUH: readonly RecipeSeed[] = [
     dose: "1 cangkir, 2 kali sehari.",
     reg: "Jawa",
     status: "preclinical",
-    notes: "Ekstrak daun salam menunjukkan efek antihiperglikemia pada hewan; belum ada uji pada manusia.",
+    notes:
+      "Ekstrak daun salam menunjukkan efek antihiperglikemia pada hewan; belum ada uji pada manusia.",
     cit: ["jamupedia-2021"],
   },
 ];
@@ -792,7 +841,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Direbus hingga tersisa setengah", "Diminum"],
     dose: "Setengah gelas, dua kali sehari, maksimal 5 hari.",
     reg: "Jawa, Kasultanan Yogyakarta",
-    notes: "Tradisi sambiloto untuk demam selaras dengan indikasi FHI; dosis tetap mengikuti FHI Ed. II.",
+    notes:
+      "Tradisi sambiloto untuk demam selaras dengan indikasi FHI; dosis tetap mengikuti FHI Ed. II.",
     cit: ["sukenti-2002", "fhi-2"],
   },
   {
@@ -808,7 +858,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     dose: "1 cangkir, 2 kali sehari.",
     reg: "Yogyakarta",
     status: "preclinical",
-    notes: "Meniran punya data pra-klinis untuk batu kalsium oksalat. Jangan dipakai sebagai pengganti tindakan medis pada batu yang menyumbat.",
+    notes:
+      "Meniran punya data pra-klinis untuk batu kalsium oksalat. Jangan dipakai sebagai pengganti tindakan medis pada batu yang menyumbat.",
     cit: ["fhi-2"],
   },
   {
@@ -824,7 +875,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     dose: "1 cangkir sehari; untuk luka oleskan 2 kali sehari.",
     reg: "Yogyakarta",
     status: "preclinical",
-    notes: "Asiatikosida pegagan punya data penyembuhan luka. Untuk luka terbuka luas tetap butuh perawatan medis.",
+    notes:
+      "Asiatikosida pegagan punya data penyembuhan luka. Untuk luka terbuka luas tetap butuh perawatan medis.",
     cit: ["fhi-2"],
   },
   {
@@ -839,7 +891,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Direbus", "Disaring"],
     dose: "1 cangkir, 2 kali sehari.",
     reg: "Yogyakarta",
-    notes: "Diuretik ringan. Bila ada demam, nyeri pinggang, atau urin berdarah — itu infeksi yang butuh antibiotik, bukan jamu.",
+    notes:
+      "Diuretik ringan. Bila ada demam, nyeri pinggang, atau urin berdarah — itu infeksi yang butuh antibiotik, bukan jamu.",
     cit: ["fhi-2"],
   },
   {
@@ -854,7 +907,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Diseduh", "Diminum"],
     dose: "1 cangkir, 1–2 kali sehari.",
     reg: "Yogyakarta",
-    notes: "Nama 'sambung nyawa' adalah harapan, bukan farmakologi. Jangan menghentikan obat hipertensi.",
+    notes:
+      "Nama 'sambung nyawa' adalah harapan, bukan farmakologi. Jangan menghentikan obat hipertensi.",
     cit: ["fhi-2"],
   },
   {
@@ -872,7 +926,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Direbus", "Ditambah madu"],
     dose: "Setengah gelas, 1 kali sehari.",
     reg: "Yogyakarta, Jawa",
-    notes: "Brotowali sangat pahit dan dapat menurunkan gula darah. Pengguna antidiabetes wajib memantau.",
+    notes:
+      "Brotowali sangat pahit dan dapat menurunkan gula darah. Pengguna antidiabetes wajib memantau.",
     cit: ["fhi-2"],
   },
   {
@@ -887,7 +942,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Direbus", "Disaring"],
     dose: "Setengah gelas, 2 kali sehari.",
     reg: "Yogyakarta",
-    notes: "Patikan kebo punya data pra-klinis bronkodilator. Asma butuh inhaler; jangan menggantinya.",
+    notes:
+      "Patikan kebo punya data pra-klinis bronkodilator. Asma butuh inhaler; jangan menggantinya.",
     cit: ["fhi-2"],
   },
   {
@@ -902,7 +958,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Direbus", "Diminum"],
     dose: "1 cangkir, 2 kali sehari.",
     reg: "Yogyakarta",
-    notes: "Tapak liman pahit; mengandung elephantopin. Data manusia belum memadai.",
+    notes:
+      "Tapak liman pahit; mengandung elephantopin. Data manusia belum memadai.",
     cit: ["fhi-2"],
   },
   {
@@ -917,7 +974,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Direbus", "Disaring", "Diminum"],
     dose: "1 cangkir, 2 kali sehari.",
     reg: "Yogyakarta, Jawa",
-    notes: "Mimisan berulang atau kencing berdarah bukan keluhan ringan — periksa ke dokter.",
+    notes:
+      "Mimisan berulang atau kencing berdarah bukan keluhan ringan — periksa ke dokter.",
     cit: ["fhi-2"],
   },
   {
@@ -964,7 +1022,8 @@ const PRIMBON: readonly RecipeSeed[] = [
     prep: ["Diseduh", "Diminum"],
     dose: "1 cangkir, 2 kali sehari.",
     reg: "Yogyakarta",
-    notes: "Lendir plantago menenangkan tenggorokan; efeknya fisik, bukan farmakologis.",
+    notes:
+      "Lendir plantago menenangkan tenggorokan; efeknya fisik, bukan farmakologis.",
     cit: ["fhi-2"],
   },
 ];
@@ -988,7 +1047,8 @@ const USADA: readonly RecipeSeed[] = [
     prep: ["Diseduh", "Didinginkan", "Kumur"],
     dose: "Kumur 30 detik, dua kali sehari. Jangan ditelan.",
     reg: "Bali, usada",
-    notes: "Praktik kumur sirih tercatat dalam tradisi usada Bali dan masih umum di masyarakat.",
+    notes:
+      "Praktik kumur sirih tercatat dalam tradisi usada Bali dan masih umum di masyarakat.",
     cit: ["kompas-2025-jamu", "fhi-2"],
   },
   {
@@ -1001,11 +1061,16 @@ const USADA: readonly RecipeSeed[] = [
     prov: "attributed",
     ing: [
       [null, "Kulit jeruk purut", "Citrus hystrix"],
-      [null, "Kunyit", "rimpang"],
+      ["sp-kunyit", "Kunyit", "rimpang"],
       [null, "Beras", "tepung"],
       [null, "Kapur sirih", "secuil sangat kecil"],
     ],
-    prep: ["Digiling basah", "Dioleskan tipis ke area gatal", "Dibiarkan kering", "Dibilas"],
+    prep: [
+      "Digiling basah",
+      "Dioleskan tipis ke area gatal",
+      "Dibiarkan kering",
+      "Dibilas",
+    ],
     dose: "2 kali sehari selama 5 hari.",
     reg: "Bali",
     notes:
@@ -1022,15 +1087,21 @@ const USADA: readonly RecipeSeed[] = [
     prov: "attributed",
     ing: [
       [null, "Beras", "sangrai, tumbuk"],
-      [null, "Kunyit", "parut"],
+      ["sp-kunyit", "Kunyit", "parut"],
       [null, "Kencur", "parut"],
       [null, "Jahe", "parut"],
       [null, "Cengkih", "bubuk"],
     ],
-    prep: ["Semua digiling basah", "Dioleskan ke badan atau perut", "Dibiarkan 20 menit", "Dibilas"],
+    prep: [
+      "Semua digiling basah",
+      "Dioleskan ke badan atau perut",
+      "Dibiarkan 20 menit",
+      "Dibilas",
+    ],
     dose: "1–2 kali seminggu.",
     reg: "Bali",
-    notes: "Boreh Bali lebih pedas dari boreh Jawa karena cengkih; hindari area wajah dan mata.",
+    notes:
+      "Boreh Bali lebih pedas dari boreh Jawa karena cengkih; hindari area wajah dan mata.",
     cit: ["kompas-2025-jamu", "unesco-subak-2012"],
   },
   {
@@ -1043,14 +1114,20 @@ const USADA: readonly RecipeSeed[] = [
     prov: "attributed",
     ing: [
       [null, "Beras", "tepung halus"],
-      [null, "Kunyit", "serbuk"],
+      ["sp-kunyit", "Kunyit", "serbuk"],
       [null, "Daun pandan", "diblender"],
       [null, "Madu", "pelembap"],
     ],
-    prep: ["Dicampur menjadi pasta", "Digosok perlahan", "Dibiarkan 15 menit", "Dibilas"],
+    prep: [
+      "Dicampur menjadi pasta",
+      "Digosok perlahan",
+      "Dibiarkan 15 menit",
+      "Dibilas",
+    ],
     dose: "1 kali seminggu.",
     reg: "Bali",
-    notes: "Eksfoliasi mekanis. Jangan digosok pada kulit meradang, eksim aktif, atau bekas luka baru.",
+    notes:
+      "Eksfoliasi mekanis. Jangan digosok pada kulit meradang, eksim aktif, atau bekas luka baru.",
     cit: ["kompas-2025-jamu"],
   },
   {
@@ -1069,7 +1146,8 @@ const USADA: readonly RecipeSeed[] = [
     prep: ["Direbus", "Disaring", "Diminum hangat"],
     dose: "Setengah gelas, 2 kali sehari.",
     reg: "Bali",
-    notes: "Demam >3 hari atau >39 °C pada anak perlu diperiksa tenaga kesehatan.",
+    notes:
+      "Demam >3 hari atau >39 °C pada anak perlu diperiksa tenaga kesehatan.",
     cit: ["kompas-2025-jamu"],
   },
   {
@@ -1084,7 +1162,8 @@ const USADA: readonly RecipeSeed[] = [
     prep: ["Dikunyah atau diseduh", "Kumur"],
     dose: "2 kali sehari.",
     reg: "Bali",
-    notes: "Jangu adalah kerabat sirih; eugenol memberi efek antiseptik ringan.",
+    notes:
+      "Jangu adalah kerabat sirih; eugenol memberi efek antiseptik ringan.",
     cit: ["kompas-2025-jamu"],
   },
   {
@@ -1095,11 +1174,19 @@ const USADA: readonly RecipeSeed[] = [
     route: "hirup",
     cat: "penyakit-dalam",
     prov: "attributed",
-    ing: [[null, "Daun sembung", "dikeringkan"], [null, "Minyak kelapa", "sedikit"]],
-    prep: ["Daun diulek dengan minyak", "Dioleskan ke pelipis dan hidung", "Atau diseduh untuk diminum"],
+    ing: [
+      [null, "Daun sembung", "dikeringkan"],
+      [null, "Minyak kelapa", "sedikit"],
+    ],
+    prep: [
+      "Daun diulek dengan minyak",
+      "Dioleskan ke pelipis dan hidung",
+      "Atau diseduh untuk diminum",
+    ],
     dose: "Oles 2 kali sehari; seduhan 1 cangkir.",
     reg: "Bali",
-    notes: "Borneol dan sineol sembung bersifat volatil; efeknya sebagian karena aroma, bukan absorbsi.",
+    notes:
+      "Borneol dan sineol sembung bersifat volatil; efeknya sebagian karena aroma, bukan absorbsi.",
     cit: ["fhi-2"],
   },
   {
@@ -1115,10 +1202,15 @@ const USADA: readonly RecipeSeed[] = [
       [null, "Jagung manis", "potong"],
       [null, "Bawang merah", "iris"],
     ],
-    prep: ["Daun kelor direbus sebentar", "Jangan terlalu lama agar vitamin C tidak hilang", "Disajikan sebagai sayur bening"],
+    prep: [
+      "Daun kelor direbus sebentar",
+      "Jangan terlalu lama agar vitamin C tidak hilang",
+      "Disajikan sebagai sayur bening",
+    ],
     dose: "Semangkuk, 3–4 kali seminggu.",
     reg: "Bali, NTT",
-    notes: "Kelor kaya vitamin A, C, dan kalsium. Daun muda untuk ibu menyusui adalah praktik gizi yang baik, bukan obat.",
+    notes:
+      "Kelor kaya vitamin A, C, dan kalsium. Daun muda untuk ibu menyusui adalah praktik gizi yang baik, bukan obat.",
     cit: ["fhi-2", "fao-giahs"],
   },
   {
@@ -1133,7 +1225,8 @@ const USADA: readonly RecipeSeed[] = [
     prep: ["Dilayukan di api", "Ditempelkan ke bisul atau area bengkak"],
     dose: "Ganti 2 kali sehari.",
     reg: "Bali",
-    notes: "Dadap mengandung alkaloid eritrina — HANYA dipakai luar. Jangan dikonsumsi.",
+    notes:
+      "Dadap mengandung alkaloid eritrina — HANYA dipakai luar. Jangan dikonsumsi.",
     cit: ["siker-kemenkes"],
   },
   {
@@ -1152,7 +1245,8 @@ const USADA: readonly RecipeSeed[] = [
     prep: ["Disangrai", "Direbus", "Disaring"],
     dose: "2–3 sendok untuk anak; 1 cangkir untuk dewasa.",
     reg: "Bali",
-    notes: "Karminatif ringan. Untuk bayi <6 bulan, jangan beri selain ASI tanpa konsultasi.",
+    notes:
+      "Karminatif ringan. Untuk bayi <6 bulan, jangan beri selain ASI tanpa konsultasi.",
     cit: ["kompas-2025-jamu"],
   },
   {
@@ -1168,10 +1262,16 @@ const USADA: readonly RecipeSeed[] = [
       [null, "Beras", "tepung"],
       [null, "Air", "sedikit"],
     ],
-    prep: ["Dijadikan pasta kental", "Ditempelkan sebagai tapel", "Ditutup kain", "Dibiarkan 2 jam"],
+    prep: [
+      "Dijadikan pasta kental",
+      "Ditempelkan sebagai tapel",
+      "Ditutup kain",
+      "Dibiarkan 2 jam",
+    ],
     dose: "2 kali sehari, maksimal 3 hari.",
     reg: "Bali",
-    notes: "Bengkak setelah cedera >48 jam, atau bengkak tanpa sebab, perlu pemeriksaan.",
+    notes:
+      "Bengkak setelah cedera >48 jam, atau bengkak tanpa sebab, perlu pemeriksaan.",
     cit: ["kompas-2025-jamu"],
   },
   {
@@ -1187,10 +1287,15 @@ const USADA: readonly RecipeSeed[] = [
       ["sp-jahe-merah", "Jahe", "1 ruas"],
       [null, "Minyak kelapa", "sedikit"],
     ],
-    prep: ["Diparut", "Ditambah minyak", "Dioleskan ke punggung dan perut searah"],
+    prep: [
+      "Diparut",
+      "Ditambah minyak",
+      "Dioleskan ke punggung dan perut searah",
+    ],
     dose: "2 kali sehari.",
     reg: "Bali",
-    notes: "Praktik 'kerok'/'gosok' Bali. Panas lokalnya menimbulkan kemerahan — itu reaksi kulit, bukan 'keluar angin'.",
+    notes:
+      "Praktik 'kerok'/'gosok' Bali. Panas lokalnya menimbulkan kemerahan — itu reaksi kulit, bukan 'keluar angin'.",
     cit: ["kompas-2025-jamu"],
   },
   {
@@ -1201,7 +1306,10 @@ const USADA: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "kebugaran",
     prov: "attributed",
-    ing: [["sp-temulawak", "Temulawak", "iris"], [null, "Gula aren", "pemanis"]],
+    ing: [
+      ["sp-temulawak", "Temulawak", "iris"],
+      [null, "Gula aren", "pemanis"],
+    ],
     prep: ["Direbus", "Disaring"],
     dose: "1 cangkir sehari.",
     reg: "Bali",
@@ -1260,7 +1368,8 @@ const TIBB: readonly RecipeSeed[] = [
     prep: ["Serbuk diseduh"],
     dose: "Sejumput (kurang dari 1 g) per cangkir; jangan berlebihan karena miristisin.",
     reg: "Maluku, Banda",
-    notes: "Dosis kuliner tetap; minyak pala dosis tinggi bersifat psikoaktif dan toksik.",
+    notes:
+      "Dosis kuliner tetap; minyak pala dosis tinggi bersifat psikoaktif dan toksik.",
     cit: ["fhi-2"],
   },
   {
@@ -1271,8 +1380,15 @@ const TIBB: readonly RecipeSeed[] = [
     route: "luar",
     cat: "luka-dan-kulit",
     prov: "attributed",
-    ing: [[null, "Cengkih", "Syzygium aromaticum, 2–3 butir"], [null, "Minyak kelapa", "1 tetes"]],
-    prep: ["Cengkih ditumbuk", "Diteteskan minyak kelapa", "Ditempelkan ke gigi berlubang dengan kapas"],
+    ing: [
+      [null, "Cengkih", "Syzygium aromaticum, 2–3 butir"],
+      [null, "Minyak kelapa", "1 tetes"],
+    ],
+    prep: [
+      "Cengkih ditumbuk",
+      "Diteteskan minyak kelapa",
+      "Ditempelkan ke gigi berlubang dengan kapas",
+    ],
     dose: "Sekali, jangan ditelan. Segera ke dokter gigi.",
     reg: "Melayu",
     notes:
@@ -1294,7 +1410,8 @@ const TIBB: readonly RecipeSeed[] = [
     prep: ["Campur serbuk dengan madu", "Aduk", "Minum perlahan"],
     dose: "1 sendok, 2–3 kali sehari.",
     reg: "Melayu",
-    notes: "Sinamaldehid kayu manis punya aktivitas antimikroba in vitro. Madu tidak diberikan pada bayi <1 tahun (risiko botulisme).",
+    notes:
+      "Sinamaldehid kayu manis punya aktivitas antimikroba in vitro. Madu tidak diberikan pada bayi <1 tahun (risiko botulisme).",
     cit: ["fhi-2"],
   },
   {
@@ -1351,11 +1468,19 @@ const TIBB: readonly RecipeSeed[] = [
     route: "luar",
     cat: "perawatan",
     prov: "attributed",
-    ing: [[null, "Batang serai", "2 batang"], [null, "Minyak kelapa", "1 sendok"]],
-    prep: ["Serai digeprek, direbus", "Airnya dicampur minyak kelapa", "Digosokkan ke badan"],
+    ing: [
+      [null, "Batang serai", "2 batang"],
+      [null, "Minyak kelapa", "1 sendok"],
+    ],
+    prep: [
+      "Serai digeprek, direbus",
+      "Airnya dicampur minyak kelapa",
+      "Digosokkan ke badan",
+    ],
     dose: "2 kali sehari.",
     reg: "Melayu",
-    notes: "Sitral dalam serai bersifat antimikroba in vitro dan memberi sensasi hangat.",
+    notes:
+      "Sitral dalam serai bersifat antimikroba in vitro dan memberi sensasi hangat.",
     cit: ["mustika-2021"],
   },
   {
@@ -1370,7 +1495,8 @@ const TIBB: readonly RecipeSeed[] = [
     prep: ["Dicuci", "Direbus", "Disaring"],
     dose: "Setengah gelas, 2 kali sehari, maksimal 3 hari.",
     reg: "Melayu, Sumatera",
-    notes: "Xanton dalam kulit manggis punya aktivitas antioksidan; data manusia terbatas. Diare >3 hari atau berdarah perlu diperiksa.",
+    notes:
+      "Xanton dalam kulit manggis punya aktivitas antioksidan; data manusia terbatas. Diare >3 hari atau berdarah perlu diperiksa.",
     cit: ["mustika-2021"],
   },
   {
@@ -1385,7 +1511,8 @@ const TIBB: readonly RecipeSeed[] = [
     prep: ["Direbus", "Diminum atau dipakai kumur"],
     dose: "Setengah gelas; jangan diminum terus-menerus.",
     reg: "Sumatera, Riau",
-    notes: "Katekin gambir bersifat astringen. Penggunaan jangka panjang berlebihan dikaitkan dengan risiko hepatotoksisitas.",
+    notes:
+      "Katekin gambir bersifat astringen. Penggunaan jangka panjang berlebihan dikaitkan dengan risiko hepatotoksisitas.",
     cit: ["mustika-2021"],
   },
   {
@@ -1400,7 +1527,8 @@ const TIBB: readonly RecipeSeed[] = [
     prep: ["Oleskan tipis", "Pijat perlahan"],
     dose: "1–2 kali sehari.",
     reg: "Melayu, Nusantara pesisir",
-    notes: "Asam laurat bersifat antimikroba ringan. Jangan pada luka terbuka luas; sumbatan pori bisa memperburuk jerawat.",
+    notes:
+      "Asam laurat bersifat antimikroba ringan. Jangan pada luka terbuka luas; sumbatan pori bisa memperburuk jerawat.",
     cit: ["fhi-2"],
   },
   {
@@ -1431,7 +1559,8 @@ const TIBB: readonly RecipeSeed[] = [
     prep: ["Direbus", "Disaring"],
     dose: "Setengah gelas, 1 kali sehari.",
     reg: "Sumatera",
-    notes: "Kunyit hitam menghasilkan minyak atsiri berbeda dari kunyit biasa (kamfer, kurzerenon). Data manusia minim.",
+    notes:
+      "Kunyit hitam menghasilkan minyak atsiri berbeda dari kunyit biasa (kamfer, kurzerenon). Data manusia minim.",
     cit: ["mustika-2021"],
   },
   {
@@ -1468,7 +1597,8 @@ const PABBURA: readonly RecipeSeed[] = [
     prep: ["Dilayukan", "Ditempelkan ke area yang nyeri atau bengkak"],
     dose: "Ganti 2 kali sehari.",
     reg: "Sulawesi Selatan, Bugis",
-    notes: "Daun mengkudu mengandung skopoletin dan antrakuinon. HANYA pemakaian luar; buah berbau tajam.",
+    notes:
+      "Daun mengkudu mengandung skopoletin dan antrakuinon. HANYA pemakaian luar; buah berbau tajam.",
     cit: ["mustika-2021"],
   },
   {
@@ -1487,7 +1617,8 @@ const PABBURA: readonly RecipeSeed[] = [
     prep: ["Diperas", "Ditambah gula", "Diminum"],
     dose: "1 cangkir, 1 kali sehari.",
     reg: "Sulawesi Selatan, Makassar",
-    notes: "Sederhana dan aman; kurkumin sulit diserap tanpa lemak atau piperin.",
+    notes:
+      "Sederhana dan aman; kurkumin sulit diserap tanpa lemak atau piperin.",
     cit: ["fhi-2"],
   },
   {
@@ -1498,7 +1629,10 @@ const PABBURA: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "kebugaran",
     prov: "attributed",
-    ing: [[null, "Lempuyang", "Zingiber zerumbet, 1 ruas"], [null, "Madu", "pemanis"]],
+    ing: [
+      [null, "Lempuyang", "Zingiber zerumbet, 1 ruas"],
+      [null, "Madu", "pemanis"],
+    ],
     prep: ["Diparut", "Diperas", "Ditambah madu"],
     dose: "1 sendok teh, 2 kali sehari.",
     reg: "Sulawesi Selatan",
@@ -1535,14 +1669,15 @@ const PABBURA: readonly RecipeSeed[] = [
     cat: "luka-dan-kulit",
     prov: "attributed",
     ing: [
-      [null, "Kuyung/daun sirih", "Piper betle"],
+      ["sp-sirih", "Kuyung/daun sirih", "Piper betle"],
       [null, "Garam", "secubit"],
       [null, "Air hangat", "pelarut"],
     ],
     prep: ["Direbus", "Ditambah garam", "Kumur setelah dingin"],
     dose: "2 kali sehari. Jangan ditelan.",
     reg: "Sulawesi Selatan, Bugis",
-    notes: "Kumur garam-lukewarm adalah praktik global. Tetap butuh dokter gigi untuk sumber infeksinya.",
+    notes:
+      "Kumur garam-lukewarm adalah praktik global. Tetap butuh dokter gigi untuk sumber infeksinya.",
     cit: ["fhi-2"],
   },
   {
@@ -1554,9 +1689,9 @@ const PABBURA: readonly RecipeSeed[] = [
     cat: "gigitan-racun",
     prov: "attributed",
     ing: [
-        [null, "Daun pipiliang/lidah buaya", "digiling"],
-        [null, "Air bersih", "untuk membersihkan"],
-      ],
+      ["sp-lidah-buaya", "Daun pipiliang/lidah buaya", "digiling"],
+      [null, "Air bersih", "untuk membersihkan"],
+    ],
     prep: [
       "Jauhkan penderita dari ular",
       "Baringkan penderita, imobilisasi bagian tergigit",
@@ -1582,7 +1717,8 @@ const PABBURA: readonly RecipeSeed[] = [
     prep: ["Kulit ditumbuk", "Direbus", "Airnya dipakai membasuh"],
     dose: "2 kali sehari.",
     reg: "Sulawesi Selatan",
-    notes: "Praktik Desa. Infeksi kulit dengan nanah, garis merah, atau demam — segera ke dokter.",
+    notes:
+      "Praktik Desa. Infeksi kulit dengan nanah, garis merah, atau demam — segera ke dokter.",
     cit: ["mustika-2021"],
   },
   {
@@ -1593,11 +1729,15 @@ const PABBURA: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "kebugaran",
     prov: "regional_variant",
-    ing: [["sp-kelor", "Daun kelor", "segar"], [null, "Ikan kering", "untuk rasa"]],
+    ing: [
+      ["sp-kelor", "Daun kelor", "segar"],
+      [null, "Ikan kering", "untuk rasa"],
+    ],
     prep: ["Kelor direbus sebentar", "Campur dalam sayur"],
     dose: "3 kali seminggu.",
     reg: "Sulawesi Selatan",
-    notes: "Praktik gizi rakyat yang jauh lebih baik dari suplemen mahal; kelor adalah pangan, bukan obat.",
+    notes:
+      "Praktik gizi rakyat yang jauh lebih baik dari suplemen mahal; kelor adalah pangan, bukan obat.",
     cit: ["fao-giahs", "fhi-2"],
   },
   {
@@ -1608,11 +1748,16 @@ const PABBURA: readonly RecipeSeed[] = [
     route: "luar",
     cat: "penyakit-dalam",
     prov: "attributed",
-    ing: [[null, "Beras", "sangrai"], ["sp-jahe-merah", "Jahe", "parut"], [null, "Kunyit", "parut"]],
+    ing: [
+      [null, "Beras", "sangrai"],
+      ["sp-jahe-merah", "Jahe", "parut"],
+      ["sp-kunyit", "Kunyit", "parut"],
+    ],
     prep: ["Digiling", "Dioleskan ke perut dan punggung anak"],
     dose: "2 kali sehari.",
     reg: "Sulawesi Selatan",
-    notes: "Untuk demam anak, ukur suhunya. Demam >38,5 °C atau kejang — SEGERA ke fasilitas kesehatan.",
+    notes:
+      "Untuk demam anak, ukur suhunya. Demam >38,5 °C atau kejang — SEGERA ke fasilitas kesehatan.",
     cit: ["mustika-2021"],
   },
   {
@@ -1623,11 +1768,15 @@ const PABBURA: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "penyakit-dalam",
     prov: "attributed",
-    ing: [["sp-sambiloto", "Sambiloto", "daun"], [null, "Air", "pelarut"]],
+    ing: [
+      ["sp-sambiloto", "Sambiloto", "daun"],
+      [null, "Air", "pelarut"],
+    ],
     prep: ["Direbus sebentar", "Disaring"],
     dose: "Setengah gelas, 2 kali sehari.",
     reg: "Sulawesi Selatan",
-    notes: "Andrographolide ada di semua tradisi yang mengenal sambiloto — ini konvergensi etnobotani, bukan bukti baru.",
+    notes:
+      "Andrographolide ada di semua tradisi yang mengenal sambiloto — ini konvergensi etnobotani, bukan bukti baru.",
     cit: ["fhi-2"],
   },
 ];
@@ -1653,7 +1802,8 @@ const GARBA: readonly RecipeSeed[] = [
     prep: ["Direbus", "Diminum hangat"],
     dose: "1 cangkir, 3 kali seminggu saat musim hujan.",
     reg: "Mataram, Yogyakarta",
-    notes: "Praktik pencegahan musiman; efeknya sebagian besar dari hidrasi hangat dan kenyamanan, bukan imunomodulasi.",
+    notes:
+      "Praktik pencegahan musiman; efeknya sebagian besar dari hidrasi hangat dan kenyamanan, bukan imunomodulasi.",
     cit: ["utami-2019"],
   },
   {
@@ -1664,11 +1814,15 @@ const GARBA: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "kebugaran",
     prov: "attributed",
-    ing: [[null, "Daun pandan wangi", "2 lembar"], [null, "Madu", "1 sendok"]],
+    ing: [
+      [null, "Daun pandan wangi", "2 lembar"],
+      [null, "Madu", "1 sendok"],
+    ],
     prep: ["Diseduh", "Ditambah madu", "Diminum hangat sebelum tidur"],
     dose: "1 cangkir sebelum tidur.",
     reg: "Mataram",
-    notes: "Ritual menenangkan, bukan hipnotik. Insomnia kronis perlu evaluasi medis.",
+    notes:
+      "Ritual menenangkan, bukan hipnotik. Insomnia kronis perlu evaluasi medis.",
     cit: ["utami-2019"],
   },
   {
@@ -1687,7 +1841,8 @@ const GARBA: readonly RecipeSeed[] = [
     prep: ["Direbus", "Diminum hangat"],
     dose: "1 cangkir, 2 kali sehari saat haid.",
     reg: "Mataram",
-    notes: "Sama seperti kunyit asam. Nyeri haid hebat (dismenore sekunder) perlu diperiksa — bisa endometriosis.",
+    notes:
+      "Sama seperti kunyit asam. Nyeri haid hebat (dismenore sekunder) perlu diperiksa — bisa endometriosis.",
     cit: ["fhi-2"],
   },
   {
@@ -1698,7 +1853,10 @@ const GARBA: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "penyakit-dalam",
     prov: "attributed",
-    ing: [[null, "Biji pepaya", "Carica papaya, 3 butir"], [null, "Madu", "1 sendok"]],
+    ing: [
+      [null, "Biji pepaya", "Carica papaya, 3 butir"],
+      [null, "Madu", "1 sendok"],
+    ],
     prep: ["Biji pepaya ditumbuk", "Dicampur madu"],
     dose: "1 sendok, 1 kali sehari selama 3 hari.",
     reg: "Mataram",
@@ -1735,7 +1893,7 @@ const GARBA: readonly RecipeSeed[] = [
     prov: "attributed",
     ing: [
       [null, "Beras", "tepung"],
-      [null, "Kunyit", "serbuk"],
+      ["sp-kunyit", "Kunyit", "serbuk"],
       [null, "Bunga kenanga", "aroma"],
     ],
     prep: ["Dicampur", "Dioleskan sebagai lulur"],
@@ -1752,11 +1910,20 @@ const GARBA: readonly RecipeSeed[] = [
     route: "luar",
     cat: "penyakit-dalam",
     prov: "attributed",
-    ing: [[null, "Bawang merah", "2 siung"], [null, "Minyak kelapa", "1 sendok teh"], [null, "Kayu manis", "bubuk"]],
-    prep: ["Bawang diparut", "Campur minyak dan kayu manis", "Oleskan ke perut"],
+    ing: [
+      [null, "Bawang merah", "2 siung"],
+      [null, "Minyak kelapa", "1 sendok teh"],
+      ["sp-kayu-manis", "Kayu manis", "bubuk"],
+    ],
+    prep: [
+      "Bawang diparut",
+      "Campur minyak dan kayu manis",
+      "Oleskan ke perut",
+    ],
     dose: "2 kali sehari.",
     reg: "Mataram",
-    notes: "Panjang umur praktik ini; efeknya sebagian besar karena sentuhan dan kehangatan, bukan farmakologi.",
+    notes:
+      "Panjang umur praktik ini; efeknya sebagian besar karena sentuhan dan kehangatan, bukan farmakologi.",
     cit: ["utami-2019"],
   },
   {
@@ -1768,7 +1935,11 @@ const GARBA: readonly RecipeSeed[] = [
     cat: "perawatan",
     prov: "attributed",
     ing: [[null, "Air rebusan daun sirih", "didihkan lalu didinginkan"]],
-    prep: ["Direbus", "DIDINGINKAN sampai suhu kamar", "Dipakai kompres mata tertutup"],
+    prep: [
+      "Direbus",
+      "DIDINGINKAN sampai suhu kamar",
+      "Dipakai kompres mata tertutup",
+    ],
     dose: "Kompres 5 menit, 2 kali sehari.",
     reg: "Mataram",
     notes:
@@ -1789,8 +1960,15 @@ const RUMPHIUS: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "kebugaran",
     prov: "attributed",
-    ing: [[null, "Tepung sagu", "Metroxylon sagu"], [null, "Air", "pelarut"]],
-    prep: ["Sagu diberi air panas", "Diaduk hingga mengental", "Disajikan dengan ikan"],
+    ing: [
+      [null, "Tepung sagu", "Metroxylon sagu"],
+      [null, "Air", "pelarut"],
+    ],
+    prep: [
+      "Sagu diberi air panas",
+      "Diaduk hingga mengental",
+      "Disajikan dengan ikan",
+    ],
     dose: "Sebagai makanan pokok, bukan suplemen.",
     reg: "Maluku, Ambon",
     notes:
@@ -1825,7 +2003,8 @@ const RUMPHIUS: readonly RecipeSeed[] = [
     prep: ["Serbuk diseduh atau ditaburkan pada makanan"],
     dose: "Kurang dari 1 g per hari.",
     reg: "Maluku, Banda",
-    notes: "Rumphius mendeskripsikan pala Banda secara rinci. Miristisin tetap risiko bila berlebihan.",
+    notes:
+      "Rumphius mendeskripsikan pala Banda secara rinci. Miristisin tetap risiko bila berlebihan.",
     cit: ["rumphius-1741", "fhi-2"],
   },
   {
@@ -1840,7 +2019,8 @@ const RUMPHIUS: readonly RecipeSeed[] = [
     prep: ["Diseduh"],
     dose: "1 g, maksimal 2 cangkir sehari.",
     reg: "Maluku, Banda",
-    notes: "Cinnamomum burmannii bukan kasia C. cassia; kadar kumarin lebih rendah tetapi tetap perlu dibatasi.",
+    notes:
+      "Cinnamomum burmannii bukan kasia C. cassia; kadar kumarin lebih rendah tetapi tetap perlu dibatasi.",
     cit: ["fhi-2"],
   },
   {
@@ -1855,7 +2035,8 @@ const RUMPHIUS: readonly RecipeSeed[] = [
     prep: ["Direbus", "Dimakan sebagai sayur"],
     dose: "1 mangkuk, 3 kali seminggu.",
     reg: "Maluku, NTT",
-    notes: "Rumphius mencatat kelor sebagai sayuran bergizi. Ini pengamatan yang terbukti benar 280 tahun kemudian.",
+    notes:
+      "Rumphius mencatat kelor sebagai sayuran bergizi. Ini pengamatan yang terbukti benar 280 tahun kemudian.",
     cit: ["rumphius-1741", "fao-giahs"],
   },
   {
@@ -1870,7 +2051,8 @@ const RUMPHIUS: readonly RecipeSeed[] = [
     prep: ["Dikunyah atau direbus untuk kumur"],
     dose: "1–2 lembar untuk kumur.",
     reg: "Maluku, Nusantara",
-    notes: "Rumphius mendeskripsikan sirih sebagai praktik sosial dan higiene mulut. Tetap tanpa pinang (karsinogen).",
+    notes:
+      "Rumphius mendeskripsikan sirih sebagai praktik sosial dan higiene mulut. Tetap tanpa pinang (karsinogen).",
     cit: ["rumphius-1741", "fhi-2"],
   },
   {
@@ -1885,7 +2067,8 @@ const RUMPHIUS: readonly RecipeSeed[] = [
     prep: ["Diparut", "Diperas", "Diminum atau dioleskan"],
     dose: "1 cangkir sehari.",
     reg: "Maluku",
-    notes: "Rumphius mencatat kunyit sebagai pewarna dan obat. Kurkumin baru diisolasi pada abad ke-19.",
+    notes:
+      "Rumphius mencatat kunyit sebagai pewarna dan obat. Kurkumin baru diisolasi pada abad ke-19.",
     cit: ["rumphius-1741", "fhi-2"],
   },
   {
@@ -1938,7 +2121,8 @@ const MALABAR: readonly RecipeSeed[] = [
     prep: ["Diseduh", "Diminum"],
     dose: "1–2 g rimpang per cangkir.",
     reg: "Asia Selatan–Tenggara",
-    notes: "Van Reede mendeskripsikan jahe sebagai rempah dan obat pencernaan. Rimpang ini kemudian menjadi objek uji klinis terkontrol untuk mual.",
+    notes:
+      "Van Reede mendeskripsikan jahe sebagai rempah dan obat pencernaan. Rimpang ini kemudian menjadi objek uji klinis terkontrol untuk mual.",
     cit: ["vanreede-1693", "fhi-2"],
   },
   {
@@ -1953,7 +2137,8 @@ const MALABAR: readonly RecipeSeed[] = [
     prep: ["Digiling dengan air", "Dioleskan ke kulit atau luka ringan"],
     dose: "1 kali sehari.",
     reg: "Asia Selatan",
-    notes: "Van Reede mencatat penggunaan kunyit di Malabar, tempat ia juga mencatat mangga dan lada. Menarik: kunyit adalah tumbuhan yang sama di tiga tradisi besar.",
+    notes:
+      "Van Reede mencatat penggunaan kunyit di Malabar, tempat ia juga mencatat mangga dan lada. Menarik: kunyit adalah tumbuhan yang sama di tiga tradisi besar.",
     cit: ["vanreede-1693", "fhi-2"],
   },
   {
@@ -1968,7 +2153,8 @@ const MALABAR: readonly RecipeSeed[] = [
     prep: ["Direbus", "Diminum"],
     dose: "1 cangkir.",
     reg: "Asia Selatan–Tenggara",
-    notes: "Van Reede mencatat zedoary (Curcuma zanthorrhiza/zedoaria) di Malabar — bukti bahwa temulawak bukan hanya milik Jawa.",
+    notes:
+      "Van Reede mencatat zedoary (Curcuma zanthorrhiza/zedoaria) di Malabar — bukti bahwa temulawak bukan hanya milik Jawa.",
     cit: ["vanreede-1693", "fhi-2"],
   },
   {
@@ -1983,11 +2169,11 @@ const MALABAR: readonly RecipeSeed[] = [
     prep: ["Direbus", "Dimakan"],
     dose: "1 mangkuk.",
     reg: "Asia Selatan",
-    notes: "Van Reede mencatat kelor di Malabar dengan nama Moringa. Tradisi ini sama di India selatan dan Indonesia timur.",
+    notes:
+      "Van Reede mencatat kelor di Malabar dengan nama Moringa. Tradisi ini sama di India selatan dan Indonesia timur.",
     cit: ["vanreede-1693", "fao-giahs"],
   },
 ];
-
 
 // ═══════════════════════════════════════════════════════════════════════════
 // KEBIASAN RAKYAT — resep untuk enam spesies yang baru masuk kitab.
@@ -2031,7 +2217,11 @@ const RAKYAT: readonly RecipeSeed[] = [
       ["sp-lidah-buaya", "Lidah buaya", "gel tanpa lateks, 25 ml"],
       [null, "Air matang", "100 ml"],
     ],
-    prep: ["Gel diblansir sebentar untuk membunuh mikroba", "Dinginkan", "Campur dengan air matang"],
+    prep: [
+      "Gel diblansir sebentar untuk membunuh mikroba",
+      "Dinginkan",
+      "Campur dengan air matang",
+    ],
     dose: "25 ml gel sehari, tidak lebih dari 2 minggu berturut-turut.",
     reg: "Jawa",
     notes:
@@ -2051,7 +2241,11 @@ const RAKYAT: readonly RecipeSeed[] = [
       ["sp-jahe-merah", "Jahe", "2 iris"],
       [null, "Air", "200 ml"],
     ],
-    prep: ["Didihkan air", "Masukkan kapulaga dan jahe", "Rebus 5 menit, tutup agar minyak atsiri tidak menguap"],
+    prep: [
+      "Didihkan air",
+      "Masukkan kapulaga dan jahe",
+      "Rebus 5 menit, tutup agar minyak atsiri tidak menguap",
+    ],
     dose: "1 cangkir hangat, maksimal 3 kali sehari.",
     reg: "Jawa Tengah dan Sumatera",
     notes:
@@ -2089,7 +2283,9 @@ const RAKYAT: readonly RecipeSeed[] = [
     route: "dalam",
     cat: "kebugaran",
     prov: "regional_variant",
-    ing: [["sp-mahkota-dewa", "Mahkota dewa", "buah kering tanpa biji, 3–5 iris"]],
+    ing: [
+      ["sp-mahkota-dewa", "Mahkota dewa", "buah kering tanpa biji, 3–5 iris"],
+    ],
     prep: [
       "BUANG BIJI — biji beracun",
       "Rebus irisan buah kering dalam 500 ml air sampai tersisa 250 ml",
@@ -2113,7 +2309,11 @@ const RAKYAT: readonly RecipeSeed[] = [
       ["sp-kayu-putih", "Minyak kayu putih", "2–3 tetes"],
       [null, "Air panas", "1 mangkuk"],
     ],
-    prep: ["Tuang air panas ke mangkuk", "Teteskan minyak kayu putih", "Hirup uapnya dengan handuk menutup kepala selama 5 menit"],
+    prep: [
+      "Tuang air panas ke mangkuk",
+      "Teteskan minyak kayu putih",
+      "Hirup uapnya dengan handuk menutup kepala selama 5 menit",
+    ],
     dose: "Uap 5 menit, maksimal 2 kali sehari. PEMAKAIAN LUAR/HIRUP.",
     reg: "Maluku, Jawa",
     notes:
@@ -2133,7 +2333,10 @@ const RAKYAT: readonly RecipeSeed[] = [
       ["sp-jahe-merah", "Jahe", "3 iris"],
       [null, "Gula aren", "secukupnya"],
     ],
-    prep: ["Rebus semua bahan dalam 300 ml air 10 menit", "Saring, minum hangat"],
+    prep: [
+      "Rebus semua bahan dalam 300 ml air 10 menit",
+      "Saring, minum hangat",
+    ],
     dose: "1 cangkir di pagi atau malam hari.",
     reg: "Jawa, Sumatera",
     notes:
@@ -2155,9 +2358,8 @@ export const RECIPES: readonly Recipe[] = build([
   ...RAKYAT,
 ]);
 
-export const RECIPE_BY_ID: Readonly<Record<string, Recipe>> = Object.fromEntries(
-  RECIPES.map((r) => [r.id, r]),
-);
+export const RECIPE_BY_ID: Readonly<Record<string, Recipe>> =
+  Object.fromEntries(RECIPES.map((r) => [r.id, r]));
 
 export function recipesOf(manuscriptId: string): readonly Recipe[] {
   return RECIPES.filter((r) => r.manuscriptId === manuscriptId);
@@ -2220,7 +2422,12 @@ export function corpusGap(
     recipeCount: number | null;
   }[],
   recipes: readonly { manuscriptId: string }[] = RECIPES,
-): { readonly rows: readonly CorpusGap[]; readonly declared: number; readonly curated: number; readonly percent: number } {
+): {
+  readonly rows: readonly CorpusGap[];
+  readonly declared: number;
+  readonly curated: number;
+  readonly percent: number;
+} {
   const rows: CorpusGap[] = [];
   for (const m of manuscripts) {
     if (m.recipeCount === null) continue;

@@ -1,9 +1,14 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { KINGDOMS } from "@/lib/domain/kingdoms";
-import { countByKingdom, listPublished } from "@/lib/services/species-service";
+import {
+  countByKingdom,
+  listPublished,
+  searchSpecies,
+} from "@/lib/services/species-service";
 import { Icon, type IconName } from "@/components/brand/Icon";
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
+import { FotoFloraGambar } from "@/components/codex/FotoFlora";
 
 export const metadata: Metadata = {
   title: "7 Kingdom Nusantara",
@@ -13,6 +18,17 @@ export const metadata: Metadata = {
 
 export default function KingdomIndexPage() {
   const counts = countByKingdom();
+
+  /*
+   * Satu spesies berfoto per kingdom, dipakai sebagai wakil visual. Dipilih
+   * yang pertama terbit — bukan yang paling fotogenik — supaya pilihannya
+   * dapat diprediksi dan tidak terasa seperti kurasi selera.
+   */
+  const perwakilan = Object.fromEntries(
+    KINGDOMS.map((k) => [k.id, searchSpecies("", { kingdom: k.id })[0]]),
+  ) as Partial<
+    Record<keyof typeof counts, ReturnType<typeof searchSpecies>[number]>
+  >;
 
   return (
     <div className="space-y-5">
@@ -47,9 +63,24 @@ export default function KingdomIndexPage() {
               href={`/kingdom/${k.id}`}
               className="nf-card flex items-start gap-3 transition hover:border-leaf/40"
             >
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-cream text-leaf">
-                <Icon name={k.id as IconName} size={24} />
-              </span>
+              {/*
+                Ikon kingdom adalah piktogram generik (daun, akar, jamur) —
+                tidak memberi tahu tanaman apa pun. Bila kingdom punya
+                spesies berfoto, spesies pertama menjadi wakil visualnya.
+              */}
+              {perwakilan[k.id] ? (
+                <span className="relative block h-[72px] w-[96px] shrink-0 overflow-hidden rounded-xl bg-deep">
+                  <FotoFloraGambar
+                    floraId={perwakilan[k.id]!.id}
+                    nama={perwakilan[k.id]!.commonName}
+                    kreditRingkas
+                  />
+                </span>
+              ) : (
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-cream text-leaf">
+                  <Icon name={k.id as IconName} size={24} />
+                </span>
+              )}
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="text-base font-extrabold text-deep">

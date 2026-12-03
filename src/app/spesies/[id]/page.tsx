@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
-  LeafFigure,
   readLeafSignature,
   leafFromDomainSignature,
 } from "@/components/codex/LeafFigure";
@@ -11,6 +10,7 @@ import { CITATIONS } from "@/lib/domain/kingdoms";
 import { getFlora } from "@/lib/codex";
 import { RiskBadge } from "@/components/ui/RiskBadge";
 import { ScanCta } from "./ScanCta";
+import { FotoFloraGambar } from "@/components/codex/FotoFlora";
 
 interface Props {
   params: Promise<{ id: string }>;
@@ -36,10 +36,11 @@ export default async function SpeciesPage({ params }: Props) {
   if (!s) notFound();
 
   /*
-   * Ilustrasi daun dibaca dari data korpus: deskripsi morfologi (`leaf`) di
-   * codex lebih kaya daripada ringkasan bentuk di domain. `getFlora` dipakai
-   * lebih dulu; `leafSignature` menjadi cadangan bagi spesies lama yang hanya
-   * punya ringkasan domain.
+   * Ciri daun dibaca dari data korpus: deskripsi morfologi (`leaf`) di codex
+   * lebih kaya daripada ringkasan bentuk di domain. `getFlora` dipakai lebih
+   * dulu; `leafSignature` menjadi cadangan bagi spesies lama yang hanya punya
+   * ringkasan domain. Ciri ini tampil sebagai teks di bawah foto, bukan
+   * sebagai gambar.
    */
   const taxon = getFlora(id);
   const leaf =
@@ -82,44 +83,43 @@ export default async function SpeciesPage({ params }: Props) {
           />
         </div>
 
-        {/* Ilustrasi dari data morfologi. Bila korpus tidak menyimpan bentuk
-            daun, tidak ada gambar — dan pembaca melihat alasannya, bukan kotak
-            kosong yang menyiratkan gambar yang hilang. */}
-        <figure className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-line/70 bg-gradient-to-b from-cream to-white p-3 sm:flex-row sm:items-center sm:gap-4">
-          {leaf ? (
-            <LeafFigure signature={leaf} size={132} className="shrink-0" />
-          ) : (
-            <span
-              aria-hidden="true"
-              className="grid h-[126px] w-[132px] shrink-0 place-items-center rounded-lg border border-dashed border-line text-center text-[10px] font-bold leading-tight text-muted"
-            >
-              Data
-              <br />
-              bentuk daun
-              <br />
-              belum ada
-            </span>
-          )}
-          <figcaption className="min-w-0 text-center sm:text-left">
-            <p className="text-[10px] font-extrabold tracking-[0.16em] text-leaf uppercase">
+        {/*
+         * Foto spesimen, bukan diagram garis. Sebelumnya blok ini menampilkan
+         * `LeafFigure` — gambar vektor yang dibuat dari data morfologi — dan
+         * teks yang menjelaskan bahwa itu memang bukan foto. Penjelasannya
+         * benar, tetapi pengguna datang untuk melihat tanamannya.
+         *
+         * Data morfologi tidak dibuang: ia tetap tampil sebagai teks ciri di
+         * bawah foto, dan tetap menjadi `alt` bila kelak ada spesies tanpa
+         * foto. Yang berubah hanya mana yang menjadi gambar utama.
+         */}
+        <figure className="mt-4 overflow-hidden rounded-xl border border-line/70 bg-gradient-to-b from-cream to-white">
+          <div className="relative aspect-[16/9] w-full bg-deep">
+            <FotoFloraGambar
+              floraId={s.id}
+              nama={s.commonName}
+              ciri={
+                leaf
+                  ? `${leaf.shape}, tepi ${leaf.margin}, pertulangan ${leaf.venation}`
+                  : null
+              }
+              rasio="hero"
+              prioritas
+            />
+          </div>
+          <figcaption className="flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5">
+            <span className="text-[10px] font-extrabold tracking-[0.16em] text-leaf uppercase">
               Ciri daun
-            </p>
+            </span>
             {leaf ? (
-              <>
-                <p className="mt-1 text-[13px] font-bold text-deep">
-                  {leaf.shape} · tepi {leaf.margin} · {leaf.venation}
-                </p>
-                <p className="mt-0.5 text-[11px] leading-relaxed text-muted">
-                  Digambar dari deskripsi morfologi di korpus — bukan foto.
-                  Bentuk, tepi, dan pertulangan mengikuti data, bukan tafsiran.
-                </p>
-              </>
+              <span className="text-[13px] font-bold text-deep">
+                {leaf.shape} · tepi {leaf.margin} · {leaf.venation}
+              </span>
             ) : (
-              <p className="mt-1 text-[11px] leading-relaxed text-muted">
-                Korpus belum mencatat bentuk daun spesies ini. Kami tidak
-                mengarang gambar; {s.imageAlt.toLowerCase()} — deskripsi itu
-                yang tercatat.
-              </p>
+              <span className="text-[11px] leading-relaxed text-muted">
+                Korpus belum mencatat bentuk daun spesies ini —{" "}
+                {s.imageAlt.toLowerCase()}.
+              </span>
             )}
           </figcaption>
         </figure>

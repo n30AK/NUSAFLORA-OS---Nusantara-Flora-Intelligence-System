@@ -4,7 +4,7 @@ import { getAllFlora, EVIDENCE_TIER_LABEL } from "@/lib/codex";
 import { RECIPES } from "@/lib/codex/recipes";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
-import { LeafFigure, readLeafSignature } from "@/components/codex/LeafFigure";
+import { FotoFloraGambar } from "@/components/codex/FotoFlora";
 import { ConservationBadge, SectionHeading } from "@/components/codex/CodexUI";
 import { FLORA } from "@/lib/codex/flora";
 
@@ -33,12 +33,6 @@ export default function SpesiesIndexPage() {
 
   /* Dikelompokkan menurut famili supaya hubungan kekerabatan terlihat. */
   const famili = [...new Set(flora.map((f) => f.family))].sort();
-
-  /* Ciri daun per spesies, dibaca sekali dari korpus (bukan dihitung per render). */
-  const leafSignatures = new Map(
-    flora.map((f) => [f.id, readLeafSignature(f.morphology.leaf)] as const),
-  );
-  const leafOf = (id: string) => leafSignatures.get(id) ?? null;
 
   return (
     <div className="space-y-7">
@@ -71,10 +65,9 @@ export default function SpesiesIndexPage() {
           },
         ]}
       >
-        Untuk tiap spesies: famili, status konservasi, berapa resep memakainya,
-        dan pintu ke monograf lengkapnya. Ilustrasi daun digambar dari deskripsi
-        morfologi di korpus — dan bila deskripsi itu tidak ada, tidak ada
-        gambar.
+        Untuk tiap spesies: foto spesimen, famili, status konservasi, berapa
+        resep memakainya, dan pintu ke monograf lengkapnya. Setiap foto
+        mencantumkan pemotret dan lisensinya — atribusi bukan hiasan.
       </ModuleHeader>
 
       <section aria-labelledby="daftar">
@@ -106,16 +99,18 @@ export default function SpesiesIndexPage() {
                           className="nf-lift flex h-full flex-col rounded-card border border-line/80 bg-white p-2.5"
                         >
                           {/*
-                            Ilustrasi kecil dari deskripsi daun di korpus.
-                            Bila tidak ada data, ruangnya dibiarkan kosong —
-                            kotak placeholder di setiap kartu akan membuat
-                            daftar terlihat setengah jadi.
+                            Foto spesimen, bukan diagram daun. Diagram 64 px
+                            tidak dapat dikenali sebagai tanaman apa pun;
+                            foto menjawab pertanyaan yang sebenarnya dibawa
+                            pembaca ke halaman ini.
                           */}
-                          {leafOf(f.id) ? (
-                            <div className="mb-1 flex justify-center rounded-lg bg-cream/70 py-1">
-                              <LeafFigure signature={leafOf(f.id)!} size={64} />
-                            </div>
-                          ) : null}
+                          <div className="relative mb-1.5 aspect-[4/3] w-full overflow-hidden rounded-lg bg-deep">
+                            <FotoFloraGambar
+                              floraId={f.id}
+                              nama={f.commonName}
+                              kreditRingkas
+                            />
+                          </div>
                           <div className="flex items-start justify-between gap-1.5">
                             <div className="min-w-0">
                               <p className="truncate text-[12px] font-extrabold text-deep">
