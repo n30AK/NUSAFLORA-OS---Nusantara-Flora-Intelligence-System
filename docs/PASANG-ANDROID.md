@@ -50,26 +50,11 @@ Hasil pindai dan cek interaksi juga tidak disimpan — jawaban lama yang
 ditampilkan sebagai jawaban baru lebih berbahaya daripada pesan "tidak ada
 koneksi".
 
-## Kenapa belum ada APK
+## APK: sudah tersedia
 
-Membuat APK butuh Flutter atau Android SDK beserta JDK, dan keduanya tidak
-tersedia di lingkungan tempat aplikasi ini dikembangkan. Klaim "APK siap" tanpa
-berkas yang benar-benar terkompilasi hanya akan membuang waktu Anda.
-
-Kalau APK tetap dibutuhkan, ada dua jalur yang benar-benar bisa ditempuh:
-
-1. **Wrapper WebView** — proyek Flutter di `flutter_app/` sudah ada dan sudah
-   memakai token desain yang sama. Ia dapat dibungkus menjadi APK di komputer
-   yang punya Android SDK:
-   ```bash
-   flutter build apk --release
-   ```
-   Keluaran: `flutter_app/build/app/outputs/flutter-apk/app-release.apk`
-2. **Bubblewrap (TWA)** — membungkus PWA ini menjadi APK tanpa menulis ulang
-   antarmuka. Syaratnya situs sudah berjalan di HTTPS dengan domain sendiri.
-
-Keduanya perlu dijalankan di mesin yang punya Android SDK; langkah itu tidak
-dapat dilakukan dari sini.
+APK uji sudah ada dan dapat diunduh dari halaman rilis. Rinciannya di
+bagian **Status APK: SUDAH ADA** di bawah — termasuk cara memasang dan
+sejarah panjang kenapa sebelumnya selalu gagal.
 
 ## Memeriksa bahwa pemasangan berhasil
 
@@ -158,19 +143,50 @@ Ada dua jalur, dan keduanya sah. Pilih sesuai kebutuhan.
 untuk momen ketika kesan "ini aplikasi" penting — misalnya saat bertemu relasi
 yang akan menilai keseriusan proyek.
 
-## Status APK: belum berhasil di CI
+## Status APK: SUDAH ADA
 
-Sebelas percobaan. Tiga sebab ditemukan dan diperbaiki (`|| true` yang
-menelan galat, prompt JDK/SDK yang menggantung, `signingKey` yang menunjuk
-berkas tidak ada). Yang terakhir masih tersisa:
+APK uji tersedia di halaman rilis:
 
-    ERROR The provided androidSdk isn't correct.
+    https://github.com/n30AK/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/releases
 
-Saya berhenti menebak di sini. **Jangan menjanjikan APK kepada siapa pun
-sampai berkasnya benar-benar ada di halaman Releases.**
+Berkasnya `nusaflora.apk` (~1,3 MB). Paket `id.nusaflora.os`, versi 1.0.0.
 
-Yang tetap bekerja penuh: **pemasangan dari situs** (bagian di atas). Untuk
-presentasi, itu sudah cukup — dan lebih jujur, karena selalu versi terbaru.
+### Cara memasang
+
+1. Unduh `nusaflora.apk`.
+2. Buka berkasnya. Android menanyakan **"Instal dari sumber ini"** —
+   izinkan untuk aplikasi berkas atau Chrome yang Anda pakai.
+3. Ketuk **Instal**, lalu **Buka**.
+
+Ditandatangani **kunci uji**, bukan kunci rilis. Cukup untuk dipasang dan
+dicoba; untuk dibagikan permanen, isi rahasia `ANDROID_KEYSTORE_BASE64`,
+`ANDROID_KEYSTORE_PASSWORD`, dan `ANDROID_KEY_ALIAS` di repositori.
+
+### Kenapa dulu selalu gagal
+
+Enambelas percobaan gagal sebelum satu APK dihasilkan. Penyebabnya
+berlapis, dan tiap lapisan menutupi lapisan di bawahnya:
+
+| Gejala | Sebab sebenarnya |
+|---|---|
+| Build menggantung sampai job habis | Bubblewrap menunggu isian `versionName` di TTY. Pipe, `yes`, dan `script -qec` tidak cukup — inquirer butuh TTY sungguhan |
+| `The provided androidSdk isn't correct` | `@bubblewrap/core` mencari folder `tools/` di akar SDK; image runner tidak punya |
+| `java.io.FileNotFoundException: --ks-key-alias` | Rahasia kata sandi yang KOSONG tetap dioper, sehingga Bubblewrap mengira sudah ada dan memakai alias kosong |
+| `ERROR stderr maxBuffer length exceeded` | **`@bubblewrap/core` memanggil `./gradlew assembleRelease` lewat `execFile`, yang buffer-nya 1 MB.** Gradle mencetak lebih dari itu, jadi prosesnya dibunuh Node |
+
+Yang terakhir itu akar yang paling lama tersembunyi: Bubblewrap memang
+sempat mencetak "Generated Android APK", tetapi prosesnya dibunuh sesudah
+itu sehingga tidak ada berkas yang tersisa. Solusinya bukan memperbaiki
+lingkungan, melainkan **memanggil Gradle langsung** (keluaran ke berkas,
+bukan buffer), lalu `zipalign` + `apksigner`. Itu yang kini dilakukan
+`.github/workflows/apk.yml`.
+
+### Kamera di dalam APK
+
+Di dalam APK, halaman dibuka **langsung** (bukan di dalam bingkai
+pratinjau), jadi kamera langsung berfungsi normal dan pratinjau video
+muncul di halaman. Batasan kamera-dalam-bingkai hanya berlaku untuk
+pratinjau sandbox, tidak untuk APK ini.
 
 ## Cara membangun APK
 

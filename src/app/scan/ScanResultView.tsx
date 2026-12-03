@@ -108,6 +108,21 @@ export function ScanResultView({
         <p className="text-sm italic text-muted">
           {s.scientificName} · {s.family}
         </p>
+        {/*
+         * Kingdom biologis selalu Plantae untuk tumbuhan berpembuluh — itu
+         * fakta yang pasti, bukan hasil tebakan foto. Menampilkannya di sini
+         * menjawab pertanyaan yang paling sering muncul ("golongan kingdom
+         * apa?") tanpa berpura-pura bahwa foto menentukannya.
+         *
+         * Perhatikan: "Kingdom" di menu aplikasi ini BUKAN kingdom biologis.
+         * Itu Flora Medika / Venenum / Pangan / Tani — kategori penggunaan,
+         * bukan taksonomi.
+         */}
+        <p className="mt-0.5 text-[11px] text-muted">
+          Kingdom <strong className="text-deep">Plantae</strong> · Famili{" "}
+          <strong className="text-deep">{s.family}</strong> · Spesies{" "}
+          <em>{s.scientificName}</em>
+        </p>
         <p className="mt-1 text-[11px] text-muted">{result.confidenceBasis}</p>
 
         {toxic ? (
