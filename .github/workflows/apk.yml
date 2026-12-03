@@ -347,17 +347,34 @@ jobs:
           if-no-files-found: error
 
       - name: Lampirkan ke rilis
-        if: startsWith(github.ref, 'refs/tags/')
+        # Dijalankan untuk tag `apk-v*` DAN untuk pemicu manual, supaya ada
+        # tautan unduhan permanen — artifak Actions kedaluwarsa 30 hari.
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
+          # Tag dibuat otomatis bila belum ada; untuk tag yang sudah ada,
+          # nilainya sama dengan ref.
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'apk-uji-terbaru' }}
           files: keluaran/nusaflora.apk
-          name: "NUSAFLORA ${{ github.ref_name }}"
+          name: NUSAFLORA — APK uji
           body: |
-            APK NUSAFLORA — pembungkus tipis di sekitar situs publik.
+            ## Cara memasang
 
-            Pasang di Android: buka berkas, izinkan "Instal dari sumber ini"
-            bila diminta. Aplikasi membuka situs resmi; halaman yang pernah
-            dibuka tetap terbaca tanpa jaringan.
+            1. Unduh `nusaflora.apk` di bawah.
+            2. Buka berkasnya. Android akan menanyakan izin
+               **"Instal dari sumber ini"** — izinkan untuk aplikasi
+               berkas/Chrome yang Anda pakai.
+            3. Ketuk **Instal** → **Buka**.
 
-            Ini bukan salinan korpus. Bila situs berubah, APK tetap memakai
-            versi terbaru — tidak perlu memasang ulang.
+            ## Yang perlu diketahui
+
+            - Ini **Trusted Web Activity**: pembungkus tipis di sekitar situs
+              publik, bukan salinan korpus di dalam aplikasi. Bobotnya ~1 MB.
+              Bila isi situs berubah, APK langsung ikut — tanpa memasang ulang.
+            - APK ini ditandatangani **kunci uji**, bukan kunci rilis. Cukup
+              untuk dipasang dan dicoba di ponsel. Untuk dibagikan permanen,
+              isi rahasia `ANDROID_KEYSTORE_BASE64` agar ditandatangani kunci
+              rilis.
+            - Kamera: di dalam APK, halaman dibuka **langsung** (bukan di
+              dalam bingkai pratinjau), jadi kamera langsung berfungsi normal.
+            - Isi bersifat edukasi, bukan pengganti tenaga kesehatan.
