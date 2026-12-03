@@ -136,6 +136,12 @@ jobs:
           ls "${ANDROID_SDK_ROOT:-$ANDROID_HOME}" 2>/dev/null | head -10 || echo "SDK tidak terbaca"
           echo "── konfigurasi ──"
           cat "$HOME/.bubblewrap/config.json"
+          echo "── build-tools terpasang ──"
+          ls "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" 2>&1 || echo "tidak terbaca"
+          echo "── apakah folder yang diminta ada? ──"
+          BUTUH2=$(node -e "console.log(require(require('child_process').execSync('npm root -g').toString().trim()+'/@bubblewrap/cli/node_modules/@bubblewrap/core/dist/lib/androidSdk/AndroidSdkTools.js').BUILD_TOOLS_VERSION)" 2>/dev/null || echo "?")
+          echo "diminta: $BUTUH2"
+          ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools/$BUTUH2" 2>&1 || echo "TIDAK ADA"
 
           mkdir -p apk && cd apk
           cp ../twa-manifest.json .
