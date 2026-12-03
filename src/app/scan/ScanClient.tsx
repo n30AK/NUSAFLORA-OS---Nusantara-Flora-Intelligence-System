@@ -114,6 +114,16 @@ export function ScanClient() {
   /* ── Kamera langsung di dalam halaman ─────────────────────────────── */
   const [live, setLive] = useState(false);
   const [liveError, setLiveError] = useState<string | null>(null);
+  /**
+   * Kamera langsung terbukti tidak dapat dipakai di lingkungan ini.
+   *
+   * Dibedakan dari `liveError`: galat bisa hilang percobaan berikutnya,
+   * sedangkan keadaan ini berarti peramban sudah menjawab "tidak akan
+   * pernah diizinkan". Saat ini aktif, tombol utama TIDAK lagi mencoba
+   * `getUserMedia` — ia langsung membuka aplikasi kamera perangkat, karena
+   * itu satu-satunya jalur yang berhasil di sana.
+   */
+  const [kameraLangsungMati, setKameraLangsungMati] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -166,9 +176,8 @@ export function ScanClient() {
       }
     })();
     if (kebijakanMenolak) {
-      setLiveError(
-        "Kamera langsung di halaman tidak diizinkan pada pratinjau ini (kebijakan keamanan bingkai), bukan karena Anda menolak. Ketuk «Buka kamera perangkat» di bawah — kamera Android akan terbuka — atau pilih foto dari galeri.",
-      );
+      setKameraLangsungMati(true);
+      setLiveError(null);
       return;
     }
     try {
@@ -230,12 +239,25 @@ export function ScanClient() {
           return true;
         }
       })();
-      const pesan =
+      /*
+       * Kegagalan NotAllowedError di dalam bingkai adalah bukti yang sama
+       * kuatnya dengan permissions.query: KEBIJAKAN induk yang menolak, bukan
+       * pengguna. Tanamkan keadaan "kamera langsung mati" supaya tombol utama
+       * berhenti mencoba jalan buntu itu dan langsung membuka kamera
+       * perangkat. Tanpa ini, pengguna menekan tombol yang sama berulang kali
+       * dan menerima pesan yang sama — persis keluhan yang dilaporkan.
+       */
+      if (
         dalamBingkai &&
         (nama === "NotAllowedError" || nama === "PermissionDeniedError")
-          ? "Kamera langsung diblokir karena halaman ini terbuka di dalam bingkai pratinjau. Ini bukan karena Anda menolak izin. Ketuk «Buka kamera perangkat» di bawah — kamera akan terbuka lewat aplikasi kamera Android — atau pilih foto dari galeri."
-          : nama === "NotAllowedError" || nama === "PermissionDeniedError"
-            ? "Akses kamera tidak diberikan. Anda tetap bisa memilih foto dari galeri, atau membuka kamera perangkat lewat tautan di bawah."
+      ) {
+        setKameraLangsungMati(true);
+        setLiveError(null);
+        return;
+      }
+      const pesan =
+        nama === "NotAllowedError" || nama === "PermissionDeniedError"
+          ? "Akses kamera tidak diberikan. Anda tetap bisa memilih foto dari galeri, atau membuka kamera perangkat lewat tautan di bawah."
           : nama === "NotFoundError" || nama === "DevicesNotFoundError"
             ? "Perangkat ini tidak melaporkan adanya kamera. Pilih foto dari galeri."
             : nama === "NotReadableError" || nama === "TrackStartError"
@@ -638,11 +660,28 @@ export function ScanClient() {
         <div className="mt-3 grid grid-cols-2 gap-2">
           <button
             type="button"
-            onClick={() => (live ? stopLive() : void openCamera())}
+            /*
+             * Tombol ini harus SELALU melakukan hal yang berhasil.
+             *
+             * Bila kamera langsung sudah terbukti diblokir (pratinjau di
+             * dalam bingkai), menekannya sekali lagi hanya akan menghasilkan
+             * pesan galat yang sama. Karena itu ia langsung membuka aplikasi
+             * kamera perangkat — satu ketukan, bukan dua, dan tanpa jalan
+             * buntu.
+             */
+            onClick={() => {
+              if (live) return stopLive();
+              if (kameraLangsungMati) return cameraRef.current?.click();
+              void openCamera();
+            }}
             className="nf-btn-primary"
             disabled={phase === "running"}
           >
-            {live ? "Tutup kamera" : "📷 Buka kamera"}
+            {live
+              ? "Tutup kamera"
+              : kameraLangsungMati
+                ? "📷 Ambil foto"
+                : "📷 Buka kamera"}
           </button>
           <label
             htmlFor="herba-galeri"
@@ -651,17 +690,49 @@ export function ScanClient() {
             🖼️ Pilih galeri
           </label>
         </div>
-        <p className="mt-1.5 text-center text-[11px] text-muted">
-          Kamera terbuka langsung di halaman ini. Tidak dapat dipakai?{" "}
-          <button
-            type="button"
-            onClick={() => cameraRef.current?.click()}
-            className="font-bold text-leaf underline"
+        {kameraLangsungMati ? null : (
+          <p className="mt-1.5 text-center text-[11px] text-muted">
+            Kamera terbuka langsung di halaman ini. Tidak dapat dipakai?{" "}
+            <button
+              type="button"
+              onClick={() => cameraRef.current?.click()}
+              className="font-bold text-leaf underline"
+            >
+              Buka kamera perangkat
+            </button>
+            .
+          </p>
+        )}
+
+        {kameraLangsungMati ? (
+          /*
+           * Bukan galat — ini batasan lingkungan, dan ada jalur yang pasti
+           * berhasil. Karena itu tampil sebagai penjelasan tenang dengan
+           * tombol besar, bukan kotak peringatan merah yang membuat orang
+           * mengira ada yang rusak.
+           */
+          <div
+            role="status"
+            className="mt-2 rounded-xl border border-line bg-cream p-3 text-[12px] leading-relaxed text-deep"
           >
-            Buka kamera perangkat
-          </button>
-          .
-        </p>
+            <p>
+              <strong>Kamera langsung di halaman tidak tersedia di sini.</strong>{" "}
+              Ini batasan pratinjau, bukan izin yang Anda tolak — kamera
+              memang diblokir sebelum sempat bertanya.
+            </p>
+            <p className="mt-1 text-muted">
+              Gunakan tombol di bawah: kamera Android akan terbuka, Anda
+              memotret, lalu kembali ke halaman ini otomatis.
+            </p>
+            <button
+              type="button"
+              onClick={() => cameraRef.current?.click()}
+              className="nf-btn-primary mt-2 w-full"
+            >
+              📷 Buka kamera perangkat
+            </button>
+          </div>
+        ) : null}
 
         {liveError ? (
           <p
