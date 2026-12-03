@@ -176,36 +176,45 @@ jobs:
           VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1.0.0'))")
           echo "versi aplikasi: $VERSI"
 
+          # Timeout WAJIB. Tanpa ini Bubblewrap menggantung sampai batas
+          # job (6 jam) dan tidak satu pun log terbentuk — persis yang
+          # terjadi di percobaan sebelumnya: langkah "Bangun APK" berakhir
+          # "success" tetapi tidak ada berkas apa pun.
           set +e
           printf 'yes\n%s\n' "$VERSI" \
-            | bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
+            | timeout 600 bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
           STATUS=$?
           set -e
 
           echo "── log bubblewrap (status $STATUS) ──"
           cat bubblewrap.log
 
-          # Bila Bubblewrap berhenti pada isian versi, jangan biarkan job
-          # tampak seperti kegagalan kode. Jelaskan apa yang terjadi dan apa
-          # jalan keluarnya, karena pesan aslinya hanya "exit code 1".
-          if grep -q "versionName for the new App version" bubblewrap.log; then
+          # Bila Bubblewrap berhenti pada isian versi, hentikan dengan
+          # penjelasan — bukan kegagalan yang tidak terbaca.
+          if grep -qi "versionName for the new App version" bubblewrap.log; then
             {
               echo "## Bubblewrap berhenti pada isian versi"
               echo ""
-              echo "Proses ini menanyakan \"versionName for the new App version\""
-              echo "lewat \`inquirer\`, yang membutuhkan TTY. Pipe dan \`script -qec\`"
+              echo 'Proses ini menanyakan `versionName for the new App version`'
+              echo "lewat inquirer, yang membutuhkan TTY. Pipe dan script -qec"
               echo "sudah dicoba dan tetap berhenti."
               echo ""
-              echo "**Jalan keluar yang pasti:** jalankan \`bubblewrap init\` sekali"
+              echo "**Jalan keluar yang pasti:** jalankan bubblewrap init sekali"
               echo "di mesin Anda, unggah hasilnya (proyek Android +"
-              echo "\`manifest-checksum.txt\`), lalu workflow ini akan langsung"
-              echo "melewati blok tanya-jawab."
+              echo "manifest-checksum.txt), lalu workflow ini langsung melewati"
+              echo "blok tanya-jawab."
               echo ""
-              echo "Sementara itu, **situsnya sudah dapat dipasang** tanpa APK:"
-              echo "buka alamat publik di Chrome Android → menu → Instal aplikasi."
+              echo "**Sementara itu situsnya sudah dapat dipasang:** buka alamat"
+              echo "publik di Chrome Android, menu, Instal aplikasi."
             } >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::Bubblewrap meminta masukan versi yang membutuhkan TTY. Lihat ringkasan langkah untuk jalan keluarnya. Situs tetap dapat dipasang sebagai PWA."
+            echo "::warning::Bubblewrap meminta masukan versi yang butuh TTY. Lihat ringkasan langkah. Situs tetap dapat dipasang sebagai PWA."
             exit 0
+          fi
+
+          # Tidak menemui prompt itu tetapi tetap gagal: laporkan apa adanya.
+          if [ $STATUS -ne 0 ] || ! ls *.apk >/dev/null 2>&1; then
+            echo "::error::Bubblewrap keluar dengan status $STATUS dan tidak menghasilkan APK. Baris terakhir: $(grep -v '^$' bubblewrap.log | tail -1)"
+            exit 1
           fi
 
           ls -la
