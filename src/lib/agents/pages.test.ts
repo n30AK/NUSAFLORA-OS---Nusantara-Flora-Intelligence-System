@@ -156,4 +156,20 @@ describe("halaman GitHub Pages", () => {
       expect(existsSync(join(DOCS, doc)), `${doc} hilang`).toBe(true);
     }
   });
+
+  it("semua halaman siap untuk layar ponsel", () => {
+    // Situs ini dibuka orang dari ponsel Android. Tanpa `viewport-fit=cover`
+    // env(safe-area-inset-*) selalu nol, sehingga header menempel di bawah
+    // status bar. Tabel lebar juga wajib punya pembungkus gulir: tanpa itu
+    // seluruh halaman melebar dan teks terpotong di layar ~360px.
+    for (const file of builtPages()) {
+      const html = readFileSync(file, "utf8");
+      expect(html, `${file} tanpa viewport-fit=cover`).toContain("viewport-fit=cover");
+      expect(html, `${file} tanpa padding safe-area`).toContain("env(safe-area-inset-top)");
+      if (html.includes("<table")) {
+        expect(html, `${file} punya tabel tanpa pembungkus gulir`).toContain('class="gulir-x"');
+        expect(html, `${file} div gulir tidak tertutup`).toContain("</table>\n</div>");
+      }
+    }
+  });
 });

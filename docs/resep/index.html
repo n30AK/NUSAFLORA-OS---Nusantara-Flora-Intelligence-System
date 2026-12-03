@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>108 resep &amp; ramuan · NUSAFLORA</title>
 <meta name="description" content="Daftar resep dalam korpus NUSAFLORA beserta naskah asal dan status buktinya.">
 <meta name="theme-color" content="#0B3D2E">
@@ -110,6 +110,13 @@ dl.meta dd{margin:0;color:var(--muted)}
 .stat span{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 footer.site{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;font-size:.8rem;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fff;border-radius:var(--radius);overflow:hidden}
+/* Pembungkus gulir: tabel 4 kolom tidak mungkin muat di ponsel ~360px.
+   Tanpa ini seluruh halaman melebar dan teks terpotong. */
+.gulir-x{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border-radius:var(--radius)}
+.gulir-x table{min-width:34rem}
+/* Header menempel; beri ruang untuk status bar/lubang kamera. */
+header.site{padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
 th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line)}
 th{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 tr:last-child td{border-bottom:0}
@@ -190,6 +197,7 @@ td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
 <p class="lede">Setiap resep menyebut naskah asal, jalur pakai, dan status buktinya. Tidak ada yang dinaikkan menjadi terbukti hanya karena tertulis di naskah.</p>
 <div class="stats"><div><b>108</b><span>Resep</span><i>terkurasi</i></div><div><b>11</b><span>Naskah sumber</span><i>bukan blog</i></div><div><b>6</b><span>Jalur pakai</span><i>dalam · luar · kumur</i></div><div><b>2</b><span>Kutipan mantra</span><i>dari naskah</i></div></div>
 </div></div>
+<div class="gulir-x">
 <table>
 <tr><th>Resep</th><th>Untuk</th><th>Jalur</th><th>Bukti</th></tr>
 <tr class="linkable"><td><a class="cover" href="res-jampi-watuk/">Jampi Watuk</a></td><td>Batuk</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
@@ -301,6 +309,7 @@ td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
 <tr class="linkable"><td><a class="cover" href="res-rakyat-kayu-putih-hirup/">Kayu Putih untuk Hidung Tersumbat</a></td><td>Hidung tersumbat, badan pegal</td><td>Hirup / uap</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
 <tr class="linkable"><td><a class="cover" href="res-rakyat-lada-wedang/">Wedang Lada–Jahe</a></td><td>Badan dingin, masuk angin</td><td>Diminum</td><td><span class="badge">Tradisional — belum ada uji klinis</span></td></tr>
 </table>
+</div>
 <p style="font-size:.8rem;color:var(--muted);margin-top:.8rem">Menampilkan 108 dari 108 resep. Penyaring dan pencarian berjalan di aplikasi.</p></div></main>
 <footer class="site"><div class="wrap">
   <p><strong>NUSAFLORA</strong> — kitab obat Nusantara yang dapat ditelusuri. Halaman ini salinan baca-saja dari korpus; pemindaian foto, kontribusi, dan akun berjalan di aplikasi lengkap.</p>
