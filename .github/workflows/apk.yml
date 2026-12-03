@@ -310,6 +310,30 @@ jobs:
             echo "::warning::log: ${L:0:180}"
           done
 
+          # ── SALIN HASIL DI SINI, TEMPAT YANG TERBUKTI BENAR ──────────
+          # Langkah ini SUDAH berada di folder `apk/` dan SUDAH terbukti
+          # menemukan berkasnya (`.apk` dideteksi pada kondisi di atas).
+          # Mengandalkan langkah lain mencarinya dari akar checkout ternyata
+          # rapuh: tiga percobaan berakhir "gagal" meski log Bubblewrap
+          # menyatakan APK dan AAB berhasil dibuat.
+          #
+          # Nama berkas bergantung mode penandatanganan:
+          #   tanpa --skipSigning : ./app-release-signed.apk
+          #   dengan --skipSigning: ./app-release-unsigned-aligned.apk
+          mkdir -p "$GITHUB_WORKSPACE/keluaran"
+          for F in ./*.apk; do
+            [ -f "$F" ] || continue
+            cp "$F" "$GITHUB_WORKSPACE/keluaran/nusaflora.apk"
+            echo "APK disalin: $F ($(stat -c%s "$F") bita)"
+          done
+          for F in ./app/build/outputs/bundle/release/*.aab; do
+            [ -f "$F" ] || continue
+            cp "$F" "$GITHUB_WORKSPACE/keluaran/nusaflora.aab"
+            echo "AAB disalin: $F"
+          done
+          echo "── isi keluaran ──"
+          ls -la "$GITHUB_WORKSPACE/keluaran"
+
           ls -la
           find . -name "*.apk"
           if [ -f bubblewrap.log ]; then echo "── ekor log bubblewrap ──"; tail -40 bubblewrap.log; fi
@@ -323,52 +347,30 @@ jobs:
           retention-days: 7
           if-no-files-found: ignore
 
-      - name: Kumpulkan APK
-        # TIDAK memakai working-directory. `working-directory` membuat
-        # langkah gagal seketika (sebelum satu baris pun berjalan) bila
-        # foldernya tidak ada, dan kegagalan itu tidak menghasilkan anotasi
-        # maupun ringkasan apa pun. Skrip di bawah berdiri sendiri dan
-        # menjelaskan sendiri apa yang tidak ditemukannya.
+      - name: Periksa hasil
         run: |
-          set -u
-          echo "pwd: $(pwd)"
-          echo "── isi akar ──"
-          ls -la | head -25
-          echo "── isi apk/ (bila ada) ──"
-          ls -la apk 2>/dev/null | head -25 || echo "folder apk/ TIDAK ADA"
-          echo "── semua .apk ──"
-          find . -name "*.apk" -not -path "./node_modules/*" 2>/dev/null | head -10
-
-          mkdir -p keluaran
-
-          # Bubblewrap menulis './app-release-signed.apk' relatif terhadap
-          # direktori kerjanya — yaitu `apk/`, karena langkah Bangun APK
-          # memakai `cd apk`. Dicari di mana pun ia berada.
-          # Nama berkas hasil Bubblewrap TIDAK tetap:
-          #   · tanpa --skipSigning : ./app-release-signed.apk
-          #   · dengan --skipSigning: ./app-release-unsigned-aligned.apk
-          # Keduanya ditulis relatif terhadap direktori kerja = `apk/`.
-          # Dicari berdasarkan pola, bukan nama, dan tidak lewat node_modules.
-          APK=$(find . -name "*.apk" 2>/dev/null | grep -v node_modules | head -1)
-          if [ -z "$APK" ]; then
-            echo "::error::Tidak ada berkas .apk di workspace. Build melaporkan sukses tetapi tidak menulis APK — periksa artifak bubblewrap-log."
+          echo "── isi keluaran ──"
+          ls -la keluaran || true
+          if [ ! -f keluaran/nusaflora.apk ]; then
+            echo "::error::APK tidak tersalin dari langkah build. Lihat log 'Bangun APK'."
             exit 1
           fi
-          echo "menemukan: $APK"
-          cp "$APK" "keluaran/nusaflora-${GITHUB_REF_NAME:-uji}.apk"
-          ls -la keluaran/
+          echo "APK siap: $(stat -c%s keluaran/nusaflora.apk) bita"
 
       - uses: actions/upload-artifact@v4
         with:
           name: nusaflora-apk
-          path: keluaran/*.apk
+          path: |
+            keluaran/nusaflora.apk
+            keluaran/nusaflora.aab
           retention-days: 30
+          if-no-files-found: error
 
       - name: Lampirkan ke rilis
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: keluaran/*.apk
+          files: keluaran/nusaflora.apk
           name: "NUSAFLORA ${{ github.ref_name }}"
           body: |
             APK NUSAFLORA — pembungkus tipis di sekitar situs publik.
