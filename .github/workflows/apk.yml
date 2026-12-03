@@ -288,6 +288,28 @@ jobs:
             exit 1
           fi
 
+          # ── RINGKASAN YANG DAPAT DIBACA DARI LUAR ───────────────────
+          # Log Actions dan ringkasan langkah tidak terbaca lewat API, tetapi
+          # ANOTASI check-run terbaca. Setiap baris penting dicetak sebagai
+          # ::warning:: singkat supaya penyebabnya terlihat tanpa log.
+          {
+            echo "## Bubblewrap selesai dengan status $STATUS"
+            echo ""
+            echo "### 40 baris terakhir"
+            echo '```'
+            grep -v '^[[:space:]]*$' bubblewrap.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -40
+            echo '```'
+            echo "### 40 baris terakhir update"
+            echo '```'
+            grep -v '^[[:space:]]*$' update.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -40
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || true
+
+          echo "── ekor log untuk anotasi ──"
+          grep -v '^[[:space:]]*$' bubblewrap.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -6 | while IFS= read -r L; do
+            echo "::warning::log: ${L:0:180}"
+          done
+
           ls -la
           find . -name "*.apk"
           if [ -f bubblewrap.log ]; then echo "── ekor log bubblewrap ──"; tail -40 bubblewrap.log; fi
