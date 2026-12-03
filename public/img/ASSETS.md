@@ -106,60 +106,78 @@ itu lebih dulu — ilustrasi tetap tinggal sebagai cadangan saat foto tidak ada.
 
 ---
 
-# Foto flora (`src/lib/codex/foto-flora.ts`)
+---
 
-Sejak 2026, 25 spesies di kitab punya **foto sungguhan** dari Wikimedia Commons.
-Foto itu **tidak ada di repositori ini** — berkasnya tidak disalin ke
-`public/`. Yang tersimpan hanya catatannya: berkas mana, siapa pemotretnya,
-lisensi apa, dan tautan ke halaman aslinya. Peramban pembaca yang mengunduh
-foto itu langsung dari Commons.
+# Foto flora (`public/img/foto/`, data di `src/lib/codex/foto-flora.ts`)
 
-## Mengapa tidak disalin
+25 spesies punya **foto sungguhan**, dan foto itu **dibundel di repositori**
+sebagai `public/img/foto/foto-<id>.webp`.
 
-Dua alasan, dan keduanya bukan soal ukuran berkas:
+## Mengapa dibundel, setelah sebelumnya tidak
 
-1. **Kejujuran asal.** Aset yang dibundel di proyek ini dibuat sendiri atau
-   berlisensi CC0. Foto pemotret lain tetap karya mereka; memindahkannya ke
-   dalam `public/` membuat batas itu kabur.
-2. **Atribusi hidup.** Tautan ke halaman Commons selalu menunjuk ke versi
-   terbaru. Salinan lokal akan membeku pada satu versi tanpa riwayatnya.
+Versi pertama memuat foto langsung dari `upload.wikimedia.org` lewat atribut
+`src`. Niatnya baik: berkas pemotret tetap di host aslinya, dan repo tidak
+membengkak. Tetapi hasilnya gagal, dan kegagalannya tidak kentara:
 
-## Lisensi yang dipakai
+- Setiap lingkungan yang tidak dapat menjangkau Wikimedia — pratinjau dalam
+  sandbox, jaringan kantor yang memblokir, perangkat luring — **gagal memuat
+  foto**.
+- `onError` lalu menukarnya dengan ilustrasi vektor. Jadi yang dilihat
+  pengguna adalah vektor, dan kesimpulan yang wajar adalah "tidak ada fotonya".
 
-`Public domain`, `CC0`, `CC BY 2.5/3.0/4.0`, `CC BY-SA 2.5/3.0/4.0`.
-**Tidak dipakai:** CC BY-NC, CC BY-ND, dan foto stok berbayar. Aturan ini
-ditegakkan `foto-flora.test.ts`, bukan sekadar ditulis.
+Gambar utama sebuah aplikasi tidak boleh bergantung pada host pihak ketiga.
+Sekarang berkasnya ada di samping halaman, disajikan oleh server yang sama,
+selalu tersedia.
 
-Setiap foto berlisensi CC wajib punya `lisensiUrl` dan `kredit`; public domain
-tidak boleh diberi tautan lisensi palsu. Keduanya diuji.
+Ukuran: 25 berkas, sekitar 1,8 MB total, sisi terpanjang maksimum 1000 px,
+WebP kualitas 78. Cukup tajam untuk kartu 16:9 dan hero 300 px, cukup kecil
+untuk di-commit.
 
-## Di mana atribusinya terlihat
+## Asal dan lisensi
+
+Semua dari Wikimedia Commons, lisensi diperiksa lewat API `imageinfo` +
+`extmetadata` per berkas — bukan diasumsikan.
+
+| Lisensi                  | Jumlah |
+| ------------------------ | ------ |
+| Public domain            | 1      |
+| CC0                      | 1      |
+| CC BY 2.5 / 3.0 / 4.0    | 7      |
+| CC BY-SA 2.5 / 3.0 / 4.0 | 16     |
+
+Tidak ada lisensi NC/ND, dan tidak ada foto stok berbayar. Aturan ini ditegakkan
+`foto-flora.test.ts`.
+
+## Di mana foto tampil
+
+| Halaman              | Bentuk                                          |
+| -------------------- | ----------------------------------------------- |
+| `/kitab`             | kartu 16:9 di puncak setiap kartu spesies       |
+| `/kitab/[id]`        | hero besar                                      |
+| `/resep/[id]`        | pita foto seluruh bahan tanaman                 |
+| `/naskah/[id]`       | pita foto tanaman yang disebut resep naskah itu |
+| `/budidaya/[id]`     | foto lebar di bawah judul                       |
+| `/kredit-foto`       | daftar atribusi lengkap                         |
+| situs statis `docs/` | sama seperti di atas, dengan berkas lokal       |
+
+## Atribusi
 
 Tiga tempat, dan ketiganya wajib:
 
-1. **Di aplikasi** (`/kitab/[id]`) — pita kredit di bawah foto, menuju `/kredit-foto`.
-2. **Di situs statis** (`docs/spesies/<id>/`) — pita yang sama; tautannya relatif,
-   karena halaman itu berdiri sendiri tanpa server.
-3. **Di halaman kredit** (`/kredit-foto` dan `docs/kredit-foto/`) — daftar
-   lengkap: pemotret, lisensi, teks lisensi, tautan berkas, dan catatan bila ada.
+1. Pita kredit di bawah foto (aplikasi dan situs statis).
+2. `alt` gambar: nama pemotret dan lisensi — pembaca layar tidak melihat pita.
+3. `/kredit-foto`: daftar lengkap dengan tautan berkas asli di Commons.
 
-Situs statis dibangun terpisah dari aplikasi (`scripts/build-pages.ts`). Karena
-itu keduanya harus diperbarui bersamaan: menambah foto di aplikasi tanpa
-membangun ulang `docs/` berarti situs publik tertinggal. `npm run pages:build`
-melakukannya, dan `kredit-foto-pages.test.ts` memeriksa hasilnya.
+## Ilustrasi vektor: kapan masih dipakai
 
-Atribusi yang hanya ada di kode tidak dihitung sebagai atribusi.
-
-## Bila foto gagal dimuat
-
-Perangkat yang luring, atau Commons yang tidak terjangkau, membuat foto
-gagal. Saat itu `FotoFlora.tsx` menukarnya dengan ilustrasi sintetis yang
-dibundel — **dan labelnya ikut berubah** menjadi "Ilustrasi sintetis".
-Label tidak pernah menyebut foto padahal yang tampil ilustrasi.
+Hanya bila sebuah spesies **belum punya foto**. Saat itu label "Ilustrasi
+sintetis" muncul dan tidak dapat dimatikan. Untuk 25 spesies yang ada sekarang,
+jalur itu tidak pernah aktif — dan `foto-flora.test.ts` memastikan setiap
+entri punya berkas foto yang benar-benar ada.
 
 ## Batas pemakaian
 
-Foto Commons adalah dokumentasi visual, bukan alat identifikasi. Sebagian
-menampilkan varietas atau kultivar berbeda dari yang dibahas korpus. Halaman
-dosis dan keselamatan tidak memakai gambar jenis ini sama sekali — aturan itu
-diuji di `foto-flora.test.ts`.
+Foto adalah dokumentasi visual, bukan alat identifikasi. Empat foto diberi
+catatan terbuka karena tidak persis menampilkan yang dibahas korpus: jahe biasa
+(bukan varian merah), padi umum (bukan kultivar Pandanwangi), sinonim nama kayu
+putih, dan kolase lidah buaya.

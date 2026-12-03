@@ -38,7 +38,9 @@ describe("tautan sumber", () => {
     const bareHomepage = /^https:\/\/[^/]+\/?$/;
     for (const c of CITATIONS) {
       if (!c.url) continue;
-      expect(bareHomepage.test(c.url), `${c.id} menunjuk halaman depan`).toBe(false);
+      expect(bareHomepage.test(c.url), `${c.id} menunjuk halaman depan`).toBe(
+        false,
+      );
     }
   });
 
@@ -57,7 +59,10 @@ describe("tautan sumber", () => {
     const printed = CITATIONS.filter((c) => !c.url);
     expect(printed.length).toBeGreaterThan(0);
     for (const c of printed) {
-      expect(c.publisher || c.author, `${c.id} tanpa penerbit dan tanpa penulis`).toBeTruthy();
+      expect(
+        c.publisher || c.author,
+        `${c.id} tanpa penerbit dan tanpa penulis`,
+      ).toBeTruthy();
       expect(c.title.length).toBeGreaterThan(8);
     }
   });

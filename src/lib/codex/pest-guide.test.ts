@@ -13,7 +13,9 @@ import { CITATION_BY_ID } from "./manuscripts";
 describe("literasi hama & penyakit", () => {
   it("memberi setiap gangguan gejala, penyebab, dan cara memeriksa sendiri", () => {
     for (const g of PEST_GUIDE) {
-      expect(g.symptoms.length, `${g.id} tanpa gejala`).toBeGreaterThanOrEqual(3);
+      expect(g.symptoms.length, `${g.id} tanpa gejala`).toBeGreaterThanOrEqual(
+        3,
+      );
       for (const s of g.symptoms) expect(s.length).toBeGreaterThan(25);
       expect(g.cause.length).toBeGreaterThan(40);
       expect(g.checkYourself.length).toBeGreaterThan(60);
@@ -24,7 +26,10 @@ describe("literasi hama & penyakit", () => {
     // Kalau daftar kultur teknis kosong, satu-satunya saran yang tersisa adalah
     // menyemprot — itu nasihat yang mahal dan sering salah.
     for (const g of PEST_GUIDE) {
-      expect(g.control.cultural.length, `${g.id} tanpa kultur teknis`).toBeGreaterThanOrEqual(2);
+      expect(
+        g.control.cultural.length,
+        `${g.id} tanpa kultur teknis`,
+      ).toBeGreaterThanOrEqual(2);
     }
   });
 
@@ -54,7 +59,10 @@ describe("literasi hama & penyakit", () => {
     for (const g of PEST_GUIDE) {
       expect(g.citationIds.length).toBeGreaterThan(0);
       for (const cid of g.citationIds) {
-        expect(CITATION_BY_ID[cid], `${g.id} mengutip ${cid} yang tidak ada`).toBeDefined();
+        expect(
+          CITATION_BY_ID[cid],
+          `${g.id} mengutip ${cid} yang tidak ada`,
+        ).toBeDefined();
       }
     }
   });
@@ -74,7 +82,9 @@ describe("literasi hama & penyakit", () => {
     // daftar terlihat lebih lengkap daripada kenyataannya kalau dibuang.
     for (const a of AGRONOMY) {
       const { guides, unknown } = pestGuidesFor(a);
-      expect(guides.length + unknown.length).toBeGreaterThanOrEqual(a.pests.length);
+      expect(guides.length + unknown.length).toBeGreaterThanOrEqual(
+        a.pests.length,
+      );
       const total = guides.length + unknown.length;
       const unique = new Set([...guides.map((g) => g.id), ...unknown]).size;
       expect(unique, `${a.floraId}: ada id yang dobel`).toBe(total);

@@ -168,35 +168,54 @@ describe("foto flora: kebijakan keamanan mengizinkan host-nya", () => {
   });
 });
 
-describe("foto flora: cadangan saat gambar gagal", () => {
-  it("komponen menukar foto dengan ilustrasi berlabel saat onError", async () => {
+describe("foto flora: dibundel, bukan diambil dari jaringan", () => {
+  it("setiap foto punya berkas lokal yang benar-benar ada", async () => {
     const fs = await import("node:fs/promises");
-    const src = await fs.readFile("src/components/codex/FotoFlora.tsx", "utf8");
-
-    // Penanganan gagal harus ada — tanpa itu kotak kosong di perangkat luring.
-    expect(src).toContain("onError");
-
-    // Begitu gagal, yang dirender harus ilustrasi yang dibundel, bukan tautan
-    // Commons yang sudah pasti gagal lagi.
-    // Potong tepat sampai cabang berikutnya, supaya pemeriksaan tidak bocor
-    // ke jalur foto yang ada di bawahnya.
-    const mulai = src.indexOf("if (gagal)");
-    const cabang = src.slice(mulai, src.indexOf("  return (\n    <>", mulai));
-    expect(cabang).toContain("/img/flora/ilustrasi-");
-    expect(cabang).not.toContain("foto.url");
-    // Dan labelnya wajib berubah: yang tampil bukan foto lagi.
-    expect(cabang).toContain("Ilustrasi sintetis");
+    for (const f of FOTO_FLORA) {
+      const ada = await fs
+        .stat(`public${f.src}`)
+        .then(() => true)
+        .catch(() => false);
+      expect(ada, `${f.floraId}: public${f.src} tidak ada`).toBe(true);
+    }
   });
 
-  it("alt foto menyebut pemotret, lisensi, dan catatan bila ada", async () => {
-    const fs = await import("node:fs/promises");
-    const src = await fs.readFile("src/components/codex/FotoFlora.tsx", "utf8");
-    // Ketiga bagian harus ada di `alt`, bukan hanya di teks kecil di bawahnya:
-    // pembaca layar tidak melihat teks kecil itu.
-    expect(src).toMatch(/alt=\{`\$\{nama\} — foto oleh \$\{foto\.kredit\}, lisensi \$\{foto\.lisensi\}/);
-    expect(src).toContain("foto.catatan ? ` Catatan:");
+  it("src menunjuk ke public/img/foto, bukan ke host luar", () => {
+    for (const f of FOTO_FLORA) {
+      expect(f.src, f.floraId).toMatch(/^\/img\/foto\/foto-sp-[a-z-]+\.webp$/);
+      // Ini inti perbaikannya: gambar utama tidak boleh berupa URL jaringan.
+      expect(f.src, f.floraId).not.toMatch(/^https?:/);
+    }
   });
 
+  it("berkas lokal tidak kosong dan berupa webp", async () => {
+    const fs = await import("node:fs/promises");
+    for (const f of FOTO_FLORA) {
+      const info = await fs.stat(`public${f.src}`);
+      // Foto 300px hero butuh setidaknya beberapa kilobyte; berkas 0 byte
+      // berarti pemrosesan gagal dan tidak ada yang menyadarinya.
+      expect(info.size, `${f.floraId} hanya ${info.size} byte`).toBeGreaterThan(
+        3000,
+      );
+    }
+  });
+
+  it("komponen memakai src lokal dan tidak punya jalur cadangan jaringan", async () => {
+    const fs = await import("node:fs/promises");
+    const src = await fs.readFile("src/components/codex/FotoFlora.tsx", "utf8");
+    expect(src).toContain("foto.src");
+    /*
+     * Tidak ada lagi `onError` yang menukar foto dengan vektor: itu yang membuat
+     * pengguna hanya melihat vektor ketika Commons tidak terjangkau.
+     *
+     * Yang diperiksa KODE-nya, bukan prosa: nama `onError` masih muncul di
+     * komentar kepala berkas sebagai penjelasan riwayat, dan menghapus
+     * penjelasan itu demi lolos uji adalah trade-off yang salah.
+     */
+    const kode = src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*/g, "");
+    expect(kode).not.toContain("onError");
+    expect(kode).not.toContain("upload.wikimedia.org");
+  });
 });
 
 describe("foto flora: batas yang diakui", () => {

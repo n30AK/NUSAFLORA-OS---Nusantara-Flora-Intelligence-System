@@ -42,10 +42,14 @@ describe("conservation risk engine", () => {
 
   it("adds points for CITES listing", () => {
     expect(
-      assessSpecies(FLORA_BY_ID["sp-anggrek-bulan"]!).factors.some((f) => /CITES/i.test(f.label)),
+      assessSpecies(FLORA_BY_ID["sp-anggrek-bulan"]!).factors.some((f) =>
+        /CITES/i.test(f.label),
+      ),
     ).toBe(true);
     expect(
-      assessSpecies(FLORA_BY_ID["sp-cendana"]!).factors.some((f) => /CITES/i.test(f.label)),
+      assessSpecies(FLORA_BY_ID["sp-cendana"]!).factors.some((f) =>
+        /CITES/i.test(f.label),
+      ),
     ).toBe(true);
   });
 
@@ -104,10 +108,16 @@ describe("conservation risk engine", () => {
     for (const r of riskRegister()) {
       const f = FLORA_BY_ID[r.id]!;
       if (f.conservation === "LC") {
-        expect(["rendah", "sedang"], `${r.id} overstated as ${r.band}`).toContain(r.band);
+        expect(
+          ["rendah", "sedang"],
+          `${r.id} overstated as ${r.band}`,
+        ).toContain(r.band);
       }
       if (f.conservation === "VU") {
-        expect(["sedang", "tinggi"], `${r.id} overstated as ${r.band}`).toContain(r.band);
+        expect(
+          ["sedang", "tinggi"],
+          `${r.id} overstated as ${r.band}`,
+        ).toContain(r.band);
       }
     }
   });

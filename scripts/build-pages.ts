@@ -23,7 +23,7 @@
  * Jalankan: `npm run pages:build`
  */
 
-import { copyFile, mkdir, writeFile, rm } from "node:fs/promises";
+import { copyFile, mkdir, readdir, writeFile, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { FLORA } from "../src/lib/codex/flora.ts";
 import {
@@ -346,11 +346,28 @@ function layout({
  */
 function gambarFlora(
   f: (typeof FLORA)[number],
-  opts: { kartu?: boolean; tautanKredit?: boolean } = {},
+  opts: { kartu?: boolean; tautanKredit?: boolean; up?: string } = {},
 ): string {
   const foto = fotoFlora(f.id);
-  const ilustrasi = `../../img/flora/ilustrasi-${f.id}.svg`;
+  /*
+   * `up` adalah awalan naik ke akar situs. Beranda berada di akar (""),
+   * halaman spesies dua tingkat di bawahnya ("../../"). Dulu nilainya
+   * dipaku di "../../", sehingga setiap foto di beranda menunjuk ke luar
+   * direktori keluaran — 50 tautan rusak, ditemukan pemeriksa tautan.
+   */
+  const up = opts.up ?? "../../";
+  const ilustrasi = `${up}img/flora/ilustrasi-${f.id}.svg`;
 
+  /*
+   * Tidak ada lagi `onerror` yang menukar foto dengan ilustrasi.
+   *
+   * Dulu foto dimuat dari `upload.wikimedia.org`, dan setiap kegagalan
+   * jaringan berakhir pada vektor. Sekarang berkasnya ada di
+   * `docs/img/foto/` — disalin bersama keluarannya — jadi kegagalan itu tidak
+   * mungkin terjadi. Menyisakan jalur cadangan ke vektor hanya akan
+   * menyembunyikan keberhasilan: kalau foto tidak ditemukan, itu bug yang
+   * harus terlihat, bukan ditutupi gambar sintetis.
+   */
   if (!foto) {
     const alt = esc(`Ilustrasi sintetis ${f.commonName}. Bukan foto spesimen.`);
     return opts.kartu
@@ -359,22 +376,14 @@ function gambarFlora(
   }
 
   const alt = esc(
-    `${f.commonName} — foto oleh ${foto.kredit}, lisensi ${foto.lisensi}`,
+    `${f.commonName} — foto oleh ${foto.kredit}, lisensi ${foto.lisensi}${foto.catatan ? `. Catatan: ${foto.catatan}` : ""}`,
   );
-  // Bila foto gagal (luring/Commons tidak terjangkau), tukar dengan ilustrasi
-  // dan tandai wadahnya supaya label "Ilustrasi sintetis" muncul lewat CSS.
-  const onerr = `this.onerror=null;this.src='${ilustrasi}';this.closest('.foto,.thumb').classList.add('sintetis')`;
+  const src = `${up}img/foto/foto-${f.id}.webp`;
 
   if (opts.kartu) {
-    const isi = `<img src="${foto.url}" alt="${alt}" loading="lazy" onerror="${esc(onerr)}">`;
-    /*
-     * Kartu dibungkus <a> ke halaman spesies oleh pemanggilnya, dan tautan
-     * bertingkat tidak sah. Karena itu kartu memakai <div> berisi gambar;
-     * kredit lengkapnya tetap ada di halaman spesies, satu klik dari sini.
-     */
-    return `<div class="thumb">${isi}</div>`;
+    return `<div class="thumb"><img src="${src}" alt="${alt}" loading="lazy"></div>`;
   }
-  return `<figure class="foto"><img src="${foto.url}" alt="${alt}" loading="lazy" onerror="${esc(onerr)}"><a class="kredit" href="../../kredit-foto/">Foto: ${esc(foto.kredit)} · ${esc(foto.lisensi)} ↗</a></figure>`;
+  return `<figure class="foto"><img src="${src}" alt="${alt}" loading="lazy"><a class="kredit" href="../../kredit-foto/">Foto: ${esc(foto.kredit)} · ${esc(foto.lisensi)} ↗</a></figure>`;
 }
 
 /* ── Kredit foto ─────────────────────────────────────────────────────────── */
@@ -559,7 +568,7 @@ function homePage(): string {
 <ul class="grid">
 ${FLORA.map(
   (f) => `<li><a class="card" href="spesies/${f.id}/">
-  ${gambarFlora(f, { kartu: true, tautanKredit: true })}
+  ${gambarFlora(f, { kartu: true, tautanKredit: true, up: "" })}
   <div class="row"><span class="genus">${initials(f.scientificName)}</span>
   <span><strong>${esc(f.commonName)}</strong><br><em style="color:var(--muted);font-size:.8rem">${esc(f.scientificName)}</em></span></div>
   <div style="margin-top:.5rem">${f.kingdoms
@@ -615,7 +624,7 @@ ${modHero({
 <ul class="grid">
 ${FLORA.map(
   (f) => `<li><a class="card" href="${f.id}/">
-  ${gambarFlora(f, { kartu: true, tautanKredit: true })}
+  ${gambarFlora(f, { kartu: true, tautanKredit: true, up: "../" })}
   <div class="row" style="margin-top:.5rem"><span class="genus">${initials(f.scientificName)}</span>
   <span><strong>${esc(f.commonName)}</strong><br><em style="color:var(--muted);font-size:.8rem">${esc(f.scientificName)}</em></span></div>
   <div style="margin-top:.5rem;font-size:.75rem;color:var(--muted)">${esc(f.family)} · ${f.kingdoms.map((k) => esc(kingdomName(k).replace("Flora ", ""))).join(" · ")}</div>
@@ -727,6 +736,16 @@ ${MANUSCRIPTS.map((m) => {
 function manuscriptPage(m: (typeof MANUSCRIPTS)[number]): string {
   const used = RECIPES.filter((r) => r.manuscriptId === m.id);
   const href = usableUrl(m.sourceUrl);
+
+  /*
+   * Tanaman yang disebut resep naskah ini. Satu naskah bisa memuat ratusan
+   * tanaman; pita menampilkan yang fotonya tersedia, supaya nama-nama itu
+   * berhenti menjadi kata tanpa wajah.
+   */
+  const tanaman = [
+    ...new Set(used.flatMap((r) => r.ingredients.map((x) => x.floraId))),
+  ];
+
   const body = `
 <p class="eyebrow"><a href="../" style="text-decoration:none">Naskah</a></p>
 <div class="hero-mod"><div class="inner">
@@ -774,7 +793,8 @@ ${
   return layout({
     title: `${m.title} — naskah`,
     description: `${m.title}: ${m.era}, ${m.originRegion}. ${used.length} resep dalam korpus NUSAFLORA dikutip dari naskah ini.`,
-    body,
+    body: `${body}
+${pitaFotoFlora(tanaman, "Tanaman dalam naskah ini")}`,
     active: "naskah/",
     depth: 2,
   });
@@ -999,6 +1019,41 @@ function aboutPage(): string {
   });
 }
 
+/**
+ * Pita foto seluruh tanaman yang disebut sebuah halaman.
+ *
+ * Sama seperti `PitaFotoFlora` di aplikasi: halaman resep "Sayur Kelor" yang
+ * tidak menampilkan kelor memaksa pembaca menebak dari nama. Setiap kartu
+ * menautkan ke halaman spesiesnya, tempat atribusi lengkap berada.
+ */
+function pitaFotoFlora(
+  ids: readonly (string | null | undefined)[],
+  judul: string,
+): string {
+  const unik = [...new Set(ids.filter((x): x is string => Boolean(x)))].filter(
+    (id) => FLORA.some((f) => f.id === id),
+  );
+  if (unik.length === 0) return "";
+
+  return `<h2>${esc(judul)}</h2>
+<ul class="grid">
+${unik
+  .map((id) => {
+    const f = FLORA.find((x) => x.id === id);
+    if (!f) return "";
+    const foto = fotoFlora(id);
+    const isi = foto
+      ? `<img src="../../img/foto/foto-${id}.webp" alt="${esc(`${f.commonName} — foto oleh ${foto.kredit}, lisensi ${foto.lisensi}`)}" loading="lazy">`
+      : `<img src="../../img/flora/ilustrasi-${id}.svg" alt="${esc(`Ilustrasi sintetis ${f.commonName}`)}" loading="lazy">`;
+    return `<li><a class="card" href="../../spesies/${id}/">
+  <div class="thumb">${isi}</div>
+  <strong>${esc(f.commonName)}</strong><br><em style="color:var(--muted);font-size:.8rem">${esc(f.scientificName)}</em>
+</a></li>`;
+  })
+  .join("\n")}
+</ul>`;
+}
+
 function recipePage(r: (typeof RECIPES)[number]): string {
   const m = MANUSCRIPTS.find((x) => x.id === r.manuscriptId);
   const body = `
@@ -1040,10 +1095,16 @@ ${r.preparation.map((p) => `<li>${esc(p)}</li>`).join("\n")}
   keduanya ada di aplikasi lengkap, tempat setiap kalimat terhubung ke sumbernya.
 </div>
 `;
+  const denganPita = `${body}
+${pitaFotoFlora(
+  r.ingredients.map((i) => i.floraId),
+  "Tanaman dalam resep ini",
+)}`;
+
   return layout({
     title: `${r.title} — resep Nusantara`,
     description: `${r.title} dari naskah ${m?.title ?? "Nusantara"}: bahan, cara membuat, dan status buktinya.`,
-    body,
+    body: denganPita,
     active: "resep/",
     depth: 2,
   });
@@ -1090,6 +1151,12 @@ async function main() {
    * berkas itu tidak pernah ada di `docs/` — jadi cadangannya sendiri 404, dan
    * pengunjung melihat kotak kosong. Cadangan yang tidak ada bukan cadangan.
    */
+  await mkdir(join(OUT, "img", "foto"), { recursive: true });
+  const FOTO_DIR = join(SRC_IMG, "foto");
+  for (const nama of await readdir(FOTO_DIR)) {
+    await copyFile(join(FOTO_DIR, nama), join(OUT, "img", "foto", nama));
+  }
+
   await mkdir(join(OUT, "img", "flora"), { recursive: true });
   for (const f of FLORA) {
     await copyFile(

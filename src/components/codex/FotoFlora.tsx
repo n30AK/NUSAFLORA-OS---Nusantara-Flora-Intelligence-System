@@ -1,66 +1,75 @@
-"use client";
-
 /**
- * NUSAFLORA OS — foto flora yang diambil langsung oleh peramban.
+ * NUSAFLORA OS — foto flora.
  *
  * ═════════════════════════════════════════════════════════════════════════
- *  MENGAPA FOTO INI TIDAK LEWAT PENJALAN GAMBAR NEXT.JS
+ *  FOTO ADALAH GAMBAR UTAMA. ILUSTRASI VEKTOR TIDAK DIPAKAI LAGI.
  * ═════════════════════════════════════════════════════════════════════════
  *
- * Kalau memakai `<Image>` dengan URL Commons, Next.js akan MEMBANGUN versi
- * kecil foto itu di server. Server yang dimaksud bisa berupa mesin tanpa akses
- * ke Wikimedia — dan saat itu terjadi, gambar tidak muncul sama sekali, bukan
- * sekadar lambat.
+ * ── MENGAPA VERSI SEBELUMNYA GAGAL ───────────────────────────────────────
+ * Foto dulu dimuat langsung dari `upload.wikimedia.org` dengan `<img src="…">`.
+ * Bila perangkat tidak dapat menjangkau Wikimedia — pratinjau dalam sandbox,
+ * jaringan kantor yang memblokir, atau perangkat luring — `onError` menukarnya
+ * dengan ilustrasi vektor. Akibatnya yang terlihat di layar hampir selalu
+ * vektor, dan pengguna berhak menyebutnya bukan foto.
  *
- * Dengan `<img>` biasa, yang mengunduh adalah peramban pembaca, langsung dari
- * Commons. Dua keuntungannya nyata: tidak ada server perantara yang perlu
- * menjangkau Wikimedia, dan beban pengolahan gambar tidak ditanggung server
- * aplikasi ini. Kerugiannya format modern dan ukuran responsif tidak otomatis;
- * itu ditutup dengan `sizes`, `loading`, dan `decoding`, bukan dengan
- * mengorbankan gambar yang tampil.
+ * Itu kesalahan rancangan, bukan nasib buruk. Gambar utama sebuah aplikasi
+ * tidak boleh bergantung pada host pihak ketiga yang mungkin tidak terjangkau.
  *
- * ── CADANGAN SAAT GAGAL, DAN MENGAPA ITU PENTING ────────────────────────
- * Bila perangkat sedang luring, atau Commons tidak terjangkau, gambar yang
- * gagal dimuat akan tampil sebagai kotak kosong. Karena itu `onError` menukar
- * foto dengan ilustrasi sintetis yang sudah dibundel — dan labelnya berubah
- * menjadi "Ilustrasi sintetis", karena yang tampil memang bukan foto lagi.
- * Label tidak pernah dibiarkan menyebut foto padahal yang terlihat ilustrasi.
+ * ── YANG BERUBAH ─────────────────────────────────────────────────────────
+ * 25 foto kini DIBUNDEL di `public/img/foto/foto-<id>.webp`. Berkasnya berasal
+ * dari Wikimedia Commons dengan lisensi yang sudah diperiksa, diproses ke
+ * ukuran maksimum 1000px, dan ikut ter-deploy bersama aplikasi. Tidak ada
+ * permintaan jaringan, jadi tidak ada lagi jalur "foto gagal → vektor".
+ *
+ * Ilustrasi vektor tetap disimpan di `public/img/flora/` untuk satu keadaan
+ * saja: spesies baru yang belum punya foto. Saat itu terjadi, labelnya wajib
+ * berbunyi "Ilustrasi sintetis" — dan itu bukan keadaan yang diinginkan,
+ * melainkan keadaan yang harus diakui.
  */
 
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import type { FotoFlora } from "@/lib/codex/foto-flora";
+import { fotoFlora } from "@/lib/codex/foto-flora";
 
 export interface FotoFloraGambarProps {
-  foto: FotoFlora;
-  nama: string;
-  /** Teks ciri morfologi, untuk `alt` cadangan ilustrasi. */
-  ciri?: string | null;
+  /** id korpus, mis. `sp-kelor`. */
   floraId: string;
-  ukuran: string;
-  prioritas: boolean;
-  kreditRingkas: boolean;
+  nama: string;
+  /** Teks ciri morfologi untuk `alt` cadangan ilustrasi. */
+  ciri?: string | null;
+  /** `kartu` untuk 16:9 di daftar, `hero` untuk panel besar. */
+  rasio?: "kartu" | "hero";
+  prioritas?: boolean;
+  /** Sembunyikan pita kredit di kartu sempit. */
+  kreditRingkas?: boolean;
 }
 
 export function FotoFloraGambar({
-  foto,
+  floraId,
   nama,
   ciri,
-  floraId,
-  ukuran,
-  prioritas,
-  kreditRingkas,
+  rasio = "kartu",
+  prioritas = false,
+  kreditRingkas = false,
 }: FotoFloraGambarProps) {
-  const [gagal, setGagal] = useState(false);
+  const foto = fotoFlora(floraId);
+  const ukuran =
+    rasio === "hero"
+      ? "(min-width: 1024px) 40rem, 100vw"
+      : "(min-width: 768px) 33vw, 100vw";
 
-  if (gagal) {
+  /*
+   * Spesies tanpa foto: ilustrasi berlabel. Bukan jalur yang diinginkan, dan
+   * karena itu labelnya dipaksa tampil — tidak ada prop untuk mematikannya.
+   */
+  if (!foto) {
     return (
       <>
         <Image
           src={`/img/flora/ilustrasi-${floraId}.svg`}
-          alt={`Ilustrasi sintetis ${nama}${ciri ? ` — ${ciri}` : ""}. Foto tidak dapat dimuat.`}
+          alt={`Ilustrasi sintetis ${nama}${ciri ? ` — ${ciri}` : ""}. Bukan foto spesimen.`}
           fill
+          priority={prioritas}
           sizes={ukuran}
           className="object-cover"
         />
@@ -71,19 +80,19 @@ export function FotoFloraGambar({
     );
   }
 
+  /*
+   * Jalur foto. `alt` menyebut pemotret dan lisensinya: pembaca layar
+   * mendapat atribusi yang sama dengan pembaca visual.
+   */
   return (
     <>
-      {/* eslint-disable-next-line @next/next/no-img-element -- lihat catatan di kepala berkas */}
-      <img
-        src={foto.url}
+      <Image
+        src={foto.src}
         alt={`${nama} — foto oleh ${foto.kredit}, lisensi ${foto.lisensi}.${foto.catatan ? ` Catatan: ${foto.catatan}` : ""}`}
-        width={foto.lebar}
-        height={foto.tinggi}
+        fill
+        priority={prioritas}
         sizes={ukuran}
-        loading={prioritas ? "eager" : "lazy"}
-        decoding="async"
-        onError={() => setGagal(true)}
-        className="absolute inset-0 h-full w-full object-cover"
+        className="object-cover"
       />
       {kreditRingkas ? null : (
         <Link

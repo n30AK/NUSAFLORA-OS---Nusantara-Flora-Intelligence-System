@@ -13,6 +13,7 @@ import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import { TierBadge } from "@/components/codex/CodexUI";
 import { PestFigureIcon } from "@/components/codex/PestFigure";
 import { SourceLink } from "@/components/codex/SourceLink";
+import { FotoFloraGambar } from "@/components/codex/FotoFlora";
 
 type Params = Promise<{ id: string }>;
 
@@ -76,6 +77,14 @@ export default async function BudidayaDetailPage({
           { label: f.commonName },
         ]}
       />
+
+      {/*
+        Foto spesies ini — panduan budidaya tanpa gambar tanaman adalah
+        instruksi menanam sesuatu yang tidak dapat dikenali pembacanya.
+      */}
+      <figure className="relative aspect-[16/9] max-h-[22rem] overflow-hidden rounded-card border border-line bg-cream sm:aspect-[21/9]">
+        <FotoFloraGambar floraId={id} nama={f.commonName} rasio="hero" prioritas />
+      </figure>
 
       <ModuleHeader
         hero="lahan"
