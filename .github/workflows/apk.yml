@@ -327,18 +327,23 @@ jobs:
           echo "menyalin: $APK"
           cp "$APK" "keluaran/nusaflora-${GITHUB_REF_NAME:-uji}.apk"
           ls -la keluaran/
+        # Build berjalan di dalam folder `apk` (langkah Bangun APK: `cd apk`),
+        # jadi bubblewrap menulis ./app-release-signed.apk DI SANA, bukan di
+        # akar checkout. Tanpa working-directory ini, langkah pencarian
+        # mencari di akar, tidak menemukan apa pun, dan gagal tanpa pesan.
+        working-directory: apk
 
       - uses: actions/upload-artifact@v4
         with:
           name: nusaflora-apk
-          path: keluaran/*.apk
+          path: apk/keluaran/*.apk
           retention-days: 30
 
       - name: Lampirkan ke rilis
         if: startsWith(github.ref, 'refs/tags/')
         uses: softprops/action-gh-release@v2
         with:
-          files: keluaran/*.apk
+          files: apk/keluaran/*.apk
           name: "NUSAFLORA ${{ github.ref_name }}"
           body: |
             APK NUSAFLORA — pembungkus tipis di sekitar situs publik.
