@@ -215,7 +215,12 @@ jobs:
           UPDATE_STATUS=$?
           set -e
           echo "── log update (status $UPDATE_STATUS) ──"
-          tail -20 update.log
+          cat update.log
+          if [ $UPDATE_STATUS -ne 0 ]; then
+            UPD_ERR=$(grep -iE "error|exception|failed|cannot|unable" update.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -1)
+            echo "::error::bubblewrap update gagal (status $UPDATE_STATUS): ${UPD_ERR:-lihat log}"
+            exit 1
+          fi
 
           VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1'))")
           echo "versi aplikasi: $VERSI"
@@ -253,7 +258,12 @@ jobs:
 
           # Tidak menemui prompt itu tetapi tetap gagal: laporkan apa adanya.
           if [ $STATUS -ne 0 ] || ! ls *.apk >/dev/null 2>&1; then
-            echo "::error::Bubblewrap keluar dengan status $STATUS dan tidak menghasilkan APK. Baris terakhir: $(grep -v '^$' bubblewrap.log | tail -1)"
+            # Anotasi hanya memuat SATU baris; log Actions tidak dapat
+            # diunduh dari lingkungan ini. Karena itu baris terakhir yang
+            # BERISI dipakai, bukan baris kosong yang berisi kode warna ANSI.
+            BARIS=$(grep -v '^[[:space:]]*$' bubblewrap.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -1)
+            JELAS=$(grep -iE "error|exception|failed|cannot|unable" bubblewrap.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -1)
+            echo "::error::Bubblewrap status $STATUS tanpa APK. Pesan: ${JELAS:-$BARIS}"
             exit 1
           fi
 
