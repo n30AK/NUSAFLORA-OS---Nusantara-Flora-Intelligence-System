@@ -119,6 +119,20 @@ Ada dua jalur, dan keduanya sah. Pilih sesuai kebutuhan.
 untuk momen ketika kesan "ini aplikasi" penting — misalnya saat bertemu relasi
 yang akan menilai keseriusan proyek.
 
+## Status APK: belum berhasil di CI
+
+Sebelas percobaan. Tiga sebab ditemukan dan diperbaiki (`|| true` yang
+menelan galat, prompt JDK/SDK yang menggantung, `signingKey` yang menunjuk
+berkas tidak ada). Yang terakhir masih tersisa:
+
+    ERROR The provided androidSdk isn't correct.
+
+Saya berhenti menebak di sini. **Jangan menjanjikan APK kepada siapa pun
+sampai berkasnya benar-benar ada di halaman Releases.**
+
+Yang tetap bekerja penuh: **pemasangan dari situs** (bagian di atas). Untuk
+presentasi, itu sudah cukup — dan lebih jujur, karena selalu versi terbaru.
+
 ## Cara membangun APK
 
 APK dibangun di GitHub Actions, bukan di laptop. Menunya:
@@ -127,6 +141,20 @@ APK dibangun di GitHub Actions, bukan di laptop. Menunya:
 
 Hasilnya dapat diunduh dari halaman *run* itu (bagian *Artifacts*), atau
 otomatis terlampir ke **Releases** bila dipicu dengan tag `apk-v1.0.0`.
+
+### Jalan yang paling pasti: `bubblewrap init` di mesin sendiri
+
+Bubblewrap menanyakan beberapa hal lewat `inquirer`, yang membutuhkan TTY —
+tidak dapat dijawab dari pipeline. Di laptop/PC Anda, satu kali:
+
+    npm install -g @bubblewrap/cli@1.21.0 @bubblewrap/core@1.21.0
+    cp twa-manifest.json ke-folder-kosong/
+    cd ke-folder-kosong && bubblewrap init --manifest twa-manifest.json
+
+Jawab pertanyaannya, lalu commit folder hasilnya (berisi proyek Android +
+`manifest-checksum.txt`). Setelah itu workflow tidak perlu menjawab apa pun
+lagi: keberadaan `manifest-checksum.txt` membuat Bubblewrap langsung
+membangun.
 
 ### Yang perlu disiapkan sekali
 
