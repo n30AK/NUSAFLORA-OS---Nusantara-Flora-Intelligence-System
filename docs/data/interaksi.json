@@ -1,0 +1,603 @@
+{
+ "risiko": {
+  "MERAH": {
+   "headline": "BERHENTI — risiko tinggi",
+   "action": "Jangan kombinasikan. Hubungi dokter/apoteker sebelum melanjutkan. Bila sudah diminum dan muncul perdarahan, pusing berat, atau sesak — segera ke IGD atau hubungi 119.",
+   "tone": "danger"
+  },
+  "KUNING": {
+   "headline": "HATI-HATI — perlu pemantauan",
+   "action": "Konsultasikan dulu ke apoteker/dokter. Pantau gejala dan tekanan darah. Jangan menaikkan dosis tanpa arahan tenaga kesehatan.",
+   "tone": "warn"
+  },
+  "HIJAU": {
+   "headline": "Relatif aman pada dosis lazim",
+   "action": "Tetap ikuti dosis anjuran dan jaga jarak konsumsi 1–2 jam dari obat dokter. Hentikan bila muncul keluhan.",
+   "tone": "ok"
+  },
+  "TIDAK_DIKETAHUI": {
+   "headline": "Data belum memadai",
+   "action": "Belum ada data interaksi terverifikasi untuk kombinasi ini. Perlakukan sebagai berisiko dan tanyakan ke apoteker.",
+   "tone": "muted"
+  }
+ },
+ "flora": [
+  {
+   "id": "sp-sambiloto",
+   "nama": "Sambiloto",
+   "ilmiah": "Andrographis paniculata",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Andrographolide memperkuat efek antikoagulan (warfarin) hingga risiko perdarahan; dapat menambah efek antihipertensi dan antidiabetes.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-jahe-merah",
+   "nama": "Jahe Merah",
+   "ilmiah": "Zingiber officinale var. rubrum",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Gingerol menghambat agregasi trombosit; risiko perdarahan meningkat bila dikombinasikan antikoagulan.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kunyit",
+   "nama": "Kunyit",
+   "ilmiah": "Curcuma longa",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Kurkumin memperkuat antikoagulan; dapat menurunkan gula darah lebih lanjut (risiko hipoglikemia dengan antidiabetes).",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-temulawak",
+   "nama": "Temulawak",
+   "ilmiah": "Curcuma zanthorrhiza",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "warfarin",
+      "antikoagulan",
+      "pengencer darah",
+      "clopidogrel",
+      "aspirin"
+     ],
+     "level": "MERAH",
+     "note": "Efek antiplatelet menambah risiko perdarahan.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "paracetamol",
+      "isoniazid",
+      "hepatotoksik"
+     ],
+     "level": "KUNING",
+     "note": "Beban hati meningkat pada penggunaan jangka panjang.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "metformin",
+      "amlodipin"
+     ],
+     "level": "HIJAU",
+     "note": "Tidak ada interaksi signifikan pada data FHI.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kecubung",
+   "nama": "Kecubung",
+   "ilmiah": "Datura metel",
+   "toksik": true,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "MERAH",
+     "note": "Tanaman beracun — tidak boleh dikonsumsi bersama obat apa pun.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-jarak-pagar",
+   "nama": "Jarak Pagar",
+   "ilmiah": "Jatropha curcas",
+   "toksik": true,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "MERAH",
+     "note": "Tanaman beracun — tidak boleh dikonsumsi bersama obat apa pun.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kelor",
+   "nama": "Kelor",
+   "ilmiah": "Moringa oleifera",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "amlodipin",
+      "antihipertensi",
+      "obat darah tinggi",
+      "verapamil",
+      "kaptopril"
+     ],
+     "level": "KUNING",
+     "note": "Daun kelor menurunkan tekanan darah; pantau bila dikombinasikan.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "warfarin",
+      "antikoagulan",
+      "pengencer darah",
+      "clopidogrel",
+      "aspirin"
+     ],
+     "level": "KUNING",
+     "note": "Vitamin K tinggi dapat mengubah efektivitas warfarin.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "metformin",
+      "paracetamol"
+     ],
+     "level": "HIJAU",
+     "note": "Aman sebagai pangan.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kopi-arabika",
+   "nama": "Kopi Arabika",
+   "ilmiah": "Coffea arabica",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "amlodipin",
+      "antihipertensi",
+      "obat darah tinggi",
+      "verapamil",
+      "kaptopril"
+     ],
+     "level": "KUNING",
+     "note": "Kafein menaikkan tekanan darah sementara.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "metformin",
+      "glibenklamid",
+      "obat diabetes",
+      "antidiabetes",
+      "insulin"
+     ],
+     "level": "KUNING",
+     "note": "Kafein memengaruhi sensitivitas insulin.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "paracetamol",
+      "warfarin"
+     ],
+     "level": "HIJAU",
+     "note": "Aman pada dosis lazim.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-sirih",
+   "nama": "Sirih",
+   "ilmiah": "Piper betle",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "warfarin",
+      "antikoagulan",
+      "pengencer darah",
+      "clopidogrel",
+      "aspirin"
+     ],
+     "level": "KUNING",
+     "note": "Eugenol menghambat agregasi trombosit; risiko perdarahan meningkat.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "paracetamol",
+      "oralit"
+     ],
+     "level": "HIJAU",
+     "note": "Aman pada pemakaian topikal/kumur.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kayu-manis",
+   "nama": "Kayu Manis Padang",
+   "ilmiah": "Cinnamomum burmannii",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "warfarin",
+      "antikoagulan",
+      "pengencer darah",
+      "clopidogrel",
+      "aspirin"
+     ],
+     "level": "MERAH",
+     "note": "Kumarin memperkuat antikoagulan; risiko perdarahan nyata pada dosis tinggi.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "metformin",
+      "glibenklamid",
+      "obat diabetes",
+      "antidiabetes",
+      "insulin"
+     ],
+     "level": "KUNING",
+     "note": "Sinergi penurunan gula darah; waspadai hipoglikemia.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "paracetamol"
+     ],
+     "level": "HIJAU",
+     "note": "Aman pada dosis kuliner.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-pala",
+   "nama": "Pala",
+   "ilmiah": "Myristica fragrans",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "sedatif",
+      "benzodiazepin",
+      "diazepam",
+      "alkohol",
+      "antihistamin"
+     ],
+     "level": "KUNING",
+     "note": "Miristisin menambah efek sedasi pusat.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "warfarin",
+      "antikoagulan",
+      "pengencer darah",
+      "clopidogrel",
+      "aspirin"
+     ],
+     "level": "KUNING",
+     "note": "Dapat menambah efek antiplatelet pada dosis tinggi.",
+     "action": null,
+     "citationIds": []
+    },
+    {
+     "with": [
+      "paracetamol"
+     ],
+     "level": "HIJAU",
+     "note": "Aman pada dosis bumbu.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-pandanwangi",
+   "nama": "Padi Pandanwangi",
+   "ilmiah": "Oryza sativa cv. Pandanwangi",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat",
+      "metformin",
+      "paracetamol"
+     ],
+     "level": "HIJAU",
+     "note": "Bahan pangan pokok; tidak ada interaksi bermakna.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-anggrek-bulan",
+   "nama": "Anggrek Bulan",
+   "ilmiah": "Phalaenopsis amabilis",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Tanaman hias; tidak dikonsumsi.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-cendana",
+   "nama": "Cendana",
+   "ilmiah": "Santalum album",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "KUNING",
+     "note": "Tidak dianjurkan konsumsi oral; pemakaian topikal umumnya aman.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kirinyuh",
+   "nama": "Kirinyuh",
+   "ilmiah": "Chromolaena odorata",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "KUNING",
+     "note": "Hanya untuk pemakaian luar; alkaloid pirolizidin berisiko terhadap hati bila tertelan.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-pule",
+   "nama": "Pule",
+   "ilmiah": "Alstonia scholaris",
+   "toksik": true,
+   "aturan": [
+    {
+     "with": [
+      "semua obat",
+      "antihipertensi",
+      "amlodipin"
+     ],
+     "level": "MERAH",
+     "note": "Alkaloid indol berpotensi toksik dan menurunkan tekanan darah; interaksi belum terpetakan penuh.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-pisang-batu",
+   "nama": "Pisang Batu",
+   "ilmiah": "Musa balbisiana",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Bahan pangan; risiko hanya alergi lateks.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-tembakau",
+   "nama": "Tembakau",
+   "ilmiah": "Nicotiana tabacum",
+   "toksik": true,
+   "aturan": [
+    {
+     "with": [
+      "semua obat",
+      "antihipertensi",
+      "asma",
+      "teofilin"
+     ],
+     "level": "MERAH",
+     "note": "Nikotin memengaruhi sistem kardiovaskular dan metabolisme obat.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-jati",
+   "nama": "Jati",
+   "ilmiah": "Tectona grandis",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Tidak dikonsumsi; risiko dermatitis kontak.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-lidah-buaya",
+   "nama": "Lidah Buaya",
+   "ilmiah": "Aloe vera",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Latex aloin memperkuat efek obat pencahar dan diuretik, serta dapat menurunkan kadar kalium — berisiko bila dipakai bersama digoksin.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kapulaga",
+   "nama": "Kapulaga",
+   "ilmiah": "Amomum compactum",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Minyak atsiri kapulaga dapat memperkuat antikoagulan dan menurunkan gula darah bila dipakai dosis besar.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-mengkudu",
+   "nama": "Mengkudu",
+   "ilmiah": "Morinda citrifolia",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Kandungan kalium tinggi dan efek antitrombotik yang dilaporkan membuatnya berisiko bila dipakai bersama antikoagulan atau obat penurun tekanan darah.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-mahkota-dewa",
+   "nama": "Mahkota Dewa",
+   "ilmiah": "Phaleria macrocarpa",
+   "toksik": true,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "MERAH",
+     "note": "Tanaman beracun — tidak boleh dikonsumsi bersama obat apa pun.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-kayu-putih",
+   "nama": "Kayu Putih",
+   "ilmiah": "Melaleuca cajuputi",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Bukan untuk konsumsi; tidak ada interaksi obat oral yang dapat dinilai bila dipakai sesuai aturan pemakaian luar.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  },
+  {
+   "id": "sp-lada",
+   "nama": "Lada",
+   "ilmiah": "Piper nigrum",
+   "toksik": false,
+   "aturan": [
+    {
+     "with": [
+      "semua obat"
+     ],
+     "level": "HIJAU",
+     "note": "Piperin menghambat enzim metabolisme obat sehingga kadar obat lain (mis. teofilin, fenitoin) dapat naik; antikoagulan juga dapat diperkuat.",
+     "action": null,
+     "citationIds": []
+    }
+   ]
+  }
+ ]
+}

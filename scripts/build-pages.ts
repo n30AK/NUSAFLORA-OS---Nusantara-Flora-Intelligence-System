@@ -43,6 +43,7 @@ import { KINGDOMS } from "../src/lib/domain/kingdoms.ts";
 import { usableUrl } from "../src/lib/url/source-url.ts";
 import { FOTO_FLORA, fotoFlora } from "../src/lib/codex/foto-flora.ts";
 
+const ROOT = process.cwd();
 const OUT = join(process.cwd(), "docs");
 /** Sumber gambar; disalin ke `docs/img` oleh `main`. */
 const SRC_IMG = join(process.cwd(), "public", "img");
@@ -284,6 +285,7 @@ function layout({
     ["resep/", `Resep (${RECIPES.length})`],
     ["lahan/", `Lahan (${FARMING_PRACTICES.length})`],
     ["kebijakan/", "Kebijakan"],
+    ["interaksi/", "Cek interaksi"],
     ["kredit-foto/", "Kredit foto"],
   ] as const;
 
@@ -299,6 +301,11 @@ function layout({
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:type" content="website">
 <link rel="icon" href="${up}favicon.svg" type="image/svg+xml">
+<link rel="manifest" href="${up}manifest.webmanifest">
+<link rel="apple-touch-icon" href="${up}icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NUSAFLORA">
 <style>${CSS}</style>
 </head>
 <body>
@@ -323,6 +330,7 @@ function layout({
   <p class="mono" style="font-size:.75rem">${nf(FLORA.length)} spesies · ${nf(MANUSCRIPTS.length)} naskah · ${nf(RECIPES.length)} resep · ${nf(CITATIONS.length)} sitasi</p>
   <p>Isi bersifat edukasi, bukan pengganti tenaga kesehatan. Dalam keadaan darurat hubungi <strong>119</strong>.</p>
 </div></footer>
+<script src="${up}pwa.js" defer></script>
 </body>
 </html>`;
 }
@@ -450,6 +458,42 @@ ${g.foto
 </ul>`,
   )
   .join("\n")}
+/* ── Pemeriksa interaksi ─────────────────────────────────────────────────── */
+.alat-periksa{margin:1.5rem 0;padding:1.1rem;border:1px solid var(--line);border-radius:14px;background:#fff}
+.alat-periksa label{display:block;font-weight:800;font-size:.8rem;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin-bottom:.45rem}
+.alat-periksa .baris{display:flex;gap:.5rem;flex-wrap:wrap}
+.alat-periksa input{flex:1;min-width:200px;min-height:46px;padding:.6rem .8rem;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:1rem}
+.alat-periksa input:focus-visible{outline:3px solid var(--teal-deep);outline-offset:1px}
+.alat-periksa button{min-height:46px;padding:.6rem 1.3rem;border:0;border-radius:10px;background:var(--deep);color:#fff;font:inherit;font-weight:800;cursor:pointer}
+.alat-periksa button:hover{background:var(--leaf)}
+.petunjuk{margin:.5rem 0 0;font-size:.8rem;color:var(--muted)}
+.kosong{margin:1rem 0;padding:.9rem 1rem;border-left:3px solid var(--line);background:var(--cream);font-size:.9rem;color:var(--muted)}
+.ringkas{margin:1.2rem 0;padding:1rem 1.2rem;border-radius:12px;border-left:6px solid}
+.ringkas.r-merah{background:#FDECEA;border-color:#B42318}
+.ringkas.r-kuning{background:#FFF7E0;border-color:#B54708}
+.ringkas.r-hijau{background:#EAF7EF;border-color:#067647}
+.ringkas .judul{margin:0;font-size:1.05rem;font-weight:900;color:var(--deep)}
+.ringkas .sub{margin:.2rem 0 0;font-size:.85rem;color:var(--muted)}
+.ringkas .tindakan{margin:.55rem 0 0;font-size:.9rem;font-weight:700;line-height:1.5}
+.kartu.merah,.kartu.kuning,.kartu.hijau{margin:.7rem 0;padding:.9rem 1rem;border:1px solid var(--line);border-radius:12px;background:#fff}
+.kartu.merah{border-left:5px solid #B42318}
+.kartu.kuning{border-left:5px solid #B54708}
+.kartu.hijau{border-left:5px solid #067647}
+.kartu .kepala{display:flex;align-items:baseline;gap:.5rem;flex-wrap:wrap}
+.kartu h3{margin:0;font-size:1rem;color:var(--deep)}
+.kartu em{font-size:.8rem;color:var(--muted)}
+.lencana{margin-left:auto;padding:.1rem .5rem;border-radius:999px;font-size:.7rem;font-weight:900;letter-spacing:.05em}
+.lencana.merah{background:#B42318;color:#fff}
+.lencana.kuning{background:#B54708;color:#fff}
+.lencana.hijau{background:#067647;color:#fff}
+.kartu .catatan{margin:.45rem 0 0;font-size:.88rem;line-height:1.55}
+.kartu .tindakan{margin:.4rem 0 0;font-size:.88rem;font-weight:700}
+.kartu .kata{margin:.4rem 0 0;font-size:.75rem;color:var(--muted)}
+.kartu .tautan{display:inline-block;margin-top:.6rem;font-size:.85rem;font-weight:800;color:var(--teal-deep)}
+.peringatan{margin:1.5rem 0 0;padding:1rem 1.2rem;border:1px solid #E7C86B;border-radius:12px;background:#FBF7EC;font-size:.88rem;line-height:1.6;color:#5b4708}
+.peringatan p{margin:0 0 .5rem}
+.peringatan p:last-child{margin-bottom:0}
+
 `;
   return layout({
     title: `Kredit ${FOTO_FLORA.length} foto flora`,
@@ -1110,6 +1154,55 @@ ${pitaFotoFlora(
   });
 }
 
+/* ── Halaman interaksi ───────────────────────────────────────────────────── */
+
+/**
+ * Pemeriksa interaksi jamu & obat untuk situs publik.
+ *
+ * Aplikasi lengkap menghitung ini di server, dan karena itu halaman ini tidak
+ * pernah ada di `docs/`. Padahal inilah fitur yang paling sering ditanyakan
+ * relasi tenaga kesehatan — dan seluruh logikanya hanyalah pencocokan kata
+ * terhadap aturan yang sudah dibekukan.
+ *
+ * Semua perhitungan terjadi di perangkat. Nama obat yang diminum seseorang
+ * tidak dikirim ke mana pun, dan pemeriksaan tetap berjalan setelah halaman
+ * dibuka sekali (luring).
+ */
+function interaksiPage(): string {
+  const body = `
+<p class="eyebrow"><a href="../" style="text-decoration:none">Beranda</a></p>
+<h1>Periksa interaksi jamu &amp; obat</h1>
+<p class="lede">Tulis obat yang sedang Anda minum, lalu lihat tanaman mana yang perlu diwaspadai. Pemeriksaan berjalan sepenuhnya di perangkat Anda — tidak ada yang dikirim ke server.</p>
+
+<div class="alat-periksa">
+  <label for="obat">Nama obat dokter</label>
+  <div class="baris">
+    <input id="obat" type="text" autocomplete="off" placeholder="misalnya: warfarin, amlodipin, aspirin" aria-describedby="petunjuk-obat">
+    <button id="periksa" type="button">Periksa</button>
+  </div>
+  <p id="petunjuk-obat" class="petunjuk">Pakai nama generik bila tahu — "warfarin", bukan merek dagang. Beberapa obat boleh ditulis sekaligus, pisahkan dengan koma.</p>
+</div>
+
+<div id="hasil" aria-live="polite"></div>
+
+<aside class="peringatan">
+  <p><strong>Ini bukan alat diagnosis.</strong> Pemeriksaan memakai aturan yang tercatat di korpus NUSAFLORA, bukan basis data interaksi komersial. Aturan yang tidak tercatat berarti <em>belum diperiksa</em> — bukan berarti aman. Selalu konfirmasi ke apoteker atau dokter, terutama bila Anda minum obat pengencer darah, obat jantung, atau obat diabetes.</p>
+  <p>Dalam keadaan darurat hubungi <strong>119</strong>.</p>
+</aside>
+
+<script src="../pwa/interaksi.js" defer></script>`;
+
+  return layout({
+    title: "Periksa interaksi jamu & obat",
+    description:
+      "Periksa potensi interaksi tanaman herbal dengan obat dokter. Peringatan MERAH/KUNING/HIJAU berbasis aturan korpus, dijalankan di perangkat Anda tanpa mengirim data.",
+    body,
+    active: "interaksi/",
+    depth: 1,
+    up: "../",
+  });
+}
+
 /* ── Tulis ───────────────────────────────────────────────────────────────── */
 
 async function write(rel: string, html: string) {
@@ -1178,6 +1271,252 @@ async function main() {
     await write(join("lahan", p.id), practicePage(p));
   await write("kebijakan", aboutPage());
   await write("kredit-foto", kreditPage());
+  await write("interaksi", interaksiPage());
+
+  /*
+   * ── PWA untuk situs publik ────────────────────────────────────────────
+   *
+   * Sampai sekarang `docs/` hanya salinan baca-saja: tanpa manifest, tanpa
+   * service worker. Akibatnya Chrome tidak pernah menawarkan "Instal
+   * aplikasi", dan orang yang membuka tautan dari ponsel hanya mendapat tab
+   * peramban biasa.
+   *
+   * Padahal seluruh isi situs ini statis. Justru inilah bagian yang paling
+   * mudah dibuat luring: tidak ada akun, tidak ada API, tidak ada yang perlu
+   * ditulis. Membiarkannya butuh jaringan adalah pilihan, bukan keterbatasan.
+   */
+  await writeFile(
+    join(OUT, "manifest.webmanifest"),
+    JSON.stringify(
+      {
+        name: "NUSAFLORA OS — Kitab Obat Nusantara",
+        short_name: "NUSAFLORA",
+        description:
+          "Kitab obat Nusantara yang dapat ditelusuri: monograf, naskah, dan resep dengan sumbernya. Foto asli, atribusi lengkap.",
+        lang: "id",
+        dir: "ltr",
+        id: BASE + "/",
+        start_url: BASE + "/",
+        scope: BASE + "/",
+        display: "standalone",
+        orientation: "any",
+        background_color: "#0B3D2E",
+        theme_color: "#0B3D2E",
+        categories: ["health", "education", "books"],
+        icons: [
+          {
+            src: BASE + "/icons/icon-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: BASE + "/icons/icon-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "any",
+          },
+          {
+            src: BASE + "/icons/maskable-192.png",
+            sizes: "192x192",
+            type: "image/png",
+            purpose: "maskable",
+          },
+          {
+            src: BASE + "/icons/maskable-512.png",
+            sizes: "512x512",
+            type: "image/png",
+            purpose: "maskable",
+          },
+        ],
+        shortcuts: [
+          {
+            name: "Kitab spesies",
+            short_name: "Spesies",
+            url: BASE + "/spesies/",
+          },
+          { name: "Resep", short_name: "Resep", url: BASE + "/resep/" },
+          { name: "Naskah", short_name: "Naskah", url: BASE + "/naskah/" },
+        ],
+      },
+      null,
+      2,
+    ),
+    "utf8",
+  );
+
+  await mkdir(join(OUT, "pwa"), { recursive: true });
+  await copyFile(join(ROOT, "public", "pwa", "pwa.js"), join(OUT, "pwa.js"));
+  await copyFile(
+    join(ROOT, "public", "pwa", "interaksi.js"),
+    join(OUT, "pwa", "interaksi.js"),
+  );
+
+  await mkdir(join(OUT, "data"), { recursive: true });
+  await copyFile(
+    join(ROOT, "public", "data", "interaksi.json"),
+    join(OUT, "data", "interaksi.json"),
+  );
+
+  await mkdir(join(OUT, "icons"), { recursive: true });
+  for (const ikon of [
+    "icon-192.png",
+    "icon-512.png",
+    "maskable-192.png",
+    "maskable-512.png",
+  ]) {
+    await copyFile(
+      join(ROOT, "public", "icons", ikon),
+      join(OUT, "icons", ikon),
+    );
+  }
+
+  /*
+   * Service worker: simpan kerangka + seluruh halaman, lalu sajikan dari
+   * cache lebih dulu.
+   *
+   * `cache.addAll` gagal SELURUHNYA bila satu berkas gagal — dan situs ini
+   * punya 159 halaman plus 25 foto. Satu galat jaringan akan membuat cache
+   * kosong tanpa penjelasan. Karena itu berkas diambil satu per satu dengan
+   * `allSettled`, dan kegagalan sebagian tidak membatalkan sisanya.
+   *
+   * Strategi: network-first untuk navigasi (supaya pembaruan korpus cepat
+   * terlihat), cache-first untuk aset statis. Versi cache memuat cap waktu
+   * bangun sehingga deploy baru membuang cache lama.
+   */
+  const daftarHalaman = [
+    "",
+    "spesies/",
+    ...FLORA.map((f) => `spesies/${f.id}/`),
+    "naskah/",
+    ...MANUSCRIPTS.map((m) => `naskah/${m.id}/`),
+    "resep/",
+    ...RECIPES.map((r) => `resep/${r.id}/`),
+    "lahan/",
+    ...FARMING_PRACTICES.map((p) => `lahan/${p.id}/`),
+    "kebijakan/",
+    "kredit-foto/",
+  ].map((h) => `${BASE}/${h}`);
+
+  const daftarAset = [
+    `${BASE}/manifest.webmanifest`,
+    `${BASE}/favicon.svg`,
+    `${BASE}/icons/icon-192.png`,
+    `${BASE}/icons/icon-512.png`,
+    `${BASE}/img/hero-kitab.jpg`,
+    ...FLORA.map((f) => `${BASE}/img/foto/foto-${f.id}.webp`),
+  ];
+
+  await writeFile(
+    join(OUT, "sw.js"),
+    `/* Dibangun oleh scripts/build-pages.ts — jangan disunting tangan. */
+const VERSI = "nusaflora-${new Date().toISOString().slice(0, 13)}";
+const HALAMAN = ${JSON.stringify(daftarHalaman, null, 0)};
+const ASET = ${JSON.stringify(daftarAset, null, 0)};
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(VERSI).then(async (cache) => {
+      /*
+       * Satu per satu, bukan addAll: satu foto yang gagal tidak boleh
+       * membatalkan 184 berkas lain.
+       */
+      await Promise.allSettled(
+        [...HALAMAN, ...ASET].map((url) =>
+          fetch(url, { cache: "reload" }).then((res) => {
+            if (res.ok) return cache.put(url, res);
+          }),
+        ),
+      );
+      await self.skipWaiting();
+    }),
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((kunci) =>
+        Promise.all(kunci.filter((k) => k !== VERSI).map((k) => caches.delete(k))),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
+  /* Navigasi: jaringan dulu, cache sebagai jaring pengaman. */
+  if (req.mode === "navigate") {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          const salinan = res.clone();
+          caches.open(VERSI).then((c) => c.put(req, salinan));
+          return res;
+        })
+        .catch(() =>
+          caches
+            .match(req)
+            .then((hit) => hit || caches.match("${BASE}/")),
+        ),
+    );
+    return;
+  }
+
+  /* Aset: cache dulu, lalu jaringan. */
+  event.respondWith(
+    caches.match(req).then((hit) => {
+      if (hit) return hit;
+      return fetch(req).then((res) => {
+        if (res.ok) {
+          const salinan = res.clone();
+          caches.open(VERSI).then((c) => c.put(req, salinan));
+        }
+        return res;
+      });
+    }),
+  );
+});
+`,
+    "utf8",
+  );
+
+  /*
+   * ── Digital Asset Links ───────────────────────────────────────────────
+   *
+   * Berkas ini yang membuat APK membuka situs TANPA bilah alamat peramban.
+   * Tanpanya, Trusted Web Activity tetap berjalan tetapi tampil seperti
+   * Chrome yang disematkan — dan itu merusak kesan "aplikasi".
+   *
+   * Isinya pasangan paket + sidik sertifikat penandatangan. Sidik itu baru
+   * diketahui setelah APK ditandatangani, jadi saat ini dibiarkan kosong
+   * dan DIDOKUMENTASIKAN di PASANG-ANDROID.md: mengosongkannya diam-diam
+   * akan membuat setiap orang bingung mengapa APK-nya tidak seperti aplikasi.
+   */
+  await mkdir(join(OUT, ".well-known"), { recursive: true });
+  await writeFile(
+    join(OUT, ".well-known", "assetlinks.json"),
+    JSON.stringify(
+      [
+        {
+          relation: ["delegate_permission/common.handle_all_urls"],
+          target: {
+            namespace: "android_app",
+            package_name: "id.nusaflora.os",
+            sha256_cert_fingerprints: [],
+          },
+        },
+      ],
+      null,
+      2,
+    ),
+    "utf8",
+  );
 
   await writeFile(join(OUT, ".nojekyll"), "", "utf8");
   await writeFile(
@@ -1187,13 +1526,13 @@ async function main() {
   );
 
   const pages =
-    5 +
+    6 +
     FLORA.length +
     MANUSCRIPTS.length +
     RECIPES.length +
     FARMING_PRACTICES.length;
   console.info(
-    `Halaman statis dibangun: ${pages} (beranda, ${FLORA.length} spesies, ${MANUSCRIPTS.length} naskah, ${RECIPES.length} resep, ${FARMING_PRACTICES.length} praktik lahan, kebijakan)`,
+    `Halaman statis dibangun: ${pages} (beranda, ${FLORA.length} spesies, ${MANUSCRIPTS.length} naskah, ${RECIPES.length} resep, ${FARMING_PRACTICES.length} praktik lahan, kebijakan, interaksi)`,
   );
   console.info(`Keluaran: ${OUT}`);
   console.info(`Pratinjau lokal: npx serve docs`);

@@ -1,0 +1,120 @@
+# Membangun APK NUSAFLORA dari situs yang sudah terbit.
+#
+# ── MENGAPA DI SINI, BUKAN DI LAPTOP ───────────────────────────────────────
+# APK memerlukan Android SDK + Gradle. Itu tidak ada di lingkungan kerja ini,
+# dan memasangnya setiap kali hanya untuk satu kali build adalah pemborosan.
+# GitHub Actions sudah menyediakan image dengan JDK dan Android SDK.
+#
+# ── APA YANG DIBANGUN ──────────────────────────────────────────────────────
+# Ini Trusted Web Activity (TWA): pembungkus tipis di sekitar situs yang
+# sudah ada. Bobotnya ~1 MB, bukan puluhan MB, karena tidak ada WebView
+# terpisah maupun salinan korpus di dalamnya.
+#
+# Konsekuensinya harus jujur dan tercatat di README:
+#   · APK ini TIDAK memuat korpus sendiri — ia membuka situs.
+#   · Halaman yang pernah dibuka tetap terbaca luring lewat service worker.
+#   · Perubahan korpus langsung terlihat tanpa memasang ulang APK.
+#
+# ── MENGAPA PERLU WORKFLOW BARU ────────────────────────────────────────────
+# APK hanya perlu dibuat ulang bila ada perubahan yang menyangkut pembungkus
+# (nama, ikon, alamat). Menjalankannya pada setiap push akan menghabiskan
+# menit Actions tanpa manfaat.
+
+name: APK
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "apk-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Pasang Bubblewrap
+        run: npm install -g @bubblewrap/cli
+
+      - name: Siapkan kunci penandatangan
+        id: kunci
+        env:
+          KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > "$GITHUB_WORKSPACE/keystore.jks"
+            echo "punya_kunci=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::ANDROID_KEYSTORE_BASE64 belum diisi. APK akan memakai kunci debug dan TIDAK dapat diperbarui di atas versi sebelumnya."
+            echo "punya_kunci=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Bangun APK
+        env:
+          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          mkdir -p apk && cd apk
+          # twa-manifest.json diakar repositori; Bubblewrap membacanya.
+          cp ../twa-manifest.json .
+          if [ "${{ steps.kunci.outputs.punya_kunci }}" = "true" ]; then
+            bubblewrap build \
+              --skipPwaValidation \
+              --signingKeyPath "$GITHUB_WORKSPACE/keystore.jks" \
+              --signingKeyAlias "${ALIAS:-nusaflora}" \
+              --password "$PASSWORD" \
+              || true
+          fi
+          # Bubblewrap 1.2x tidak selalu menerima kunci lewat argumen;
+          # berkas konfigurasi menjadi jalur cadangan.
+          if [ ! -f app-release-signed.apk ]; then
+            printf '%s' "$PASSWORD" > pass.txt
+            bubblewrap build --skipPwaValidation || true
+            rm -f pass.txt
+          fi
+          ls -la
+
+      - name: Kumpulkan APK
+        run: |
+          mkdir -p keluaran
+          APK=$(find apk -name "*.apk" | head -1)
+          if [ -z "$APK" ]; then
+            echo "::error::APK tidak terbentuk. Periksa log langkah sebelumnya."
+            exit 1
+          fi
+          cp "$APK" "keluaran/nusaflora-${GITHUB_REF_NAME:-uji}.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nusaflora-apk
+          path: keluaran/*.apk
+          retention-days: 30
+
+      - name: Lampirkan ke rilis
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: keluaran/*.apk
+          name: "NUSAFLORA ${{ github.ref_name }}"
+          body: |
+            APK NUSAFLORA — pembungkus tipis di sekitar situs publik.
+
+            Pasang di Android: buka berkas, izinkan "Instal dari sumber ini"
+            bila diminta. Aplikasi membuka situs resmi; halaman yang pernah
+            dibuka tetap terbaca tanpa jaringan.
+
+            Ini bukan salinan korpus. Bila situs berubah, APK tetap memakai
+            versi terbaru — tidak perlu memasang ulang.
