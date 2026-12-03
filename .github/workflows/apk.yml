@@ -69,6 +69,7 @@ jobs:
           # terpasang, bukan ditebak, supaya workflow tidak lapuk.
           BUTUH=$(node -e "console.log(require('/usr/local/lib/node_modules/@bubblewrap/cli/node_modules/@bubblewrap/core/dist/lib/androidSdk/AndroidSdkTools.js').BUILD_TOOLS_VERSION)" 2>/dev/null || echo "")
           echo "build-tools yang diminta Bubblewrap: ${BUTUH:-<tidak terbaca>}"
+          echo "${BUTUH:-?}" > /tmp/butuh.txt
 
           if [ -n "$BUTUH" ] && [ ! -d "$SDK/build-tools/$BUTUH" ]; then
             echo "Memasang build-tools;$BUTUH ..."
@@ -184,6 +185,24 @@ jobs:
           # kehilangan lima percobaan karena itu.
           echo "── log bubblewrap (status $STATUS) ──"
           cat bubblewrap.log
+          # Ringkasan langkah dapat dibaca lewat API meski log dan artifak
+          # diblokir. Inilah satu-satunya saluran yang terbukti bekerja.
+          {
+            echo "## Diagnostik Bubblewrap"
+            echo ""
+            echo '```'
+            echo "SDK: ${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+            echo "build-tools:"; ls "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" 2>&1
+            echo "diminta:"; echo "$BUTUH"
+            echo "config:"; cat "$HOME/.bubblewrap/config.json"
+            echo '```'
+            echo ""
+            echo "### Log"
+            echo '```'
+            tail -120 bubblewrap.log
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
           if [ $STATUS -ne 0 ]; then
             echo "::error::bubblewrap gagal. Baris terakhir: $(grep -v '^$' bubblewrap.log | tail -1)"
           fi
