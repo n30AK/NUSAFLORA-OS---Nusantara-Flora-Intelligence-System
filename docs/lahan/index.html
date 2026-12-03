@@ -117,6 +117,63 @@ table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fff;borde
 /* Header menempel; beri ruang untuk status bar/lubang kamera. */
 header.site{padding-top:env(safe-area-inset-top)}
 body{padding-bottom:env(safe-area-inset-bottom)}
+
+/*
+ * HEADER PONSEL: TOMBOL GARIS TIGA, BUKAN DELAPAN TAUTAN BERJEJAL.
+ *
+ * Sebelumnya header memakai nav{flex-wrap:wrap} di dalam .wrap{height:3.5rem}.
+ * Di layar sempit kedelapan tautan MELIPAT menjadi beberapa baris, tetapi
+ * tinggi kotaknya tetap 3,5rem - jadi baris kedua dan ketiga meluber ke bawah
+ * dan menimpa logo serta isi halaman. Itu cacat tumpang tindih yang dilaporkan.
+ *
+ * Solusinya bukan mengecilkan huruf sampai tak terbaca: tautan pindah ke
+ * panel yang dibuka tombol garis tiga. Tanpa JavaScript panelnya tetap dapat
+ * dibuka (details/summary), jadi navigasi tidak bergantung pada skrip.
+ */
+.nav-toggle{display:none}
+@media(max-width:52rem){
+  header.site .wrap{height:3.25rem;gap:.5rem}
+  header.site nav{display:none}
+  /* Tautan tetap ada di DOM untuk pembaca layar dan tanpa-skrip. */
+  .nav-toggle{display:block;margin-left:auto;flex:none}
+  .nav-toggle summary{
+    list-style:none;cursor:pointer;width:2.5rem;height:2.5rem;
+    display:grid;place-items:center;border-radius:.75rem;
+    border:1px solid rgba(255,255,255,.28);color:#fff;
+  }
+  .nav-toggle summary::-webkit-details-marker{display:none}
+  .nav-toggle summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  .nav-toggle[open] summary{background:rgba(255,255,255,.14);color:var(--gold)}
+  /*
+   * Panel menumpang di bawah header: details diposisikan relatif terhadap
+   * dirinya sendiri, sehingga panel mengalir tepat di bawah baris header
+   * tanpa perlu menghitung tinggi safe-area dengan JavaScript.
+   */
+  .nav-toggle{position:relative}
+  .nav-toggle .panel{
+    position:absolute;right:0;top:calc(100% + .5rem);width:min(18rem,calc(100vw - 1.5rem));
+    background:var(--deep);border-top:1px solid rgba(255,255,255,.14);
+    padding:.5rem .75rem calc(.85rem + env(safe-area-inset-bottom));
+    display:grid;gap:.15rem;z-index:9;
+    box-shadow:0 .8rem 1.6rem rgba(0,0,0,.22);
+  }
+  .nav-toggle .panel a{
+    display:block;padding:.7rem .75rem;border-radius:.6rem;
+    color:rgba(255,255,255,.88);text-decoration:none;
+    font-size:.9rem;font-weight:700;
+  }
+  .nav-toggle .panel a[aria-current]{background:rgba(255,255,255,.15);color:var(--gold)}
+  /*
+   * Tertutupnya panel saat tautan diketuk TIDAK boleh mengandalkan :target
+   * atau skrip saja. details menutup sendiri bila salah satu tautannya
+   * membuka halaman baru - itu perilaku bawaan peramban.
+   */
+}
+/* Di layar lebar tidak pernah tumpang tindih: tautan dalam satu baris. */
+@media(min-width:52.01rem){
+  header.site nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  header.site nav::-webkit-scrollbar{display:none}
+}
 th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line)}
 th{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 tr:last-child td{border-bottom:0}
@@ -188,6 +245,21 @@ td .sub{display:block;font-size:.72rem;color:var(--muted);font-weight:400}
       <a href="../interaksi/">Cek interaksi</a>
       <a href="../kredit-foto/">Kredit foto</a>
     </nav>
+    <details class="nav-toggle">
+      <summary aria-label="Buka menu navigasi">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </summary>
+      <div class="panel">
+        <a href="../">Beranda</a>
+        <a href="../spesies/">Spesies (25)</a>
+        <a href="../naskah/">Naskah (11)</a>
+        <a href="../resep/">Resep (108)</a>
+        <a href="../lahan/" aria-current="page">Lahan (10)</a>
+        <a href="../kebijakan/">Kebijakan</a>
+        <a href="../interaksi/">Cek interaksi</a>
+        <a href="../kredit-foto/">Kredit foto</a>
+      </div>
+    </details>
   </div>
 </header>
 <main><div class="wrap">

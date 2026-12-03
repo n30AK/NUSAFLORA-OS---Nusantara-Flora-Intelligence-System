@@ -143,6 +143,34 @@ export function ScanClient() {
       );
       return;
     }
+    /*
+     * ── DETEKSI SEBELUM MEMINTA, BUKAN SESUDAH GAGAL ─────────────────────
+     *
+     * Di dalam <iframe>, `navigator.permissions.query({name:"camera"})`
+     * mengembalikan state "denied" bila bingkai tidak diizinkan memakai
+     * kamera — berbeda dari "prompt" yang berarti peramban akan bertanya.
+     * Meminta lebih dulu hanya menghasilkan NotAllowedError yang tidak dapat
+     * dibedakan dari penolakan pengguna. Bertanya lebih dulu membuat kita
+     * dapat langsung menunjuk jalur yang memang berhasil.
+     */
+    const kebijakanMenolak = await (async () => {
+      try {
+        if (!navigator.permissions?.query) return false;
+        const st = await navigator.permissions.query({
+          name: "camera" as PermissionName,
+        });
+        return st.state === "denied";
+      } catch {
+        /* Peramban tanpa dukungan query kamera: biarkan jalur normal. */
+        return false;
+      }
+    })();
+    if (kebijakanMenolak) {
+      setLiveError(
+        "Kamera langsung di halaman tidak diizinkan pada pratinjau ini (kebijakan keamanan bingkai), bukan karena Anda menolak. Ketuk «Buka kamera perangkat» di bawah — kamera Android akan terbuka — atau pilih foto dari galeri.",
+      );
+      return;
+    }
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 } },
@@ -188,9 +216,26 @@ export function ScanClient() {
        * sini sudah dihapus: membuka jendela kamera tanpa permintaan adalah
        * hal yang mengejutkan, dan di sebagian peramban dianggap penyalahgunaan.
        */
+      /*
+       * Bingkai pratinjau: `getUserMedia` diblokir kebijakan induk bila
+       * bingkai tidak diberi `allow="camera"`. Peramban melaporkannya sebagai
+       * NotAllowedError — sama persis dengan "pengguna menekan Tolak". Tanpa
+       * membedakannya, pesan kita menuduh pengguna melakukan sesuatu yang
+       * tidak pernah ia lakukan. Cek `window.self !== window.top` lebih dulu.
+       */
+      const dalamBingkai = (() => {
+        try {
+          return window.self !== window.top;
+        } catch {
+          return true;
+        }
+      })();
       const pesan =
-        nama === "NotAllowedError" || nama === "PermissionDeniedError"
-          ? "Akses kamera tidak diberikan. Anda tetap bisa memilih foto dari galeri, atau membuka kamera perangkat lewat tautan di bawah."
+        dalamBingkai &&
+        (nama === "NotAllowedError" || nama === "PermissionDeniedError")
+          ? "Kamera langsung diblokir karena halaman ini terbuka di dalam bingkai pratinjau. Ini bukan karena Anda menolak izin. Ketuk «Buka kamera perangkat» di bawah — kamera akan terbuka lewat aplikasi kamera Android — atau pilih foto dari galeri."
+          : nama === "NotAllowedError" || nama === "PermissionDeniedError"
+            ? "Akses kamera tidak diberikan. Anda tetap bisa memilih foto dari galeri, atau membuka kamera perangkat lewat tautan di bawah."
           : nama === "NotFoundError" || nama === "DevicesNotFoundError"
             ? "Perangkat ini tidak melaporkan adanya kamera. Pilih foto dari galeri."
             : nama === "NotReadableError" || nama === "TrackStartError"

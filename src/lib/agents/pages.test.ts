@@ -172,4 +172,19 @@ describe("halaman GitHub Pages", () => {
       }
     }
   });
+
+  it("header ponsel punya menu garis tiga, bukan tautan yang melipat keluar", () => {
+    // Cacat yang dilaporkan: di Android delapan tautan header melipat menjadi
+    // beberapa baris di dalam kotak setinggi 3.5rem, sehingga menimpa logo dan
+    // isi halaman. Perbaikannya tombol garis tiga dengan panel sendiri.
+    for (const file of builtPages()) {
+      const html = readFileSync(file, "utf8");
+      expect(html, `${file} tanpa tombol menu ponsel`).toContain('class="nav-toggle"');
+      expect(html, `${file} tanpa aria-label menu`).toContain('aria-label="Buka menu navigasi"');
+      // Panel harus memuat seluruh tujuan, bukan sebagian.
+      const panel = /<div class="panel">([\s\S]*?)<\/div>/.exec(html)?.[1] ?? "";
+      const tautan = (panel.match(/<a /g) ?? []).length;
+      expect(tautan, `${file} panel menu tidak lengkap`).toBeGreaterThanOrEqual(8);
+    }
+  });
 });
