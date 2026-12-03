@@ -78,3 +78,95 @@ Buka aplikasi yang sudah terpasang, lalu:
 - tidak ada bilah alamat di atas;
 - ikon muncul di layar utama dengan lambang daun;
 - matikan data seluler dan Wi-Fi, lalu buka **Kitab** — daftarnya tetap tampil.
+
+---
+
+# Memasang dari situs publik (GitHub Pages)
+
+Sejak situs `docs/` dilengkapi manifest dan service worker, tautan publik
+**dapat dipasang langsung** tanpa memasang apa pun dari toko aplikasi.
+
+## Untuk relasi yang menerima tautan
+
+Kirim satu alamat:
+
+    https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/
+
+Lalu:
+
+1. Buka di **Chrome** Android.
+2. Ketuk menu **⋮** → **Instal aplikasi** (atau **Tambahkan ke layar utama**).
+3. Ikon NUSAFLORA muncul di layar utama. Setelah dibuka sekali, seluruh
+   halaman yang pernah dikunjungi terbaca tanpa jaringan.
+
+Di iPhone jalannya berbeda: Safari → **Bagikan** → **Tambahkan ke Layar
+Utama**. Tetap berfungsi; hanya tidak bisa luring penuh seperti di Android.
+
+## Soal APK
+
+Ada dua jalur, dan keduanya sah. Pilih sesuai kebutuhan.
+
+| | Dipasang dari situs (PWA) | APK |
+|---|---|---|
+| Yang dibagikan | Satu tautan | Berkas `.apk` |
+| Ukuran | 0 byte | ± 1 MB |
+| Muncul di Play Store | Tidak | Tidak (kecuali diunggah) |
+| Pembaruan | Otomatis | Perlu pasang ulang |
+| Peringatan keamanan Android | Tidak ada | Ada ("dari sumber tidak dikenal") |
+| Kesan saat presentasi | "Buka tautannya saja" | "Ini aplikasinya" |
+
+**Rekomendasi:** bagikan tautan untuk pemakaian sehari-hari, dan simpan APK
+untuk momen ketika kesan "ini aplikasi" penting — misalnya saat bertemu relasi
+yang akan menilai keseriusan proyek.
+
+## Cara membangun APK
+
+APK dibangun di GitHub Actions, bukan di laptop. Menunya:
+
+**Actions → APK → Run workflow**
+
+Hasilnya dapat diunduh dari halaman *run* itu (bagian *Artifacts*), atau
+otomatis terlampir ke **Releases** bila dipicu dengan tag `apk-v1.0.0`.
+
+### Yang perlu disiapkan sekali
+
+APK yang ditandatangani dengan kunci berbeda **tidak dapat memperbarui**
+versi sebelumnya — Android akan menolak dengan pesan "aplikasi tidak
+terpasang". Karena itu buat kunci tetap lebih dulu:
+
+    keytool -genkey -v -keystore nusaflora.jks \
+      -alias nusaflora -keyalg RSA -keysize 2048 -validity 10000
+
+Simpan `nusaflora.jks` di tempat aman — **bukan** di repositori. Lalu isi
+tiga *secret* di **Settings → Secrets and variables → Actions**:
+
+| Nama | Isi |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 nusaflora.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | kata sandi keystore |
+| `ANDROID_KEY_ALIAS` | `nusaflora` |
+
+Tanpa ketiganya, workflow tetap berjalan tetapi memakai kunci debug, dan APK
+hasilnya **tidak dapat diperbarui** — hanya untuk uji coba.
+
+### Satu langkah sesudah APK pertama jadi
+
+Agar APK membuka tanpa bilah alamat Chrome, sidik sertifikat harus dicatat di
+`docs/.well-known/assetlinks.json`. Ambil sidiknya:
+
+    keytool -list -v -keystore nusaflora.jks -alias nusaflora
+
+Salin baris **SHA256** ke `sha256_cert_fingerprints` di berkas itu, lalu
+bangun ulang situs. Tanpa langkah ini APK **masih berfungsi**, hanya tampil
+dengan bilah alamat — bukan rusak, tetapi kurang meyakinkan.
+
+## Batas yang harus disampaikan apa adanya
+
+- **APK bukan salinan korpus.** Ia membuka situs. Tanpa jaringan pada
+  pemakaian pertama, tidak ada yang bisa dibaca.
+- **Tidak ada di Play Store.** Memasangnya memerlukan izin "sumber tidak
+  dikenal" — hal biasa untuk aplikasi internal, tetapi harus disebut lebih
+  dulu supaya relasi tidak terkejut.
+- **Halaman interaktif penuh** (akun, pemindaian foto, kontribusi) berjalan
+  di aplikasi Next.js, bukan di APK ini. Yang ada di APK adalah seluruh
+  korpus baca-saja **ditambah pemeriksa interaksi** yang berjalan di perangkat.

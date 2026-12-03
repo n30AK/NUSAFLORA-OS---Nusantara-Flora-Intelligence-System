@@ -1,0 +1,62 @@
+{
+  "name": "NUSAFLORA OS — Kitab Obat Nusantara",
+  "short_name": "NUSAFLORA",
+  "description": "Kitab obat Nusantara yang dapat ditelusuri: monograf, naskah, dan resep dengan sumbernya. Foto asli, atribusi lengkap.",
+  "lang": "id",
+  "dir": "ltr",
+  "id": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/",
+  "start_url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/",
+  "scope": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0B3D2E",
+  "theme_color": "#0B3D2E",
+  "categories": [
+    "health",
+    "education",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Kitab spesies",
+      "short_name": "Spesies",
+      "url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/spesies/"
+    },
+    {
+      "name": "Resep",
+      "short_name": "Resep",
+      "url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/resep/"
+    },
+    {
+      "name": "Naskah",
+      "short_name": "Naskah",
+      "url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/naskah/"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "packageId": "id.nusaflora.os",
+  "host": "n30ak.github.io",
+  "name": "NUSAFLORA OS — Kitab Obat Nusantara",
+  "launcherName": "NUSAFLORA",
+  "display": "standalone",
+  "themeColor": "#0B3D2E",
+  "themeColorDark": "#0B3D2E",
+  "navigationColor": "#0B3D2E",
+  "navigationColorDark": "#0B3D2E",
+  "backgroundColor": "#0B3D2E",
+  "enableNotifications": false,
+  "startUrl": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/",
+  "iconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-512.png",
+  "maskableIconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/maskable-512.png",
+  "splashScreenFadeOutDuration": 300,
+  "signingKey": {
+    "path": "./keystore.jks",
+    "alias": "nusaflora"
+  },
+  "appVersionName": "1.0.0",
+  "appVersionCode": 1,
+  "shortcuts": [
+    {
+      "name": "Kitab spesies",
+      "shortName": "Spesies",
+      "url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/spesies/",
+      "chosenIconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-192.png"
+    },
+    {
+      "name": "Cek interaksi",
+      "shortName": "Interaksi",
+      "url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/interaksi/",
+      "chosenIconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-192.png"
+    }
+  ],
+  "generatorApp": "bubblewrap-cli",
+  "webManifestUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/manifest.webmanifest",
+  "fallbackType": "customtabs",
+  "features": {},
+  "isChromeOSOnly": false,
+  "isMetaQuest": false,
+  "fullScopeUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/",
+  "minSdkVersion": 21,
+  "orientation": "any",
+  "fingerprints": [],
+  "additionalTrustedOrigins": [],
+  "retainedBundles": [],
+  "appVersion": "1.0.0"
+}
