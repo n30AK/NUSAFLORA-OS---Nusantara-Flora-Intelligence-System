@@ -12,7 +12,20 @@ npm run pages:build
 ```
 
 GitHub Pages menyajikan `main:/docs` secara langsung, jadi pembangunan ulang
-harus dikomit setiap kali korpus berubah. Halaman-halaman ini adalah cermin
+harus dikomit setiap kali korpus berubah.
+
+**Ini bukan saran, melainkan syarat.** `docs/` adalah keluaran yang di-commit,
+bukan yang dibangun di CI — tidak ada workflow yang menjalankannya. Perubahan
+pada `src/lib/codex/*` yang tidak diikuti `npm run pages:build` **tidak akan
+pernah terlihat publik**. Itu sudah terjadi sekali pada foto flora (PR #12 dan
+#13): aplikasi menampilkan foto, situs publiknya masih tanpa gambar sama sekali.
+
+Halaman `kredit-foto/` adalah hasil pembangunan yang sama: ia memuat atribusi
+25 foto, dan setiap pita "Foto: …" di halaman spesies menautkannya. Kalau
+folder ini dibangun tanpa `kredit-foto/`, tautan itu jadi mati.
+
+Pemeriksanya ada di uji: `src/lib/codex/kredit-foto-pages.test.ts` membaca
+`docs/` yang benar-benar terbit dan memastikan tidak ada tautan rusak. Halaman-halaman ini adalah cermin
 **baca-saja** dari korpus yang sama dengan aplikasi: angka dan isinya berasal
 dari `src/lib/codex/*`, sehingga tidak mungkin melenceng dari aplikasi.
 
