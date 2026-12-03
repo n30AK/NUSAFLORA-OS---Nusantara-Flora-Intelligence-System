@@ -306,8 +306,15 @@ jobs:
           # Working-directory menunjuk `apk`, jadi keluaran ada di sini.
           # Bila tidak ada, langkah gagal dalam sekejap tanpa anotasi.
           if [ ! -d . ]; then exit 1; fi
-          echo "direktori kerja: $(pwd)"
-          ls -la | head -20
+          {
+            echo "## Diagnostik pengumpulan"
+            echo '```'
+            echo "pwd: $(pwd)"
+            ls -la
+            echo "--- berkas .apk ---"
+            find . -name '*.apk' 2>/dev/null
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY" 2>&1 || true
           mkdir -p keluaran
 
           # ── DI MANA BERKASNYA SEBENARNYA ────────────────────────────
