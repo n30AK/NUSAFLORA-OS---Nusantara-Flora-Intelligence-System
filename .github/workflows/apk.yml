@@ -64,8 +64,10 @@ jobs:
 
       - name: Bangun APK
         env:
-          PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          # Dibaca langsung oleh Bubblewrap (cmds/build.js:getPasswords).
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -o pipefail
 
@@ -109,22 +111,32 @@ jobs:
           mkdir -p apk && cd apk
           cp ../twa-manifest.json .
 
-          # `|| true` TIDAK dipakai: build yang gagal harus gagal di sini,
-          # bukan dua langkah kemudian dengan pesan yang membingungkan.
-          if [ "${{ steps.kunci.outputs.punya_kunci }}" = "true" ]; then
-            printf '%s' "$PASSWORD" > pass.txt
-            bubblewrap build \
-              --skipPwaValidation \
-              --signingKeyPath "$GITHUB_WORKSPACE/keystore.jks" \
-              --signingKeyAlias "${ALIAS:-nusaflora}" \
-              --password "$PASSWORD" 2>&1 | tee bubblewrap.log
-            STATUS=${PIPESTATUS[0]}
-            rm -f pass.txt
-            test $STATUS -eq 0
+          # Bila kunci tersedia, arahkan manifest ke path sebenarnya.
+          # Bubblewrap menolak path relatif yang tidak ada, lalu BERTANYA
+          # lewat prompt — yang lagi-lagi menggantung di CI.
+          if [ -f "$GITHUB_WORKSPACE/keystore.jks" ]; then
+            python3 ../scripts/set-keystore.py
           else
-            bubblewrap build --skipPwaValidation 2>&1 | tee bubblewrap.log
-            test ${PIPESTATUS[0]} -eq 0
+            echo "::warning::Tanpa keystore, APK ditandatangani kunci debug dan tidak dapat memperbarui versi sebelumnya."
           fi
+
+          # ── DUA JEBAKAN INTERAKTIF, KEDUANYA TERBUKTI ─────────────────────
+          #
+          # 1. Kata sandi keystore. Bubblewrap membaca
+          #    BUBBLEWRAP_KEYSTORE_PASSWORD dan BUBBLEWRAP_KEY_PASSWORD dari
+          #    lingkungan. Tanpa keduanya ia BERTANYA lewat prompt kata sandi —
+          #    dan di CI itu berhenti tanpa galat.
+          #
+          # 2. Konfirmasi proyek. Bubblewrap menanyakan "tidak ada berkas
+          #    checksum, terapkan perubahan?" dan "perbarui proyek?" — keduanya
+          #    berjawab default "ya", tetapi tetap MENUNGGU Enter.
+          #
+          # Karena itu: kata sandi lewat lingkungan, dan `yes` dialirkan untuk
+          # semua pertanyaan sisa. Tanpa keduanya, build tidak pernah sampai
+          # ke Gradle.
+          printf 'yes\n' | bubblewrap build --skipPwaValidation 2>&1 | tee bubblewrap.log
+          STATUS=${PIPESTATUS[1]}
+          test $STATUS -eq 0
 
           ls -la
           find . -name "*.apk"
