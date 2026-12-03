@@ -17,6 +17,7 @@ function isKingdomId(id: string): id is KingdomId {
 }
 
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
+import { FotoFloraGambar } from "@/components/codex/FotoFlora";
 export function generateStaticParams() {
   return KINGDOMS.map((k) => ({ id: k.id }));
 }
@@ -110,9 +111,22 @@ export default async function KingdomDetailPage({ params }: Props) {
               <li key={s.id}>
                 <Link
                   href={`/spesies/${s.id}`}
-                  className="nf-card block h-full transition hover:border-leaf/40"
+                  className="nf-card block h-full overflow-hidden p-0 transition hover:border-leaf/40"
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  {/*
+                    Foto lebih dulu. Daftar "Spesies terkurasi" yang hanya
+                    berisi nama dan kode IUCN menuntut pembaca mengenali
+                    tanaman dari kata — yang tidak bisa dilakukan orang.
+                  */}
+                  <div className="relative aspect-[16/9] w-full bg-deep">
+                    <FotoFloraGambar
+                      floraId={s.id}
+                      nama={s.commonName}
+                      ciri={s.imageAlt}
+                      kreditRingkas
+                    />
+                  </div>
+                  <div className="flex items-start justify-between gap-2 p-3">
                     <div>
                       <p className="text-sm font-extrabold text-deep">
                         {s.commonName}
@@ -126,13 +140,15 @@ export default async function KingdomDetailPage({ params }: Props) {
                       context="toksikologi"
                     />
                   </div>
-                  <p className="mt-2 text-[12px] text-muted">
+                  <p className="mt-2 px-3 text-[12px] text-muted">
                     {s.claimAllowed}
                   </p>
-                  <p className="mt-2 text-[11px] text-muted">
-                    Bagian: {s.partUsed.join(", ")} · Status IUCN:{" "}
-                    {s.conservationStatus}
-                  </p>
+                  <div className="px-3 pb-3">
+                    <p className="mt-2 text-[11px] text-muted">
+                      Bagian: {s.partUsed.join(", ")} · Status IUCN:{" "}
+                      {s.conservationStatus}
+                    </p>
+                  </div>
                 </Link>
               </li>
             ))}

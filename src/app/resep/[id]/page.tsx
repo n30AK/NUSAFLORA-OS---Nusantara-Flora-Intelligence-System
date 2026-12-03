@@ -11,8 +11,8 @@ import {
 import { auditRecipe } from "@/lib/agents/orchestrator";
 import { issueRecipeCertificate } from "@/lib/codex/certification";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { FotoFloraGambar } from "@/components/codex/FotoFlora";
 import {
-  LeafFigure,
   leafFromDomainSignature,
   readLeafSignature,
 } from "@/components/codex/LeafFigure";
@@ -110,14 +110,23 @@ export default async function ResepDetail({
           </div>
           <div className="flex shrink-0 flex-col items-center gap-1.5">
             <VerdictPill verdict={audit.verdict} />
+            {/* Foto tanaman, bukan diagram daun. Pembaca resep ingin tahu
+                "kelor itu yang mana", dan bentuk daun tidak menjawabnya. */}
             {leaf && taxon ? (
               <Link
-                href={`/kitab/${taxon.id}`}
-                className="hidden rounded-xl border border-line/70 bg-gradient-to-b from-cream to-white px-2 pb-1 pt-2 transition hover:border-leaf/50 sm:block"
-                title={`Ciri daun ${taxon.commonName}`}
+                href={`/spesies/${taxon.id}`}
+                className="hidden w-[104px] overflow-hidden rounded-xl border border-line/70 bg-white transition hover:border-leaf/50 sm:block"
+                title={`Foto ${taxon.commonName}`}
               >
-                <LeafFigure signature={leaf} size={84} />
-                <span className="mt-0.5 block w-[84px] text-center text-[9px] font-extrabold tracking-wide text-leaf uppercase">
+                <span className="relative block aspect-square w-full bg-deep">
+                  <FotoFloraGambar
+                    floraId={taxon.id}
+                    nama={taxon.commonName}
+                    ciri={`${leaf.shape}, tepi ${leaf.margin}, pertulangan ${leaf.venation}`}
+                    kreditRingkas
+                  />
+                </span>
+                <span className="block py-1 text-center text-[9px] font-extrabold tracking-wide text-leaf uppercase">
                   {taxon.commonName}
                 </span>
               </Link>

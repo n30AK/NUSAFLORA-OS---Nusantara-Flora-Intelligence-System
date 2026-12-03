@@ -16,7 +16,6 @@ import { getSpecies } from "@/lib/services/species-service";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { IlustrasiFlora } from "@/components/codex/IlustrasiFlora";
 import {
-  LeafFigure,
   leafFromDomainSignature,
   readLeafSignature,
 } from "@/components/codex/LeafFigure";
@@ -156,19 +155,11 @@ export default async function MonographPage({
           </p>
         </div>
 
-        {/* Ciri daun, digambar dari data morfologi. Bukan foto, dan tidak
-            diklaim sebagai foto. Bila data tidak ada, ruangnya tidak diisi
-            kotak kosong — teks di sebelahnya sudah menyebut alasannya. */}
         {/*
-          Gambar besar di samping ringkasan, pengganti diagram garis putus-putus
-          yang dulu kosong. Dua hal ditampilkan berdampingan karena keduanya
-          menjawab pertanyaan berbeda:
-
-            · Ilustrasi sintetis — "seperti apa kira-kira bentuknya";
-            · Ciri daun (LeafFigure) — "bentuk apa yang DICATAT datanya".
-
-          Yang kedua tetap ada justru karena yang pertama adalah rekonstruksi.
-          Kalau ilustrasinya salah, diagram data tetap menjadi rujukan.
+          Foto spesimen di samping ringkasan. Dulu blok ini memuat ilustrasi
+          sintetis ditambah diagram daun: dua-duanya gambar buatan, dan
+          pembaca yang ingin melihat tanamannya tidak mendapatkannya.
+          Data morfologi tetap tampil — sebagai teks di bawah foto.
         */}
         <figure className="hidden w-[300px] shrink-0 self-start overflow-hidden rounded-xl border border-line/70 bg-white md:block">
           <div className="relative aspect-[4/3] w-full bg-deep">
@@ -185,12 +176,12 @@ export default async function MonographPage({
             />
           </div>
           <figcaption className="flex items-center gap-2 border-t border-line/70 px-3 py-2">
-            <LeafFigure
-              signature={
-                leaf ?? readLeafSignature(flora.morphology.leaf ?? "")!
-              }
-              size={44}
-            />
+            <span
+              aria-hidden="true"
+              className="flex h-11 w-11 shrink-0 flex-col items-center justify-center rounded-lg border border-line/70 bg-cream/60 font-mono text-[9px] font-extrabold leading-none text-leaf"
+            >
+              {leaf?.shape.slice(0, 3).toUpperCase() ?? "—"}
+            </span>
             <span className="min-w-0">
               <span className="block text-[9px] font-extrabold tracking-[0.16em] text-teal-deep uppercase">
                 Ciri daun
