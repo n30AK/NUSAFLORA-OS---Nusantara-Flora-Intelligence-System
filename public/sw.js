@@ -27,7 +27,14 @@ const KERANGKA = `${VERSI}-kerangka`;
 const HALAMAN = `${VERSI}-halaman`;
 
 /* Halaman yang disiapkan saat pemasangan: cukup untuk membuka aplikasi luring. */
-const PRACACHE = ["/", "/kitab", "/naskah", "/resep", "/luring", "/icons/icon-192.png"];
+const PRACACHE = [
+  "/",
+  "/kitab",
+  "/naskah",
+  "/resep",
+  "/luring",
+  "/icons/icon-192.png",
+];
 
 /* Halaman akun tidak boleh pernah masuk cache. */
 const PRIBADI = /^\/(masuk|saya)(\/|$)/;
@@ -47,7 +54,13 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((kunci) => Promise.all(kunci.filter((k) => !k.startsWith(VERSI)).map((k) => caches.delete(k))))
+      .then((kunci) =>
+        Promise.all(
+          kunci
+            .filter((k) => !k.startsWith(VERSI))
+            .map((k) => caches.delete(k)),
+        ),
+      )
       .then(() => self.clients.claim()),
   );
 });
@@ -57,13 +70,49 @@ self.addEventListener("fetch", (event) => {
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
-  // Hanya permintaan ke asal yang sama. Font dan gambar dari luar dibiarkan.
-  if (url.origin !== self.location.origin) return;
+  /*
+   * Permintaan ke asal lain dibiarkan lewat — dengan satu pengecualian.
+   *
+   * Foto flora disajikan lewat penjalan gambar Next.js (`/_next/image`), yang
+   * memakai asal yang sama, jadi ia otomatis masuk cache. Permintaan LANGSUNG
+   * ke Wikimedia juga di-cache, dengan nama cache terpisah: tanpa itu, orang
+   * yang membuka kitab saat luring hanya melihat kotak kosong, padahal foto itu
+   * sudah pernah diunduh di perangkatnya.
+   *
+   * Host lain tetap dibiarkan lewat: menyimpan permintaan ke asal sembarang
+   * berarti service worker ini menyimpan lebih banyak daripada yang diminta.
+   */
+  if (url.origin !== self.location.origin) {
+    if (
+      url.hostname === "upload.wikimedia.org" ||
+      url.hostname === "thumb.wikimedia.org"
+    ) {
+      event.respondWith(
+        caches.match(request).then(
+          (ada) =>
+            ada ||
+            fetch(request).then((res) => {
+              if (res.ok) {
+                const salinan = res.clone();
+                caches
+                  .open(`${VERSI}-foto`)
+                  .then((c) => c.put(request, salinan));
+              }
+              return res;
+            }),
+        ),
+      );
+    }
+    return;
+  }
   if (url.pathname.startsWith("/api/")) return;
   if (PRIBADI.test(url.pathname)) return;
 
   // Berkas build Next.js: namanya memuat hash, aman diambil dari cache dulu.
-  if (url.pathname.startsWith("/_next/static/") || url.pathname.startsWith("/icons/")) {
+  if (
+    url.pathname.startsWith("/_next/static/") ||
+    url.pathname.startsWith("/icons/")
+  ) {
     event.respondWith(
       caches.match(request).then(
         (ada) =>
@@ -91,7 +140,13 @@ self.addEventListener("fetch", (event) => {
           const ada = await caches.match(request);
           if (ada) return ada;
           const luring = await caches.match("/luring");
-          return luring || new Response("Tidak ada koneksi.", { status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+          return (
+            luring ||
+            new Response("Tidak ada koneksi.", {
+              status: 503,
+              headers: { "Content-Type": "text/plain; charset=utf-8" },
+            })
+          );
         }),
     );
   }

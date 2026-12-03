@@ -13,20 +13,37 @@
  * foto spesimen — artinya warnanya benar menurut data, tetapi bentuk dan
  * proporsinya adalah rekonstruksi.
  *
- * Karena itu komponen ini SELALU menempelkan lencana "Ilustrasi sintetis" dan
- * tidak menyediakan prop untuk mematikannya. Kalau suatu hari ada yang butuh
- * gambar tanpa label, jalannya bukan menambah prop — jalannya adalah memakai
- * foto berlisensi dengan atribusi, dan itu berkas yang berbeda.
+ * Karena itu, jalur ILUSTRASI selalu menempelkan lencana "Ilustrasi sintetis"
+ * dan tidak menyediakan prop untuk mematikannya. Kalau suatu hari ada yang
+ * butuh gambar tanpa label, jalannya bukan menambah prop — jalannya adalah
+ * memakai foto berlisensi dengan atribusi.
  *
- * ── MENGAPA SVG "FOTOGRAFIS", BUKAN FOTO SUNGGUHAN ───────────────────────
- * Foto asli 25 spesies tidak dapat dibundel: `upload.wikimedia.org` tidak
- * terjangkau dari lingkungan pengembangan, dan mesin pencari gambar hanya
- * mengembalikan foto stok berbayar yang dilarang kebijakan aset. Yang bisa
- * dipertanggungjawabkan adalah gambar dari data — dan gambar dari data harus
- * mengaku sebagai gambar dari data.
+ * ── FOTO DIDAHULUKAN SEJAK BERKAS `foto-flora.ts` ADA ────────────────────
+ * Bila spesies punya foto Commons yang lisensinya sudah diperiksa, foto itulah
+ * yang tampil: foto adalah rekaman, ilustrasi adalah rekonstruksi, dan yang
+ * rekaman lebih berhak tampil lebih dulu. Ilustrasi tetap disimpan sebagai
+ * cadangan yang jujur — dipakai saat foto belum ada, dan tetap berlabel.
+ *
+ * Dua jalur itu tidak pernah tertukar label: foto diberi kredit pemotret dan
+ * lisensinya, ilustrasi diberi lencana "Ilustrasi sintetis". Menyebut foto
+ * sebagai ilustrasi menyembunyikan pemotretnya; menyebut ilustrasi sebagai foto
+ * menyesatkan pembaca. Keduanya sama-sama pelanggaran.
+ *
+ * ── KEDUDUKAN ILUSTRASI SEKARANG: CADANGAN, BUKAN GAMBAR UTAMA ───────────
+ * Sejak `src/lib/codex/foto-flora.ts` ada, ke-25 spesies punya foto Commons
+ * yang lisensinya sudah diperiksa. Foto itu yang tampil lebih dulu. Ilustrasi
+ * tetap disimpan untuk tiga keadaan: spesies yang belum punya foto, perangkat
+ * yang luring sehingga foto gagal diunduh, dan halaman yang memang tidak boleh
+ * menampilkan foto pihak ketiga.
+ *
+ * Yang tidak berubah: kalau yang tampil ilustrasi, labelnya tetap "Ilustrasi
+ * sintetis". Kemudahan menambah foto tidak boleh menjadi alasan menghapus label
+ * yang sudah ada.
  */
 
 import Image from "next/image";
+import { FotoFloraGambar } from "@/components/codex/FotoFlora";
+import { fotoFlora } from "@/lib/codex/foto-flora";
 
 export interface IlustrasiFloraProps {
   /** id korpus, mis. `sp-kelor`. */
@@ -37,6 +54,12 @@ export interface IlustrasiFloraProps {
   /** Tinggi wadah. `fill` mengisi induk yang sudah `relative`. */
   rasio?: "kartu" | "hero";
   prioritas?: boolean;
+  /**
+   * Sembunyikan kredit kecil di pojok gambar. Dipakai di kartu daftar yang
+   * sempit, tempat kredit lengkap sudah tersedia di halaman spesies dan
+   * `/kredit-foto`. Lencana "Ilustrasi sintetis" TIDAK ikut tersembunyi.
+   */
+  kreditRingkas?: boolean;
 }
 
 export function IlustrasiFlora({
@@ -45,7 +68,32 @@ export function IlustrasiFlora({
   ciri,
   rasio = "kartu",
   prioritas = false,
+  kreditRingkas = false,
 }: IlustrasiFloraProps) {
+  const foto = fotoFlora(floraId);
+  const ukuran =
+    rasio === "hero"
+      ? "(min-width: 1024px) 40rem, 100vw"
+      : "(min-width: 768px) 33vw, 100vw";
+
+  /*
+   * Jalur foto. `alt` menyebut nama ilmiah berkas dan pemotretnya: pembaca
+   * layar mendapat atribusi yang sama dengan pembaca visual.
+   */
+  if (foto) {
+    return (
+      <FotoFloraGambar
+        foto={foto}
+        nama={nama}
+        ciri={ciri}
+        floraId={floraId}
+        ukuran={ukuran}
+        prioritas={prioritas}
+        kreditRingkas={kreditRingkas}
+      />
+    );
+  }
+
   return (
     <>
       <Image
@@ -53,11 +101,7 @@ export function IlustrasiFlora({
         alt={`Ilustrasi sintetis ${nama}${ciri ? ` — ${ciri}` : ""}. Bukan foto spesimen.`}
         fill
         priority={prioritas}
-        sizes={
-          rasio === "hero"
-            ? "(min-width: 1024px) 40rem, 100vw"
-            : "(min-width: 768px) 33vw, 100vw"
-        }
+        sizes={ukuran}
         className="object-cover"
       />
       {/* Lencana ini tidak dapat dimatikan dari luar. Lihat catatan di atas. */}
