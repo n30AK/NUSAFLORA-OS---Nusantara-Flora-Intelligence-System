@@ -106,7 +106,13 @@ export function AppShell({
         paling atas laci lalu menimpa bagian bawah header. Satu pembungkus
         membuatnya konstan, jadi 3.5rem di bawah ini selalu tepat.
       */}
-      <div className="no-print sticky top-0 z-40">
+      {/*
+        `safe-top` WAJIB di sini. Dengan viewportFit "cover", koordinat (0,0)
+        berada di bawah status bar Android — jadi tanpa padding ini judul
+        halaman tertutup jam, baterai, dan lubang kamera. Kelasnya bernilai 0
+        di desktop, jadi tidak mengubah apa pun selain ponsel.
+      */}
+      <div className="no-print safe-top sticky top-0 z-40 [--nf-header:calc(3.5rem+env(safe-area-inset-top))] sm:[--nf-header:calc(5.5rem+env(safe-area-inset-top))]">
         <div className="hidden bg-gold text-deep sm:block">
           <div className="mx-auto flex h-8 max-w-[100rem] items-center justify-between gap-4 px-4 text-[11px] font-semibold">
             <p className="flex items-center gap-1.5">
@@ -204,7 +210,7 @@ export function AppShell({
           {open ? (
             <div
               id="menu-laci"
-              className="fixed inset-x-0 top-14 bottom-0 z-40 border-t border-white/10 bg-deep sm:top-[5.5rem] lg:hidden"
+              className="fixed inset-x-0 top-(--nf-header) bottom-0 z-40 border-t border-white/10 bg-deep lg:hidden"
             >
               <SidebarMenu
                 counts={counts}
@@ -221,7 +227,7 @@ export function AppShell({
         {/* Sidebar tetap: hanya di layar lebar. */}
         <aside
           aria-label="Menu samping"
-          className="no-print sticky top-[5.5rem] hidden h-[calc(100dvh-5.5rem)] w-72 shrink-0 border-r border-white/10 bg-deep lg:block xl:w-80"
+          className="no-print sticky top-(--nf-header) hidden h-[calc(100dvh-var(--nf-header))] w-72 shrink-0 border-r border-white/10 bg-deep lg:block xl:w-80"
         >
           <SidebarMenu counts={counts} />
         </aside>
