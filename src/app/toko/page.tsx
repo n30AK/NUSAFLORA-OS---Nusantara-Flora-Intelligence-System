@@ -22,6 +22,16 @@ const STAGE_LABEL: Record<string, string> = {
 
 export default function TokoPage() {
   const batches = listBatches();
+  /*
+   * Angka di kepala halaman dibaca dari data, bukan diketik.
+   *
+   * `tahap` sebelumnya ditulis langsung sebagai `7` — kebetulan benar, tetapi
+   * hanya karena tiap batch memang punya tujuh langkah. Begitu ada batch
+   * dengan jumlah langkah berbeda, angka itu akan berbohong tanpa ada yang
+   * menyadarinya. Sekarang ia dihitung dan diuji.
+   */
+  const tahap = Math.max(...batches.map((b) => b.steps.length));
+  const tahapSeragam = batches.every((b) => b.steps.length === tahap);
 
   return (
     <div className="space-y-5">
@@ -30,14 +40,20 @@ export default function TokoPage() {
         eyebrow="Farm-to-Bottle"
         title="Setiap botol membawa rantai bukti"
         stats={[
-          { value: listBatches().length, label: "Batch", hint: "bisa dilacak" },
-          { value: 7, label: "Tahap", hint: "petani ke rak" },
+          { value: batches.length, label: "Batch", hint: "bisa dilacak" },
+          { value: tahap, label: "Tahap", hint: tahapSeragam ? "petani ke rak" : "petani ke rak (terbanyak)" },
           {
-            value: listBatches().filter((b) => b.integrity.valid).length,
+            value: batches.filter((b) => b.integrity.valid).length,
             label: "Rantai sah",
             hint: "hash cocok",
           },
-          { value: "NIE", label: "Izin edar", hint: "dicatat, bukan diklaim" },
+          /*
+           * "Izin edar" sengaja TIDAK berupa angka. Tidak satu pun batch di
+           * sini produk terdaftar; NIE di dalamnya berbunyi "contoh, bukan
+           * registrasi". Menampilkan angka di kepala halaman akan terlihat
+           * seperti hitungan izin sungguhan.
+           */
+          { value: "Contoh", label: "Izin edar", hint: "bukan registrasi BPOM" },
         ]}
       >
         Setiap botol membawa rantai bukti: petani, lahan, panen, uji lab,

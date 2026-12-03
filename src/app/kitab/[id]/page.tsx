@@ -14,6 +14,7 @@ import { auditFlora } from "@/lib/agents/orchestrator";
 import { issueFloraCertificate } from "@/lib/codex/certification";
 import { getSpecies } from "@/lib/services/species-service";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
+import { IlustrasiFlora } from "@/components/codex/IlustrasiFlora";
 import {
   LeafFigure,
   leafFromDomainSignature,
@@ -158,22 +159,52 @@ export default async function MonographPage({
         {/* Ciri daun, digambar dari data morfologi. Bukan foto, dan tidak
             diklaim sebagai foto. Bila data tidak ada, ruangnya tidak diisi
             kotak kosong — teks di sebelahnya sudah menyebut alasannya. */}
-        {leaf ? (
-          <figure className="hidden justify-self-end rounded-xl border border-line/70 bg-gradient-to-b from-cream to-white px-3 pb-2 pt-3 md:block">
-            <LeafFigure signature={leaf} size={150} />
-            <figcaption className="mt-1 w-[150px] text-center">
-              <span className="block text-[9px] font-extrabold tracking-[0.16em] text-leaf uppercase">
+        {/*
+          Gambar besar di samping ringkasan, pengganti diagram garis putus-putus
+          yang dulu kosong. Dua hal ditampilkan berdampingan karena keduanya
+          menjawab pertanyaan berbeda:
+
+            · Ilustrasi sintetis — "seperti apa kira-kira bentuknya";
+            · Ciri daun (LeafFigure) — "bentuk apa yang DICATAT datanya".
+
+          Yang kedua tetap ada justru karena yang pertama adalah rekonstruksi.
+          Kalau ilustrasinya salah, diagram data tetap menjadi rujukan.
+        */}
+        <figure className="hidden w-[300px] shrink-0 self-start overflow-hidden rounded-xl border border-line/70 bg-white md:block">
+          <div className="relative aspect-[4/3] w-full bg-deep">
+            <IlustrasiFlora
+              floraId={flora.id}
+              nama={flora.commonName}
+              ciri={
+                leaf
+                  ? `${leaf.shape}, tepi ${leaf.margin}, pertulangan ${leaf.venation}`
+                  : flora.lifeForm
+              }
+              rasio="hero"
+              prioritas
+            />
+          </div>
+          <figcaption className="flex items-center gap-2 border-t border-line/70 px-3 py-2">
+            <LeafFigure
+              signature={
+                leaf ?? readLeafSignature(flora.morphology.leaf ?? "")!
+              }
+              size={44}
+            />
+            <span className="min-w-0">
+              <span className="block text-[9px] font-extrabold tracking-[0.16em] text-teal-deep uppercase">
                 Ciri daun
               </span>
               <span className="mt-0.5 block text-[10px] font-bold leading-snug text-deep">
-                {leaf.shape} · tepi {leaf.margin}
+                {leaf?.shape ?? "bentuk belum dicatat"} · tepi{" "}
+                {leaf?.margin ?? "—"}
               </span>
               <span className="block text-[9px] leading-snug text-muted">
-                pertulangan {leaf.venation}
+                pertulangan {leaf?.venation ?? "—"}
               </span>
-            </figcaption>
-          </figure>
-        ) : null}
+            </span>
+          </figcaption>
+        </figure>
       </header>
 
       <div className="grid gap-5 lg:grid-cols-[1.6fr_1fr]">

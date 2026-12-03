@@ -71,3 +71,35 @@ lingkungan pengembangan ini, dan alasannya bukan kemalasan:
 
 Yang bisa dilakukan tanpa melanggar aturan: membaca angka itu sebagai
 pekerjaan yang belum selesai, bukan yang sudah selesai, dan mengatakannya.
+
+# Gambar di `public/img/flora/`
+
+25 ilustrasi untuk 25 spesies korpus, dibuat oleh `scripts/gen-flora.mjs`.
+
+## Berkas ini BUKAN foto
+
+Namanya diawali `ilustrasi-` dengan sengaja — bukan `foto-`. Bentuk daun, tepi,
+dan pertulangan dibaca dari data morfologi korpus, lalu digambar ulang dengan
+lapisan bayangan, sorotan, kedalaman bidang, dan butir cahaya. Hasilnya
+terbaca seperti foto makro, tetapi ia **rekonstruksi**, bukan rekaman.
+
+`src/lib/codex/media.ts` menetapkan aturan yang mengikat seluruh aplikasi:
+
+> kreasi AI boleh dipajang sebagai ILUSTRASI, wajib berlabel, dan DILARANG
+> dipakai pada halaman identifikasi, dosis, atau keselamatan.
+
+Karena itu `IlustrasiFlora` **selalu** menempelkan lencana "Ilustrasi
+sintetis" dan tidak menyediakan prop untuk mematikannya. `alt`-nya berbunyi
+"Bukan foto spesimen". Uji di `IlustrasiFlora.test.ts` mengunci ketiganya.
+
+## Mengapa belum ada foto sungguhan
+
+Sama seperti yang tertulis di atas: `upload.wikimedia.org` dan
+`commons.wikimedia.org` tidak terjangkau dari lingkungan pengembangan, mesin
+pencari hanya mengembalikan foto stok berbayar, dan `species_images` di
+Supabase masih kosong. Tidak ada satu pun foto berlisensi bebas yang dapat
+diunduh dari sini.
+
+Kalau foto asli tersedia kelak, ia masuk sebagai berkas **berbeda**
+(`foto-sp-kelor.jpg`) dengan atribusi tercatat, dan komponennya memakai foto
+itu lebih dulu — ilustrasi tetap tinggal sebagai cadangan saat foto tidak ada.

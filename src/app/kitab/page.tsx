@@ -6,6 +6,7 @@ import {
   strongestTier,
   EVIDENCE_TIER_LABEL,
 } from "@/lib/codex";
+import { IlustrasiFlora } from "@/components/codex/IlustrasiFlora";
 import { Breadcrumb } from "@/components/codex/Breadcrumb";
 import { ModuleHeader } from "@/components/codex/ModuleHeader";
 import {
@@ -149,6 +150,19 @@ export default async function KitabPage({
                   href={`/kitab/${f.id}`}
                   className="group flex h-full flex-col rounded-card border border-line/80 bg-white p-4 transition hover:-translate-y-0.5 hover:border-leaf/50 hover:shadow-card"
                 >
+                  {/*
+                    Gambar 16:9 di puncak kartu. `IlustrasiFlora` selalu
+                    menempelkan lencana "Ilustrasi sintetis" — lihat catatan
+                    di komponennya: lencana itu tidak dapat dimatikan.
+                  */}
+                  <div className="relative mb-3 aspect-[16/9] w-full overflow-hidden rounded-xl bg-deep">
+                    <IlustrasiFlora
+                      floraId={f.id}
+                      nama={f.commonName}
+                      ciri={f.morphology.leaf ?? f.lifeForm}
+                    />
+                  </div>
+
                   <div className="mb-2 flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <p className="truncate text-[15px] font-extrabold text-deep group-hover:text-leaf">
