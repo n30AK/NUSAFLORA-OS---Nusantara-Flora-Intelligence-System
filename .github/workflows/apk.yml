@@ -67,32 +67,36 @@ jobs:
           PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
+          set -o pipefail
           mkdir -p apk && cd apk
-          # twa-manifest.json diakar repositori; Bubblewrap membacanya.
+          # twa-manifest.json di akar repositori; Bubblewrap membacanya.
           cp ../twa-manifest.json .
+
+          # `|| true` TIDAK dipakai di sini. Versi pertama memakainya, dan
+          # akibatnya langkah ini "berhasil" padahal tidak menghasilkan APK
+          # sama sekali — kegagalan baru terlihat di langkah berikutnya
+          # dengan pesan yang tidak menjelaskan apa pun.
           if [ "${{ steps.kunci.outputs.punya_kunci }}" = "true" ]; then
+            printf '%s' "$PASSWORD" > pass.txt
             bubblewrap build \
               --skipPwaValidation \
               --signingKeyPath "$GITHUB_WORKSPACE/keystore.jks" \
               --signingKeyAlias "${ALIAS:-nusaflora}" \
-              --password "$PASSWORD" \
-              || true
-          fi
-          # Bubblewrap 1.2x tidak selalu menerima kunci lewat argumen;
-          # berkas konfigurasi menjadi jalur cadangan.
-          if [ ! -f app-release-signed.apk ]; then
-            printf '%s' "$PASSWORD" > pass.txt
-            bubblewrap build --skipPwaValidation || true
+              --password "$PASSWORD"
             rm -f pass.txt
+          else
+            bubblewrap build --skipPwaValidation
           fi
+
           ls -la
+          find . -name "*.apk"
 
       - name: Kumpulkan APK
         run: |
           mkdir -p keluaran
           APK=$(find apk -name "*.apk" | head -1)
           if [ -z "$APK" ]; then
-            echo "::error::APK tidak terbentuk. Periksa log langkah sebelumnya."
+            echo "::error::Bubblewrap tidak menghasilkan APK. Penyebab paling sering: Bubblewrap menolak berjalan pada Java 17 bila versi JDK-nya tidak cocok, atau ia meminta persetujuan lisensi SDK yang tidak ada di lingkungan non-interaktif."
             exit 1
           fi
           cp "$APK" "keluaran/nusaflora-${GITHUB_REF_NAME:-uji}.apk"
