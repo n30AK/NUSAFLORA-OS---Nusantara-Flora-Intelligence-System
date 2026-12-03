@@ -344,7 +344,12 @@ jobs:
           # Bubblewrap menulis './app-release-signed.apk' relatif terhadap
           # direktori kerjanya — yaitu `apk/`, karena langkah Bangun APK
           # memakai `cd apk`. Dicari di mana pun ia berada.
-          APK=$(find . -name "*.apk" -not -path "./node_modules/*" 2>/dev/null | head -1)
+          # Nama berkas hasil Bubblewrap TIDAK tetap:
+          #   · tanpa --skipSigning : ./app-release-signed.apk
+          #   · dengan --skipSigning: ./app-release-unsigned-aligned.apk
+          # Keduanya ditulis relatif terhadap direktori kerja = `apk/`.
+          # Dicari berdasarkan pola, bukan nama, dan tidak lewat node_modules.
+          APK=$(find . -name "*.apk" 2>/dev/null | grep -v node_modules | head -1)
           if [ -z "$APK" ]; then
             echo "::error::Tidak ada berkas .apk di workspace. Build melaporkan sukses tetapi tidak menulis APK — periksa artifak bubblewrap-log."
             exit 1
