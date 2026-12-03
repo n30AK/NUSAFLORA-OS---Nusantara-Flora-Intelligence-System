@@ -4,16 +4,16 @@ Semua berkas di folder ini dibuat khusus untuk NUSAFLORA OS dengan model
 pembuat gambar, dan tidak memuat karya pihak ketiga. Tidak ada foto stok,
 tidak ada tangkapan layar, dan tidak ada citra naskah asli yang disalin.
 
-| Berkas | Dipakai di | Isi |
-|---|---|---|
-| `hero-kitab.jpg` | Beranda, hero | Naskah lontar terbuka, kunyit, lengkuas, kayu manis di meja kayu |
-| `metode-spesimen.jpg` | Beranda, bagian metode | Tangan memeriksa spesimen herbarium dengan loupe |
-| `band-korpus.jpg` | Beranda, pita ajakan | Rak apotek herbal: jar kaca berisi rempah kering |
+| Berkas                | Dipakai di             | Isi                                                              |
+| --------------------- | ---------------------- | ---------------------------------------------------------------- |
+| `hero-kitab.jpg`      | Beranda, hero          | Naskah lontar terbuka, kunyit, lengkuas, kayu manis di meja kayu |
+| `metode-spesimen.jpg` | Beranda, bagian metode | Tangan memeriksa spesimen herbarium dengan loupe                 |
+| `band-korpus.jpg`     | Beranda, pita ajakan   | Rak apotek herbal: jar kaca berisi rempah kering                 |
 
 ## Aturan yang berlaku
 
 `docs/ASSETS-LISENSI.md` melarang membundel aset yang hanya boleh dipakai
-tetapi tidak boleh didistribusikan ulang. Repositori ini *source-available*,
+tetapi tidak boleh didistribusikan ulang. Repositori ini _source-available_,
 jadi setiap berkas yang di-commit ikut didistribusikan.
 
 Karena itu gambar hasil pembuatan sendiri dipilih, bukan foto dari mesin
@@ -36,17 +36,17 @@ Ilustrasi latar untuk kepala halaman modul, dibuat oleh
 memakai bahasa bentuk yang sama: siluet botani di kanan, berkas cahaya tosca,
 ruang kosong di kiri untuk teks.
 
-| Berkas | Dipakai di |
-|---|---|
-| `kitab.svg` | Kitab, spesies, kingdom, jelajah, cari |
-| `naskah.svg` | Naskah Nusantara + semua halaman detail naskah |
-| `resep.svg` | Resep & ramuan, Farm-to-Bottle |
-| `lahan.svg` | Lahan, budidaya, NUSA-TANIA |
-| `konservasi.svg` | Risiko konservasi, triage gejala |
-| `interaksi.svg` | Cek interaksi jamu–obat |
-| `riset.svg` | Penelusuran sumber, telusur |
-| `data.svg` | Data terbuka, dashboard pemerintah, sebaran |
-| `default.svg` | Modul lain yang kepalanya memakai `ModuleHeader` |
+| Berkas           | Dipakai di                                       |
+| ---------------- | ------------------------------------------------ |
+| `kitab.svg`      | Kitab, spesies, kingdom, jelajah, cari           |
+| `naskah.svg`     | Naskah Nusantara + semua halaman detail naskah   |
+| `resep.svg`      | Resep & ramuan, Farm-to-Bottle                   |
+| `lahan.svg`      | Lahan, budidaya, NUSA-TANIA                      |
+| `konservasi.svg` | Risiko konservasi, triage gejala                 |
+| `interaksi.svg`  | Cek interaksi jamu–obat                          |
+| `riset.svg`      | Penelusuran sumber, telusur                      |
+| `data.svg`       | Data terbuka, dashboard pemerintah, sebaran      |
+| `default.svg`    | Modul lain yang kepalanya memakai `ModuleHeader` |
 
 ## Batas yang berlaku
 
@@ -103,3 +103,54 @@ diunduh dari sini.
 Kalau foto asli tersedia kelak, ia masuk sebagai berkas **berbeda**
 (`foto-sp-kelor.jpg`) dengan atribusi tercatat, dan komponennya memakai foto
 itu lebih dulu — ilustrasi tetap tinggal sebagai cadangan saat foto tidak ada.
+
+---
+
+# Foto flora (`src/lib/codex/foto-flora.ts`)
+
+Sejak 2026, 25 spesies di kitab punya **foto sungguhan** dari Wikimedia Commons.
+Foto itu **tidak ada di repositori ini** — berkasnya tidak disalin ke
+`public/`. Yang tersimpan hanya catatannya: berkas mana, siapa pemotretnya,
+lisensi apa, dan tautan ke halaman aslinya. Peramban pembaca yang mengunduh
+foto itu langsung dari Commons.
+
+## Mengapa tidak disalin
+
+Dua alasan, dan keduanya bukan soal ukuran berkas:
+
+1. **Kejujuran asal.** Aset yang dibundel di proyek ini dibuat sendiri atau
+   berlisensi CC0. Foto pemotret lain tetap karya mereka; memindahkannya ke
+   dalam `public/` membuat batas itu kabur.
+2. **Atribusi hidup.** Tautan ke halaman Commons selalu menunjuk ke versi
+   terbaru. Salinan lokal akan membeku pada satu versi tanpa riwayatnya.
+
+## Lisensi yang dipakai
+
+`Public domain`, `CC0`, `CC BY 2.5/3.0/4.0`, `CC BY-SA 2.5/3.0/4.0`.
+**Tidak dipakai:** CC BY-NC, CC BY-ND, dan foto stok berbayar. Aturan ini
+ditegakkan `foto-flora.test.ts`, bukan sekadar ditulis.
+
+Setiap foto berlisensi CC wajib punya `lisensiUrl` dan `kredit`; public domain
+tidak boleh diberi tautan lisensi palsu. Keduanya diuji.
+
+## Di mana atribusinya terlihat
+
+- **Di gambar** — kredit kecil di pojok bawah, menuju `/kredit-foto`.
+- **Di `/kredit-foto`** — daftar lengkap: pemotret, lisensi, teks lisensi,
+  dan tautan halaman berkas.
+
+Atribusi yang hanya ada di kode tidak dihitung sebagai atribusi.
+
+## Bila foto gagal dimuat
+
+Perangkat yang luring, atau Commons yang tidak terjangkau, membuat foto
+gagal. Saat itu `FotoFlora.tsx` menukarnya dengan ilustrasi sintetis yang
+dibundel — **dan labelnya ikut berubah** menjadi "Ilustrasi sintetis".
+Label tidak pernah menyebut foto padahal yang tampil ilustrasi.
+
+## Batas pemakaian
+
+Foto Commons adalah dokumentasi visual, bukan alat identifikasi. Sebagian
+menampilkan varietas atau kultivar berbeda dari yang dibahas korpus. Halaman
+dosis dan keselamatan tidak memakai gambar jenis ini sama sekali — aturan itu
+diuji di `foto-flora.test.ts`.

@@ -35,7 +35,12 @@ const contentSecurityPolicy = [
   // Next.js injects inline bootstrap scripts; styles are inline via Tailwind runtime tokens.
   "script-src 'self' 'unsafe-inline'" + (isProd ? "" : " 'unsafe-eval'"),
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  /*
+   * Foto flora disajikan dari Wikimedia Commons, bukan dibundel ke repo —
+   * lihat `src/lib/codex/foto-flora.ts` untuk alasannya. Host gambar Commons
+   * karena itu harus diizinkan; tidak ada host lain.
+   */
+  "img-src 'self' data: blob: https://upload.wikimedia.org",
   "font-src 'self' data:",
   "connect-src 'self'" + (isProd ? "" : " ws: wss:"),
   "media-src 'self'",
@@ -57,7 +62,9 @@ const securityHeaders = [
   },
   {
     key: "Strict-Transport-Security",
-    value: isProd ? "max-age=63072000; includeSubDomains; preload" : "max-age=0",
+    value: isProd
+      ? "max-age=63072000; includeSubDomains; preload"
+      : "max-age=0",
   },
 ];
 
@@ -69,6 +76,16 @@ const nextConfig: NextConfig = {
     // Trim the client bundle for the QR image component.
     optimizePackageImports: ["qrcode"],
   },
+  /*
+   * Foto flora TIDAK melewati penjalan gambar Next.js — lihat
+   * `src/components/codex/FotoFlora.tsx`. Karena itu tidak ada `remotePatterns`
+   * di sini: daftar host yang diizinkan hanya akan berguna kalau `<Image>`
+   * dipakai dengan URL jarak jauh, dan menuliskan konfigurasi yang tidak
+   * terpakai akan membuat orang berikutnya mengira fotonya dioptimalkan.
+   *
+   * Yang tetap dibutuhkan adalah `img-src` di CSP — lihat `Content-Security-
+   * Policy` di bawah.
+   */
   async redirects() {
     // The companion was renamed from "Tabib Virtual" to "Pustaka Taru".
     // The old path was live, so it must keep resolving rather than 404.

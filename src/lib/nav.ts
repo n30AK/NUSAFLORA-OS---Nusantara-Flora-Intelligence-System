@@ -327,6 +327,12 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         icon: "profil",
       },
       {
+        href: "/kredit-foto",
+        label: "Kredit Foto",
+        desc: "Foto siapa, lisensi apa, dan berkas aslinya.",
+        icon: "media",
+      },
+      {
         href: "/kebijakan",
         label: "Syarat & Privasi",
         desc: "Apa yang disimpan, dan bagian mana yang contoh.",

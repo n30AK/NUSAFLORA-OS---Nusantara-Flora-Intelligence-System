@@ -160,6 +160,7 @@ export default async function KitabPage({
                       floraId={f.id}
                       nama={f.commonName}
                       ciri={f.morphology.leaf ?? f.lifeForm}
+                      kreditRingkas
                     />
                   </div>
 

@@ -290,6 +290,14 @@ export const SURFACES: readonly Surface[] = [
     via: "Bisa dicapai dengan menyebut statistik/pengguna/jumlah pemakai/analitik",
   },
   {
+    route: "/kredit-foto",
+    name: "Kredit Foto Flora",
+    content:
+      "Pemotret, lisensi, dan tautan berkas asli setiap foto flora di Wikimedia Commons",
+    reach: "terjangkau",
+    via: "Bisa dicapai dengan menyebut kredit/atribusi/lisensi foto atau sumber gambar",
+  },
+  {
     route: "/kebijakan",
     name: "Syarat & Privasi",
     content:
