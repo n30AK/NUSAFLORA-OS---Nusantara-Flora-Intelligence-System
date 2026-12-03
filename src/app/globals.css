@@ -37,7 +37,15 @@
   --shadow-card: var(--nf-shadow-card);
   --shadow-float: var(--nf-shadow-float);
 
-  --spacing-nav: var(--nf-spacing-nav);
+  /*
+   * Tinggi navigasi bawah, DITAMBAH safe-area.
+   *
+   * `--nf-spacing-nav` bernilai tetap 76px. Di ponsel dengan gesture bar,
+   * nav bawah bertambah setinggi safe-area — jadi tombol mengambang
+   * (Pustaka Taru) yang diposisikan dari 76px akan MENUMPUK di atas ikon
+   * navigasi. Menambahkan env() di sini membuat keduanya bergerak bersama.
+   */
+  --spacing-nav: calc(var(--nf-spacing-nav) + env(safe-area-inset-bottom));
 
   /* Tiga peran tipografi MediCio: Roboto untuk isi, Raleway untuk judul,
      Poppins untuk navigasi. Dideklarasikan sebagai variabel Tailwind supaya
@@ -155,6 +163,25 @@
 
   .nf-skeleton {
     @apply animate-pulse rounded-xl bg-line/70;
+  }
+
+  /*
+   * ── Safe area ────────────────────────────────────────────────────────
+   *
+   * `viewportFit: "cover"` membuat aplikasi mengisi SELURUH layar, termasuk
+   * area yang ditempati status bar dan gesture bar Android. Itu yang membuat
+   * aplikasi terasa seperti aplikasi, bukan halaman web.
+   *
+   * Konsekuensinya: setiap elemen yang menempel di tepi layar wajib memberi
+   * jarak sendiri. Sebelumnya hanya BAWAH yang dijaga (`.safe-bottom`),
+   * sementara header `sticky top-0` duduk di y=0 — tepat di bawah jam dan
+   * baterai. Di ponsel berlubang kamera, judul halaman tertutup.
+   *
+   * Di lingkungan tanpa notch, env() bernilai 0 sehingga tidak ada
+   * perubahan apa pun. Jadi ini aman untuk desktop.
+   */
+  .safe-top {
+    padding-top: max(env(safe-area-inset-top), 0px);
   }
 
   .safe-bottom {
