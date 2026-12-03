@@ -79,6 +79,25 @@ jobs:
 
           ls "$SDK/build-tools" 2>/dev/null
 
+          # ── "The provided androidSdk isn't correct." ─────────────────────
+          # Ini BUKAN soal build-tools. `@bubblewrap/core` memvalidasi SDK
+          # dengan mencari folder `tools/` atau `bin/` di AKAR SDK. Image
+          # runner GitHub hanya menyediakan `cmdline-tools/`, `platforms/`,
+          # `build-tools/` — tidak ada `tools/`. Akibatnya validasi gagal
+          # meski semua yang dibutuhkan sudah terpasang.
+          #
+          # Yang dibutuhkan Bubblewrap hanya keberadaan salah satu folder itu.
+          # `tools/bin` adalah isi SDK lama (tidak dipakai untuk build TWA),
+          # jadi membuatnya sebagai symlink ke cmdline-tools tidak merusak apa
+          # pun dan tidak menambah unduhan.
+          if [ ! -d "$SDK/tools" ] && [ ! -d "$SDK/bin" ]; then
+            echo "Membuat $SDK/tools -> cmdline-tools/latest (validasi Bubblewrap)"
+            ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools" \
+              || echo "::error::Gagal membuat symlink tools/"
+          fi
+          echo "── validasi SDK ──"
+          ls -d "$SDK/tools" "$SDK/tools/bin" 2>&1 | head -3
+
       - name: Siapkan kunci penandatangan
         id: kunci
         env:
