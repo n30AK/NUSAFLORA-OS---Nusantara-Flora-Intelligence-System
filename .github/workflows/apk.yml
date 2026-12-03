@@ -180,34 +180,55 @@ jobs:
             echo "::warning::Tanpa keystore, APK ditandatangani kunci debug dan tidak dapat memperbarui versi sebelumnya."
           fi
 
-          # ── PROMPT YANG TERSISA, DAN BATASNYA ───────────────────────────
+          # ── PROMPT YANG SELAMA INI MENGHENTIKAN BUILD ───────────────────
           #
-          # Bubblewrap (uji 1.21.0 maupun 1.28.1) menanyakan
-          # "versionName for the new App version" bila berkas
-          # `manifest-checksum.txt` tidak ada. Itu isian teks dari `inquirer`
-          # yang MEMBUTUHKAN TTY sungguhan: pipe dan `script -qec` sudah
-          # dicoba dan tetap berhenti.
+          # AKAR MASALAHNYA (dibaca dari kode @bubblewrap/cli@1.21.0):
           #
-          # Jalan yang tersisa: Bubblewrap harus melewati blok itu sama
-          # sekali, dan itu hanya terjadi bila `manifest-checksum.txt` sudah
-          # ada — yaitu bila proyek pernah di-`init`. Karena itu proyek
-          # Android-nya dihasilkan di langkah terpisah di bawah.
-          VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1.0.0'))")
+          #   build.js  ->  shared.updateProject(false, null, ...)
+          #                                   ^^^^^  appVersionName = null
+          #
+          #   shared.updateVersions('', null):
+          #     if (appVersionName === appVersionCode.toString()) -> pakai itu
+          #     else -> prompt.promptInput("versionName for the new App version")
+          #
+          # Prompt inquirer hanya hidup di TTY sungguhan. Pipe, `yes`, dan
+          # `script -qec` semuanya sudah dicoba dan gagal. Jadi SELAMA
+          # appVersionName ("1.0.0") != appVersionCode (1), build TIDAK PERNAH
+          # dapat berjalan tanpa TTY — apa pun yang dipipekan ke stdin.
+          #
+          # Jalan keluarnya bukan menambal stdin, melainkan melewati prompt
+          # itu sepenuhnya:
+          #
+          #   1. `bubblewrap update --skipVersionUpgrade`
+          #        -> updateProject(true, ...) tidak pernah memanggil
+          #           updateVersions. Nol prompt. Menghasilkan proyek Android
+          #           + manifest-checksum.txt.
+          #   2. `bubblewrap build`
+          #        -> checksum ada dan cocok, jadi tidak ada prompt konfirmasi
+          #           "perbarui proyek?", dan tidak ada prompt versi.
+          #
+          # Dibuktikan di sandbox: dengan appVersionName == appVersionCode,
+          # perintah update langsung mencetak "Generating Android Project."
+          # tanpa satu pun pertanyaan.
+          set +e
+          timeout 600 bubblewrap update --skipVersionUpgrade > update.log 2>&1
+          UPDATE_STATUS=$?
+          set -e
+          echo "── log update (status $UPDATE_STATUS) ──"
+          tail -20 update.log
+
+          VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1'))")
           echo "versi aplikasi: $VERSI"
 
           # Timeout WAJIB. Tanpa ini Bubblewrap menggantung sampai batas
-          # job (6 jam) dan tidak satu pun log terbentuk — persis yang
-          # terjadi di percobaan sebelumnya: langkah "Bangun APK" berakhir
-          # "success" tetapi tidak ada berkas apa pun.
+          # job dan tidak satu pun log terbentuk.
           set +e
-          printf 'yes\n%s\n' "$VERSI" \
-            | timeout 600 bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
+          timeout 900 bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
           STATUS=$?
           set -e
 
           echo "── log bubblewrap (status $STATUS) ──"
           cat bubblewrap.log
-
           # Bila Bubblewrap berhenti pada isian versi, hentikan dengan
           # penjelasan — bukan kegagalan yang tidak terbaca.
           if grep -qi "versionName for the new App version" bubblewrap.log; then
