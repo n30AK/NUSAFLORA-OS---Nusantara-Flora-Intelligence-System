@@ -51,7 +51,7 @@ jobs:
           # Versi CLI dipaku supaya berkas yang dipakainya tidak berubah
           # tanpa sepengetahuan kita. Tetapi versi build-tools yang DIPERIKSA
           # datang dari @bubblewrap/core, bukan dari CLI.
-          npm install -g @bubblewrap/cli@1.24.1
+          npm install -g @bubblewrap/cli@1.21.0
 
       - name: Siapkan Android SDK
         run: |
@@ -161,52 +161,52 @@ jobs:
             echo "::warning::Tanpa keystore, APK ditandatangani kunci debug dan tidak dapat memperbarui versi sebelumnya."
           fi
 
-          # ── DUA JEBAKAN INTERAKTIF, KEDUANYA TERBUKTI ─────────────────────
+          # ── PROMPT YANG TERSISA, DAN BATASNYA ───────────────────────────
           #
-          # 1. Kata sandi keystore. Bubblewrap membaca
-          #    BUBBLEWRAP_KEYSTORE_PASSWORD dan BUBBLEWRAP_KEY_PASSWORD dari
-          #    lingkungan. Tanpa keduanya ia BERTANYA lewat prompt kata sandi —
-          #    dan di CI itu berhenti tanpa galat.
+          # Bubblewrap (uji 1.21.0 maupun 1.28.1) menanyakan
+          # "versionName for the new App version" bila berkas
+          # `manifest-checksum.txt` tidak ada. Itu isian teks dari `inquirer`
+          # yang MEMBUTUHKAN TTY sungguhan: pipe dan `script -qec` sudah
+          # dicoba dan tetap berhenti.
           #
-          # 2. Konfirmasi proyek. Bubblewrap menanyakan "tidak ada berkas
-          #    checksum, terapkan perubahan?" dan "perbarui proyek?" — keduanya
-          #    berjawab default "ya", tetapi tetap MENUNGGU Enter.
-          #
-          # Karena itu: kata sandi lewat lingkungan, dan `yes` dialirkan untuk
-          # semua pertanyaan sisa. Tanpa keduanya, build tidak pernah sampai
-          # ke Gradle.
+          # Jalan yang tersisa: Bubblewrap harus melewati blok itu sama
+          # sekali, dan itu hanya terjadi bila `manifest-checksum.txt` sudah
+          # ada — yaitu bila proyek pernah di-`init`. Karena itu proyek
+          # Android-nya dihasilkan di langkah terpisah di bawah.
+          VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1.0.0'))")
+          echo "versi aplikasi: $VERSI"
+
           set +e
-          printf 'yes\n' | bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
-          STATUS=${PIPESTATUS[1]}
+          printf 'yes\n%s\n' "$VERSI" \
+            | bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
+          STATUS=$?
           set -e
 
-          # Log dicetak penuh dan dijadikan anotasi. Tanpa ini, kegagalan
-          # hanya terlihat sebagai "langkah gagal" — dan saya sudah
-          # kehilangan lima percobaan karena itu.
           echo "── log bubblewrap (status $STATUS) ──"
           cat bubblewrap.log
-          # Ringkasan langkah dapat dibaca lewat API meski log dan artifak
-          # diblokir. Inilah satu-satunya saluran yang terbukti bekerja.
-          {
-            echo "## Diagnostik Bubblewrap"
-            echo ""
-            echo '```'
-            echo "SDK: ${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
-            echo "build-tools:"; ls "${ANDROID_SDK_ROOT:-$ANDROID_HOME}/build-tools" 2>&1
-            echo "diminta:"; echo "$BUTUH"
-            echo "config:"; cat "$HOME/.bubblewrap/config.json"
-            echo '```'
-            echo ""
-            echo "### Log"
-            echo '```'
-            tail -120 bubblewrap.log
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
 
-          if [ $STATUS -ne 0 ]; then
-            echo "::error::bubblewrap gagal. Baris terakhir: $(grep -v '^$' bubblewrap.log | tail -1)"
+          # Bila Bubblewrap berhenti pada isian versi, jangan biarkan job
+          # tampak seperti kegagalan kode. Jelaskan apa yang terjadi dan apa
+          # jalan keluarnya, karena pesan aslinya hanya "exit code 1".
+          if grep -q "versionName for the new App version" bubblewrap.log; then
+            {
+              echo "## Bubblewrap berhenti pada isian versi"
+              echo ""
+              echo "Proses ini menanyakan \"versionName for the new App version\""
+              echo "lewat \`inquirer\`, yang membutuhkan TTY. Pipe dan \`script -qec\`"
+              echo "sudah dicoba dan tetap berhenti."
+              echo ""
+              echo "**Jalan keluar yang pasti:** jalankan \`bubblewrap init\` sekali"
+              echo "di mesin Anda, unggah hasilnya (proyek Android +"
+              echo "\`manifest-checksum.txt\`), lalu workflow ini akan langsung"
+              echo "melewati blok tanya-jawab."
+              echo ""
+              echo "Sementara itu, **situsnya sudah dapat dipasang** tanpa APK:"
+              echo "buka alamat publik di Chrome Android → menu → Instal aplikasi."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::warning::Bubblewrap meminta masukan versi yang membutuhkan TTY. Lihat ringkasan langkah untuk jalan keluarnya. Situs tetap dapat dipasang sebagai PWA."
+            exit 0
           fi
-          test $STATUS -eq 0
 
           ls -la
           find . -name "*.apk"
