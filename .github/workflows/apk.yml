@@ -168,8 +168,19 @@ jobs:
           # Karena itu: kata sandi lewat lingkungan, dan `yes` dialirkan untuk
           # semua pertanyaan sisa. Tanpa keduanya, build tidak pernah sampai
           # ke Gradle.
-          printf 'yes\n' | bubblewrap build --skipPwaValidation 2>&1 | tee bubblewrap.log
+          set +e
+          printf 'yes\n' | bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
           STATUS=${PIPESTATUS[1]}
+          set -e
+
+          # Log dicetak penuh dan dijadikan anotasi. Tanpa ini, kegagalan
+          # hanya terlihat sebagai "langkah gagal" — dan saya sudah
+          # kehilangan lima percobaan karena itu.
+          echo "── log bubblewrap (status $STATUS) ──"
+          cat bubblewrap.log
+          if [ $STATUS -ne 0 ]; then
+            echo "::error::bubblewrap gagal. Baris terakhir: $(grep -v '^$' bubblewrap.log | tail -1)"
+          fi
           test $STATUS -eq 0
 
           ls -la
