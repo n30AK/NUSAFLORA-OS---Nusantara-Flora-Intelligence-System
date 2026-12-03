@@ -47,7 +47,36 @@ jobs:
           java-version: "17"
 
       - name: Pasang Bubblewrap
-        run: npm install -g @bubblewrap/cli
+        run: |
+          # Versi CLI dipaku supaya berkas yang dipakainya tidak berubah
+          # tanpa sepengetahuan kita. Tetapi versi build-tools yang DIPERIKSA
+          # datang dari @bubblewrap/core, bukan dari CLI.
+          npm install -g @bubblewrap/cli@1.24.1
+
+      - name: Siapkan Android SDK
+        run: |
+          SDK="${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          echo "SDK: $SDK"
+
+          # ── MENGAPA VERSI INI ────────────────────────────────────────────
+          # Bubblewrap tidak menerima "SDK apa saja". Ia memeriksa
+          # keberadaan folder build-tools dengan versi yang dipaku di
+          # @bubblewrap/core (AndroidSdkTools.js: BUILD_TOOLS_VERSION).
+          # Bila folder itu tidak ada, keluarannya:
+          #   "The provided androidSdk isn't correct."
+          # — pesan yang menyesatkan, sebab SDK-nya benar; hanya versinya
+          # tidak cocok. Versi yang diminta dibaca langsung dari kode yang
+          # terpasang, bukan ditebak, supaya workflow tidak lapuk.
+          BUTUH=$(node -e "console.log(require('/usr/local/lib/node_modules/@bubblewrap/cli/node_modules/@bubblewrap/core/dist/lib/androidSdk/AndroidSdkTools.js').BUILD_TOOLS_VERSION)" 2>/dev/null || echo "")
+          echo "build-tools yang diminta Bubblewrap: ${BUTUH:-<tidak terbaca>}"
+
+          if [ -n "$BUTUH" ] && [ ! -d "$SDK/build-tools/$BUTUH" ]; then
+            echo "Memasang build-tools;$BUTUH ..."
+            yes | "$SDK/cmdline-tools/latest/bin/sdkmanager" "build-tools;$BUTUH" > /dev/null 2>&1 \
+              || echo "::error::Gagal memasang build-tools;$BUTUH"
+          fi
+
+          ls "$SDK/build-tools" 2>/dev/null
 
       - name: Siapkan kunci penandatangan
         id: kunci
