@@ -125,3 +125,36 @@ describe("shortHash", () => {
     expect(shortHash("GENESIS")).toBe("GENESIS");
   });
 });
+
+describe("jumlah batch dan tahap", () => {
+  it("menyediakan sekurangnya tujuh batch yang dapat dilacak", () => {
+    // Tujuh, bukan dua: dua batch membuat halaman terasa seperti contoh
+    // mainan, dan tidak memperlihatkan bahwa rantai hash bekerja pada
+    // komoditas yang berbeda-beda.
+    expect(listBatches().length).toBeGreaterThanOrEqual(7);
+  });
+
+  it("setiap batch punya tujuh tahap yang sama dan berurutan", () => {
+    const urutan = ["farmer", "land", "harvest", "qc", "cpotb", "certification", "shelf"];
+    for (const b of listBatches()) {
+      expect(b.steps.map((s) => s.stage), b.batchId).toEqual(urutan);
+    }
+  });
+
+  it("setiap batch punya identitas produk dan lokasi yang berbeda", () => {
+    const nama = listBatches().map((b) => b.productName);
+    expect(new Set(nama).size).toBe(nama.length);
+    const id = listBatches().map((b) => b.batchId);
+    expect(new Set(id).size).toBe(id.length);
+  });
+
+  it("tanggal tiap tahap maju, tidak ada yang mundur", () => {
+    for (const b of listBatches()) {
+      for (let i = 1; i < b.steps.length; i += 1) {
+        const sebelumnya = new Date(b.steps[i - 1]!.timestamp).getTime();
+        const sekarang = new Date(b.steps[i]!.timestamp).getTime();
+        expect(sekarang, `${b.batchId} tahap ${i}`).toBeGreaterThan(sebelumnya);
+      }
+    }
+  });
+});
