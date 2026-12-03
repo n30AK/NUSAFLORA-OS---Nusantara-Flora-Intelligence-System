@@ -302,7 +302,16 @@ jobs:
               --out ./nusaflora.apk ./app-release-aligned.apk
           fi
 
-          "$SDK_BT/apksigner" verify --print-certs ./nusaflora.apk | head -5 || true
+          # ── BUKTI APK DAPAT DIPASANG ────────────────────────────────
+          # Ukuran saja tidak cukup: berkas 1 MB bisa juga kotak kosong.
+          # Anotasi check-run terbaca dari luar, jadi hasil pemeriksaan
+          # dicetak sebagai ::notice:: satu per satu.
+          "$SDK_BT/apksigner" verify --print-certs ./nusaflora.apk 2>&1 | head -3 \
+            | while IFS= read -r L; do echo "::notice::sertifikat: ${L:0:150}"; done
+          "$SDK_BT/aapt2" dump badging ./nusaflora.apk 2>/dev/null \
+            | grep -E "^package:|^application-label|^launchable-activity|sdkVersion" \
+            | while IFS= read -r L; do echo "::notice::badging: ${L:0:150}"; done
+          echo "::notice::ukuran APK: $(stat -c%s ./nusaflora.apk) bita"
           ls -la ./nusaflora.apk
 
           # ── SALIN HASIL ──────────────────────────────────────────────
