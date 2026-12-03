@@ -200,6 +200,13 @@ dl.meta dd{margin:0;color:var(--muted)}
 .stat span{font-size:.6rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
 footer.site{border-top:1px solid var(--line);padding:1.5rem 0 2.5rem;font-size:.8rem;color:var(--muted)}
 table{width:100%;border-collapse:collapse;font-size:.85rem;background:#fff;border-radius:var(--radius);overflow:hidden}
+/* Pembungkus gulir: tabel 4 kolom tidak mungkin muat di ponsel ~360px.
+   Tanpa ini seluruh halaman melebar dan teks terpotong. */
+.gulir-x{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;border-radius:var(--radius)}
+.gulir-x table{min-width:34rem}
+/* Header menempel; beri ruang untuk status bar/lubang kamera. */
+header.site{padding-top:env(safe-area-inset-top)}
+body{padding-bottom:env(safe-area-inset-bottom)}
 th,td{text-align:left;padding:.5rem .7rem;border-bottom:1px solid var(--line)}
 th{font-size:.65rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 tr:last-child td{border-bottom:0}
@@ -293,7 +300,7 @@ function layout({
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>${esc(title)} · NUSAFLORA</title>
 <meta name="description" content="${esc(description)}">
 <meta name="theme-color" content="#0B3D2E">
@@ -871,6 +878,7 @@ ${modHero({
     },
   ],
 })}
+<div class="gulir-x">
 <table>
 <tr><th>Resep</th><th>Untuk</th><th>Jalur</th><th>Bukti</th></tr>
 ${RECIPES.slice(0, 300)
@@ -880,6 +888,7 @@ ${RECIPES.slice(0, 300)
   )
   .join("\n")}
 </table>
+</div>
 <p style="font-size:.8rem;color:var(--muted);margin-top:.8rem">Menampilkan ${Math.min(300, RECIPES.length)} dari ${RECIPES.length} resep. Penyaring dan pencarian berjalan di aplikasi.</p>`;
   return layout({
     title: `${RECIPES.length} resep & ramuan`,
