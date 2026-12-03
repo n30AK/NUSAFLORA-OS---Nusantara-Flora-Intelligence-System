@@ -112,11 +112,18 @@ jobs:
           fi
 
       - name: Bangun APK
-        env:
-          # Dibaca langsung oleh Bubblewrap (cmds/build.js:getPasswords).
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        # ── JANGAN oper kata sandi kosong ────────────────────────────────
+        # Bubblewrap memeriksa `env !== undefined` (build.js:getPasswords),
+        # BUKAN kebenaran isinya. Rahasia yang belum diisi tetap mengoper
+        # string kosong, jadi Bubblewrap mengira kata sandi sudah tersedia,
+        # tidak pernah bertanya, lalu memanggil apksigner dengan alias kosong:
+        #
+        #   java.io.FileNotFoundException: --ks-key-alias
+        #
+        # Itu pesan yang membuat 13 percobaan sebelumnya tampak seperti
+        # masalah SDK. Karena itu nilai rahasia TIDAK dioper lewat `env:`;
+        # ia diteruskan di dalam skrip HANYA bila keystore benar-benar ada
+        # (lihat langkah "Siapkan kunci penandatangan").
         run: |
           set -o pipefail
 
@@ -225,10 +232,24 @@ jobs:
           VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1'))")
           echo "versi aplikasi: $VERSI"
 
+          # ── Kata sandi hanya bila keystore ADA ───────────────────────
+          # Tanpa berkas ini, penandatanganan memakai kunci debug Gradle dan
+          # Bubblewrap dilewati sama sekali (--skipSigning). APK debug tetap
+          # dapat dipasang di ponsel untuk pengujian.
+          if [ -f "$GITHUB_WORKSPACE/keystore.jks" ]; then
+            export BUBBLEWRAP_KEYSTORE_PASSWORD='${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'
+            export BUBBLEWRAP_KEY_PASSWORD='${{ secrets.ANDROID_KEYSTORE_PASSWORD }}'
+            SIGN_ARGS=""
+            echo "penandatanganan: keystore.rilis"
+          else
+            SIGN_ARGS="--skipSigning"
+            echo "penandatanganan: kunci debug (tanpa keystore)"
+          fi
+
           # Timeout WAJIB. Tanpa ini Bubblewrap menggantung sampai batas
           # job dan tidak satu pun log terbentuk.
           set +e
-          timeout 900 bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
+          timeout 900 bubblewrap build --skipPwaValidation $SIGN_ARGS > bubblewrap.log 2>&1
           STATUS=$?
           set -e
 
