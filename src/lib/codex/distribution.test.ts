@@ -27,7 +27,10 @@ describe("distribution — never publish a number we do not have", () => {
       "Papua",
     ]);
     for (const p of PRODUCTION_BY_PROVINCE) {
-      expect(real.has(p.province), `${p.province} is not a province we verify`).toBe(true);
+      expect(
+        real.has(p.province),
+        `${p.province} is not a province we verify`,
+      ).toBe(true);
     }
   });
 
@@ -54,7 +57,10 @@ describe("distribution — never publish a number we do not have", () => {
   it("only maps occurrence to real species", () => {
     for (const o of OCCURRENCE) {
       for (const id of o.floraIds) {
-        expect(FLORA_BY_ID[id], `${o.province} lists unknown ${id}`).toBeDefined();
+        expect(
+          FLORA_BY_ID[id],
+          `${o.province} lists unknown ${id}`,
+        ).toBeDefined();
       }
     }
   });

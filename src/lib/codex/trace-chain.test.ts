@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { STAGES, STAGE_BY_ID, CHAIN_CAVEAT, stageProgress } from "./trace-chain";
+import {
+  STAGES,
+  STAGE_BY_ID,
+  CHAIN_CAVEAT,
+  stageProgress,
+} from "./trace-chain";
 import { TRACE_BATCHES, listBatches } from "@/lib/services/trace-service";
 
 describe("farm-to-bottle — seven-stage evidence chain", () => {
@@ -11,7 +16,8 @@ describe("farm-to-bottle — seven-stage evidence chain", () => {
   it("uses unique ids that resolve through the lookup table", () => {
     const ids = STAGES.map((s) => s.id);
     expect(new Set(ids).size).toBe(7);
-    for (const id of ids) expect(STAGE_BY_ID[id as keyof typeof STAGE_BY_ID]).toBeDefined();
+    for (const id of ids)
+      expect(STAGE_BY_ID[id as keyof typeof STAGE_BY_ID]).toBeDefined();
   });
 
   it("states real evidence, a document, an owner and a failure mode per requirement", () => {

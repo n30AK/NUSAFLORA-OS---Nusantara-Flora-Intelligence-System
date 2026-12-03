@@ -41,9 +41,7 @@
  * yang sudah ada.
  */
 
-import Image from "next/image";
 import { FotoFloraGambar } from "@/components/codex/FotoFlora";
-import { fotoFlora } from "@/lib/codex/foto-flora";
 
 export interface IlustrasiFloraProps {
   /** id korpus, mis. `sp-kelor`. */
@@ -70,45 +68,20 @@ export function IlustrasiFlora({
   prioritas = false,
   kreditRingkas = false,
 }: IlustrasiFloraProps) {
-  const foto = fotoFlora(floraId);
-  const ukuran =
-    rasio === "hero"
-      ? "(min-width: 1024px) 40rem, 100vw"
-      : "(min-width: 768px) 33vw, 100vw";
-
   /*
-   * Jalur foto. `alt` menyebut nama ilmiah berkas dan pemotretnya: pembaca
-   * layar mendapat atribusi yang sama dengan pembaca visual.
+   * Seluruh logika gambar ada di `FotoFloraGambar`. Komponen ini dipertahankan
+   * sebagai nama yang sudah dipakai halaman lain — mengganti namanya di enam
+   * tempat hanya akan menghasilkan diff yang ramai tanpa perubahan perilaku.
    */
-  if (foto) {
-    return (
-      <FotoFloraGambar
-        foto={foto}
-        nama={nama}
-        ciri={ciri}
-        floraId={floraId}
-        ukuran={ukuran}
-        prioritas={prioritas}
-        kreditRingkas={kreditRingkas}
-      />
-    );
-  }
-
   return (
-    <>
-      <Image
-        src={`/img/flora/ilustrasi-${floraId}.svg`}
-        alt={`Ilustrasi sintetis ${nama}${ciri ? ` — ${ciri}` : ""}. Bukan foto spesimen.`}
-        fill
-        priority={prioritas}
-        sizes={ukuran}
-        className="object-cover"
-      />
-      {/* Lencana ini tidak dapat dimatikan dari luar. Lihat catatan di atas. */}
-      <span className="pointer-events-none absolute right-1.5 bottom-1.5 rounded-pill bg-deep/85 px-1.5 py-0.5 text-[9px] font-bold tracking-wide text-gold uppercase backdrop-blur-sm">
-        Ilustrasi sintetis
-      </span>
-    </>
+    <FotoFloraGambar
+      floraId={floraId}
+      nama={nama}
+      ciri={ciri}
+      rasio={rasio}
+      prioritas={prioritas}
+      kreditRingkas={kreditRingkas}
+    />
   );
 }
 

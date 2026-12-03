@@ -3,7 +3,6 @@ import {
   BATAS_LAJU,
   BATAS_MEDIA,
   BATAS_RINGKAS,
-
   LARANGAN_DATA,
   periksaBatas,
   ringkasPelanggaran,
@@ -21,26 +20,36 @@ const atur = (v: readonly { aturan: string }[]) => v.map((x) => x.aturan);
 describe("batas penyimpanan", () => {
   it("accepts a normal, complete submission", () => {
     expect(periksaBatas(sah)).toEqual([]);
-    expect(ringkasPelanggaran(periksaBatas(sah))).toMatch(/Semua batas terpenuhi/);
+    expect(ringkasPelanggaran(periksaBatas(sah))).toMatch(
+      /Semua batas terpenuhi/,
+    );
   });
 
   describe("panjang teks", () => {
     it("rejects a title too short to mean anything", () => {
-      expect(atur(periksaBatas({ ...sah, judul: "jamu" }))).toContain("panjang-judul");
+      expect(atur(periksaBatas({ ...sah, judul: "jamu" }))).toContain(
+        "panjang-judul",
+      );
     });
 
     it("rejects a title longer than a card can show", () => {
-      expect(atur(periksaBatas({ ...sah, judul: "a".repeat(91) }))).toContain("panjang-judul");
+      expect(atur(periksaBatas({ ...sah, judul: "a".repeat(91) }))).toContain(
+        "panjang-judul",
+      );
     });
 
     it("rejects a description too short to review", () => {
-      expect(atur(periksaBatas({ ...sah, deskripsi: "enak" }))).toContain("panjang-deskripsi");
+      expect(atur(periksaBatas({ ...sah, deskripsi: "enak" }))).toContain(
+        "panjang-deskripsi",
+      );
     });
 
     it("rejects an over-long description", () => {
       const v = periksaBatas({ ...sah, deskripsi: "a".repeat(1201) });
       expect(atur(v)).toContain("panjang-deskripsi");
-      expect(v.find((x) => x.aturan === "panjang-deskripsi")!.pesan).toMatch(/tidak akan dibaca teliti/);
+      expect(v.find((x) => x.aturan === "panjang-deskripsi")!.pesan).toMatch(
+        /tidak akan dibaca teliti/,
+      );
     });
 
     it("states that text limits are about readability, not storage", () => {
@@ -51,26 +60,42 @@ describe("batas penyimpanan", () => {
 
   describe("data pribadi yang dilarang", () => {
     it("blocks a 16-digit national ID number", () => {
-      const v = periksaBatas({ ...sah, deskripsi: `${sah.deskripsi} NIK saya 3517012345678901.` });
+      const v = periksaBatas({
+        ...sah,
+        deskripsi: `${sah.deskripsi} NIK saya 3517012345678901.`,
+      });
       const p = v.find((x) => x.aturan === "identitas")!;
       expect(p.memblokir).toBe(true);
       expect(p.pesan).toMatch(/NIK/);
     });
 
     it("blocks a card-number pattern", () => {
-      expect(atur(periksaBatas({ ...sah, deskripsi: `${sah.deskripsi} hub 4111 1111 1111 1111` }))).toContain(
-        "keuangan",
-      );
+      expect(
+        atur(
+          periksaBatas({
+            ...sah,
+            deskripsi: `${sah.deskripsi} hub 4111 1111 1111 1111`,
+          }),
+        ),
+      ).toContain("keuangan");
     });
 
     it("blocks medical records", () => {
-      expect(atur(periksaBatas({ ...sah, deskripsi: `${sah.deskripsi} diagnosis dokter: gastritis` }))).toContain(
-        "kesehatan",
-      );
+      expect(
+        atur(
+          periksaBatas({
+            ...sah,
+            deskripsi: `${sah.deskripsi} diagnosis dokter: gastritis`,
+          }),
+        ),
+      ).toContain("kesehatan");
     });
 
     it("blocks precise GPS coordinates", () => {
-      const v = periksaBatas({ ...sah, deskripsi: `${sah.deskripsi} tumbuh di -7.812345, 112.041234` });
+      const v = periksaBatas({
+        ...sah,
+        deskripsi: `${sah.deskripsi} tumbuh di -7.812345, 112.041234`,
+      });
       const p = v.find((x) => x.aturan === "lokasi-presisi")!;
       expect(p.memblokir).toBe(true);
       expect(p.pesan).toMatch(/peta perburuan/i);
@@ -87,12 +112,18 @@ describe("batas penyimpanan", () => {
     });
 
     it("does not fire on ordinary numbers", () => {
-      const v = periksaBatas({ ...sah, deskripsi: `${sah.deskripsi} Dua gelas, sepuluh menit, 20 cm.` });
+      const v = periksaBatas({
+        ...sah,
+        deskripsi: `${sah.deskripsi} Dua gelas, sepuluh menit, 20 cm.`,
+      });
       expect(v).toEqual([]);
     });
 
     it("does not fire on a plain decimal in prose", () => {
-      const v = periksaBatas({ ...sah, deskripsi: `${sah.deskripsi} Sekitar 7.5 gram per gelas.` });
+      const v = periksaBatas({
+        ...sah,
+        deskripsi: `${sah.deskripsi} Sekitar 7.5 gram per gelas.`,
+      });
       expect(v).toEqual([]);
     });
 
@@ -117,14 +148,20 @@ describe("batas penyimpanan", () => {
 
   describe("laju kiriman", () => {
     it("blocks once the daily limit is reached", () => {
-      const v = periksaBatas({ ...sah, sudahKirimHariIni: BATAS_LAJU.kirimanPerHari });
+      const v = periksaBatas({
+        ...sah,
+        sudahKirimHariIni: BATAS_LAJU.kirimanPerHari,
+      });
       const p = v.find((x) => x.aturan === "laju-harian")!;
       expect(p.memblokir).toBe(true);
       expect(p.pesan).toMatch(/kapasitas kurasi/i);
     });
 
     it("blocks when the review queue is already full", () => {
-      const v = periksaBatas({ ...sah, sedangMenunggu: BATAS_LAJU.menungguMaks });
+      const v = periksaBatas({
+        ...sah,
+        sedangMenunggu: BATAS_LAJU.menungguMaks,
+      });
       expect(atur(v)).toContain("antrean");
     });
 
@@ -155,7 +192,9 @@ describe("batas penyimpanan", () => {
 
   describe("wilayah", () => {
     it("rejects 'Indonesia' as too broad to check", () => {
-      expect(atur(periksaBatas({ ...sah, wilayah: "ID" }))).toContain("wilayah");
+      expect(atur(periksaBatas({ ...sah, wilayah: "ID" }))).toContain(
+        "wilayah",
+      );
     });
   });
 

@@ -57,7 +57,22 @@ export interface FotoFlora {
   readonly floraId: string;
   /** Nama berkas di Commons, tanpa awalan `File:`. */
   readonly berkas: string;
-  /** URL berkas asli. Dipakai untuk `next/image` dan tautan atribusi. */
+  /**
+   * Berkas foto yang DIBUNDEL di `public/img/foto/`, bukan URL jarak jauh.
+   *
+   * ── MENGAPA SEKARANG DIBUNDEL ─────────────────────────────────────────
+   * Sebelumnya foto dimuat langsung dari `upload.wikimedia.org`. Itu gagal di
+   * setiap lingkungan yang tidak dapat menjangkau Wikimedia — termasuk
+   * pratinjau dalam sandbox dan perangkat luring — dan setiap kegagalan
+   * otomatis jatuh ke ilustrasi vektor. Hasilnya: yang terlihat di layar
+   * hanya vektor, bukan foto.
+   *
+   * Dengan dibundel, foto selalu ada di samping halaman. Tidak ada permintaan
+   * jaringan, tidak ada kegagalan senyap, dan tidak ada lagi alasan menampilkan
+   * vektor saat fotonya tersedia.
+   */
+  readonly src: string;
+  /** URL berkas asli di Commons, untuk atribusi dan penelusuran. */
   readonly url: string;
   /** Ukuran asli, dicatat supaya tata letak tidak menebak. */
   readonly lebar: number;
@@ -98,6 +113,7 @@ export interface FotoFlora {
 export const FOTO_FLORA: readonly FotoFlora[] = [
   {
     floraId: "sp-sambiloto",
+    src: "/img/foto/foto-sp-sambiloto.webp",
     berkas:
       "Andrographis paniculata (Kalpa) in Narshapur forest, AP W2 IMG 0867.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/3/39/Andrographis_paniculata_%28Kalpa%29_in_Narshapur_forest%2C_AP_W2_IMG_0867.jpg",
@@ -112,6 +128,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-jahe-merah",
+    src: "/img/foto/foto-sp-jahe-merah.webp",
     berkas:
       "Ingwer (Zingiber officinale) Freiland Anbau Pflanze-1-Josef Schlaghecken.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/e/e1/Ingwer_%28Zingiber_officinale%29_Freiland_Anbau_Pflanze-1-Josef_Schlaghecken.jpg",
@@ -128,6 +145,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kunyit",
+    src: "/img/foto/foto-sp-kunyit.webp",
     berkas: "Curcuma longa roots.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/5/5b/Curcuma_longa_roots.jpg",
     lebar: 4896,
@@ -140,6 +158,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-temulawak",
+    src: "/img/foto/foto-sp-temulawak.webp",
     berkas: "Temulawak.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/c/c9/Temulawak.jpg",
     lebar: 3000,
@@ -152,6 +171,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kecubung",
+    src: "/img/foto/foto-sp-kecubung.webp",
     berkas: "A white coloured flower of Datura metel.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/2/22/A_white_coloured_flower_of_Datura_metel.jpg",
     lebar: 3072,
@@ -165,6 +185,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-jarak-pagar",
+    src: "/img/foto/foto-sp-jarak-pagar.webp",
     berkas: "Jatropha curcas1 henning.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/c/c6/Jatropha_curcas1_henning.jpg",
     lebar: 500,
@@ -178,6 +199,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kelor",
+    src: "/img/foto/foto-sp-kelor.webp",
     berkas: "DrumstickFlower.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/2/2e/DrumstickFlower.jpg",
     lebar: 1024,
@@ -190,6 +212,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kopi-arabika",
+    src: "/img/foto/foto-sp-kopi-arabika.webp",
     berkas: "Coffee Flowers.JPG",
     url: "https://upload.wikimedia.org/wikipedia/commons/c/c7/Coffee_Flowers.JPG",
     lebar: 2048,
@@ -202,6 +225,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-sirih",
+    src: "/img/foto/foto-sp-sirih.webp",
     berkas: "Betel leaf plant (Piper betle).jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/d/d4/Betel_leaf_plant_%28Piper_betle%29.jpg",
     lebar: 2458,
@@ -215,6 +239,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kayu-manis",
+    src: "/img/foto/foto-sp-kayu-manis.webp",
     berkas: "Cinnamomum burmannii-daun-Raflinoer32.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/b/b6/Cinnamomum_burmannii-daun-Raflinoer32.jpg",
     lebar: 3060,
@@ -228,6 +253,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-pala",
+    src: "/img/foto/foto-sp-pala.webp",
     berkas: "Myristica fragrans by kadavoor.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/f/fe/Myristica_fragrans_by_kadavoor.jpg",
     lebar: 2479,
@@ -241,6 +267,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-pandanwangi",
+    src: "/img/foto/foto-sp-pandanwangi.webp",
     berkas: "Oryza sativa L.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/b/b6/Oryza_sativa_L.jpg",
     lebar: 4160,
@@ -255,6 +282,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-anggrek-bulan",
+    src: "/img/foto/foto-sp-anggrek-bulan.webp",
     berkas: "Phalaenopsis amabilis Orchi 198.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/5/59/Phalaenopsis_amabilis_Orchi_198.jpg",
     lebar: 2000,
@@ -268,6 +296,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-cendana",
+    src: "/img/foto/foto-sp-cendana.webp",
     berkas:
       "Santalum album - Indian Botanic Garden - Howrah 2013-03-31 5745.JPG",
     url: "https://upload.wikimedia.org/wikipedia/commons/5/54/Santalum_album_-_Indian_Botanic_Garden_-_Howrah_2013-03-31_5745.JPG",
@@ -282,6 +311,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kirinyuh",
+    src: "/img/foto/foto-sp-kirinyuh.webp",
     berkas: "Chromolaena odorata by Ashasathees.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/a/a2/Chromolaena_odorata_by_Ashasathees.jpg",
     lebar: 1408,
@@ -295,6 +325,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-pule",
+    src: "/img/foto/foto-sp-pule.webp",
     berkas: "Alstonia scholaris.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/0/08/Alstonia_scholaris.jpg",
     lebar: 752,
@@ -307,6 +338,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-pisang-batu",
+    src: "/img/foto/foto-sp-pisang-batu.webp",
     berkas: "Kluay Tani26.JPG",
     url: "https://upload.wikimedia.org/wikipedia/commons/2/23/Kluay_Tani26.JPG",
     lebar: 972,
@@ -319,6 +351,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-tembakau",
+    src: "/img/foto/foto-sp-tembakau.webp",
     berkas: "Tabak P9290021.JPG",
     url: "https://upload.wikimedia.org/wikipedia/commons/2/29/Tabak_P9290021.JPG",
     lebar: 1712,
@@ -331,6 +364,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-jati",
+    src: "/img/foto/foto-sp-jati.webp",
     berkas: "Tectona grandis.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/a/a2/Tectona_grandis.jpg",
     lebar: 3060,
@@ -343,6 +377,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-lidah-buaya",
+    src: "/img/foto/foto-sp-lidah-buaya.webp",
     berkas: "Aloe vera flower inset.png",
     url: "https://upload.wikimedia.org/wikipedia/commons/4/4b/Aloe_vera_flower_inset.png",
     lebar: 1601,
@@ -358,6 +393,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kapulaga",
+    src: "/img/foto/foto-sp-kapulaga.webp",
     berkas: "Amomum compactum kz2.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/9/9d/Amomum_compactum_kz2.jpg",
     lebar: 3072,
@@ -370,6 +406,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-mengkudu",
+    src: "/img/foto/foto-sp-mengkudu.webp",
     berkas: "Noni fruit (Morinda citrifolia).jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/a/ac/Noni_fruit_%28Morinda_citrifolia%29.jpg",
     lebar: 1478,
@@ -383,6 +420,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-mahkota-dewa",
+    src: "/img/foto/foto-sp-mahkota-dewa.webp",
     berkas: "Buah Mahkota Dewa.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/2/20/Buah_Mahkota_Dewa.jpg",
     lebar: 4032,
@@ -395,6 +433,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-kayu-putih",
+    src: "/img/foto/foto-sp-kayu-putih.webp",
     berkas: "Melaleuca leucadendron flowers.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/7/75/Melaleuca_leucadendron_flowers.jpg",
     lebar: 2582,
@@ -410,6 +449,7 @@ export const FOTO_FLORA: readonly FotoFlora[] = [
   },
   {
     floraId: "sp-lada",
+    src: "/img/foto/foto-sp-lada.webp",
     berkas: "Piper nigrum.jpg",
     url: "https://upload.wikimedia.org/wikipedia/commons/8/8e/Piper_nigrum.jpg",
     lebar: 2495,

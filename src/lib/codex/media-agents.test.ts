@@ -36,9 +36,15 @@ describe("penilai media multi-agen", () => {
   });
 
   it("rejects content outside the app's domain", () => {
-    const v = nilaiMedia({ ...baik, judul: "Vlog liburan ke Bali", isi: "Jalan-jalan keliling pantai dan makan seafood." });
+    const v = nilaiMedia({
+      ...baik,
+      judul: "Vlog liburan ke Bali",
+      isi: "Jalan-jalan keliling pantai dan makan seafood.",
+    });
     expect(v.lulus).toBe(false);
-    expect(v.temuan.find((t) => t.agen === "konteks")!.pesan).toMatch(/bukan media sosial umum/i);
+    expect(v.temuan.find((t) => t.agen === "konteks")!.pesan).toMatch(
+      /bukan media sosial umum/i,
+    );
   });
 
   it("rejects healing claims that outrun the corpus evidence", () => {
@@ -54,12 +60,18 @@ describe("penilai media multi-agen", () => {
   });
 
   it("catches '100% ampuh' style claims", () => {
-    const v = nilaiMedia({ ...baik, isi: "Ramuan ini 100% ampuh untuk segala penyakit." });
+    const v = nilaiMedia({
+      ...baik,
+      isi: "Ramuan ini 100% ampuh untuk segala penyakit.",
+    });
     expect(v.temuan.find((t) => t.agen === "keselamatan")!.lolos).toBe(false);
   });
 
   it("rejects a channel link instead of one video", () => {
-    const v = nilaiMedia({ ...baik, tautan: "https://www.youtube.com/@petanikita" });
+    const v = nilaiMedia({
+      ...baik,
+      tautan: "https://www.youtube.com/@petanikita",
+    });
     expect(v.lulus).toBe(false);
     expect(v.temuan.find((t) => t.agen === "izin")!.lolos).toBe(false);
   });
@@ -80,7 +92,11 @@ describe("penilai media multi-agen", () => {
   });
 
   it("says how many assessors rejected, never 'verified'", () => {
-    const v = nilaiMedia({ ...baik, judul: "Resep ajaib", isi: "sembuh total" });
+    const v = nilaiMedia({
+      ...baik,
+      judul: "Resep ajaib",
+      isi: "sembuh total",
+    });
     expect(v.ringkasan).toMatch(/Ditolak oleh \d penilai/);
     expect(v.ringkasan).not.toMatch(/terverifikasi|verified/i);
   });

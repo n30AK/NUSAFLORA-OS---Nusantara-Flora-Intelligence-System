@@ -14,12 +14,16 @@ const base: ContributionDraft = {
   consent: "sendiri",
   consentNote: "Resep keluarga ibu saya, beliau mengizinkan dibagikan.",
   sourceNote: "",
-  caveats: "Belum diuji klinis; tidak untuk ibu hamil dan penderita batu empedu.",
+  caveats:
+    "Belum diuji klinis; tidak untuk ibu hamil dan penderita batu empedu.",
 };
 
 describe("contribution — four gates before anything reaches the corpus", () => {
   it("blocks a submission carrying a national ID before any gate sees it", () => {
-    const v = evaluateSubmission({ ...base, preparation: `${base.preparation} NIK 3517012345678901` });
+    const v = evaluateSubmission({
+      ...base,
+      preparation: `${base.preparation} NIK 3517012345678901`,
+    });
     expect(v.canQueue).toBe(false);
     const batas = v.gates.find((g) => g.gate === "batas")!;
     expect(batas.passed).toBe(false);
@@ -55,9 +59,9 @@ describe("contribution — four gates before anything reaches the corpus", () =>
   it("blocks a remedy with no identified plant", () => {
     const v = evaluateSubmission({ ...base, floraId: null });
     expect(v.canQueue).toBe(false);
-    expect(v.gates.find((g) => g.gate === "plausibility")!.blockers.join(" ")).toMatch(
-      /tidak akan pernah dapat diverifikasi/,
-    );
+    expect(
+      v.gates.find((g) => g.gate === "plausibility")!.blockers.join(" "),
+    ).toMatch(/tidak akan pernah dapat diverifikasi/);
   });
 
   it("blocks a preparation too short to reproduce", () => {
@@ -70,7 +74,8 @@ describe("contribution — four gates before anything reaches the corpus", () =>
       ...base,
       title: "Pertolongan gigitan ular",
       indication: "digigit ular berbisa",
-      preparation: "Ikat turniket tali kencang di atas luka gigitan ular lalu bawa ke rumah sakit.",
+      preparation:
+        "Ikat turniket tali kencang di atas luka gigitan ular lalu bawa ke rumah sakit.",
     });
     expect(v.canQueue).toBe(false);
     const safety = v.gates.find((g) => g.gate === "safety")!;
@@ -81,10 +86,13 @@ describe("contribution — four gates before anything reaches the corpus", () =>
     const v = evaluateSubmission({
       ...base,
       title: "Kecubung untuk asma",
-      preparation: "Daun kecubung dikeringkan lalu diseduh dan diminum untuk meredakan sesak.",
+      preparation:
+        "Daun kecubung dikeringkan lalu diseduh dan diminum untuk meredakan sesak.",
     });
     expect(v.canQueue).toBe(false);
-    expect(v.gates.find((g) => g.gate === "safety")!.blockers.join(" ")).toMatch(/tropana/);
+    expect(
+      v.gates.find((g) => g.gate === "safety")!.blockers.join(" "),
+    ).toMatch(/tropana/);
   });
 
   it("blocks advice to stop prescribed medicine", () => {
@@ -96,7 +104,10 @@ describe("contribution — four gates before anything reaches the corpus", () =>
   });
 
   it("warns but does not block on a cure claim", () => {
-    const v = evaluateSubmission({ ...base, indication: "menyembuhkan nyeri haid sepenuhnya" });
+    const v = evaluateSubmission({
+      ...base,
+      indication: "menyembuhkan nyeri haid sepenuhnya",
+    });
     const safety = v.gates.find((g) => g.gate === "safety")!;
     expect(safety.passed).toBe(true);
     expect(safety.warnings.join(" ")).toMatch(/klaim kesembuhan/i);
@@ -104,17 +115,29 @@ describe("contribution — four gates before anything reaches the corpus", () =>
 
   it("asks for a caveat when the contributor claims none", () => {
     const v = evaluateSubmission({ ...base, caveats: "" });
-    expect(v.gates.find((g) => g.gate === "safety")!.warnings.join(" ")).toMatch(/TIDAK Anda klaim/);
+    expect(
+      v.gates.find((g) => g.gate === "safety")!.warnings.join(" "),
+    ).toMatch(/TIDAK Anda klaim/);
   });
 
   it("requires a source for a library-sourced submission", () => {
-    const v = evaluateSubmission({ ...base, consent: "pustaka", sourceNote: "" });
+    const v = evaluateSubmission({
+      ...base,
+      consent: "pustaka",
+      sourceNote: "",
+    });
     expect(v.canQueue).toBe(false);
   });
 
   it("requires a consent note when the contributor cites an elder", () => {
-    const v = evaluateSubmission({ ...base, consent: "penutur-izin", consentNote: "dari mbah" });
-    expect(v.gates.find((g) => g.gate === "consent")!.warnings.join(" ")).toMatch(/izin/);
+    const v = evaluateSubmission({
+      ...base,
+      consent: "penutur-izin",
+      consentNote: "dari mbah",
+    });
+    expect(
+      v.gates.find((g) => g.gate === "consent")!.warnings.join(" "),
+    ).toMatch(/izin/);
   });
 
   it("reports every blocker at once rather than one at a time", () => {

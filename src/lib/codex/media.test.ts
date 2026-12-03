@@ -23,7 +23,11 @@ describe("media komunitas — gambar tidak boleh menjadi bukti palsu", () => {
   });
 
   it("never grades media above 'ilustratif'", () => {
-    for (const origin of ["foto-sendiri", "ilustrasi-manual", "ai-generatif"] as const) {
+    for (const origin of [
+      "foto-sendiri",
+      "ilustrasi-manual",
+      "ai-generatif",
+    ] as const) {
       const v = evaluateMedia({ ...base, origin, toolCredit: "Model X" });
       expect(v.evidenceTier).toBe("ilustratif");
     }
@@ -64,7 +68,11 @@ describe("media komunitas — gambar tidak boleh menjadi bukti palsu", () => {
   });
 
   it("requires naming the model behind an AI image", () => {
-    const v = evaluateMedia({ ...base, origin: "ai-generatif", toolCredit: "" });
+    const v = evaluateMedia({
+      ...base,
+      origin: "ai-generatif",
+      toolCredit: "",
+    });
     expect(v.publishable).toBe(false);
     const rule = v.rules.find((r) => r.id === "kredit-alat")!;
     expect(rule.passed).toBe(false);
@@ -73,7 +81,9 @@ describe("media komunitas — gambar tidak boleh menjadi bukti palsu", () => {
   it("refuses work that is not the contributor's own", () => {
     const v = evaluateMedia({ ...base, ownWork: false });
     expect(v.publishable).toBe(false);
-    expect(v.rules.find((r) => r.id === "karya-sendiri")!.reason).toMatch(/karya sendiri/i);
+    expect(v.rules.find((r) => r.id === "karya-sendiri")!.reason).toMatch(
+      /karya sendiri/i,
+    );
   });
 
   it("refuses publication without consent", () => {
@@ -94,7 +104,11 @@ describe("media komunitas — gambar tidak boleh menjadi bukti palsu", () => {
   });
 
   it("reports how many rules failed, and never says 'verified'", () => {
-    const v = evaluateMedia({ ...base, ownWork: false, consentToPublish: false });
+    const v = evaluateMedia({
+      ...base,
+      ownWork: false,
+      consentToPublish: false,
+    });
     expect(v.summary).toMatch(/2 aturan/);
     expect(v.summary).not.toMatch(/terverifikasi|verified|terbukti/i);
   });

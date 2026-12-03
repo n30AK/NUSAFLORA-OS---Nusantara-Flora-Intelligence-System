@@ -15,7 +15,7 @@ import { bolehTampilIlustrasi } from "./IlustrasiFlora";
  * obat. Itu alasan `media.ts` menulis larangannya dengan huruf kapital.
  */
 
-const BERKAS = "src/components/codex/IlustrasiFlora.tsx";
+const BERKAS = "src/components/codex/FotoFlora.tsx";
 
 describe("label ilustrasi tidak dapat dilepas", () => {
   it("komponen selalu merender lencana 'Ilustrasi sintetis'", () => {

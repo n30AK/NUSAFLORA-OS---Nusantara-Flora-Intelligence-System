@@ -19,6 +19,7 @@ import {
   TierBadge,
   VerdictPill,
 } from "@/components/codex/CodexUI";
+import { PitaFotoFlora } from "@/components/codex/PitaFotoFlora";
 
 export const revalidate = 3600;
 
@@ -486,6 +487,16 @@ export default async function NaskahDetail({
             );
           })}
       </nav>
+
+      {/*
+        Tanaman yang disebut resep-resep naskah ini. Satu naskah bisa memuat
+        puluhan tanaman; pita ini menampilkan yang fotonya tersedia, sehingga
+        pembaca dapat mengenali nama yang selama ini hanya ia baca.
+      */}
+      <PitaFotoFlora
+        floraIds={recipes.flatMap((r) => r.ingredients.map((i) => i.floraId))}
+        judul="Tanaman dalam naskah ini"
+      />
     </article>
   );
 }

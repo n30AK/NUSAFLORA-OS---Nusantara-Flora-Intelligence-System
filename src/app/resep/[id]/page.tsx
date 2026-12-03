@@ -16,6 +16,7 @@ import {
   leafFromDomainSignature,
   readLeafSignature,
 } from "@/components/codex/LeafFigure";
+import { PitaFotoFlora } from "@/components/codex/PitaFotoFlora";
 import { getSpecies } from "@/lib/services/species-service";
 import {
   SectionHeading,
@@ -380,6 +381,15 @@ export default async function ResepDetail({
           ) : null}
         </aside>
       </div>
+      {/*
+        Foto seluruh bahan tanaman resep ini. Bukan hanya bahan utama: pembaca
+        perlu mengenali setiap tanaman yang disebut, dan foto adalah satu-satunya
+        cara mengenali tumbuhan tanpa menebak dari namanya.
+      */}
+      <PitaFotoFlora
+        floraIds={recipe.ingredients.map((ing) => ing.floraId)}
+        judul="Tanaman dalam resep ini"
+      />
     </article>
   );
 }

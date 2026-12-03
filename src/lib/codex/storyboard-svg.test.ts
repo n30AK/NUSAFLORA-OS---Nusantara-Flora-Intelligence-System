@@ -35,7 +35,10 @@ describe("diagram papan cerita", () => {
       expect(svg).not.toMatch(/<a\s/i);
       expect(svg).not.toMatch(/href\s*=/i);
       /* xmlns is a namespace identifier, not a fetch. It is required. */
-      const tanpaNamespace = svg.replace('xmlns="http://www.w3.org/2000/svg"', "");
+      const tanpaNamespace = svg.replace(
+        'xmlns="http://www.w3.org/2000/svg"',
+        "",
+      );
       expect(tanpaNamespace).not.toMatch(/https?:\/\//i);
       expect(svg).not.toMatch(/<image/i);
       expect(svg).not.toMatch(/on\w+\s*=/i);

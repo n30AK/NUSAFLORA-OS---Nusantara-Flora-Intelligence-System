@@ -1,12 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { AGRONOMY, AGRONOMY_BY_ID, CULTIVATION_STATS, uncultivatedFlora } from "./cultivation";
+import {
+  AGRONOMY,
+  AGRONOMY_BY_ID,
+  CULTIVATION_STATS,
+  uncultivatedFlora,
+} from "./cultivation";
 import { FLORA_BY_ID, FLORA } from "./flora";
 import { CITATION_BY_ID } from "./manuscripts";
 
 describe("cultivation corpus — agronomy that a farmer can act on", () => {
   it("only documents species that exist in the flora register", () => {
     for (const a of AGRONOMY) {
-      expect(FLORA_BY_ID[a.floraId], `${a.floraId} is not a real species`).toBeDefined();
+      expect(
+        FLORA_BY_ID[a.floraId],
+        `${a.floraId} is not a real species`,
+      ).toBeDefined();
     }
   });
 
@@ -19,7 +27,10 @@ describe("cultivation corpus — agronomy that a farmer can act on", () => {
     for (const a of AGRONOMY) {
       expect(a.citationIds.length).toBeGreaterThan(0);
       for (const cid of a.citationIds) {
-        expect(CITATION_BY_ID[cid], `${a.floraId} cites unknown ${cid}`).toBeDefined();
+        expect(
+          CITATION_BY_ID[cid],
+          `${a.floraId} cites unknown ${cid}`,
+        ).toBeDefined();
       }
     }
   });
@@ -43,7 +54,13 @@ describe("cultivation corpus — agronomy that a farmer can act on", () => {
     // Annuals must fruit within ~13 months. Perennial trees and shrubs take
     // years — but nothing in this corpus is a multi-decade crop EXCEPT the
     // timber/essential-oil species, whose windows are stated deliberately.
-    const LONG_CYCLE = new Set(["sp-cendana", "sp-jati", "sp-kayu-manis", "sp-pule", "sp-pala"]);
+    const LONG_CYCLE = new Set([
+      "sp-cendana",
+      "sp-jati",
+      "sp-kayu-manis",
+      "sp-pule",
+      "sp-pala",
+    ]);
     for (const a of AGRONOMY) {
       if (!a.harvestDays) continue;
       expect(a.harvestDays.min).toBeLessThanOrEqual(a.harvestDays.max);
@@ -59,8 +76,13 @@ describe("cultivation corpus — agronomy that a farmer can act on", () => {
     // A 15-year crop presented without warning is an economic hazard.
     for (const a of AGRONOMY) {
       if (!a.harvestDays || a.harvestDays.max < 1825) continue;
-      const disclosed = a.pitfalls.some((p) => /tahun|jangka panjang|arus kas|insentif/i.test(p));
-      expect(disclosed, `${a.floraId} has a long cycle with no payback warning`).toBe(true);
+      const disclosed = a.pitfalls.some((p) =>
+        /tahun|jangka panjang|arus kas|insentif/i.test(p),
+      );
+      expect(
+        disclosed,
+        `${a.floraId} has a long cycle with no payback warning`,
+      ).toBe(true);
     }
   });
 
@@ -107,7 +129,9 @@ describe("cultivation corpus — agronomy that a farmer can act on", () => {
   it("reports its own coverage honestly", () => {
     expect(CULTIVATION_STATS.documented).toBe(AGRONOMY.length);
     expect(CULTIVATION_STATS.total).toBe(FLORA.length);
-    expect(CULTIVATION_STATS.documented).toBeLessThanOrEqual(CULTIVATION_STATS.total);
+    expect(CULTIVATION_STATS.documented).toBeLessThanOrEqual(
+      CULTIVATION_STATS.total,
+    );
   });
 
   it("surfaces do-not-cultivate species instead of burying them", () => {
@@ -126,7 +150,10 @@ describe("cultivation corpus — agronomy that a farmer can act on", () => {
   });
 
   it("tallies difficulty consistently", () => {
-    const sum = Object.values(CULTIVATION_STATS.byDifficulty).reduce((a, b) => a + b, 0);
+    const sum = Object.values(CULTIVATION_STATS.byDifficulty).reduce(
+      (a, b) => a + b,
+      0,
+    );
     expect(sum).toBe(AGRONOMY.length);
   });
 

@@ -23,9 +23,9 @@ describe("recipe corpus integrity", () => {
   });
 
   it("only cites citations that exist", () => {
-    const missing = [
-      ...new Set(RECIPES.flatMap((r) => r.citationIds)),
-    ].filter((c) => !CITATION_BY_ID[c]);
+    const missing = [...new Set(RECIPES.flatMap((r) => r.citationIds))].filter(
+      (c) => !CITATION_BY_ID[c],
+    );
     expect(missing).toEqual([]);
   });
 
@@ -33,7 +33,9 @@ describe("recipe corpus integrity", () => {
     const missing = [
       ...new Set(
         RECIPES.flatMap((r) =>
-          r.ingredients.map((i) => i.floraId).filter((x): x is string => Boolean(x)),
+          r.ingredients
+            .map((i) => i.floraId)
+            .filter((x): x is string => Boolean(x)),
         ),
       ),
     ].filter((id) => !FLORA_BY_ID[id]);
@@ -75,7 +77,9 @@ describe("recipe corpus integrity", () => {
 describe("provenance layering — the honesty contract", () => {
   it("declares provenance on every recipe", () => {
     for (const r of RECIPES) {
-      expect(["direct_quote", "attributed", "regional_variant"]).toContain(r.provenance);
+      expect(["direct_quote", "attributed", "regional_variant"]).toContain(
+        r.provenance,
+      );
     }
   });
 
@@ -164,7 +168,9 @@ describe("corpus statistics", () => {
   });
 
   it("spans every manuscript that has curated recipes", () => {
-    expect(Object.keys(RECIPE_STATS.byManuscript).length).toBeGreaterThanOrEqual(9);
+    expect(
+      Object.keys(RECIPE_STATS.byManuscript).length,
+    ).toBeGreaterThanOrEqual(9);
   });
 
   it("holds more inside-medicine than outside (expected for a primbon)", () => {

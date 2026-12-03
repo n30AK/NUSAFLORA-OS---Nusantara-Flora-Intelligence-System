@@ -46,13 +46,16 @@ describe("penelusuran harian", () => {
     for (let d = 1; d <= 28; d++) {
       const p = at(`2026-12-${String(d).padStart(2, "0")}`);
       expect(RECIPES.some((r) => r.id === p.resepId)).toBe(true);
-      expect(FLORA.some((f) => f.scientificName === p.scientificName)).toBe(true);
+      expect(FLORA.some((f) => f.scientificName === p.scientificName)).toBe(
+        true,
+      );
     }
   });
 
   it("connects on most days, so the feature is not mostly noise", () => {
     let linked = 0;
-    for (let d = 1; d <= 28; d++) if (at(`2026-12-${String(d).padStart(2, "0")}`).terhubung) linked++;
+    for (let d = 1; d <= 28; d++)
+      if (at(`2026-12-${String(d).padStart(2, "0")}`).terhubung) linked++;
     expect(linked).toBeGreaterThanOrEqual(14);
   });
 

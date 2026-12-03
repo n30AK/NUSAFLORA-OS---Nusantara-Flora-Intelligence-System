@@ -26,7 +26,9 @@ describe("digital provenance certificate", () => {
     expect(cert.ircc.subjectMatter).toContain("Andrographis paniculata");
     expect(typeof cert.ircc.matConfirmed).toBe("boolean");
     expect(typeof cert.ircc.picConfirmed).toBe("boolean");
-    expect(["commercial", "non_commercial", "both"]).toContain(cert.ircc.useType);
+    expect(["commercial", "non_commercial", "both"]).toContain(
+      cert.ircc.useType,
+    );
   });
 
   it("never claims to be a national authority", () => {
@@ -64,7 +66,10 @@ describe("digital provenance certificate", () => {
     const cert = issueFloraCertificate("sp-sirih", FIXED);
     expect(verifyCertificate(cert).valid).toBe(true);
 
-    const tampered = { ...cert, subject: { ...cert.subject, label: "Dipalsukan" } };
+    const tampered = {
+      ...cert,
+      subject: { ...cert.subject, label: "Dipalsukan" },
+    };
     const result = verifyCertificate(tampered);
     expect(result.valid).toBe(false);
     expect(result.actual).toBe(cert.contentHash);
