@@ -58,7 +58,33 @@ const securityHeaders = [
   { key: "Content-Security-Policy", value: contentSecurityPolicy },
   {
     key: "Permissions-Policy",
-    value: "camera=(self), microphone=(), geolocation=(self), payment=()",
+    /*
+     * Kamera: `self` SAJA tidak cukup.
+     *
+     * `camera=(self)` berarti "hanya origin dokumen ini". Ketika aplikasi
+     * dibuka di dalam <iframe> — persis seperti pratinjau sandbox — dokumen
+     * induklah yang memegang izin, dan bingkai yang tidak menyebut dirinya
+     * di `allow="camera"` akan DIBLOKIR kebijakan sebelum pengguna sempat
+     * menekan "Izinkan". Gejalanya menyesatkan: pesan "Akses kamera tidak
+     * diberikan", seolah pengguna menolak.
+     *
+     * Karena itu origin pratinjau (dan pola wildcard-nya) didaftarkan
+     * eksplisit. Di produksi hanya origin situs sendiri yang diizinkan.
+     * Tidak ada perluasan izin lain: mikrofon dan pembayaran tetap mati.
+     */
+    /*
+     * Pratinjau sandbox TIDAK dijalankan dalam mode pengembangan: `next start`
+     * menyetel NODE_ENV=production, jadi daftar khusus-dev tidak pernah aktif
+     * di sana. Origin pratinjau karena itu didaftarkan tanpa syarat — ia
+     * bukan origin situs produksi, jadi tidak memperluas izin di sana.
+     */
+    value: `camera=(${[
+      "self",
+      ...(siteOrigin ? [siteOrigin] : []),
+      "https://*.e2b.app",
+      "https://*.arena.site",
+      "https://*.arena.ai",
+    ].join(" ")}), microphone=(), geolocation=(self), payment=()`,
   },
   {
     key: "Strict-Transport-Security",

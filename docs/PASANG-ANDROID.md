@@ -102,6 +102,32 @@ Lalu:
 Di iPhone jalannya berbeda: Safari → **Bagikan** → **Tambahkan ke Layar
 Utama**. Tetap berfungsi; hanya tidak bisa luring penuh seperti di Android.
 
+## Kenapa menu Beranda · Kitab · Pindai · Lahan · Saya tidak terlihat
+
+Menu bawah itu milik **aplikasi lengkap** (`npm run dev` / `npm start`), bukan
+milik salinan statis di GitHub Pages. Bilahnya memang hanya tampil di layar
+sempit — `lg:hidden` di `src/components/shell/AppShell.tsx` — jadi di ponsel
+ia muncul, tetapi **hanya ketika yang dibuka adalah aplikasinya**, bukan
+tautan Pages.
+
+Tautan Pages sengaja berupa salinan baca-saja: seluruh korpus bacaan ada di
+sana, tetapi pemindaian kamera, kontribusi, dan akun berjalan di aplikasi.
+
+Di situs publik, navigasi kini ada di **tombol garis tiga** di kanan atas
+header — kedelapan tujuan (Beranda, Spesies, Naskah, Resep, Lahan, Kebijakan,
+Cek interaksi, Kredit foto) terbuka dari sana. Tombolnya bekerja tanpa
+JavaScript karena memakai `details`/`summary` bawaan peramban.
+
+## Kamera di dalam pratinjau
+
+Bila aplikasi dibuka **di dalam bingkai** (pratinjau sandbox), kamera
+langsung di halaman dapat diblokir kebijakan keamanan bingkai induk. Itu
+bukan penolakan izin oleh Anda. Jalur yang pasti berhasil di ponsel:
+
+1. ketuk **Buka kamera perangkat** — aplikasi kamera Android terbuka, foto
+   diambil, lalu kembali ke halaman; atau
+2. ketuk **Pilih galeri**.
+
 ## Soal APK
 
 Ada dua jalur, dan keduanya sah. Pilih sesuai kebutuhan.
