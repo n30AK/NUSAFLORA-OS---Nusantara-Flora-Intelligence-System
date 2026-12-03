@@ -117,6 +117,11 @@ jobs:
           if [ -f "$GITHUB_WORKSPACE/keystore.jks" ]; then
             python3 ../scripts/set-keystore.py
           else
+            # Keystore tidak ada: HAPUS kunci signingKey dari manifest.
+            # Membiarkannya menunjuk "./keystore.jks" yang tidak ada membuat
+            # Bubblewrap berhenti untuk menanyakannya — dan itu satu-satunya
+            # hal yang terjadi di percobaan ketiga dan keempat.
+            python3 ../scripts/hapus-keystore.py
             echo "::warning::Tanpa keystore, APK ditandatangani kunci debug dan tidak dapat memperbarui versi sebelumnya."
           fi
 
