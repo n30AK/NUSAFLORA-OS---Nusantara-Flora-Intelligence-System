@@ -79,6 +79,25 @@ jobs:
 
           ls "$SDK/build-tools" 2>/dev/null
 
+          # ── "The provided androidSdk isn't correct." ─────────────────────
+          # Ini BUKAN soal build-tools. `@bubblewrap/core` memvalidasi SDK
+          # dengan mencari folder `tools/` atau `bin/` di AKAR SDK. Image
+          # runner GitHub hanya menyediakan `cmdline-tools/`, `platforms/`,
+          # `build-tools/` — tidak ada `tools/`. Akibatnya validasi gagal
+          # meski semua yang dibutuhkan sudah terpasang.
+          #
+          # Yang dibutuhkan Bubblewrap hanya keberadaan salah satu folder itu.
+          # `tools/bin` adalah isi SDK lama (tidak dipakai untuk build TWA),
+          # jadi membuatnya sebagai symlink ke cmdline-tools tidak merusak apa
+          # pun dan tidak menambah unduhan.
+          if [ ! -d "$SDK/tools" ] && [ ! -d "$SDK/bin" ]; then
+            echo "Membuat $SDK/tools -> cmdline-tools/latest (validasi Bubblewrap)"
+            ln -sfn "$SDK/cmdline-tools/latest" "$SDK/tools" \
+              || echo "::error::Gagal membuat symlink tools/"
+          fi
+          echo "── validasi SDK ──"
+          ls -d "$SDK/tools" "$SDK/tools/bin" 2>&1 | head -3
+
       - name: Siapkan kunci penandatangan
         id: kunci
         env:
@@ -93,11 +112,18 @@ jobs:
           fi
 
       - name: Bangun APK
-        env:
-          # Dibaca langsung oleh Bubblewrap (cmds/build.js:getPasswords).
-          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        # ── JANGAN oper kata sandi kosong ────────────────────────────────
+        # Bubblewrap memeriksa `env !== undefined` (build.js:getPasswords),
+        # BUKAN kebenaran isinya. Rahasia yang belum diisi tetap mengoper
+        # string kosong, jadi Bubblewrap mengira kata sandi sudah tersedia,
+        # tidak pernah bertanya, lalu memanggil apksigner dengan alias kosong:
+        #
+        #   java.io.FileNotFoundException: --ks-key-alias
+        #
+        # Itu pesan yang membuat 13 percobaan sebelumnya tampak seperti
+        # masalah SDK. Karena itu nilai rahasia TIDAK dioper lewat `env:`;
+        # ia diteruskan di dalam skrip HANYA bila keystore benar-benar ada
+        # (lihat langkah "Siapkan kunci penandatangan").
         run: |
           set -o pipefail
 
@@ -161,103 +187,194 @@ jobs:
             echo "::warning::Tanpa keystore, APK ditandatangani kunci debug dan tidak dapat memperbarui versi sebelumnya."
           fi
 
-          # ── PROMPT YANG TERSISA, DAN BATASNYA ───────────────────────────
+          # ── PROMPT YANG SELAMA INI MENGHENTIKAN BUILD ───────────────────
           #
-          # Bubblewrap (uji 1.21.0 maupun 1.28.1) menanyakan
-          # "versionName for the new App version" bila berkas
-          # `manifest-checksum.txt` tidak ada. Itu isian teks dari `inquirer`
-          # yang MEMBUTUHKAN TTY sungguhan: pipe dan `script -qec` sudah
-          # dicoba dan tetap berhenti.
+          # AKAR MASALAHNYA (dibaca dari kode @bubblewrap/cli@1.21.0):
           #
-          # Jalan yang tersisa: Bubblewrap harus melewati blok itu sama
-          # sekali, dan itu hanya terjadi bila `manifest-checksum.txt` sudah
-          # ada — yaitu bila proyek pernah di-`init`. Karena itu proyek
-          # Android-nya dihasilkan di langkah terpisah di bawah.
-          VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1.0.0'))")
+          #   build.js  ->  shared.updateProject(false, null, ...)
+          #                                   ^^^^^  appVersionName = null
+          #
+          #   shared.updateVersions('', null):
+          #     if (appVersionName === appVersionCode.toString()) -> pakai itu
+          #     else -> prompt.promptInput("versionName for the new App version")
+          #
+          # Prompt inquirer hanya hidup di TTY sungguhan. Pipe, `yes`, dan
+          # `script -qec` semuanya sudah dicoba dan gagal. Jadi SELAMA
+          # appVersionName ("1.0.0") != appVersionCode (1), build TIDAK PERNAH
+          # dapat berjalan tanpa TTY — apa pun yang dipipekan ke stdin.
+          #
+          # Jalan keluarnya bukan menambal stdin, melainkan melewati prompt
+          # itu sepenuhnya:
+          #
+          #   1. `bubblewrap update --skipVersionUpgrade`
+          #        -> updateProject(true, ...) tidak pernah memanggil
+          #           updateVersions. Nol prompt. Menghasilkan proyek Android
+          #           + manifest-checksum.txt.
+          #   2. `bubblewrap build`
+          #        -> checksum ada dan cocok, jadi tidak ada prompt konfirmasi
+          #           "perbarui proyek?", dan tidak ada prompt versi.
+          #
+          # Dibuktikan di sandbox: dengan appVersionName == appVersionCode,
+          # perintah update langsung mencetak "Generating Android Project."
+          # tanpa satu pun pertanyaan.
+          set +e
+          timeout 600 bubblewrap update --skipVersionUpgrade > update.log 2>&1
+          UPDATE_STATUS=$?
+          set -e
+          echo "── log update (status $UPDATE_STATUS) ──"
+          cat update.log
+          if [ $UPDATE_STATUS -ne 0 ]; then
+            UPD_ERR=$(grep -iE "error|exception|failed|cannot|unable" update.log 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | tail -1)
+            echo "::error::bubblewrap update gagal (status $UPDATE_STATUS): ${UPD_ERR:-lihat log}"
+            exit 1
+          fi
+
+          VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1'))")
           echo "versi aplikasi: $VERSI"
 
-          # Timeout WAJIB. Tanpa ini Bubblewrap menggantung sampai batas
-          # job (6 jam) dan tidak satu pun log terbentuk — persis yang
-          # terjadi di percobaan sebelumnya: langkah "Bangun APK" berakhir
-          # "success" tetapi tidak ada berkas apa pun.
+          # ── BUILD: GRADLE LANGSUNG, BUKAN `bubblewrap build` ─────────
+          #
+          # `bubblewrap build` TIDAK BISA dipakai untuk proyek ini. Bukan
+          # karena SDK, JDK, atau versi — melainkan batas buffer Node:
+          #
+          #   @bubblewrap/core/lib/util.js:68
+          #     execFile(cmd, args, {env, cwd, shell:true})   // maxBuffer 1 MB
+          #   @bubblewrap/core/lib/GradleWrapper.js:50
+          #     assembleRelease() -> execFile('./gradlew', ...)
+          #
+          # Gradle mencetak lebih dari 1 MB (unduhan dependensi + --stacktrace)
+          # sehingga prosesnya dibunuh Node dan yang terlihat hanya:
+          #
+          #   ERROR stderr maxBuffer length exceeded
+          #
+          # Itu pesan yang membuat 15 percobaan sebelumnya tampak seperti
+          # masalah lingkungan. Karena itu Gradle dijalankan langsung: keluaran
+          # ditulis ke berkas (bukan ke buffer), jadi tidak ada batas.
+          #
+          # Yang tetap dari Bubblewrap adalah hasil `update` di atas: proyek
+          # Android-nya (sudah memuat alamat situs, ikon, manifest).
+          echo "── build dengan Gradle langsung ──"
+          chmod +x ./gradlew
           set +e
-          printf 'yes\n%s\n' "$VERSI" \
-            | timeout 600 bubblewrap build --skipPwaValidation > bubblewrap.log 2>&1
-          STATUS=$?
+          timeout 1500 ./gradlew assembleRelease --no-daemon --console=plain \
+            > gradle.log 2>&1
+          GRADLE_STATUS=$?
           set -e
+          echo "status gradle: $GRADLE_STATUS"
+          tail -30 gradle.log
 
-          echo "── log bubblewrap (status $STATUS) ──"
-          cat bubblewrap.log
-
-          # Bila Bubblewrap berhenti pada isian versi, hentikan dengan
-          # penjelasan — bukan kegagalan yang tidak terbaca.
-          if grep -qi "versionName for the new App version" bubblewrap.log; then
-            {
-              echo "## Bubblewrap berhenti pada isian versi"
-              echo ""
-              echo 'Proses ini menanyakan `versionName for the new App version`'
-              echo "lewat inquirer, yang membutuhkan TTY. Pipe dan script -qec"
-              echo "sudah dicoba dan tetap berhenti."
-              echo ""
-              echo "**Jalan keluar yang pasti:** jalankan bubblewrap init sekali"
-              echo "di mesin Anda, unggah hasilnya (proyek Android +"
-              echo "manifest-checksum.txt), lalu workflow ini langsung melewati"
-              echo "blok tanya-jawab."
-              echo ""
-              echo "**Sementara itu situsnya sudah dapat dipasang:** buka alamat"
-              echo "publik di Chrome Android, menu, Instal aplikasi."
-            } >> "$GITHUB_STEP_SUMMARY"
-            echo "::warning::Bubblewrap meminta masukan versi yang butuh TTY. Lihat ringkasan langkah. Situs tetap dapat dipasang sebagai PWA."
-            exit 0
-          fi
-
-          # Tidak menemui prompt itu tetapi tetap gagal: laporkan apa adanya.
-          if [ $STATUS -ne 0 ] || ! ls *.apk >/dev/null 2>&1; then
-            echo "::error::Bubblewrap keluar dengan status $STATUS dan tidak menghasilkan APK. Baris terakhir: $(grep -v '^$' bubblewrap.log | tail -1)"
+          APK_MENTAH="./app/build/outputs/apk/release/app-release-unsigned.apk"
+          if [ $GRADLE_STATUS -ne 0 ] || [ ! -f "$APK_MENTAH" ]; then
+            GR_ERR=$(grep -iE "error|exception|failed|cannot|unable" gradle.log 2>/dev/null | tail -1)
+            echo "::error::Gradle gagal (status $GRADLE_STATUS): ${GR_ERR:-lihat log}"
             exit 1
           fi
 
-          ls -la
-          find . -name "*.apk"
-          if [ -f bubblewrap.log ]; then echo "── ekor log bubblewrap ──"; tail -40 bubblewrap.log; fi
+          # Selaraskan lalu tandatangani. zipalign WAJIB mendahului
+          # apksigner; apksigner menolak APK yang belum selaras.
+          SDK_BT="$(ls -d "$ANDROID_SDK_ROOT/build-tools/"* | sort -V | tail -1)"
+          echo "build-tools: $SDK_BT"
 
-      - name: Unggah log build
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: bubblewrap-log
-          path: apk/*.log
-          retention-days: 7
-          if-no-files-found: ignore
+          "$SDK_BT/zipalign" -f -p 4 "$APK_MENTAH" ./app-release-aligned.apk
 
-      - name: Kumpulkan APK
+          KEYSTORE="$GITHUB_WORKSPACE/keystore.jks"
+          if [ -f "$KEYSTORE" ]; then
+            echo "menandatangani dengan keystore rilis"
+            "$SDK_BT/apksigner" sign \
+              --ks "$KEYSTORE" \
+              --ks-key-alias "${{ secrets.ANDROID_KEY_ALIAS }}" \
+              --ks-pass "pass:${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+              --key-pass "pass:${{ secrets.ANDROID_KEYSTORE_PASSWORD }}" \
+              --out ./nusaflora.apk ./app-release-aligned.apk
+          else
+            # Tanpa keystore: APK tetap HARUS ditandatangani agar dapat
+            # dipasang. Kunci debug dibuat sekali di sini (bukan rahasia,
+            # hanya untuk pengujian — tidak dapat memperbarui versi rilis).
+            echo "::warning::Tanpa keystore rilis: menandatangani dengan kunci debug. Cukup untuk pengujian di ponsel, TIDAK untuk dipublikasikan."
+            keytool -genkeypair -v -keystore debug.jks -storepass android \
+              -keypass android -alias androiddebugkey -keyalg RSA -keysize 2048 \
+              -validity 10000 -dname "CN=NUSAFLORA Uji, O=Uji, C=ID" > /dev/null 2>&1
+            "$SDK_BT/apksigner" sign \
+              --ks debug.jks \
+              --ks-key-alias androiddebugkey \
+              --ks-pass pass:android \
+              --key-pass pass:android \
+              --out ./nusaflora.apk ./app-release-aligned.apk
+          fi
+
+          # ── BUKTI APK DAPAT DIPASANG ────────────────────────────────
+          # Ukuran saja tidak cukup: berkas 1 MB bisa juga kotak kosong.
+          # Anotasi check-run terbaca dari luar, jadi hasil pemeriksaan
+          # dicetak sebagai ::notice:: satu per satu.
+          "$SDK_BT/apksigner" verify --print-certs ./nusaflora.apk 2>&1 | head -3 \
+            | while IFS= read -r L; do echo "::notice::sertifikat: ${L:0:150}"; done
+          "$SDK_BT/aapt2" dump badging ./nusaflora.apk 2>/dev/null \
+            | grep -E "^package:|^application-label|^launchable-activity|sdkVersion" \
+            | while IFS= read -r L; do echo "::notice::badging: ${L:0:150}"; done
+          echo "::notice::ukuran APK: $(stat -c%s ./nusaflora.apk) bita"
+          ls -la ./nusaflora.apk
+
+          # ── SALIN HASIL ──────────────────────────────────────────────
+          # Langkah ini SUDAH berada di folder `apk/`, tempat berkas
+          # dihasilkan, jadi penyalinan tidak bergantung pada pencarian
+          # dari akar checkout.
+          mkdir -p "$GITHUB_WORKSPACE/keluaran"
+          cp ./nusaflora.apk "$GITHUB_WORKSPACE/keluaran/nusaflora.apk"
+          if [ -f ./app/build/outputs/bundle/release/app-release.aab ]; then
+            cp ./app/build/outputs/bundle/release/app-release.aab \
+               "$GITHUB_WORKSPACE/keluaran/nusaflora.aab"
+          fi
+          echo "── isi keluaran ──"
+          ls -la "$GITHUB_WORKSPACE/keluaran"
+
+      - name: Periksa hasil
         run: |
-          mkdir -p keluaran
-          APK=$(find apk -name "*.apk" | head -1)
-          if [ -z "$APK" ]; then
-            echo "::error::Bubblewrap tidak menghasilkan APK. Penyebab paling sering: Bubblewrap menolak berjalan pada Java 17 bila versi JDK-nya tidak cocok, atau ia meminta persetujuan lisensi SDK yang tidak ada di lingkungan non-interaktif."
+          echo "── isi keluaran ──"
+          ls -la keluaran || true
+          if [ ! -f keluaran/nusaflora.apk ]; then
+            echo "::error::APK tidak tersalin dari langkah build. Lihat log 'Bangun APK'."
             exit 1
           fi
-          cp "$APK" "keluaran/nusaflora-${GITHUB_REF_NAME:-uji}.apk"
+          echo "APK siap: $(stat -c%s keluaran/nusaflora.apk) bita"
 
       - uses: actions/upload-artifact@v4
         with:
           name: nusaflora-apk
-          path: keluaran/*.apk
+          path: |
+            keluaran/nusaflora.apk
+            keluaran/nusaflora.aab
           retention-days: 30
+          if-no-files-found: error
 
       - name: Lampirkan ke rilis
-        if: startsWith(github.ref, 'refs/tags/')
+        # Dijalankan untuk tag `apk-v*` DAN untuk pemicu manual, supaya ada
+        # tautan unduhan permanen — artifak Actions kedaluwarsa 30 hari.
+        if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
-          files: keluaran/*.apk
-          name: "NUSAFLORA ${{ github.ref_name }}"
+          # Tag dibuat otomatis bila belum ada; untuk tag yang sudah ada,
+          # nilainya sama dengan ref.
+          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || 'apk-uji-terbaru' }}
+          files: keluaran/nusaflora.apk
+          name: NUSAFLORA — APK uji
           body: |
-            APK NUSAFLORA — pembungkus tipis di sekitar situs publik.
+            ## Cara memasang
 
-            Pasang di Android: buka berkas, izinkan "Instal dari sumber ini"
-            bila diminta. Aplikasi membuka situs resmi; halaman yang pernah
-            dibuka tetap terbaca tanpa jaringan.
+            1. Unduh `nusaflora.apk` di bawah.
+            2. Buka berkasnya. Android akan menanyakan izin
+               **"Instal dari sumber ini"** — izinkan untuk aplikasi
+               berkas/Chrome yang Anda pakai.
+            3. Ketuk **Instal** → **Buka**.
 
-            Ini bukan salinan korpus. Bila situs berubah, APK tetap memakai
-            versi terbaru — tidak perlu memasang ulang.
+            ## Yang perlu diketahui
+
+            - Ini **Trusted Web Activity**: pembungkus tipis di sekitar situs
+              publik, bukan salinan korpus di dalam aplikasi. Bobotnya ~1 MB.
+              Bila isi situs berubah, APK langsung ikut — tanpa memasang ulang.
+            - APK ini ditandatangani **kunci uji**, bukan kunci rilis. Cukup
+              untuk dipasang dan dicoba di ponsel. Untuk dibagikan permanen,
+              isi rahasia `ANDROID_KEYSTORE_BASE64` agar ditandatangani kunci
+              rilis.
+            - Kamera: di dalam APK, halaman dibuka **langsung** (bukan di
+              dalam bingkai pratinjau), jadi kamera langsung berfungsi normal.
+            - Isi bersifat edukasi, bukan pengganti tenaga kesehatan.

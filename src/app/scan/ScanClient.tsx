@@ -560,6 +560,14 @@ export function ScanClient() {
           tidak dapat dipisahkan dari satu foto. Sepuluh pemeriksa menimbang
           sisanya.
         </p>
+        <p className="mt-2 rounded-lg border border-line bg-cream px-2.5 py-2 text-[11px] leading-relaxed text-muted">
+          <strong className="text-deep">Ini bukan AI pengenal tanaman.</strong>{" "}
+          Tidak ada model pembelajaran mesin di sini — tidak ada foto yang
+          dikirim ke layanan mana pun. Yang berjalan adalah pengukuran piksel
+          di ponsel Anda sendiri: rasio bentuk, kepadatan tepi, arah
+          pertulangan, rona warna. Dari situ ia menyempitkan <em>golongan</em>,
+          bukan menebak jenis.
+        </p>
       </header>
 
       <section aria-label="Kamera dan foto" className="nf-card">
