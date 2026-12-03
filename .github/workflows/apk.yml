@@ -68,14 +68,33 @@ jobs:
           ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
           set -o pipefail
+
+          # ── MENGAPA BERKAS INI DITULIS ───────────────────────────────────
+          # Percobaan pertama gagal tanpa pesan yang berguna. Sebabnya:
+          # Bubblewrap, saat pertama dijalankan, BERTANYA secara interaktif
+          # ("Apakah Anda ingin Bubblewrap memasang JDK?") lalu menunggu
+          # Enter. Di runner CI tidak ada yang menekan Enter, jadi prosesnya
+          # berhenti — dan keluarnya bukan galat, hanya prompt yang tergantung.
+          #
+          # Bila ~/.bubblewrap/config.json sudah memuat jdkPath dan
+          # androidSdkPath, SEMUA pertanyaan itu dilewati. Berkas ini yang
+          # mengubah build interaktif menjadi dapat dijalankan mesin.
+          mkdir -p "$HOME/.bubblewrap"
+          # Heredoc penutup TIDAK boleh diindentasi; isinya pun ditulis tanpa
+          # spasi awal supaya JSON-nya sah.
+          cat > "$HOME/.bubblewrap/config.json" <<JSON
+          {
+          "jdkPath": "${JAVA_HOME_17_X64:-$JAVA_HOME}",
+          "androidSdkPath": "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"
+          }
+          JSON
+          cat "$HOME/.bubblewrap/config.json"
+
           mkdir -p apk && cd apk
-          # twa-manifest.json di akar repositori; Bubblewrap membacanya.
           cp ../twa-manifest.json .
 
-          # `|| true` TIDAK dipakai di sini. Versi pertama memakainya, dan
-          # akibatnya langkah ini "berhasil" padahal tidak menghasilkan APK
-          # sama sekali — kegagalan baru terlihat di langkah berikutnya
-          # dengan pesan yang tidak menjelaskan apa pun.
+          # `|| true` TIDAK dipakai: build yang gagal harus gagal di sini,
+          # bukan dua langkah kemudian dengan pesan yang membingungkan.
           if [ "${{ steps.kunci.outputs.punya_kunci }}" = "true" ]; then
             printf '%s' "$PASSWORD" > pass.txt
             bubblewrap build \
