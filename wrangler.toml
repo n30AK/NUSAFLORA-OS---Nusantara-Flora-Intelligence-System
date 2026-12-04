@@ -15,7 +15,13 @@
 # Format: `alamat://pattern` + `zone_name` (atau `custom_domain`).
 # `workers.dev` sudah aktif untuk Worker ini, jadi pengujian tidak menunggu
 # DNS. Ganti `routes` bila ingin memakai domain sendiri.
-name = "nusaflora-os"
+# Nama Worker HARUS sama dengan yang ada di dasbor Cloudflare.
+# Worker ini dibuat lewat integrasi Git Cloudflare (bukan `wrangler deploy`
+# pertama), dan Cloudflare menamainya dari repositori:
+#   nusaflora-os---nusantara-flora-intelligence-system
+# Bila nama di sini berbeda, `wrangler deploy` membuat Worker BARU, dan
+# `wrangler secret put --name ...` menaruh kunci di Worker yang salah.
+name = "nusaflora-os---nusantara-flora-intelligence-system"
 main = ".open-next/worker.js"
 compatibility_date = "2025-03-25"
 compatibility_flags = ["nodejs_compat"]
@@ -23,6 +29,14 @@ compatibility_flags = ["nodejs_compat"]
 # Berkas statis hasil build Next (.next/static, public) dilayani langsung oleh
 # aset Worker — bukan lewat fungsi — sehingga cepat dan tidak memakan CPU.
 assets = { directory = ".open-next/assets", binding = "ASSETS" }
+
+# ── BUILD ─────────────────────────────────────────────────────────────────
+# Wajib: `main` menunjuk `.open-next/worker.js`, yang TIDAK ada di repositori
+# (hasil build, dan di-.gitignore). Integrasi Git Cloudflare menjalankan
+# `wrangler deploy` mentah — tanpa perintah ini ia gagal karena berkasnya
+# tidak ada, dan galatnya hanya terlihat di dasbor Cloudflare, bukan di
+# GitHub Actions.
+build = { command = "npx opennextjs-cloudflare build", cwd = "." }
 
 [observability]
 enabled = true
@@ -34,4 +48,6 @@ enabled = true
 #
 # Variabel non-rahasia boleh di sini.
 [vars]
-NEXT_PUBLIC_SITE_URL = "https://nusaflora-os.workers.dev"
+# GANTI <akun> dengan subdomain workers.dev Anda (lihat di dasbor Cloudflare).
+# Nilai ini dipakai untuk origin yang diizinkan CSP (frame-ancestors).
+NEXT_PUBLIC_SITE_URL = "https://nusaflora-os---nusantara-flora-intelligence-system.<akun>.workers.dev"

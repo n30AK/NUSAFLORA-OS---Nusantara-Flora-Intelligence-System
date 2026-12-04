@@ -70,6 +70,60 @@ curl https://<worker-anda>.workers.dev/api/scan/ai
 
 `GET` tidak pernah memanggil Pl@ntNet dan tidak mengembalikan kunci.
 
+## Bila integrasi Git Cloudflare gagal
+
+Integrasi Git Cloudflare (yang membangun otomatis setiap push ke `main`)
+menjalankan `wrangler deploy` **mentah**. Dua hal harus benar, dan keduanya
+pernah salah:
+
+### 1. `build.command` wajib ada
+
+`main` menunjuk `.open-next/worker.js`, yang TIDAK ada di repositori — itu
+hasil build dan masuk `.gitignore`. Tanpa perintah build, `wrangler deploy`
+gagal karena berkasnya tidak ada. Galatnya hanya muncul di dasbor
+Cloudflare ("Build failed"), bukan di GitHub Actions — sehingga mudah
+dikira masalah lain.
+
+Sudah ditambahkan di `wrangler.toml`:
+
+```toml
+build = { command = "npx opennextjs-cloudflare build", cwd = "." }
+```
+
+`cwd = "."` dikunci karena di lingkungan build Cloudflare, `cwd` bawaan
+bisa berupa subfolder — dan `.open-next` akan mendarat di tempat yang salah.
+
+Dibuktikan lokal dari keadaan bersih (`rm -rf .open-next`):
+
+```
+npx wrangler deploy --dry-run
+[custom build] Worker saved in `.open-next/worker.js`
+Total Upload: 8871.60 KiB / gzip: 1750.98 KiB
+```
+
+### 2. Nama Worker harus sama persis
+
+```toml
+name = "nusaflora-os---nusantara-flora-intelligence-system"
+```
+
+Nama ini diambil dari Worker yang dibuat Cloudflare saat pertama kali
+menghubungkan repo. Bila `wrangler.toml` memakai nama lain:
+
+- `wrangler deploy` membuat Worker **kedua** yang tidak pernah dibuka
+  siapa pun, dan
+- `wrangler secret put --name <salah>` menaruh kunci PlantNet di Worker
+  itu — sehingga tombol AI tetap menjawab 503 meski rahasia "sudah diisi".
+
+Cara memeriksa: buka dasbor Cloudflare → Workers & Pages. Nama di daftar
+harus sama dengan `name` di `wrangler.toml`.
+
+### 3. `NEXT_PUBLIC_SITE_URL`
+
+Ganti `<akun>` dengan subdomain `workers.dev` Anda. Nilai ini dipakai
+untuk `frame-ancestors` di CSP; bila salah, aplikasi tetap berjalan tetapi
+satu origin tidak dikenali.
+
 ## Menerapkan ke Cloudflare
 
 ```bash
