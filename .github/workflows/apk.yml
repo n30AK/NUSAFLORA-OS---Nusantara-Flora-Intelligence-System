@@ -432,6 +432,23 @@ jobs:
           set -u -o pipefail
           NAMA=$(grep -m1 '^name *=' wrangler.toml | sed 's/.*= *"//; s/".*//')
 
+          # ── SIDIK DARI BERKAS, BUKAN DARI LANGKAH LAIN ──────────────
+          # Langkah GitHub Actions berjalan di shell TERPISAH: variabel yang
+          # dibuat di "Bangun APK" tidak ada di sini. Sebelumnya baris ini
+          # memakai $SIDIK apa adanya, sehingga dengan `set -u` ia langsung
+          # mati sebagai "unbound variable" — dan pesan itulah satu-satunya
+          # yang muncul, menutupi sebab sesungguhnya. Berkasnya sudah
+          # ditulis langkah build; itu yang dibaca.
+          SIDIK=""
+          if [ -f apk/sidik.txt ]; then
+            SIDIK=$(tr -d ' ' < apk/sidik.txt | head -1)
+          fi
+          if [ -z "$SIDIK" ]; then
+            echo "::error::apk/sidik.txt kosong atau tidak ada — sidik APK tidak dapat diperiksa."
+            exit 1
+          fi
+          echo "sidik APK: $SIDIK"
+
           # ── ALAMAT PUBLIK ───────────────────────────────────────────
           # Versi lama memakai daftar `/workers/scripts` saja dan membungkus
           # hasilnya dengan `if [ -n "$SUB" ]` — sehingga saat datanya tidak
