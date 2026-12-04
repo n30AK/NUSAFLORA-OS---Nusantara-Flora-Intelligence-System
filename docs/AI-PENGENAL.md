@@ -1,0 +1,127 @@
+# AI pengenal tanaman (Pl@ntNet)
+
+## Apa yang berubah
+
+Sebelumnya pemindai hanya **mengukur piksel** (bentuk daun, tepi,
+pertulangan, rona) lalu menyempitkan **golongan famili**. Jenisnya dipilih
+pengguna. Tidak ada model pembelajaran mesin, dan tidak ada foto yang
+meninggalkan ponsel.
+
+Sekarang ada jalur kedua yang benar-benar mengenali **spesies**:
+
+| | Pemindai ciri daun | AI pengenal |
+|---|---|---|
+| Foto meninggalkan ponsel | **Tidak** | **Ya** — dikirim ke Pl@ntNet (Prancis) |
+| Hasil | Golongan famili | Nama spesies + skor keyakinan |
+| Butuh sambungan | Tidak (luring) | Ya |
+| Butuh kunci API | Tidak | Ya |
+| Kuota | Tak terbatas | 500/hari (paket gratis) |
+
+Keduanya tetap ada. Pemindai luring adalah jalur utama; AI adalah
+peningkatan opsional yang **menyatakan sendiri** bahwa ia mengirim foto.
+
+## Penyedia: Pl@ntNet
+
+Dipilih karena, untuk aplikasi edukasi seperti ini:
+
+- **87.000+ spesies** (korpus kita 25), dengan nama umum 50+ bahasa;
+- **gratis 500 identifikasi/hari**, tanpa kartu kredit;
+- **foto tidak disimpan** — hanya hidup di memori selama identifikasi;
+- pemakaian komersial diizinkan dalam kuota gratis;
+- hasilnya menyertakan famili dan skor, yang dapat dipetakan ke korpus.
+
+Catatan lisensi: pemakaian gratis meminta atribusi "Powered by Pl@ntNet".
+Atribusi itu sudah ditampilkan di layar hasil dan di jawaban API.
+
+## Memasang kunci
+
+Kunci **tidak boleh** masuk ke kode, ke Git, atau ke peramban. Kunci hanya
+hidup sebagai rahasia di server (Cloudflare Worker).
+
+### Sekali saja, di mesin Anda
+
+```bash
+npx wrangler login
+npx wrangler secret put PLANTNET_API_KEY --name nusaflora-os
+# tempelkan kunci saat diminta; terminal tidak menampilkannya
+```
+
+### Atau lewat GitHub Actions
+
+Tambahkan tiga rahasia di **Settings → Secrets and variables → Actions**:
+
+| Nama | Isi |
+|---|---|
+| `CLOUDFLARE_API_TOKEN` | Token API dengan izin *Workers Scripts: Edit* |
+| `CLOUDFLARE_ACCOUNT_ID` | Id akun Cloudflare (di dasbor, kanan bawah) |
+| `PLANTNET_API_KEY` | Kunci dari my.plantnet.org |
+
+Workflow `.github/workflows/cloudflare.yml` lalu menerapkan semuanya.
+
+### Memeriksa tanpa menghabiskan kuota
+
+```bash
+curl https://<worker-anda>.workers.dev/api/scan/ai
+```
+
+```json
+{ "ok": true, "data": { "siap": true, "penyedia": "Pl@ntNet" } }
+```
+
+`GET` tidak pernah memanggil Pl@ntNet dan tidak mengembalikan kunci.
+
+## Menerapkan ke Cloudflare
+
+```bash
+npm ci
+npm run cf:build     # next build + opennextjs-cloudflare build
+npm run cf:preview   # coba di lokal (Workers runtime, bukan Node)
+npm run cf:deploy    # terbitkan
+```
+
+`cf:preview` penting: ia menjalankan **runtime Workers sungguhan**, bukan
+`next start`. Endpoint yang berjalan di Node belum tentu berjalan di
+Workers, jadi uji di sini sebelum menerapkan.
+
+## Membuat APK yang memuat AI
+
+APK sebelumnya membungkus **situs GitHub Pages** — salinan baca-saja tanpa
+`/scan`. Untuk APK dengan kamera + AI, alamatnya harus menunjuk Worker.
+
+Ubah di `twa-manifest.json`:
+
+```json
+{
+  "host": "nusaflora-os.<akun>.workers.dev",
+  "startUrl": "/scan",
+  "iconUrl": "https://nusaflora-os.<akun>.workers.dev/icons/icon-512.png",
+  "maskableIconUrl": "https://nusaflora-os.<akun>.workers.dev/icons/maskable-512.png"
+}
+```
+
+Lalu jalankan workflow **APK** seperti biasa. Karena `startUrl` menunjuk
+`/scan`, aplikasi terbuka langsung di layar pindai.
+
+Satu syarat TWA: `host` harus menyajikan
+`/.well-known/assetlinks.json` yang memuat sidik jari SHA-256 sertifikat
+APK. Berkas itu dibangkitkan oleh `scripts/build-pages.ts`
+(`writeAssetlinks()`), tetapi **hanya untuk host Pages**. Bila memakai
+domain Worker, berkas yang sama harus disajikan dari Worker — tambahkan
+rute `/ .well-known/assetlinks.json` yang mengembalikan isinya.
+
+> Bila `assetlinks.json` tidak cocok, Android tetap memasang APK tetapi
+> membukanya **di dalam Chrome dengan bilah alamat**, bukan layar penuh.
+> Itu bukan kerusakan; itu tanda verifikasi TWA belum lengkap.
+
+## Batas yang harus disampaikan apa adanya
+
+- Hasil AI adalah **saran**, bukan kepastian. Pl@ntNet dapat keliru, terutama
+  untuk foto buram atau spesies yang mirip.
+- **Jangan mengonsumsi tumbuhan berdasarkan tebakan foto.** Untuk tanaman
+  obat, salah jenis berarti salah dosis. Korpus ini menandai racun dan
+  interaksi; gunakan itu setelah jenisnya dipastikan.
+- Kandidat di luar 25 spesies korpus **tetap ditampilkan** nama ilmiahnya,
+  tetapi tanpa dosis/sitasi — karena datanya memang belum ada.
+- Kuota 500/hari adalah kuota **akun**, bukan per pengguna. Bila aplikasi ini
+  dibagikan luas, kuotanya habis dan tombol AI menjawab 429. Pemindai luring
+  tetap bekerja.

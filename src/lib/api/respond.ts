@@ -36,6 +36,16 @@ export type ApiErrorCode =
   | "RATE_LIMITED"
   | "FORBIDDEN"
   | "SCAN_UNREADABLE"
+  /*
+   * Kode khusus layanan pengenal (Pl@ntNet). Dibedakan dari INTERNAL karena
+   * masing-masing menuntut tindakan berbeda: NOT_CONFIGURED diperbaiki oleh
+   * pemilik aplikasi (rahasia), QUOTA_EXCEEDED oleh waktu (kuota harian),
+   * NOT_IDENTIFIED oleh pengguna (foto lebih jelas).
+   */
+  | "NOT_CONFIGURED"
+  | "QUOTA_EXCEEDED"
+  | "NOT_IDENTIFIED"
+  | "UPSTREAM_UNAVAILABLE"
   | "INTERNAL";
 
 const STATUS: Record<ApiErrorCode, number> = {
@@ -47,6 +57,10 @@ const STATUS: Record<ApiErrorCode, number> = {
   RATE_LIMITED: 429,
   FORBIDDEN: 403,
   SCAN_UNREADABLE: 422,
+  NOT_CONFIGURED: 503,
+  QUOTA_EXCEEDED: 429,
+  NOT_IDENTIFIED: 422,
+  UPSTREAM_UNAVAILABLE: 502,
   INTERNAL: 500,
 };
 

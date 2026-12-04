@@ -51,3 +51,9 @@ image-search/
 
 # Data pengguna: kiriman, akun, sesi. Jangan pernah masuk repositori.
 .data/
+
+# Keluaran Cloudflare/OpenNext dan state wrangler — dibangun ulang, tidak
+# boleh masuk riwayat Git (5+ MB setiap build).
+.open-next/
+.wrangler/
+dev.vars

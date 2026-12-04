@@ -1,0 +1,97 @@
+# Menerapkan NUSAFLORA ke Cloudflare Workers.
+#
+# ── MENGAPA WORKFLOW INI ADA ──────────────────────────────────────────────
+# Situs di GitHub Pages adalah salinan BACA-SAJA: tidak ada `/scan`, tidak
+# ada `/api/scan/ai`. APK yang dibangun sebelumnya membungkus situs itu,
+# sehingga kamera dan AI tidak pernah ada di dalamnya.
+#
+# Cloudflare Workers menjalankan aplikasi Next yang sebenarnya: 424 halaman
+# plus 23 route API, termasuk `/api/scan` dan `/api/scan/ai`. Setelah
+# diterapkan, APK tinggal diarahkan ke alamat Worker dan seluruh fitur
+# (kamera, pemindai, AI) hidup di dalam aplikasi Android.
+#
+# ── RAHASIA YANG DIBUTUHKAN ───────────────────────────────────────────────
+#   CLOUDFLARE_API_TOKEN   — token API dengan izin "Workers Scripts: Edit"
+#   CLOUDFLARE_ACCOUNT_ID  — id akun Cloudflare
+#   PLANTNET_API_KEY       — kunci API PlantNet (my.plantnet.org)
+#
+# Tanpa PLANTNET_API_KEY, penerapan TETAP berhasil; hanya tombol AI yang
+# menjawab "kunci belum diatur" (503). Pemindai ciri daun tetap berjalan.
+
+name: Cloudflare
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.ts"
+      - "open-next.config.ts"
+      - "wrangler.toml"
+      - ".github/workflows/cloudflare.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  # Penerapan yang menumpuk hanya membuang waktu; yang terakhir menang.
+  group: cloudflare-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Gerbang yang sama dengan jalur lokal: jangan menerbitkan kode yang
+      # belum lolos uji hanya karena jalurnya berbeda.
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      - name: Unit test
+        run: npx vitest run
+
+      - name: Build OpenNext (Cloudflare)
+        run: npx opennextjs-cloudflare build
+
+      - name: Terapkan ke Cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN dan CLOUDFLARE_ACCOUNT_ID belum diisi sebagai rahasia repositori."
+            exit 1
+          fi
+          npx wrangler deploy --minify 2>&1 | tee deploy.log
+
+          # Laporkan alamat hasil penerapan pada ringkasan langkah.
+          echo "## Diterapkan ke Cloudflare" >> "$GITHUB_STEP_SUMMARY"
+          grep -oE "https://[a-z0-9.-]+\.workers\.dev" deploy.log | head -1 \
+            | while IFS= read -r U; do echo "- $U" >> "$GITHUB_STEP_SUMMARY"; done
+
+      # Kunci PlantNet didorong SETELAH Worker ada. Ini memperbarui rahasia
+      # tanpa membangun ulang, dan tidak pernah mencetak nilainya.
+      - name: Pasang kunci PlantNet
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          PLANTNET_API_KEY: ${{ secrets.PLANTNET_API_KEY }}
+        run: |
+          if [ -z "$PLANTNET_API_KEY" ]; then
+            echo "::warning::PLANTNET_API_KEY kosong. Tombol AI akan menjawab 503 sampai kunci diisi."
+            exit 0
+          fi
+          printf '%s' "$PLANTNET_API_KEY" | npx wrangler secret put PLANTNET_API_KEY --name nusaflora-os
