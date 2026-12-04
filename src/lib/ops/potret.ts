@@ -27,6 +27,10 @@ import { listAccounts } from "@/lib/services/account-service";
 import { auditSummary } from "@/lib/services/audit-service";
 import { catalogueStats } from "@/lib/services/scan-engine";
 import { ringkasanPemakaian } from "@/lib/ops/telemetry";
+import { bacaUbahanMenu, ringkasanDurasi } from "@/lib/ops/cms";
+import { daftarPengelola } from "@/lib/ops/pengelola";
+import { tautanBermasalah } from "@/lib/ops/nav-hidup";
+import { NAV_GROUPS } from "@/lib/nav";
 import type { PotretSistem, Temuan } from "./agents";
 
 export const ALAMAT_SITUS =
@@ -152,6 +156,31 @@ export interface HasilPotret {
   readonly tidakDiperiksa: readonly string[];
 }
 
+/**
+ * Waktu pengumpulan terakhir, dalam milidetik.
+ *
+ * `deret` berisi tanggal (YYYY-MM-DD), bukan waktu. Untuk hari ini, waktu
+ * diambil sebagai "sekarang" — data yang masuk hari ini memang baru saja.
+ * Untuk hari sebelumnya, dipakai akhir hari itu. Perkiraan yang jujur lebih
+ * berguna daripada `null` yang menyembunyikan umur data.
+ */
+function potretWaktu(
+  pakai: Awaited<ReturnType<typeof ringkasanPemakaian>> | null,
+  durasi: Awaited<ReturnType<typeof ringkasanDurasi>> | null,
+): number | null {
+  const kandidat = [
+    ...(pakai?.deret.filter((d) => d.kunjungan > 0).map((d) => d.tanggal) ??
+      []),
+    ...(durasi?.deret.map((d) => d.tanggal) ?? []),
+  ].sort();
+  const terakhir = kandidat.at(-1);
+  if (!terakhir) return null;
+  const hariIni = new Date().toISOString().slice(0, 10);
+  if (terakhir === hariIni) return Date.now();
+  const t = Date.parse(`${terakhir}T23:59:59Z`);
+  return Number.isFinite(t) ? t : null;
+}
+
 export async function susunPotret(sekarang = new Date()): Promise<HasilPotret> {
   const tidakDiperiksa: string[] = [];
 
@@ -160,9 +189,12 @@ export async function susunPotret(sekarang = new Date()): Promise<HasilPotret> {
   const audit = auditSummary();
   const responsMs = performance.now() - mulai;
 
-  const [pakai, keamanan] = await Promise.all([
+  const [pakai, keamanan, durasi, menu, pengelola] = await Promise.all([
     ringkasanPemakaian(30).catch(() => null),
     catatanKeamanan(),
+    ringkasanDurasi(30).catch(() => null),
+    bacaUbahanMenu().catch(() => [] as const),
+    daftarPengelola().catch(() => [] as const),
   ]);
   if (!pakai) tidakDiperiksa.push("ringkasan pemakaian");
   tidakDiperiksa.push(...keamanan.tidakTercatat);
@@ -238,6 +270,93 @@ export async function susunPotret(sekarang = new Date()): Promise<HasilPotret> {
       komit: KOMIT,
       dibangunPada: null,
       umurHari: null,
+    },
+
+    /*
+     * ── PENGUMPULAN ────────────────────────────────────────────────────
+     * "Sumber data" di sini adalah hal-hal yang harus menjawab agar dashboard
+     * punya isi: ringkasan pemakaian dan ringkasan durasi. Bila salah satunya
+     * tidak terbaca, agennya harus tahu — angka nol karena "tidak ada
+     * kunjungan" berbeda dari angka nol karena "tidak terbaca".
+     */
+    pengumpulan: {
+      sumberAktif: [
+        ...(pakai ? ["pemakaian"] : []),
+        ...(durasi ? ["durasi"] : []),
+        ...(menu.length > 0 ? ["menu"] : []),
+        ...(pengelola.length > 0 ? ["pengelola"] : []),
+      ],
+      sumberGagal: [
+        ...(pakai ? [] : ["pemakaian"]),
+        ...(durasi ? [] : ["durasi"]),
+      ],
+      terakhirTerkumpul:
+        pakai?.deret
+          .filter((d) => d.kunjungan > 0)
+          .map((d) => d.tanggal)
+          .at(-1) ??
+        durasi?.deret.map((d) => d.tanggal).at(-1) ??
+        null,
+      menitSejak: (() => {
+        const t = potretWaktu(pakai, durasi);
+        return t === null ? null : Math.max(0, (Date.now() - t) / 60_000);
+      })(),
+      jadwalMenit: 1440,
+    },
+
+    /*
+     * ── ANALISA ────────────────────────────────────────────────────────
+     * Angka yang dipakai di sini dihitung dari data yang sama dengan yang
+     * ditampilkan dashboard. Agen tidak membaca berkas sendiri: kalau ia
+     * membaca sumber lain, ia dapat melaporkan pola yang tidak sesuai dengan
+     * yang dilihat orang.
+     */
+    analisa: (() => {
+      const deret = pakai?.deret ?? [];
+      const berisi = deret.filter((d) => d.kunjungan > 0);
+      const rata =
+        berisi.length > 0
+          ? berisi.reduce((n, d) => n + d.kunjungan, 0) / berisi.length
+          : 0;
+      const tertinggi = berisi.reduce<{
+        tanggal: string;
+        kunjungan: number;
+      } | null>(
+        (best, d) =>
+          !best || d.kunjungan > best.kunjungan
+            ? { tanggal: d.tanggal, kunjungan: d.kunjungan }
+            : best,
+        null,
+      );
+      const aiTotal = (pakai?.ai.gagal24 ?? 0) + (pakai?.ai.sukses24 ?? 0);
+      return {
+        durasiSesi: durasi?.sesi ?? 0,
+        rataDetik: durasi && durasi.sesi > 0 ? durasi.rataDetik : null,
+        hariTanpaData: deret.filter((d) => d.kunjungan === 0).length,
+        lonjakan:
+          tertinggi && rata > 0
+            ? { tanggal: tertinggi.tanggal, kali: tertinggi.kunjungan / rata }
+            : null,
+        aiGagalRasio: aiTotal > 0 ? (pakai?.ai.gagal24 ?? 0) / aiTotal : null,
+      };
+    })(),
+
+    /*
+     * ── VALIDASI ───────────────────────────────────────────────────────
+     * Membandingkan yang tercatat dengan yang nyata: menu terhadap rute yang
+     * ada di kode, dan akun terhadap apakah ia pernah dipakai.
+     */
+    validasi: {
+      menuDiKode: NAV_GROUPS.reduce((n, g) => n + g.items.length, 0),
+      menuDiubah: menu.length,
+      menuDisembunyikan: menu.filter((u) => !u.tampil).length,
+      tautanMati: tautanBermasalah(menu)
+        .filter((t) => !t.ada)
+        .map((t) => t.href),
+      akunMenganggur: pengelola
+        .filter((a) => a.aktif && !a.masukTerakhir)
+        .map((a) => a.email),
+      akunTanpaJabatan: pengelola.filter((a) => !a.jabatan).length,
     },
   };
 

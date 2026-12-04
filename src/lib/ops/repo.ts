@@ -40,7 +40,7 @@ export function modeRepo(): SumberRepo | null {
   return "supabase";
 }
 
-async function sb<T>(
+export async function sb<T>(
   jalur: string,
   init: RequestInit & { prefer?: string } = {},
 ): Promise<T | null> {
@@ -72,6 +72,43 @@ async function sb<T>(
   }
 }
 
+/**
+ * Panggilan tulis ke PostgREST.
+ *
+ * Dipisahkan dari `sb` (baca) karena tulis perlu menyebut `Prefer` dan karena
+ * hasilnya cukup "berhasil atau tidak" — bukan data. Mengembalikan `true`
+ * hanya bila server menjawab 2xx; kegagalan tidak dilempar supaya pemanggil
+ * dapat memutuskan sendiri (menu jatuh ke kode, durasi diabaikan).
+ */
+export async function sbTulis(
+  jalur: string,
+  init: RequestInit & { prefer?: string } = {},
+): Promise<boolean> {
+  if (!KUNCI_SB) return false;
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const res = await fetch(`${URL_SB}/rest/v1/${jalur}`, {
+      ...init,
+      headers: {
+        apikey: KUNCI_SB,
+        Authorization: `Bearer ${KUNCI_SB}`,
+        "Content-Type": "application/json",
+        Accept: "application/json",
+        ...(init.prefer ? { Prefer: init.prefer } : {}),
+        ...(init.headers ?? {}),
+      },
+      signal: ctrl.signal,
+      cache: "no-store",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 /* ── Bentuk baris di basis data ──────────────────────────────────────────── */
 
 export interface BarisAdmin {
@@ -82,6 +119,11 @@ export interface BarisAdmin {
   readonly role: "pemilik" | "operator" | "pembaca";
   readonly disabled: boolean;
   readonly last_login_at: string | null;
+  /* Master data (migrasi 007). Boleh kosong: akun lama tidak perlu diisi. */
+  readonly created_at?: string | null;
+  readonly jabatan?: string | null;
+  readonly catatan?: string | null;
+  readonly terakhir_aktif?: string | null;
 }
 
 export interface BarisSesi {
@@ -173,7 +215,7 @@ export async function catatLoginAdmin(id: string): Promise<void> {
   );
 }
 
-async function bacaAdminBerkas(): Promise<readonly BarisAdmin[]> {
+export async function bacaAdminBerkas(): Promise<readonly BarisAdmin[]> {
   try {
     const s = await readStore<{ version: 1; admins: readonly BarisAdmin[] }>(
       "ops-admins.json",
@@ -183,6 +225,27 @@ async function bacaAdminBerkas(): Promise<readonly BarisAdmin[]> {
   } catch {
     return [];
   }
+}
+
+/** Menulis satu perubahan ke berkas admin. Dipakai master data (lokal). */
+export async function ubahAdminBerkas(
+  id: string,
+  f: (a: BarisAdmin) => BarisAdmin,
+): Promise<{ ok: boolean }> {
+  let ketemu = false;
+  await updateStore<{ version: 1; admins: readonly BarisAdmin[] }>(
+    "ops-admins.json",
+    { version: 1, admins: [] },
+    (s) => {
+      const admins = s.admins.map((a) => {
+        if (a.id !== id) return a;
+        ketemu = true;
+        return f(a);
+      });
+      return { version: 1, admins };
+    },
+  );
+  return { ok: ketemu };
 }
 
 /* ── Sesi ────────────────────────────────────────────────────────────────── */

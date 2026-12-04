@@ -11,8 +11,12 @@ import "@fontsource/poppins/600.css";
 import "./globals.css";
 import { AppShell } from "@/components/shell/AppShell";
 import { ServiceWorker } from "@/components/pwa/ServiceWorker";
+import { DurasiKunjungan } from "@/components/pwa/DurasiKunjungan";
 import { PreferencesProvider } from "@/components/providers/PreferencesProvider";
 import { navCounts } from "@/lib/nav-counts";
+import { bacaUbahanMenu } from "@/lib/ops/cms";
+import { naikkanNav, navUtama } from "@/lib/ops/nav-hidup";
+import { PRIMARY_NAV } from "@/lib/nav";
 
 export const metadata: Metadata = {
   title: {
@@ -61,11 +65,25 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  /*
+   * ── MENU YANG DAPAT DIUBAH DARI DASHBOARD ────────────────────────────
+   * Susunan aslinya tetap di `nav.ts`. Yang diambil di sini hanyalah LAPISAN
+   * UBAH: butir yang disembunyikan, diurutkan ulang, atau diganti judulnya.
+   *
+   * `bacaUbahanMenu` tidak pernah melempar dan hasilnya disimpan satu menit
+   * di memori proses. Jadi biaya per halaman hampir nol, dan bila basis data
+   * tidak terjangkau menunya kembali seperti di kode — aplikasi tidak pernah
+   * tampil tanpa navigasi.
+   */
+  const ubahan = await bacaUbahanMenu().catch(() => []);
+  const groups = naikkanNav(ubahan);
+  const primary = navUtama(ubahan, PRIMARY_NAV);
+
   return (
     <html lang="id" suppressHydrationWarning>
       <body>
@@ -76,11 +94,15 @@ export default function RootLayout({
           Lompat ke konten utama
         </a>
         <PreferencesProvider>
-          <AppShell counts={navCounts()}>{children}</AppShell>
+          <AppShell counts={navCounts()} groups={groups} primary={primary}>
+            {children}
+          </AppShell>
         </PreferencesProvider>
         {/* Didaftarkan di luar AppShell: service worker bekerja untuk seluruh
             asal, bukan untuk satu pohon komponen. */}
         <ServiceWorker />
+        {/* Durasi kunjungan: satu angka, dikirim saat halaman ditinggalkan. */}
+        <DurasiKunjungan />
       </body>
     </html>
   );

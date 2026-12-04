@@ -41,7 +41,10 @@ export type AgenId =
   | "keamanan"
   | "korpus"
   | "kinerja"
-  | "rilis";
+  | "rilis"
+  | "pengumpulan"
+  | "analisa"
+  | "validasi";
 
 export interface Temuan {
   /**
@@ -149,6 +152,32 @@ export interface PotretSistem {
     readonly dibangunPada: string | null;
     readonly umurHari: number | null;
   };
+  /** Kesiapan pengumpulan data: apakah sumber-sumbernya hidup. */
+  readonly pengumpulan: {
+    readonly sumberAktif: readonly string[];
+    readonly sumberGagal: readonly string[];
+    readonly terakhirTerkumpul: string | null;
+    /** Menit sejak pengumpulan terakhir. null = belum pernah. */
+    readonly menitSejak: number | null;
+    readonly jadwalMenit: number;
+  };
+  /** Kualitas data yang sudah terkumpul. */
+  readonly analisa: {
+    readonly durasiSesi: number;
+    readonly rataDetik: number | null;
+    readonly hariTanpaData: number;
+    readonly lonjakan: { tanggal: string; kali: number } | null;
+    readonly aiGagalRasio: number | null;
+  };
+  /** Kecocokan data dengan kenyataan kode. */
+  readonly validasi: {
+    readonly menuDiKode: number;
+    readonly menuDiubah: number;
+    readonly menuDisembunyikan: number;
+    readonly tautanMati: readonly string[];
+    readonly akunMenganggur: readonly string[];
+    readonly akunTanpaJabatan: number;
+  };
 }
 
 export interface LaporanAgen {
@@ -199,6 +228,26 @@ const NAMA: Record<
     pertanyaan: "Apakah ada endpoint yang melambat atau gagal?",
     cakupan:
       "Memakai waktu tanggap yang tercatat aplikasi. Metrik CPU dan memori penyedia tidak tersedia di sini.",
+  },
+  pengumpulan: {
+    nama: "Pengumpulan data",
+    pertanyaan: "Apakah data yang dibutuhkan dashboard benar-benar terkumpul?",
+    cakupan:
+      "Memeriksa apakah sumber data menjawab dan kapan terakhir terisi. Tidak dapat memeriksa data yang tidak pernah diminta dicatat.",
+  },
+  analisa: {
+    nama: "Analisa data",
+    pertanyaan:
+      "Apakah angka yang terkumpul masuk akal, dan apa yang menonjol?",
+    cakupan:
+      "Membaca pola dari angka agregat. Tidak dapat menyimpulkan sebab, dan tidak melihat individu di balik angka.",
+  },
+  validasi: {
+    nama: "Validasi",
+    pertanyaan:
+      "Apakah yang tercatat di dashboard cocok dengan kenyataan aplikasi?",
+    cakupan:
+      "Membandingkan menu dan akun terhadap kode. Tidak dapat memeriksa data yang tidak dapat dibaca ulang.",
   },
   rilis: {
     nama: "Rilis",
@@ -724,6 +773,228 @@ function periksaRilis(p: PotretSistem): Temuan[] {
   return out;
 }
 
+/* ── Agen 8–10: pengumpulan, analisa, validasi ───────────────────────────── */
+
+/**
+ * AGEN 8 — PENGUMPULAN DATA.
+ *
+ * Pertanyaannya bukan "apakah aplikasi sehat" (itu agen 1) melainkan "apakah
+ * data yang dibutuhkan dashboard benar-benar sampai". Dashboard yang indah
+ * dengan data kosong adalah dashboard yang berbohong dengan rapi.
+ */
+function periksaPengumpulan(p: PotretSistem): Temuan[] {
+  const out: Temuan[] = [];
+  const g = p.pengumpulan;
+
+  if (g.sumberGagal.length > 0) {
+    out.push(
+      buat(
+        "pengumpulan",
+        "sumber-gagal",
+        "sumber",
+        "kritis",
+        "Ada sumber data yang tidak menjawab",
+        `${g.sumberGagal.length} sumber tidak dapat dibaca: ${g.sumberGagal.join(", ")}. Angka di dashboard untuk sumber itu tidak dapat dipercaya.`,
+        "Periksa koneksi basis data dan kunci server. Selama sumber ini gagal, dashboard menampilkan angka lama atau nol.",
+        "catat-insiden",
+        { gagal: g.sumberGagal },
+      ),
+    );
+  }
+
+  if (g.terakhirTerkumpul === null) {
+    out.push(
+      buat(
+        "pengumpulan",
+        "belum-pernah",
+        "riwayat",
+        "peringatan",
+        "Belum ada data terkumpul",
+        "Dashboard belum menerima satu pun data. Bisa berarti aplikasi belum dipakai, atau pencatatnya belum tersambung.",
+        "Buka aplikasi sekali dari perangkat lain untuk memastikan pencatat berjalan. Bila tetap kosong, periksa sambungan basis data.",
+        null,
+        { jadwalMenit: g.jadwalMenit },
+      ),
+    );
+  } else if (g.menitSejak !== null && g.menitSejak > g.jadwalMenit * 3) {
+    out.push(
+      buat(
+        "pengumpulan",
+        "terlambat",
+        "riwayat",
+        "peringatan",
+        "Data berhenti masuk",
+        `Data terakhir terkumpul ${Math.round(g.menitSejak)} menit lalu, padahal jadwalnya setiap ${g.jadwalMenit} menit.`,
+        "Periksa apakah aplikasi masih menerima kunjungan, lalu periksa sambungan pencatat ke basis data.",
+        null,
+        { menit: Math.round(g.menitSejak), jadwal: g.jadwalMenit },
+      ),
+    );
+  }
+
+  return out;
+}
+
+/**
+ * AGEN 9 — ANALISA DATA.
+ *
+ * Mencari yang tidak wajar pada angka yang sudah terkumpul: lonjakan,
+ * kemacetan, dan rasio yang terlalu buruk untuk diabaikan. Setiap temuan
+ * menyebut angkanya — analisa tanpa angka adalah opini.
+ *
+ * Agen ini SENGAJA tidak menyimpulkan sebab. Ia dapat mengatakan "kunjungan
+ * hari Kamis tiga kali rata-rata"; ia tidak dapat mengatakan kenapa, dan
+ * tidak berpura-pura bisa.
+ */
+function periksaAnalisa(p: PotretSistem): Temuan[] {
+  const out: Temuan[] = [];
+  const a = p.analisa;
+
+  if (a.lonjakan && a.lonjakan.kali >= 3) {
+    out.push(
+      buat(
+        "analisa",
+        "lonjakan",
+        a.lonjakan.tanggal,
+        "info",
+        "Ada lonjakan kunjungan yang mencolok",
+        `Kunjungan pada ${a.lonjakan.tanggal} mencapai ${a.lonjakan.kali.toFixed(1)} kali rata-rata hari lain. Bisa berarti liputan, bisa juga berarti ada yang mengirim permintaan berulang.`,
+        "Bandingkan dengan agenda publikasi. Bila tidak ada, periksa pembatasan laju pencatat kunjungan.",
+        null,
+        { tanggal: a.lonjakan.tanggal, kali: a.lonjakan.kali },
+      ),
+    );
+  }
+
+  if (a.durasiSesi > 0 && a.rataDetik !== null && a.rataDetik < 8) {
+    out.push(
+      buat(
+        "analisa",
+        "durasi-pendek",
+        "durasi",
+        "info",
+        "Kunjungan rata-rata sangat singkat",
+        `Rata-rata ${Math.round(a.rataDetik)} detik dari ${a.durasiSesi} kunjungan terukur. Kunjungan di bawah delapan detik biasanya berarti orang membuka lalu langsung pergi — atau durasinya tidak sempat terkirim.`,
+        "Bandingkan dengan sebaran durasi. Bila mayoritas di bawah 10 detik, periksa apakah pengiriman durasi berjalan saat tab ditutup.",
+        null,
+        { rata: Math.round(a.rataDetik), sesi: a.durasiSesi },
+      ),
+    );
+  }
+
+  if (a.hariTanpaData >= 3) {
+    out.push(
+      buat(
+        "analisa",
+        "hari-kosong",
+        "pemakaian",
+        "peringatan",
+        "Beberapa hari tanpa data sama sekali",
+        `${a.hariTanpaData} hari dalam rentang ini tidak memiliki data kunjungan. Rata-rata yang dihitung dari sisa hari akan tampak lebih baik daripada kenyataan.`,
+        "Periksa apakah aplikasi diakses pada hari-hari itu. Hari kosong karena tidak ada kunjungan berbeda artinya dengan hari kosong karena pencatat mati.",
+        null,
+        { hari: a.hariTanpaData },
+      ),
+    );
+  }
+
+  if (a.aiGagalRasio !== null && a.aiGagalRasio > 0.3) {
+    out.push(
+      buat(
+        "analisa",
+        "ai-gagal",
+        "pengenal",
+        "peringatan",
+        "Sebagian besar panggilan pengenal gagal",
+        `${Math.round(a.aiGagalRasio * 100)}% panggilan pengenal AI berakhir gagal. Bila penyebabnya kuota, masalahnya akan berulang setiap bulan.`,
+        "Periksa alasan kegagalan di riwayat panggilan sebelum menambah kuota.",
+        null,
+        { rasio: a.aiGagalRasio },
+      ),
+    );
+  }
+
+  return out;
+}
+
+/**
+ * AGEN 10 — VALIDASI.
+ *
+ * Membandingkan yang TERCATAT dengan yang NYATA. Dashboard dapat menyimpan
+ * menu yang menunjuk halaman tidak ada, atau akun yang tidak pernah datang
+ * sama sekali — dan keduanya hanya kelihatan bila ada yang sengaja mencari.
+ */
+function periksaValidasi(p: PotretSistem): Temuan[] {
+  const out: Temuan[] = [];
+  const v = p.validasi;
+
+  for (const href of v.tautanMati) {
+    out.push(
+      buat(
+        "validasi",
+        "tautan-mati",
+        href,
+        "peringatan",
+        `Menu menunjuk halaman yang tidak ada: ${href}`,
+        "Menu ini tampil di navigasi, tetapi halamannya belum dibuat. Orang yang mengkliknya akan menemukan halaman kosong.",
+        `Buat halaman ${href}, atau sembunyikan menunya dari dashboard sampai halaman itu ada.`,
+        null,
+        { href },
+      ),
+    );
+  }
+
+  if (v.akunTanpaJabatan > 0) {
+    out.push(
+      buat(
+        "validasi",
+        "jabatan-kosong",
+        "pengelola",
+        "info",
+        "Ada akun pengelola tanpa jabatan",
+        `${v.akunTanpaJabatan} akun belum memiliki jabatan. Ketika ada lebih dari satu orang memegang dashboard, "siapa mengerjakan apa" hanya dapat dijawab bila jabatannya diisi.`,
+        "Isi jabatan pada halaman Pengelola.",
+        null,
+        { jumlah: v.akunTanpaJabatan },
+      ),
+    );
+  }
+
+  if (v.menuDisembunyikan > 0) {
+    out.push(
+      buat(
+        "validasi",
+        "menu-tersembunyi",
+        "menu",
+        "info",
+        "Ada menu yang disembunyikan",
+        `${v.menuDisembunyikan} dari ${v.menuDiKode} menu disembunyikan dari navigasi. Halamannya tetap dapat dibuka lewat alamat langsung.`,
+        "Pastikan ini disengaja. Daftar lengkapnya ada di halaman Menu.",
+        null,
+        { disembunyikan: v.menuDisembunyikan, total: v.menuDiKode },
+      ),
+    );
+  }
+
+  for (const email of v.akunMenganggur) {
+    out.push(
+      buat(
+        "validasi",
+        "akun-menganggur",
+        email,
+        "info",
+        `Akun pengelola tidak pernah dipakai: ${email}`,
+        "Akun yang tidak pernah dipakai adalah akses yang tidak diawasi. Setiap akun tambahan memperluas permukaan serangan tanpa memberi manfaat.",
+        "Nonaktifkan akun ini bila orangnya sudah tidak bertugas.",
+        null,
+        { email },
+      ),
+    );
+  }
+
+  return out;
+}
+
 const PEMERIKSA: Record<AgenId, (p: PotretSistem) => Temuan[]> = {
   kesehatan: periksaKesehatan,
   pemakaian: periksaPemakaian,
@@ -732,6 +1003,9 @@ const PEMERIKSA: Record<AgenId, (p: PotretSistem) => Temuan[]> = {
   korpus: periksaKorpus,
   kinerja: periksaKinerja,
   rilis: periksaRilis,
+  pengumpulan: periksaPengumpulan,
+  analisa: periksaAnalisa,
+  validasi: periksaValidasi,
 };
 
 export const AGEN: readonly AgenId[] = [
@@ -742,6 +1016,9 @@ export const AGEN: readonly AgenId[] = [
   "korpus",
   "kinerja",
   "rilis",
+  "pengumpulan",
+  "analisa",
+  "validasi",
 ];
 
 /** Jalankan satu agen. */

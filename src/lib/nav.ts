@@ -308,16 +308,21 @@ export const NAV_GROUPS: readonly NavGroup[] = [
     hint: "Ukuran teks, kontras, dan data Anda.",
     icon: "profil",
     items: [
-      {
-        href: "/masuk",
-        label: "Masuk / Buat Akun",
-        desc: "Simpan kiriman dan periksa statusnya.",
-        icon: "profil",
-      },
+      /*
+       * ── PINTU MASUK WARGA SUDAH TIDAK ADA ────────────────────────────
+       * Aplikasi Nusaflora dan dashboard admin kini dua aplikasi yang
+       * berbagi satu basis data. Akun pengelola dikelola dari dashboard,
+       * dan aplikasi publik tidak lagi menawarkan pendaftaran maupun login.
+       *
+       * Rute `/masuk` dan `/api/akun/*` masih ada di kode selama masa
+       * pemindahan: menghapusnya sekaligus akan membuat kiriman kontribusi
+       * yang masih menyebut nomor tiketnya kehilangan riwayat. Menu ini
+       * tidak lagi menautkannya.
+       */
       {
         href: "/saya",
-        label: "Ruang Kerja",
-        desc: "Peta seluruh aplikasi dalam satu halaman.",
+        label: "Peta Aplikasi",
+        desc: "Semua tujuan dalam satu halaman.",
         icon: "ruang-kerja",
       },
       {

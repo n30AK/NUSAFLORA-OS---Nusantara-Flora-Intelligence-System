@@ -83,14 +83,42 @@ const SEHAT: PotretSistem = {
     dibangunPada: "2026-11-30T00:00:00.000Z",
     umurHari: 1,
   },
+  /*
+   * Sistem SEHAT: seluruh sumber menjawab, data masuk hari ini, dan menu
+   * maupun akun cocok dengan kenyataan. Fixture yang tidak lengkap akan
+   * membuat uji "sistem sehat tanpa temuan" lulus karena agennya tidak
+   * berjalan — bukan karena tidak ada masalah.
+   */
+  pengumpulan: {
+    sumberAktif: ["pemakaian", "durasi", "menu", "pengelola"],
+    sumberGagal: [],
+    terakhirTerkumpul: new Date().toISOString().slice(0, 10),
+    menitSejak: 5,
+    jadwalMenit: 1440,
+  },
+  analisa: {
+    durasiSesi: 40,
+    rataDetik: 95,
+    hariTanpaData: 0,
+    lonjakan: { tanggal: "2026-11-20", kali: 1.4 },
+    aiGagalRasio: 0.05,
+  },
+  validasi: {
+    menuDiKode: 44,
+    menuDiubah: 0,
+    menuDisembunyikan: 0,
+    tautanMati: [],
+    akunMenganggur: [],
+    akunTanpaJabatan: 0,
+  },
 };
 
 const ubah = (f: (p: PotretSistem) => PotretSistem): PotretSistem => f(SEHAT);
 
 describe("sistem sehat tidak menghasilkan temuan", () => {
-  it("ketujuh agen bersih pada potret yang sehat", () => {
+  it("kesepuluh agen bersih pada potret yang sehat", () => {
     const laporan = jalankanSemuaAgen(SEHAT);
-    expect(laporan).toHaveLength(7);
+    expect(laporan).toHaveLength(10);
     const r = ringkasLaporan(laporan);
     expect(
       r.semuaTemuan,
@@ -107,6 +135,134 @@ describe("sistem sehat tidak menghasilkan temuan", () => {
         `${l.id} harus menyebut apa yang TIDAK dapat diperiksa`,
       ).toMatch(/tidak/i);
     }
+  });
+});
+
+describe("pengumpulan data", () => {
+  it("menemukan sumber data yang gagal dibaca", () => {
+    const t = jalankanAgen(
+      "pengumpulan",
+      ubah((p) => ({
+        ...p,
+        pengumpulan: { ...p.pengumpulan, sumberGagal: ["pemakaian"] },
+      })),
+    ).temuan;
+    expect(t[0]?.severity).toBe("kritis");
+    expect(t[0]?.detail).toContain("pemakaian");
+  });
+
+  it("membedakan 'belum pernah ada' dari 'terlambat'", () => {
+    const belum = jalankanAgen(
+      "pengumpulan",
+      ubah((p) => ({
+        ...p,
+        pengumpulan: {
+          ...p.pengumpulan,
+          terakhirTerkumpul: null,
+          menitSejak: null,
+        },
+      })),
+    ).temuan;
+    expect(belum[0]?.title).toMatch(/belum ada data/i);
+
+    const telat = jalankanAgen(
+      "pengumpulan",
+      ubah((p) => ({
+        ...p,
+        pengumpulan: { ...p.pengumpulan, menitSejak: 5000 },
+      })),
+    ).temuan;
+    expect(telat[0]?.title).toMatch(/berhenti masuk/i);
+  });
+
+  it("tidak menuduh data berhenti bila masih dalam jadwal", () => {
+    const t = jalankanAgen(
+      "pengumpulan",
+      ubah((p) => ({
+        ...p,
+        pengumpulan: { ...p.pengumpulan, menitSejak: 60, jadwalMenit: 1440 },
+      })),
+    ).temuan;
+    expect(t).toEqual([]);
+  });
+});
+
+describe("analisa data", () => {
+  it("menyebut lonjakan bila tiga kali rata-rata", () => {
+    const t = jalankanAgen(
+      "analisa",
+      ubah((p) => ({
+        ...p,
+        analisa: {
+          ...p.analisa,
+          lonjakan: { tanggal: "2026-11-20", kali: 4.2 },
+        },
+      })),
+    ).temuan;
+    expect(t.map((x) => x.fingerprint.split("|")[1])).toContain("lonjakan");
+    expect(t[0]?.detail).toContain("4.2");
+  });
+
+  it("memperingatkan rata-rata durasi yang tidak wajar", () => {
+    const t = jalankanAgen(
+      "analisa",
+      ubah((p) => ({ ...p, analisa: { ...p.analisa, rataDetik: 3 } })),
+    ).temuan;
+    expect(t.map((x) => x.fingerprint.split("|")[1])).toContain(
+      "durasi-pendek",
+    );
+  });
+
+  it("menghitung hari kosong, bukan mengabaikannya", () => {
+    const t = jalankanAgen(
+      "analisa",
+      ubah((p) => ({ ...p, analisa: { ...p.analisa, hariTanpaData: 5 } })),
+    ).temuan;
+    expect(t.map((x) => x.fingerprint.split("|")[1])).toContain("hari-kosong");
+  });
+
+  it("tidak menyimpulkan sebab — hanya menyebut angka", () => {
+    // Agen yang mengarang sebab lebih buruk daripada agen yang diam.
+    const t = jalankanAgen(
+      "analisa",
+      ubah((p) => ({
+        ...p,
+        analisa: { ...p.analisa, lonjakan: { tanggal: "2026-11-20", kali: 9 } },
+      })),
+    ).temuan;
+    expect(t[0]?.remedy).toMatch(/periksa|bandingkan/i);
+    expect(t[0]?.detail).not.toMatch(/pasti|tentu karena|disebabkan oleh/i);
+  });
+});
+
+describe("validasi", () => {
+  it("menemukan menu yang menunjuk halaman tidak ada", () => {
+    const t = jalankanAgen(
+      "validasi",
+      ubah((p) => ({
+        ...p,
+        validasi: { ...p.validasi, tautanMati: ["/halaman-hantu"] },
+      })),
+    ).temuan;
+    expect(t[0]?.fingerprint.split("|")[1]).toBe("tautan-mati");
+    expect(t[0]?.title).toContain("/halaman-hantu");
+  });
+
+  it("menyebut akun yang tidak pernah dipakai", () => {
+    const t = jalankanAgen(
+      "validasi",
+      ubah((p) => ({
+        ...p,
+        validasi: { ...p.validasi, akunMenganggur: ["lama@nusaflora.id"] },
+      })),
+    ).temuan;
+    // Surelnya disebut di judul; detail menjelaskan MENGAPA itu masalah.
+    expect(`${t[0]?.title} ${t[0]?.detail}`).toContain("lama@nusaflora.id");
+    expect(t[0]?.detail).toMatch(/tidak diawasi|permukaan serangan/i);
+  });
+
+  it("tidak berisik saat semuanya cocok", () => {
+    expect(jalankanAgen("validasi", SEHAT).temuan).toEqual([]);
   });
 });
 

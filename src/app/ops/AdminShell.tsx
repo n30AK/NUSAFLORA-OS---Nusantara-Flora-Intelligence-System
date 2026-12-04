@@ -23,7 +23,14 @@ import { useState, type ReactNode } from "react";
 
 const MENU = [
   { href: "/ops", label: "Ringkasan", ket: "Keadaan sistem sekarang" },
-  { href: "/ops/agen", label: "Agen", ket: "Tujuh pemeriksaan" },
+  {
+    href: "/ops/pemakaian",
+    label: "Pemakaian",
+    ket: "Berapa orang, berapa lama",
+  },
+  { href: "/ops/menu", label: "Menu", ket: "Susunan navigasi aplikasi" },
+  { href: "/ops/pengelola", label: "Pengelola", ket: "Akun dan perannya" },
+  { href: "/ops/agen", label: "Agen", ket: "Sepuluh pemeriksaan" },
   { href: "/ops/temuan", label: "Temuan", ket: "Masalah yang perlu tindakan" },
   {
     href: "/ops/tindakan",

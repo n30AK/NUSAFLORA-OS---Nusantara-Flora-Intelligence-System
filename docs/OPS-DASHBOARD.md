@@ -6,6 +6,27 @@ dikerjakan sekarang**.
 
 ---
 
+## Dua aplikasi, satu basis data
+
+**Aplikasi Nusaflora** dan **dashboard admin** adalah dua aplikasi berbeda yang
+berbagi satu basis data Supabase.
+
+|             | Aplikasi Nusaflora        | Dashboard admin                          |
+| ----------- | ------------------------- | ---------------------------------------- |
+| Untuk siapa | Pembaca umum              | Pengelola                                |
+| Akun        | **tidak ada**             | `ops_admins`                             |
+| Alamat      | `/`                       | `/ops`                                   |
+| Isi         | Korpus, pemindaian, lahan | Pemakaian, menu, pengelola, agen, temuan |
+
+Pintu masuk warga **sudah dihapus** dari aplikasi: tidak ada tombol Masuk di
+header, tidak ada menu "Masuk / Buat Akun". Pengelola masuk lewat `/ops/masuk`.
+
+Rute `/masuk` dan `/api/akun/*` masih ada di kode selama masa pemindahan —
+menghapusnya sekaligus akan membuat kontributor yang masih memegang nomor tiket
+kehilangan riwayat kirimannya. Tidak ada lagi yang menautkannya dari aplikasi.
+
+---
+
 ## Satu hal yang harus dipahami lebih dulu
 
 Aplikasi berjalan di **Cloudflare Workers**. Di sana tidak ada disk yang bertahan:
@@ -109,7 +130,7 @@ dapat mengubah apa pun.
 
 ---
 
-## Tujuh agen pemantau
+## Sepuluh agen pemantau
 
 Setiap agen adalah **fungsi murni**: menerima potret keadaan, mengembalikan temuan.
 Tidak ada model bahasa, dan itu bukan kekurangan — temuan tentang keamanan dan

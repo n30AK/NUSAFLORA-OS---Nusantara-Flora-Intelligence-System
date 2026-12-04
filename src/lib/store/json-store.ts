@@ -59,7 +59,9 @@ export type StoreName =
   | "ops-admins.json"
   | "ops-sessions.json"
   | "ops-events.json"
-  | "ops-actions.json";
+  | "ops-actions.json"
+  | "ops-menu.json"
+  | "ops-dwell.json";
 
 /**
  * Jalur ditulis sebagai pemanggilan literal per berkas, bukan
@@ -94,6 +96,13 @@ const PATHS: Readonly<Record<StoreName, string>> = {
   "ops-sessions.json": join(DATA_DIR, "ops-sessions.json"),
   "ops-events.json": join(DATA_DIR, "ops-events.json"),
   "ops-actions.json": join(DATA_DIR, "ops-actions.json"),
+  /*
+   * Ubahan menu (CMS) dan sebaran durasi kunjungan. Keduanya hanya untuk
+   * pengembangan luring: di produksi isinya ada di Supabase. Durasi disimpan
+   * sebagai keranjang harian — tanpa sidik, tanpa halaman, tanpa individu.
+   */
+  "ops-menu.json": join(DATA_DIR, "ops-menu.json"),
+  "ops-dwell.json": join(DATA_DIR, "ops-dwell.json"),
 };
 
 export function dataPath(name: StoreName): string {
