@@ -26,6 +26,52 @@ seolah-olah angka seluruh pengguna.
 
 ---
 
+## Dua pintu masuk — dan mengapa perlu disebut
+
+Dashboard punya pintunya sendiri: **`/ops/masuk`**, dengan akun, sesi, dan cookie
+(`nf_ops`) yang terpisah dari akun warga (`nf_sesi`). Akun warga **tidak** dapat masuk
+ke dashboard, dan sebaliknya.
+
+Hal ini pernah membingungkan pemilik aplikasi sendiri: kredensial admin diketik di
+halaman masuk warga (`/masuk`), berhasil, lalu mendarat di `/saya` — aplikasi biasa.
+Wajar disimpulkan dashboardnya rusak.
+
+Tiga perbaikan:
+
+1. **Formulir masuk warga mengenali akun admin.** Setelah masuk warga berhasil,
+   formulir mencoba pintu dashboard dengan kredensial yang sama. Bila berlaku, orang
+   langsung diantar ke `/ops`, bukan ke `/saya`.
+2. **Halaman `/saya` menyebut dashboard**, sehingga pintunya terlihat.
+3. **Halaman masuk dashboard menyebut** bahwa ia khusus akun pengelola.
+
+Sesi tetap terpisah — yang diubah hanya agar orang tidak tersesat, bukan agar
+keamanannya melemah.
+
+---
+
+## Halaman kosong sebelum JavaScript: satu berkas, seluruh aplikasi
+
+Saat menyelidiki keluhan di atas, ditemukan masalah yang lebih besar dan berlaku untuk
+**seluruh aplikasi**, bukan hanya dashboard.
+
+`src/app/loading.tsx` di akar memasang Suspense di atas semua halaman. Akibatnya setiap
+permintaan hanya menerima kerangka navigasi + skeleton, sementara isi halaman — termasuk
+formulir — baru dikirim menyusul. Pada sambungan lambat itu berarti halaman kosong
+selama beberapa detik; bila JavaScript gagal dimuat, halaman itu tidak pernah terisi.
+
+Perbaikannya: `loading.tsx` akar dihapus, dan skeleton dipindahkan ke halaman yang memang
+memuat data berat (`/kitab`, `/spesies`, `/resep`). Sesudah itu:
+
+| Halaman      | Isi terkirim di HTML                  |
+| ------------ | ------------------------------------- |
+| `/ops/masuk` | **ya** (formulir lengkap)             |
+| `/masuk`     | **ya**                                |
+| `/kitab`     | skeleton (memuat data korpus lengkap) |
+
+Dikunci oleh `src/lib/ops/pintu-masuk.test.ts`.
+
+---
+
 ## Membuat akun admin pertama
 
 Tidak ada halaman "daftar admin", dan itu disengaja: dashboard yang menawarkan

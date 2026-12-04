@@ -48,6 +48,32 @@ function ToggleSandi({
   );
 }
 
+/**
+ * Apakah kredensial ini juga berlaku untuk dashboard admin?
+ *
+ * Dipanggil SETELAH masuk sebagai warga berhasil, jadi ini bukan jalan pintas
+ * untuk menebak kata sandi: percobaan yang gagal tidak mengubah apa pun dan
+ * jawabannya tidak pernah ditampilkan. Yang dijawab hanya "ya" atau "tidak".
+ *
+ * Pembatasan laju `/api/ops/masuk` tetap berlaku — sepuluh percobaan per lima
+ * menit per alamat — jadi fungsi ini tidak mempercepat brute force.
+ */
+async function cobaMasukAdmin(
+  email: string,
+  password: string,
+): Promise<boolean> {
+  try {
+    const res = await fetch("/api/ops/masuk", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
+
 export function AccountForms({ next }: { next?: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<"masuk" | "daftar">("masuk");
@@ -96,11 +122,43 @@ export function AccountForms({ next }: { next?: string }) {
             ingat,
           }),
         });
+        if (masuk.ok) {
+          /*
+           * Akun warga dibuat. Kalau surel ini kebetulan juga akun admin
+           * dashboard, pintu yang benar tetap /ops/masuk — akun admin bukan
+           * akun warga, dan sesi keduanya sengaja terpisah.
+           */
+          const admin = await cobaMasukAdmin(form.email, form.password);
+          if (admin) {
+            router.push("/ops");
+            router.refresh();
+            return;
+          }
+        }
         if (!masuk.ok) {
           setMode("masuk");
           setErrors(["Akun dibuat. Silakan masuk dengan kata sandi Anda."]);
           return;
         }
+      }
+
+      /*
+       * ── AKUN ADMIN TIDAK LEWAT PINTU INI ─────────────────────────────
+       * Dashboard punya pintunya sendiri (`/ops/masuk`, cookie `nf_ops`).
+       * Sesi warga dan sesi admin sengaja dipisah, jadi masuk di sini tidak
+       * membuka dashboard sama sekali.
+       *
+       * Tetapi orang yang mengira pintunya sama akan mengetik kredensial
+       * admin di sini, berhasil masuk, lalu mendarat di /saya dan melihat
+       * aplikasi biasa — persis kebingungan yang membuat pemeriksaan ini
+       * ditambahkan. Jadi: bila kredensialnya juga berlaku sebagai admin,
+       * masuk lewat pintu yang benar dan pergi ke dashboard.
+       */
+      const admin = await cobaMasukAdmin(form.email, form.password);
+      if (admin) {
+        router.push("/ops");
+        router.refresh();
+        return;
       }
 
       // `next` hanya diterima bila berupa jalur internal. Membiarkan nilainya

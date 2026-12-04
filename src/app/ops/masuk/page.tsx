@@ -4,8 +4,6 @@ import type { Metadata } from "next";
 import { adminSekarang } from "@/lib/ops/sesi";
 import { FormMasuk } from "./FormMasuk";
 
-export const dynamic = "force-dynamic";
-
 export const metadata: Metadata = {
   title: "Masuk · Dashboard",
   robots: { index: false, follow: false },
@@ -18,9 +16,25 @@ export const metadata: Metadata = {
  * hasil pencarian, karena setiap pengunjung yang menemukannya akan mencoba
  * menebak kata sandi — dan percobaan itu nyata, bukan ancaman teoretis.
  */
-export default async function HalamanMasuk() {
+export default async function HalamanMasuk({
+  searchParams,
+}: {
+  searchParams: Promise<{ lanjut?: string }>;
+}) {
+  /*
+   * `lanjut` dibaca DI SINI, di server, lalu diteruskan sebagai prop.
+   * Hanya jalur di dalam `/ops` yang diterima: nilainya datang dari URL, dan
+   * tanpa pemeriksaan ini ia menjadi tempat melempar orang ke situs lain
+   * setelah masuk.
+   */
+  const { lanjut } = await searchParams;
+  const tujuan =
+    lanjut && lanjut.startsWith("/ops") && !lanjut.startsWith("//")
+      ? lanjut
+      : "/ops";
+
   const sesi = await adminSekarang();
-  if (sesi) redirect("/ops");
+  if (sesi) redirect(tujuan);
 
   return (
     <div className="grid min-h-dvh place-items-center bg-deep px-4 py-10 text-white">
@@ -37,7 +51,16 @@ export default async function HalamanMasuk() {
           </p>
         </div>
 
-        <FormMasuk />
+        <FormMasuk tujuan={tujuan} />
+
+        {/*
+          Pintu ini HANYA untuk akun pengelola, dan itu perlu ditulis. Akun
+          warga yang mencoba masuk di sini akan ditolak, dan penolakan yang
+          tidak dijelaskan terbaca sebagai "dashboardnya rusak".
+        */}
+        <p className="mt-6 text-center text-[11px] leading-relaxed text-white/45">
+          Ini khusus akun pengelola. Akun warga masuk lewat halaman masuk biasa.
+        </p>
 
         <p className="mt-8 text-center text-[11px] leading-relaxed text-white/35">
           Akun dashboard tidak dapat dibuat sendiri. Akun dibuat dari sisi

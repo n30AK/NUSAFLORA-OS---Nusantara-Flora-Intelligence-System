@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 
 /**
@@ -17,9 +17,20 @@ import { useState } from "react";
  * berbahaya daripada meminta pemegang kunci mengganti kata sandi dari sisi
  * server.
  */
-export function FormMasuk() {
+/**
+ * ── MENGAPA TUJUAN DIKIRIM SEBAGAI PROP, BUKAN DIBACA DENGAN HOOK ─────────
+ * `useSearchParams()` hanya diketahui peramban. Memakainya di sini membuat
+ * Next mengeluarkan formulir ini — dan pernah seluruh isi halaman — dari
+ * render server, sehingga pengunjung melihat kerangka kosong sampai
+ * JavaScript selesai dimuat.
+ *
+ * Halaman ini Server Component dan sudah menerima `searchParams` sebagai
+ * prop. Nilainya dibaca di sana dan diteruskan ke sini sebagai string biasa.
+ * Tidak ada hook yang membaca URL, jadi formulir ini dirender di server
+ * seperti bagian halaman lainnya.
+ */
+export function FormMasuk({ tujuan }: { tujuan: string }) {
   const router = useRouter();
-  const cari = useSearchParams();
   const [email, setEmail] = useState("");
   const [sandi, setSandi] = useState("");
   const [galat, setGalat] = useState<string | null>(null);
@@ -48,17 +59,6 @@ export function FormMasuk() {
         setSedang(false);
         return;
       }
-      /*
-       * Kembali ke halaman yang semula dituju, bukan selalu ke ringkasan.
-       * Hanya jalur yang diawali `/ops` diterima: `lanjut` datang dari URL,
-       * dan tanpa pemeriksaan ini ia menjadi tempat melempar orang ke situs
-       * lain setelah masuk.
-       */
-      const lanjut = cari.get("lanjut");
-      const tujuan =
-        lanjut && lanjut.startsWith("/ops") && !lanjut.startsWith("//")
-          ? lanjut
-          : "/ops";
       router.push(tujuan);
       router.refresh();
     } catch {

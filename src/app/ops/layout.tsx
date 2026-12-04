@@ -1,35 +1,25 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { redirect } from "next/navigation";
-import { cookies } from "next/headers";
-import { COOKIE_ADMIN } from "@/lib/ops/auth";
 
 /**
- * ── PINTU DASHBOARD: DIPERIKSA SEBELUM HALAMAN DIBENTUK ───────────────────
- * Setiap halaman sudah memeriksa sesinya sendiri lewat `adminSekarang()`,
- * tetapi pemeriksaan itu berjalan setelah Next mulai merakit halaman. Saat
- * dashboard ini pertama diuji, `curl` atas `/ops` tanpa sesi menjawab **200
- * beserta markup dashboard** — peramban baru berpindah sesudah JavaScript
- * berjalan. Bagi peramban itu tidak berbahaya, tetapi bagi siapa pun yang
- * memeriksa keamanan, "200 berisi dashboard" adalah jawaban yang salah.
+ * NUSAFLORA OS — layout induk pohon `/ops`.
  *
- * Penjagaan di layout ini berjalan SEBELUM satu pun anak dirender. Tanpa
- * cookie sesi, jawabannya redirect sungguhan dan tidak satu bita markup
- * dashboard pun dibentuk.
+ * ── MENGAPA LAYOUT INI TIDAK MEMBACA APA PUN ──────────────────────────────
+ * Berkas ini pernah memanggil `cookies()` untuk memeriksa sesi. Akibatnya,
+ * SELURUH pohon di bawahnya berhenti dirender di server: HTML yang terkirim
+ * hanya berisi kerangka `loading.tsx`, dan isi halaman baru muncul setelah
+ * JavaScript selesai dimuat. Pada sambungan lambat itu berarti halaman admin
+ * tampak kosong — dan halaman masuk tampak rusak total.
  *
- * Halaman masuk diletakkan di grup `(publik)` dan punya layout sendiri,
- * sehingga ia tidak terjebak di gerbang ini — tanpa pemisahan itu, halaman
- * masuk akan me-redirect ke dirinya sendiri selamanya.
+ * Pemeriksaan sesi kini dilakukan di masing-masing halaman (`adminSekarang()`),
+ * dan penjagaan permintaan ada di `src/proxy.ts` yang menjawab sebelum
+ * routing. Layout ini tidak menyentuh cookie sama sekali.
  */
 export const metadata: Metadata = {
   title: { default: "Dashboard", template: "%s · NUSAFLORA OPS" },
   robots: { index: false, follow: false, nocache: true },
 };
 
-export const dynamic = "force-dynamic";
-
-export default async function LayoutOps({ children }: { children: ReactNode }) {
-  const jar = await cookies();
-  if (!jar.get(COOKIE_ADMIN)?.value) redirect("/ops/masuk");
+export default function LayoutOps({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
