@@ -207,8 +207,12 @@ Sekarang sidiknya didaftarkan sendiri oleh workflow:
 1. Sidik diekstrak dari APK yang baru ditandatangani
    (`keytool -printcert -jarfile`, cadangan `apksigner verify --print-certs`).
 2. Disimpan sebagai rahasia Worker `ANDROID_SHA256_CERT_FINGERPRINTS`.
-3. Worker diterapkan ulang, lalu berkas yang benar-benar disajikan
-   diperiksa dengan `curl` — **gagal** bila sidik hari ini tidak ada di sana.
+3. Berkas yang benar-benar disajikan diambil dengan `curl` dan dicocokkan
+   dengan sidik hari itu — **gagal** bila tidak ada di dalamnya.
+
+Tidak ada deploy ulang di langkah itu, dan memang tidak perlu: rute
+`/.well-known/assetlinks.json` bersifat `force-dynamic`, jadi ia membaca
+rahasia **saat request**, bukan saat build.
 
 Ini perlu karena setiap build CI membuat kunci debug baru, sehingga sidiknya
 berubah. Mendaftarkannya manual berarti tautan putus pada build berikutnya.

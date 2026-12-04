@@ -244,9 +244,10 @@ Sekarang workflow **APK** menutup lingkarannya sendiri:
 1. Menandatangani APK, lalu membaca sidiknya dari APK itu
    (`keytool -printcert -jarfile`; cadangan `apksigner verify --print-certs`).
 2. Menyimpannya sebagai rahasia Worker `ANDROID_SHA256_CERT_FINGERPRINTS`.
-3. Menerapkan ulang Worker dan mengambil
-   `https://<host>/.well-known/assetlinks.json`, lalu **gagal** bila sidik
-   hari itu tidak ada di dalamnya.
+3. Mengambil `https://<host>/.well-known/assetlinks.json` dan **gagal**
+   bila sidik hari itu tidak ada di dalamnya.
+
+Tidak ada deploy ulang: rutenya `force-dynamic`, dibaca saat request.
 
 Sebabnya: setiap build memakai kunci debug baru, jadi sidiknya berubah.
 Mendaftarkannya manual berarti tautan putus pada build berikutnya tanpa ada
