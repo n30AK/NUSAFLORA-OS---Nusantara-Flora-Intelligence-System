@@ -36,7 +36,8 @@ import { dirname, join } from "node:path";
  * dan dibersihkan. `NUSAFLORA_DATA_DIR` memungkinkan pengujian menulis ke
  * folder sementara tanpa menyentuh data sungguhan.
  */
-export const DATA_DIR = process.env.NUSAFLORA_DATA_DIR ?? join(process.cwd(), ".data");
+export const DATA_DIR =
+  process.env.NUSAFLORA_DATA_DIR ?? join(process.cwd(), ".data");
 
 /**
  * Berkas yang boleh ada. Daftar TERTUTUP, bukan sekadar validasi pola.
@@ -48,7 +49,17 @@ export const DATA_DIR = process.env.NUSAFLORA_DATA_DIR ?? join(process.cwd(), ".
  * berkas yang mungkin ada, dan pemanggil tidak dapat menyebut nama di luar
  * daftar itu.
  */
-export type StoreName = "submissions.json" | "accounts.json" | "audit.json" | "usage.json";
+export type StoreName =
+  | "submissions.json"
+  | "accounts.json"
+  | "audit.json"
+  | "usage.json"
+  | "ai-runs.json"
+  | "ops-findings.json"
+  | "ops-admins.json"
+  | "ops-sessions.json"
+  | "ops-events.json"
+  | "ops-actions.json";
 
 /**
  * Jalur ditulis sebagai pemanggilan literal per berkas, bukan
@@ -67,6 +78,22 @@ const PATHS: Readonly<Record<StoreName, string>> = {
    * halaman yang dibuka. Lihat usage-service.ts untuk alasannya.
    */
   "usage.json": join(DATA_DIR, "usage.json"),
+  /*
+   * Metrik panggilan pengenal tanaman. Dipakai hanya saat telemetri
+   * diarahkan ke berkas (pengembangan luring); di produksi angkanya ada di
+   * Supabase. Isinya angka dan waktu — tidak ada foto, tidak ada IP.
+   */
+  "ai-runs.json": join(DATA_DIR, "ai-runs.json"),
+  /*
+   * Temuan agen pemantau saat berjalan tanpa basis data. Sama seperti di
+   * atas: hanya untuk pengembangan luring.
+   */
+  "ops-findings.json": join(DATA_DIR, "ops-findings.json"),
+  /* Berkas di bawah ini hanya dipakai bila kunci server tidak tersedia. */
+  "ops-admins.json": join(DATA_DIR, "ops-admins.json"),
+  "ops-sessions.json": join(DATA_DIR, "ops-sessions.json"),
+  "ops-events.json": join(DATA_DIR, "ops-events.json"),
+  "ops-actions.json": join(DATA_DIR, "ops-actions.json"),
 };
 
 export function dataPath(name: StoreName): string {

@@ -13,7 +13,10 @@ export interface ApiMeta {
   readonly version: string;
 }
 
-export function ok<T>(data: T, init?: { status?: number; headers?: HeadersInit }) {
+export function ok<T>(
+  data: T,
+  init?: { status?: number; headers?: HeadersInit },
+) {
   const started = performance.now();
   const requestId = crypto.randomUUID();
   const meta: ApiMeta = {
@@ -34,6 +37,15 @@ export type ApiErrorCode =
   | "UNSUPPORTED_MEDIA_TYPE"
   | "PAYLOAD_TOO_LARGE"
   | "RATE_LIMITED"
+  /*
+   * UNAUTHORIZED dibedakan dari FORBIDDEN dan itu bukan nitpik: dashboard
+   * admin memakai keduanya untuk hal berbeda. 401 = "belum masuk" (klien
+   * harus menampilkan formulir), 403 = "sudah masuk tapi perannya tidak
+   * cukup" (klien harus menampilkan pesan, bukan formulir). Menyatukannya
+   * membuat dashboard menampilkan formulir masuk berulang kali kepada orang
+   * yang sebenarnya sudah masuk tetapi hanya berperan pembaca.
+   */
+  | "UNAUTHORIZED"
   | "FORBIDDEN"
   | "SCAN_UNREADABLE"
   /*
@@ -55,6 +67,7 @@ const STATUS: Record<ApiErrorCode, number> = {
   UNSUPPORTED_MEDIA_TYPE: 415,
   PAYLOAD_TOO_LARGE: 413,
   RATE_LIMITED: 429,
+  UNAUTHORIZED: 401,
   FORBIDDEN: 403,
   SCAN_UNREADABLE: 422,
   NOT_CONFIGURED: 503,
@@ -88,7 +101,9 @@ export function fromZod(err: ZodError): NextResponse {
 }
 
 /** Wrap a route body: converts thrown errors into safe envelopes. */
-export async function handle(fn: () => Promise<NextResponse>): Promise<NextResponse> {
+export async function handle(
+  fn: () => Promise<NextResponse>,
+): Promise<NextResponse> {
   try {
     return await fn();
   } catch (err) {
@@ -98,7 +113,10 @@ export async function handle(fn: () => Promise<NextResponse>): Promise<NextRespo
     }
     // Deliberately log server-side only; client receives a generic message.
     console.error("[api] unhandled", err);
-    return fail("INTERNAL", "Terjadi kesalahan pada server. Silakan coba lagi.");
+    return fail(
+      "INTERNAL",
+      "Terjadi kesalahan pada server. Silakan coba lagi.",
+    );
   }
 }
 
@@ -120,7 +138,11 @@ export function rateLimit(
   return true;
 }
 
-export function parseLimit(value: string | null, fallback = 20, max = 50): number {
+export function parseLimit(
+  value: string | null,
+  fallback = 20,
+  max = 50,
+): number {
   const n = Number.parseInt(value ?? "", 10);
   if (!Number.isFinite(n) || n <= 0) return fallback;
   return Math.min(n, max);

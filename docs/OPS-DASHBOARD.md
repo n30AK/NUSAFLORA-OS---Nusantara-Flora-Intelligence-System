@@ -1,0 +1,198 @@
+# Dashboard pemantauan (NUSAFLORA OPS)
+
+Dashboard untuk menjawab tiga pertanyaan yang sebelumnya tidak punya jawaban jujur:
+**berapa orang memakai aplikasi**, **apakah sistemnya sehat**, dan **apa yang perlu
+dikerjakan sekarang**.
+
+---
+
+## Satu hal yang harus dipahami lebih dulu
+
+Aplikasi berjalan di **Cloudflare Workers**. Di sana tidak ada disk yang bertahan:
+berkas `.data/*.json` yang dulu dipakai menyimpan statistik **hilang pada setiap
+penerapan**, dan dua replika tidak berbagi berkas apa pun.
+
+Artinya sebelum dashboard ini, angka "berapa pengguna" bukan angka yang lebih kecil
+dari kenyataan — ia angka yang **dimulai ulang dari nol** setiap kali kode baru terbit.
+Dashboard ini memperbaikinya dengan menyimpan angka ke basis data.
+
+| Lingkungan         | Sumber angka | Yang ditampilkan dashboard        |
+| ------------------ | ------------ | --------------------------------- |
+| Produksi (Worker)  | Supabase     | "supabase" — mencakup semua mesin |
+| Pengembangan lokal | berkas JSON  | "berkas" — hanya mesin ini        |
+
+Dashboard **selalu menyebut** sumbernya. Angka dari berkas lokal tidak pernah tampil
+seolah-olah angka seluruh pengguna.
+
+---
+
+## Membuat akun admin pertama
+
+Tidak ada halaman "daftar admin", dan itu disengaja: dashboard yang menawarkan
+pendaftaran admin adalah dashboard yang dapat diambil alih siapa pun yang
+menemukannya lebih dulu.
+
+```bash
+SUPABASE_SERVICE_ROLE_KEY=<kunci server> \
+node scripts/ops-admin.mjs tambah \
+  --email nama@surel.id \
+  --nama "Nama Anda" \
+  --peran pemilik
+```
+
+Kata sandi diminta lewat prompt tersembunyi (minimal 12 karakter). Ia disimpan sebagai
+hash scrypt dan **tidak pernah dicetak ulang**.
+
+Perintah lain:
+
+```bash
+node scripts/ops-admin.mjs daftar
+node scripts/ops-admin.mjs nonaktifkan --email nama@surel.id
+```
+
+### Tiga peran
+
+| Peran      | Melihat | Menjalankan tindakan | Menutup temuan | Mengelola admin |
+| ---------- | ------- | -------------------- | -------------- | --------------- |
+| `pembaca`  | ya      | —                    | —              | —               |
+| `operator` | ya      | ya                   | ya             | —               |
+| `pemilik`  | ya      | ya                   | ya             | ya              |
+
+`pembaca` ada untuk orang yang perlu tahu keadaan sistem (pendamping, penguji) tanpa
+dapat mengubah apa pun.
+
+---
+
+## Tujuh agen pemantau
+
+Setiap agen adalah **fungsi murni**: menerima potret keadaan, mengembalikan temuan.
+Tidak ada model bahasa, dan itu bukan kekurangan — temuan tentang keamanan dan
+kesehatan data harus dapat diaudit. Masalah yang sama selalu menghasilkan temuan yang
+sama, sehingga operator dapat melihat _apakah ada yang berubah_.
+
+| Agen        | Pertanyaan                                        | Batasnya                                              |
+| ----------- | ------------------------------------------------- | ----------------------------------------------------- |
+| Kesehatan   | Apakah aplikasi menjawab, dan datanya utuh?       | Hanya aplikasi sendiri; status hosting tidak terlihat |
+| Pemakaian   | Apakah ada yang memakai, dan angkanya masuk akal? | Tidak mengetahui siapa, tidak mengukur retensi        |
+| Pengenal AI | Apakah AI bekerja, seberapa cepat, kuota tersisa? | Tidak menguji PlantNet tanpa menghabiskan kuota       |
+| Keamanan    | Ada percobaan masuk tanpa izin, ada kebocoran?    | Hanya yang tercatat aplikasi                          |
+| Korpus      | Monograf masih konsisten dengan naskah & sitasi?  | Kebenaran ilmiah tiap sitasi tidak diperiksa ulang    |
+| Kinerja     | Ada endpoint melambat atau gagal?                 | Metrik CPU/memori penyedia tidak tersedia             |
+| Rilis       | Versi berjalan = versi diharapkan?                | Isi perubahan tidak diperiksa                         |
+
+Setiap agen menyebut **apa yang tidak dapat ia periksa**, dan dashboard menampilkannya.
+Angka nol berarti "tidak ada"; "tidak diketahui" ditulis sebagai tidak diketahui.
+
+### Temuan tidak hilang sendiri
+
+Temuan disimpan dengan identitas stabil (`agen|kode|subjek`), sehingga menjalankan
+pemeriksaan seratus kali tetap menghasilkan satu baris dengan `seen_count` bertambah.
+
+Temuan **tidak** ditandai selesai otomatis ketika agen berhenti melaporkannya. Alasannya:
+agen yang rusak berhenti melaporkan apa pun, dan dashboard yang bersih-bersih sendiri
+akan tampak paling sehat justru saat ia paling tidak dapat dipercaya. Hanya manusia
+yang menutup temuan — dibedakan antara **sudah ditangani** dan **sengaja diabaikan**.
+
+---
+
+## Tindakan: otomatis untuk yang aman
+
+Daftar ini **tertutup**, dan hanya tiga:
+
+| Tindakan            | Apa yang dilakukan                          | Kenapa aman                        |
+| ------------------- | ------------------------------------------- | ---------------------------------- |
+| `purge-kedaluwarsa` | Hapus sidik pengunjung > 35 hari, sesi mati | Sidik memang dirancang kedaluwarsa |
+| `segarkan-mirror`   | Buang cache baca korpus                     | Tidak ada yang dihapus permanen    |
+| `catat-insiden`     | Tulis satu baris peristiwa                  | Hanya menambah catatan             |
+
+**Yang TIDAK dapat dijalankan mesin:** mengubah kode, menerapkan versi, menghapus data
+pengguna/temuan/riwayat, mengubah kredensial atau konfigurasi, menonaktifkan akun.
+Semua itu tetap dapat diusulkan sebagai temuan dengan langkah perbaikan, dan
+dikerjakan manusia.
+
+Prinsipnya: **mesin boleh merawat; ia tidak boleh memutuskan sendiri untuk menghapus.**
+
+---
+
+## Keamanan
+
+- **Akun terpisah** dari akun warga: tabel, sesi, dan cookie sendiri. Satu celah di
+  salah satunya tidak membuka yang lain.
+- **Sesi 12 jam.** Cukup untuk satu hari kerja, cukup pendek sehingga token yang bocor
+  tidak berguna lama.
+- **Cookie `httpOnly`, `sameSite=lax`, `secure` di produksi.** JavaScript di halaman
+  tidak dapat membacanya.
+- **Token disimpan sebagai hash.** Salinan basis data yang bocor tidak cukup untuk
+  mengambil alih sesi siapa pun.
+- **Pesan galat masuk tidak membedakan** "surel tidak dikenal" dari "sandi salah" —
+  membedakannya memberi tahu penyerang alamat mana yang punya akun.
+- **Pembatasan laju 10 percobaan per 5 menit** per alamat.
+- **Gerbang di `src/proxy.ts`:** permintaan tanpa cookie dijawab `307` sebelum routing,
+  bukan `200` berisi markup dashboard.
+- **`noindex` di seluruh `/ops`.**
+
+### Kenapa gerbangnya di `proxy.ts`, bukan di layout
+
+Saat dashboard ini pertama diuji, `/ops` tanpa sesi menjawab **HTTP 200** berisi markup
+dashboard. Penyebabnya khas Next 16: `redirect()` di server component dikirim sebagai
+payload streaming (`NEXT_REDIRECT;...;307;`) di dalam respons 200. Peramban berpindah,
+tetapi `curl` melihat 200.
+
+Bagi peramban itu bekerja; bagi siapa pun yang mengaudit, "200 OK untuk halaman admin
+tanpa sesi" adalah jawaban yang salah. `proxy.ts` menjawab sebelum routing, sehingga
+status HTTP-nya benar-benar 307. Ini dikunci oleh `src/lib/ops/proxy.test.ts`.
+
+---
+
+## Privasi telemetri
+
+Yang **dihitung**: kunjungan, pengunjung berbeda per hari, panggilan AI (berhasil/gagal,
+latensi, sisa kuota).
+
+Yang **tidak disimpan**: alamat IP, agen peramban, halaman yang dibuka, lintasan klik,
+foto, identitas siapa pun.
+
+Sidik pengunjung adalah `sha256(pepper_harian + tanggal + IP + agen)`, dipotong, dan
+hanya berlaku untuk satu hari. Orang yang sama pada hari berbeda terhitung dua kali.
+Tanpa pepper, hash tetap dibuat tetapi dapat ditebak — dan itu disebut, bukan
+disembunyikan.
+
+Sidik kedaluwarsa otomatis setelah 35 hari oleh `nf_purge_ops()`.
+
+---
+
+## Menerapkan
+
+```bash
+# 1. Migrasi skema (sekali)
+#    supabase/migrations/006_ops_dashboard.sql — lihat catatan di dalamnya
+#    tentang `citext` yang wajib disebut `extensions.citext`.
+
+# 2. Rahasia server untuk dashboard
+npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
+
+# 3. Buat akun admin pertama
+node scripts/ops-admin.mjs tambah --email ... --peran pemilik
+
+# 4. Terapkan
+npm run deploy
+```
+
+Bila `SUPABASE_SERVICE_ROLE_KEY` belum diisi, dashboard tetap berjalan dalam mode
+berkas: semua fungsi tersedia, tetapi angka dan temuan hanya bertahan selama proses
+Node hidup. Dashboard menyebut "berkas" sebagai sumbernya — bukan menyamarkannya.
+
+---
+
+## Halaman
+
+| Alamat           | Isi                                                               |
+| ---------------- | ----------------------------------------------------------------- |
+| `/ops/masuk`     | Formulir masuk (satu-satunya bagian yang terbuka)                 |
+| `/ops`           | Ringkasan: pengguna, pemakaian 30 hari, temuan teratas, peristiwa |
+| `/ops/agen`      | Tujuh agen: periksa, lihat temuan, simpan                         |
+| `/ops/temuan`    | Temuan tersimpan, sejak kapan, tutup atau abaikan                 |
+| `/ops/tindakan`  | Tiga tindakan aman + riwayatnya                                   |
+| `/ops/peristiwa` | Catatan kejadian operasional                                      |
+
+API-nya di `/api/ops/*` — semuanya menjawab `401` JSON tanpa sesi, bukan redirect HTML.
