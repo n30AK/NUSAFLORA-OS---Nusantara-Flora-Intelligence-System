@@ -374,8 +374,11 @@ jobs:
 
       - name: Daftarkan sidik sertifikat ke Worker
         # Menutup lingkaran TWA: sidik dari APK yang BARU ditandatangani
-        # dipasang sebagai rahasia Worker, lalu Worker diterapkan ulang
-        # supaya /.well-known/assetlinks.json menyajikannya.
+        # dipasang sebagai rahasia Worker, sehingga /.well-known/assetlinks
+        # .json menyajikannya.
+        #
+        # Tidak perlu deploy ulang: rute itu `force-dynamic` dan membaca
+        # rahasia SAAT REQUEST, bukan saat build.
         #
         # Tanpa langkah ini, setiap APK baru memerlukan penyalinan sidik
         # manual — dan itu mudah terlupa, dengan gejala yang membingungkan:
@@ -396,28 +399,44 @@ jobs:
             echo "::warning::Salin manual: $SIDIK"
             exit 0
           fi
-          printf '%s' "$SIDIK" | npx wrangler secret put ANDROID_SHA256_CERT_FINGERPRINTS --name "$NAMA"
+          # `set -u` saja membuat kegagalan `wrangler` TIDAK menghentikan
+          # langkah — status langkah diambil dari perintah terakhir, yang
+          # selalu berhasil. Itu persis jenis "hijau tapi tidak bekerja"
+          # yang membuat APK terbit tanpa verifikasi. Statusnya diperiksa.
+          if ! printf '%s' "$SIDIK" | npx --yes wrangler@4 secret put ANDROID_SHA256_CERT_FINGERPRINTS --name "$NAMA"; then
+            echo "::error::wrangler secret put gagal — sidik tidak terpasang, assetlinks akan basi."
+            exit 1
+          fi
           echo "::notice::Sidik terdaftar di Worker $NAMA."
 
-      - name: Terapkan ulang Worker (assetlinks baru)
+      - name: Periksa assetlinks di Worker
+        # ── MENGAPA TIDAK ADA `wrangler deploy` DI SINI ────────────────
+        # Langkah ini dulu bernama "Terapkan ulang Worker" dan menjalankan
+        # `npx wrangler deploy`. Dua hal salah sekaligus:
+        #
+        #   1. apk.yml TIDAK menjalankan `npm ci`, jadi `node_modules` tidak
+        #      ada dan deploy tidak mungkin berhasil. Ia hanya terlihat
+        #      berhasil karena skrip memakai `set -u` tanpa `-e`: perintah
+        #      yang gagal diabaikan, dan status langkah diambil dari perintah
+        #      terakhir.
+        #   2. Deploy ulang memang tidak diperlukan. `ANDROID_SHA256_CERT_
+        #      FINGERPRINTS` dibaca SAAT REQUEST dan rutenya `force-dynamic`,
+        #      jadi `wrangler secret put` saja sudah cukup — tidak ada yang
+        #      di-cache dan tidak ada yang perlu dibangun ulang.
+        #
+        # Yang benar-benar kurang hanyalah pembuktian. Itu yang ada di sini.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          set -u
+          set -u -o pipefail
           NAMA=$(grep -m1 '^name *=' wrangler.toml | sed 's/.*= *"//; s/".*//')
-          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
-            echo "::warning::Tanpa token Cloudflare, assetlinks.json tidak diperbarui."
-            exit 0
-          fi
-          npx wrangler deploy --minify 2>&1 | tail -5
-          echo "── assetlinks.json yang kini disajikan ──"
+
           # ── ALAMAT PUBLIK ───────────────────────────────────────────
-          # Sebelumnya blok ini memakai daftar `/workers/scripts` saja, dan
-          # `if [ -n "$SUB" ]` membuat kegagalannya TIDAK TERLIHAT: langkah
-          # tetap hijau, assetlinks tidak pernah diperiksa, dan APK terbit
-          # tanpa verifikasi. Sekarang alamat diturunkan berlapis, dan bila
-          # semuanya gagal, langkah ini gagal.
+          # Versi lama memakai daftar `/workers/scripts` saja dan membungkus
+          # hasilnya dengan `if [ -n "$SUB" ]` — sehingga saat datanya tidak
+          # terbaca, langkah tetap hijau dan assetlinks tidak pernah
+          # diperiksa sama sekali. Sekarang alamat diturunkan berlapis.
           SUB_AKUN=$(curl -s --max-time 20 \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
@@ -435,8 +454,7 @@ jobs:
           fi
           if [ -z "$ALAMAT" ]; then
             # Jaring terakhir: alamat yang memang dipakai APK ini, tertulis
-            # di wrangler.toml dan twa-manifest.json. Bila ketiganya tidak
-            # ada, barulah gagal.
+            # di twa-manifest.json. Bila itu pun kosong, barulah gagal.
             ALAMAT=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('fullScopeUrl','').rstrip('/'))" 2>/dev/null || true)
           fi
           if [ -z "$ALAMAT" ]; then
@@ -445,6 +463,13 @@ jobs:
           fi
           echo "alamat: $ALAMAT"
 
+          # ── PERIKSA, JANGAN HANYA MENCETAK ──────────────────────────
+          # Mencetak isi berkas membuat log terlihat meyakinkan tanpa
+          # membuktikan apa pun. Yang menentukan: sidik dari APK hari ini
+          # benar-benar ADA di berkas yang disajikan. Tanpa itu Android
+          # membuka APK di Custom Tab Chrome, dan tidak ada yang tahu
+          # sampai dipasang di ponsel.
+          ASSET=""
           for i in 1 2 3 4 5 6; do
             ASSET=$(curl -s --max-time 20 "$ALAMAT/.well-known/assetlinks.json" || true)
             if echo "$ASSET" | grep -qi "$SIDIK"; then
