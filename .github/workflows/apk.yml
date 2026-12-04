@@ -415,9 +415,32 @@ jobs:
           SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" \
             | python3 -c "import sys,json;d=json.load(sys.stdin);print(next((x.get('subdomain') or '' for x in d.get('result',[]) if x.get('id')=='$NAMA'), ''))" 2>/dev/null || echo "")
-          if [ -n "$SUB" ]; then
-            curl -s --max-time 20 "https://$NAMA.$SUB.workers.dev/.well-known/assetlinks.json" | head -c 400
-            echo ""
+          if [ -z "$SUB" ]; then
+            echo "::error::Subdomain Worker tidak terbaca dari API Cloudflare; assetlinks tidak dapat diperiksa."
+            exit 1
+          fi
+          ALAMAT="https://$NAMA.$SUB.workers.dev"
+          echo "alamat: $ALAMAT"
+
+          # ── PERIKSA, JANGAN HANYA MENCETAK ──────────────────────────
+          # Mencetak isi berkas membuat log terlihat meyakinkan tanpa
+          # membuktikan apa pun. Yang menentukan adalah: sidik dari APK
+          # hari ini benar-benar ADA di berkas yang disajikan Worker.
+          # Tanpa itu Android membuka APK di Custom Tab Chrome, dan tidak
+          # ada yang tahu sampai dipasang di ponsel.
+          for i in 1 2 3 4 5 6; do
+            ASSET=$(curl -s --max-time 20 "$ALAMAT/.well-known/assetlinks.json" || true)
+            if echo "$ASSET" | grep -qi "$SIDIK"; then
+              echo "::notice::assetlinks memuat sidik APK ini ($ALAMAT/.well-known/assetlinks.json)."
+              break
+            fi
+            echo "belum muncul (percobaan $i/6), menunggu edge..."
+            sleep 10
+          done
+          if ! echo "$ASSET" | grep -qi "$SIDIK"; then
+            echo "::error::assetlinks.json TIDAK memuat sidik $SIDIK. APK akan terbuka di Chrome, bukan layar penuh."
+            echo "diterima: ${ASSET:0:300}"
+            exit 1
           fi
 
       - name: Periksa hasil

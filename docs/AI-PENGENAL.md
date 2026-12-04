@@ -9,13 +9,13 @@ meninggalkan ponsel.
 
 Sekarang ada jalur kedua yang benar-benar mengenali **spesies**:
 
-| | Pemindai ciri daun | AI pengenal |
-|---|---|---|
-| Foto meninggalkan ponsel | **Tidak** | **Ya** — dikirim ke Pl@ntNet (Prancis) |
-| Hasil | Golongan famili | Nama spesies + skor keyakinan |
-| Butuh sambungan | Tidak (luring) | Ya |
-| Butuh kunci API | Tidak | Ya |
-| Kuota | Tak terbatas | 500/hari (paket gratis) |
+|                          | Pemindai ciri daun | AI pengenal                            |
+| ------------------------ | ------------------ | -------------------------------------- |
+| Foto meninggalkan ponsel | **Tidak**          | **Ya** — dikirim ke Pl@ntNet (Prancis) |
+| Hasil                    | Golongan famili    | Nama spesies + skor keyakinan          |
+| Butuh sambungan          | Tidak (luring)     | Ya                                     |
+| Butuh kunci API          | Tidak              | Ya                                     |
+| Kuota                    | Tak terbatas       | 500/hari (paket gratis)                |
 
 Keduanya tetap ada. Pemindai luring adalah jalur utama; AI adalah
 peningkatan opsional yang **menyatakan sendiri** bahwa ia mengirim foto.
@@ -50,11 +50,11 @@ npx wrangler secret put PLANTNET_API_KEY --name nusaflora-os
 
 Tambahkan tiga rahasia di **Settings → Secrets and variables → Actions**:
 
-| Nama | Isi |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Token API dengan izin *Workers Scripts: Edit* |
-| `CLOUDFLARE_ACCOUNT_ID` | Id akun Cloudflare (di dasbor, kanan bawah) |
-| `PLANTNET_API_KEY` | Kunci dari my.plantnet.org |
+| Nama                    | Isi                                           |
+| ----------------------- | --------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`  | Token API dengan izin _Workers Scripts: Edit_ |
+| `CLOUDFLARE_ACCOUNT_ID` | Id akun Cloudflare (di dasbor, kanan bawah)   |
+| `PLANTNET_API_KEY`      | Kunci dari my.plantnet.org                    |
 
 Workflow `.github/workflows/cloudflare.yml` lalu menerapkan semuanya.
 
@@ -65,7 +65,8 @@ kunci terpasang di Worker yang salah (nama tidak sama), deploy sukses, dan
 AI tetap menjawab 503.
 
 Workflow kini menanyakan daftar nama rahasia Worker lewat API Cloudflare —
-tidak butuh alamat publik, jadi tetap bekerja sebelum `<akun>` diisi:
+tidak butuh alamat publik, jadi tetap bekerja sebelum alamat Worker
+terbaca:
 
 ```
 [notice] PLANTNET_API_KEY terpasang di Worker nusaflora-os---nusantara-flora-intelligence-system.
@@ -135,9 +136,11 @@ harus sama dengan `name` di `wrangler.toml`.
 
 ### 3. `NEXT_PUBLIC_SITE_URL`
 
-Ganti `<akun>` dengan subdomain `workers.dev` Anda. Nilai ini dipakai
-untuk `frame-ancestors` di CSP; bila salah, aplikasi tetap berjalan tetapi
-satu origin tidak dikenali.
+Sudah diisi `panaungan22` — subdomain akun yang nilainya dibaca langsung
+dari `GET /accounts/{id}/workers/subdomain`, bukan ditebak. Bila akun
+Cloudflare berganti, ganti di sini juga. Nilai ini dipakai untuk
+`frame-ancestors` di CSP; bila salah, aplikasi tetap berjalan tetapi satu
+origin tidak dikenali.
 
 ## Menerapkan ke Cloudflare
 
@@ -154,33 +157,64 @@ Workers, jadi uji di sini sebelum menerapkan.
 
 ## Membuat APK yang memuat AI
 
-APK sebelumnya membungkus **situs GitHub Pages** — salinan baca-saja tanpa
-`/scan`. Untuk APK dengan kamera + AI, alamatnya harus menunjuk Worker.
+APK lama membungkus **situs GitHub Pages** — salinan baca-saja tanpa `/scan`.
+Karena itu kamera dan AI mustahil ada di dalamnya: halamannya memang tidak
+pernah dikirim ke sana. Bukan bug yang bisa ditambal, melainkan alamat yang
+salah sejak awal.
 
-Ubah di `twa-manifest.json`:
+`twa-manifest.json` sekarang menunjuk Worker:
 
 ```json
 {
-  "host": "nusaflora-os.<akun>.workers.dev",
+  "host": "nusaflora-os---nusantara-flora-intelligence-system.panaungan22.workers.dev",
   "startUrl": "/scan",
-  "iconUrl": "https://nusaflora-os.<akun>.workers.dev/icons/icon-512.png",
-  "maskableIconUrl": "https://nusaflora-os.<akun>.workers.dev/icons/maskable-512.png"
+  "appVersion": "1.0.1",
+  "appVersionCode": 2
 }
 ```
 
-Lalu jalankan workflow **APK** seperti biasa. Karena `startUrl` menunjuk
-`/scan`, aplikasi terbuka langsung di layar pindai.
+Jalankan workflow **APK**. Aplikasi terbuka langsung di layar pindai, dengan
+kamera dan tombol AI.
 
-Satu syarat TWA: `host` harus menyajikan
-`/.well-known/assetlinks.json` yang memuat sidik jari SHA-256 sertifikat
-APK. Berkas itu dibangkitkan oleh `scripts/build-pages.ts`
-(`writeAssetlinks()`), tetapi **hanya untuk host Pages**. Bila memakai
-domain Worker, berkas yang sama harus disajikan dari Worker — tambahkan
-rute `/ .well-known/assetlinks.json` yang mengembalikan isinya.
+### Versi: `appVersion`, bukan `appVersionName`
+
+Bubblewrap membaca nama versi dari field **`appVersion`**
+(`this.appVersion = manifest.appVersion`). `appVersionName` tidak ada di
+skemanya — ia hanya nama parameter `updateVersions()`, bukan kunci JSON.
+Menulis `appVersionName` menghasilkan build **hijau** yang APK-nya tetap
+menamai diri dengan versi lama. Itu pernah terjadi di run 47268685625:
+`versionCode` 2 tetapi `versionName` 1.0.0.
+
+Sekarang ada dua penjaga:
+
+- `src/lib/client/twa-manifest.test.ts` menolak manifest yang memakai
+  `appVersionName`, yang scope-nya beda host, atau yang menyisakan alamat
+  GitHub Pages.
+- Workflow membaca APK hasil dengan `aapt2 dump badging` dan **gagal** bila
+  `versionName` di dalamnya tidak sama dengan manifest. Build hijau tanpa
+  membaca hasil bukan bukti.
+
+### Sidik sertifikat: otomatis
+
+TWA hanya membuka layar penuh bila `host` menyajikan
+`/.well-known/assetlinks.json` yang memuat sidik SHA-256 sertifikat APK.
+Situs Pages menyajikan berkas itu dengan daftar sidik **kosong**, jadi APK
+lama tidak pernah terverifikasi — ia tampil sebagai Chrome dengan bilah
+alamat.
+
+Sekarang sidiknya didaftarkan sendiri oleh workflow:
+
+1. Sidik diekstrak dari APK yang baru ditandatangani
+   (`keytool -printcert -jarfile`, cadangan `apksigner verify --print-certs`).
+2. Disimpan sebagai rahasia Worker `ANDROID_SHA256_CERT_FINGERPRINTS`.
+3. Worker diterapkan ulang, lalu berkas yang benar-benar disajikan
+   diperiksa dengan `curl` — **gagal** bila sidik hari ini tidak ada di sana.
+
+Ini perlu karena setiap build CI membuat kunci debug baru, sehingga sidiknya
+berubah. Mendaftarkannya manual berarti tautan putus pada build berikutnya.
 
 > Bila `assetlinks.json` tidak cocok, Android tetap memasang APK tetapi
 > membukanya **di dalam Chrome dengan bilah alamat**, bukan layar penuh.
-> Itu bukan kerusakan; itu tanda verifikasi TWA belum lengkap.
 
 ## Batas yang harus disampaikan apa adanya
 
