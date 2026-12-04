@@ -229,8 +229,21 @@ jobs:
             exit 1
           fi
 
-          VERSI=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionName','1'))")
-          echo "versi aplikasi: $VERSI"
+          # ── NAMA VERSI: `appVersion`, BUKAN `appVersionName` ────────────
+          # Run 47268685625 membuktikannya: `appVersionCode` naik jadi 2,
+          # tetapi APK yang keluar tetap versionName '1.0.0'. Sebabnya
+          # TwaManifest menyimpan versionName di field `appVersion`
+          # (`this.appVersion = manifest.appVersion`), dan `appVersionName`
+          # tidak pernah dibaca dari manifest.json — ia hanya parameter
+          # fungsi updateVersions(). Menulis appVersionName di manifest
+          # menghasilkan build yang tampak benar tetapi menamai dirinya salah.
+          VERSI=$(python3 -c "import json;d=json.load(open('twa-manifest.json'));print(d.get('appVersion') or d.get('appVersionName') or '1')")
+          KODE=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('appVersionCode',1))")
+          echo "versi aplikasi: $VERSI (kode $KODE)"
+          if [ "$VERSI" = "$KODE" ]; then
+            echo "::error::appVersion ($VERSI) sama dengan appVersionCode ($KODE) - Bubblewrap akan memakai kode sebagai nama versi."
+            exit 1
+          fi
 
           # ── BUILD: GRADLE LANGSUNG, BUKAN `bubblewrap build` ─────────
           #
@@ -312,6 +325,19 @@ jobs:
             | grep -E "^package:|^application-label|^launchable-activity|sdkVersion" \
             | while IFS= read -r L; do echo "::notice::badging: ${L:0:150}"; done
           echo "::notice::ukuran APK: $(stat -c%s ./nusaflora.apk) bita"
+          # ── BUKTI, BUKAN ASUMSI: nama versi di APK ─────────────────
+          # Run 47268685625 lolos padahal APK-nya menamai diri 1.0.0
+          # sementara manifest meminta 1.0.1 — Bubblewrap membaca
+          # `appVersion`, sedangkan yang ditulis adalah `appVersionName`.
+          # Pemeriksaan ini membandingkan manifest dengan APK yang benar-
+          # benar terbit, jadi kesalahan yang sama tidak bisa lolos lagi.
+          BUILT_VER=$("$SDK_BT/aapt2" dump badging ./nusaflora.apk 2>/dev/null \
+            | grep -o "versionName='[^']*'" | head -1 | cut -d"'" -f2)
+          echo "::notice::versionName di APK: ${BUILT_VER:-tidak terbaca} (manifest: $VERSI)"
+          if [ -n "$BUILT_VER" ] && [ "$BUILT_VER" != "$VERSI" ]; then
+            echo "::error::APK terbit sebagai versionName $BUILT_VER, padahal manifest meminta $VERSI"
+            exit 1
+          fi
 
           # ── SIDIK SERTIFIKAT UNTUK assetlinks.json ──────────────────
           # Android memakai sidik ini untuk memverifikasi bahwa TWA memang
