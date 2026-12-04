@@ -133,8 +133,11 @@ describe("Pustaka Taru — percakapan sehari-hari", () => {
 
 describe("audit cakupan — diukur, bukan diklaim", () => {
   it("accounts for every top-level module in src/app", () => {
+    // `api` dan folder bertitik (`.well-known`) adalah endpoint mesin, bukan
+    // halaman yang dibaca orang — keduanya punya uji sendiri dan tidak masuk
+    // daftar permukaan. Jangan diam-diam melewatkan modul lain.
     const dirs = readdirSync("src/app", { withFileTypes: true })
-      .filter((d) => d.isDirectory() && d.name !== "api")
+      .filter((d) => d.isDirectory() && d.name !== "api" && !d.name.startsWith("."))
       .map((d) => "/" + d.name);
 
     const covered = new Set(surfaceRoutes().map((r) => r.split("#")[0]));

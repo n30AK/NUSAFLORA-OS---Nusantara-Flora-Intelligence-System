@@ -312,6 +312,25 @@ jobs:
             | grep -E "^package:|^application-label|^launchable-activity|sdkVersion" \
             | while IFS= read -r L; do echo "::notice::badging: ${L:0:150}"; done
           echo "::notice::ukuran APK: $(stat -c%s ./nusaflora.apk) bita"
+
+          # ── SIDIK SERTIFIKAT UNTUK assetlinks.json ──────────────────
+          # Android memakai sidik ini untuk memverifikasi bahwa TWA memang
+          # milik situs ini. Tanpa sidik yang cocok, APK tetap terpasang
+          # tetapi membuka situs DI DALAM CHROME dengan bilah alamat —
+          # bukan layar penuh. Sidik hanya diketahui setelah APK
+          # ditandatangani, jadi ia ditulis di sini dan dipakai langkah
+          # berikutnya.
+          SIDIK=$(keytool -printcert -jarfile ./nusaflora.apk 2>/dev/null \
+            | grep -i "SHA256:" | head -1 | sed 's/.*SHA256: *//' | tr -d ' ')
+          if [ -z "$SIDIK" ]; then
+            SIDIK=$("$SDK_BT/apksigner" verify --print-certs ./nusaflora.apk 2>/dev/null \
+              | grep -i "SHA-256 digest" | head -1 | sed 's/.*digest: *//' | tr -d ' ')
+          fi
+          echo "sidik SHA-256: ${SIDIK:-TIDAK_TERBACA}"
+          if [ -n "$SIDIK" ]; then
+            echo "$SIDIK" > sidik.txt
+            echo "::notice::SIDIK_SHA256=$SIDIK"
+          fi
           ls -la ./nusaflora.apk
 
           # ── SALIN HASIL ──────────────────────────────────────────────
@@ -326,6 +345,54 @@ jobs:
           fi
           echo "── isi keluaran ──"
           ls -la "$GITHUB_WORKSPACE/keluaran"
+
+      - name: Daftarkan sidik sertifikat ke Worker
+        # Menutup lingkaran TWA: sidik dari APK yang BARU ditandatangani
+        # dipasang sebagai rahasia Worker, lalu Worker diterapkan ulang
+        # supaya /.well-known/assetlinks.json menyajikannya.
+        #
+        # Tanpa langkah ini, setiap APK baru memerlukan penyalinan sidik
+        # manual — dan itu mudah terlupa, dengan gejala yang membingungkan:
+        # APK berjalan tetapi dengan bilah alamat peramban.
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -u
+          NAMA=$(grep -m1 '^name *=' wrangler.toml | sed 's/.*= *"//; s/".*//')
+          SIDIK=$(cat apk/sidik.txt 2>/dev/null || echo "")
+          if [ -z "$SIDIK" ]; then
+            echo "::warning::Sidik sertifikat tidak terbaca; assetlinks.json dibiarkan apa adanya."
+            exit 0
+          fi
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::warning::CLOUDFLARE_API_TOKEN kosong; sidik tidak didaftarkan."
+            echo "::warning::Salin manual: $SIDIK"
+            exit 0
+          fi
+          printf '%s' "$SIDIK" | npx wrangler secret put ANDROID_SHA256_CERT_FINGERPRINTS --name "$NAMA"
+          echo "::notice::Sidik terdaftar di Worker $NAMA."
+
+      - name: Terapkan ulang Worker (assetlinks baru)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -u
+          NAMA=$(grep -m1 '^name *=' wrangler.toml | sed 's/.*= *"//; s/".*//')
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
+            echo "::warning::Tanpa token Cloudflare, assetlinks.json tidak diperbarui."
+            exit 0
+          fi
+          npx wrangler deploy --minify 2>&1 | tail -5
+          echo "── assetlinks.json yang kini disajikan ──"
+          SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);print(next((x.get('subdomain') or '' for x in d.get('result',[]) if x.get('id')=='$NAMA'), ''))" 2>/dev/null || echo "")
+          if [ -n "$SUB" ]; then
+            curl -s --max-time 20 "https://$NAMA.$SUB.workers.dev/.well-known/assetlinks.json" | head -c 400
+            echo ""
+          fi
 
       - name: Periksa hasil
         run: |
