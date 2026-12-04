@@ -1,6 +1,6 @@
 {
   "packageId": "id.nusaflora.os",
-  "host": "n30ak.github.io",
+  "host": "nusaflora-os---nusantara-flora-intelligence-system.panaungan22.workers.dev",
   "name": "NUSAFLORA OS — Kitab Obat Nusantara",
   "launcherName": "NUSAFLORA",
   "display": "standalone",
@@ -10,27 +10,27 @@
   "navigationColorDark": "#0B3D2E",
   "backgroundColor": "#0B3D2E",
   "enableNotifications": false,
-  "startUrl": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/",
-  "iconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-512.png",
-  "maskableIconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/maskable-512.png",
+  "startUrl": "/scan",
+  "iconUrl": "https://nusaflora-os---nusantara-flora-intelligence-system.panaungan22.workers.dev/icons/icon-512.png",
+  "maskableIconUrl": "https://nusaflora-os---nusantara-flora-intelligence-system.panaungan22.workers.dev/icons/maskable-512.png",
   "splashScreenFadeOutDuration": 300,
   "signingKey": {
     "path": "./keystore.jks",
     "alias": "nusaflora"
   },
-  "appVersionName": "1.0.0",
-  "appVersionCode": 1,
+  "appVersionName": "1.0.1",
+  "appVersionCode": 2,
   "shortcuts": [
     {
       "name": "Kitab spesies",
       "shortName": "Spesies",
-      "url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/spesies/",
+      "url": "https://nusaflora-os---nusantara-flora-intelligence-system.panaungan22.workers.dev/spesies/",
       "chosenIconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-192.png"
     },
     {
       "name": "Cek interaksi",
       "shortName": "Interaksi",
-      "url": "/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/interaksi/",
+      "url": "https://nusaflora-os---nusantara-flora-intelligence-system.panaungan22.workers.dev/interaksi/",
       "chosenIconUrl": "https://n30ak.github.io/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System/icons/icon-192.png"
     }
   ],

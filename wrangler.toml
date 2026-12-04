@@ -48,6 +48,7 @@ enabled = true
 #
 # Variabel non-rahasia boleh di sini.
 [vars]
-# GANTI <akun> dengan subdomain workers.dev Anda (lihat di dasbor Cloudflare).
+# Subdomain akun Cloudflare yang menaungi Worker ini. Nilai resminya dibaca
+# langsung dari API (GET /accounts/{id}/workers/subdomain), bukan ditebak.
 # Nilai ini dipakai untuk origin yang diizinkan CSP (frame-ancestors).
-NEXT_PUBLIC_SITE_URL = "https://nusaflora-os---nusantara-flora-intelligence-system.<akun>.workers.dev"
+NEXT_PUBLIC_SITE_URL = "https://nusaflora-os---nusantara-flora-intelligence-system.panaungan22.workers.dev"

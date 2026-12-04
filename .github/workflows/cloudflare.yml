@@ -123,10 +123,33 @@ jobs:
             exit 1
           fi
 
-          SITUS=$(grep -m1 '^NEXT_PUBLIC_SITE_URL' wrangler.toml | sed 's/.*= *"//; s/".*//')
-          if [ -n "$SITUS" ] && ! echo "$SITUS" | grep -q '<akun>'; then
-            echo "── status pengenal di $SITUS ──"
-            curl -s --max-time 15 "$SITUS/api/scan/ai" | head -c 300 || true
+          # ── ALAMAT PUBLIK WORKER ─────────────────────────────────────
+          # Ditanyakan ke API Cloudflare, BUKAN ditebak dari wrangler.toml:
+          # subdomain workers.dev adalah milik akun dan tidak dapat disusun
+          # dari nama Worker saja.
+          SUB=$(curl -s --max-time 20 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            | python3 -c "import sys,json;print(json.load(sys.stdin).get('result',{}).get('subdomain',''))" 2>/dev/null || echo "")
+          SUB_AMBIL=$(curl -s --max-time 20 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);print(next((x.get('subdomain') or '' for x in d.get('result',[]) if x.get('id')=='$NAMA'), ''))" 2>/dev/null || echo "")
+          ALAMAT=""
+          if [ -n "$SUB" ] && [ -n "$SUB_AMBIL" ]; then ALAMAT="https://$NAMA.$SUB_AMBIL.workers.dev"; fi
+          if [ -z "$ALAMAT" ]; then ALAMAT="https://$NAMA.$SUB.workers.dev"; fi
+          echo "alamat Worker: $ALAMAT"
+
+          # Inilah bukti sesungguhnya: panggil endpoint yang memakai kunci
+          # asli. Bila AI menjawab siap:true, seluruh rantai bekerja.
+          echo "── status pengenal ──"
+          STATUS_AI=$(curl -s --max-time 25 "$ALAMAT/api/scan/ai" || echo "")
+          echo "$STATUS_AI" | head -c 400
+          echo ""
+          if echo "$STATUS_AI" | grep -q '"siap":true'; then
+            echo "::notice::AI SIAP di $ALAMAT — kunci PlantNet aktif dan endpoint menjawab siap:true."
+            echo "::notice::APK harus menunjuk host: ${ALAMAT#https://}"
           else
-            echo "::notice::NEXT_PUBLIC_SITE_URL masih memuat <akun>; pemeriksaan HTTP dilewati."
+            echo "::error::Endpoint AI tidak menjawab siap:true. Jawaban: $(echo "$STATUS_AI" | head -c 200)"
+            exit 1
           fi
