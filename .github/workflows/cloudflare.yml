@@ -84,14 +84,29 @@ jobs:
 
       # Kunci PlantNet didorong SETELAH Worker ada. Ini memperbarui rahasia
       # tanpa membangun ulang, dan tidak pernah mencetak nilainya.
+      #
+      # NAMA WORKER DIAMBIL DARI wrangler.toml, bukan ditulis di sini.
+      # Percobaan pertama memakai nama salah ("nusaflora-os"): kunci akan
+      # masuk ke Worker yang tidak pernah dipakai, sehingga tombol AI tetap
+      # menjawab 503 meski rahasia "sudah diisi".
       - name: Pasang kunci PlantNet
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PLANTNET_API_KEY: ${{ secrets.PLANTNET_API_KEY }}
         run: |
+          NAMA=$(grep -m1 '^name *=' wrangler.toml | sed 's/.*= *"//; s/".*//')
+          echo "Worker: $NAMA"
           if [ -z "$PLANTNET_API_KEY" ]; then
             echo "::warning::PLANTNET_API_KEY kosong. Tombol AI akan menjawab 503 sampai kunci diisi."
             exit 0
           fi
-          printf '%s' "$PLANTNET_API_KEY" | npx wrangler secret put PLANTNET_API_KEY --name nusaflora-os
+          printf '%s' "$PLANTNET_API_KEY" | npx wrangler secret put PLANTNET_API_KEY --name "$NAMA"
+
+          # Bukti, bukan asumsi: tanyakan status ke Worker yang benar.
+          sleep 5
+          SITUS=$(grep -m1 '^NEXT_PUBLIC_SITE_URL' wrangler.toml | sed 's/.*= *"//; s/".*//')
+          if [ -n "$SITUS" ] && ! echo "$SITUS" | grep -q '<akun>'; then
+            echo "── status pengenal ──"
+            curl -s --max-time 15 "$SITUS/api/scan/ai" | head -c 300 || true
+          fi
