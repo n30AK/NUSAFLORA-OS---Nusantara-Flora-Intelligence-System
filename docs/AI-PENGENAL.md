@@ -58,6 +58,21 @@ Tambahkan tiga rahasia di **Settings → Secrets and variables → Actions**:
 
 Workflow `.github/workflows/cloudflare.yml` lalu menerapkan semuanya.
 
+### Memeriksa apakah kunci benar-benar sampai
+
+Deploy yang hijau **tidak** membuktikan tombol AI hidup. Pernah terjadi:
+kunci terpasang di Worker yang salah (nama tidak sama), deploy sukses, dan
+AI tetap menjawab 503.
+
+Workflow kini menanyakan daftar nama rahasia Worker lewat API Cloudflare —
+tidak butuh alamat publik, jadi tetap bekerja sebelum `<akun>` diisi:
+
+```
+[notice] PLANTNET_API_KEY terpasang di Worker nusaflora-os---nusantara-flora-intelligence-system.
+```
+
+Bila kunci tidak ada di daftar, langkah **gagal** dengan `::error::`.
+
 ### Memeriksa tanpa menghabiskan kuota
 
 ```bash

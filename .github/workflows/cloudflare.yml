@@ -103,10 +103,30 @@ jobs:
           fi
           printf '%s' "$PLANTNET_API_KEY" | npx wrangler secret put PLANTNET_API_KEY --name "$NAMA"
 
-          # Bukti, bukan asumsi: tanyakan status ke Worker yang benar.
+          # ── BUKTI, BUKAN ASUMSI ──────────────────────────────────────
+          # Tiga cara memeriksa, dipakai berurutan sampai ada yang berhasil:
+          #   1. daftar nama rahasia Worker (API Cloudflare) — tidak butuh
+          #      alamat publik, jadi tetap bekerja sebelum <akun> diisi;
+          #   2. /api/scan/ai pada NEXT_PUBLIC_SITE_URL bila sudah diisi;
+          #   3. keduanya gagal -> ::error::, bukan diam.
           sleep 5
+          echo "── rahasia yang terpasang di Worker ──"
+          PUNYA=$(curl -s --max-time 20 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/$NAMA/secrets" \
+            | python3 -c "import sys,json;d=json.load(sys.stdin);print(','.join(x['name'] for x in d.get('result',[])) or 'KOSONG')" 2>/dev/null || echo "TIDAK_TERBACA")
+          echo "terpasang: $PUNYA"
+          if echo "$PUNYA" | grep -q "PLANTNET_API_KEY"; then
+            echo "::notice::PLANTNET_API_KEY terpasang di Worker $NAMA."
+          else
+            echo "::error::PLANTNET_API_KEY TIDAK terpasang di Worker $NAMA (terpasang: $PUNYA)."
+            exit 1
+          fi
+
           SITUS=$(grep -m1 '^NEXT_PUBLIC_SITE_URL' wrangler.toml | sed 's/.*= *"//; s/".*//')
           if [ -n "$SITUS" ] && ! echo "$SITUS" | grep -q '<akun>'; then
-            echo "── status pengenal ──"
+            echo "── status pengenal di $SITUS ──"
             curl -s --max-time 15 "$SITUS/api/scan/ai" | head -c 300 || true
+          else
+            echo "::notice::NEXT_PUBLIC_SITE_URL masih memuat <akun>; pemeriksaan HTTP dilewati."
           fi
