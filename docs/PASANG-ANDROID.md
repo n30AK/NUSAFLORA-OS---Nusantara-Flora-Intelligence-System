@@ -6,16 +6,16 @@ jaringan mati.
 
 ## Apa yang sebenarnya dipasang
 
-NUSAFLORA dipasang sebagai **PWA** (*Progressive Web App*), bukan sebagai
+NUSAFLORA dipasang sebagai **PWA** (_Progressive Web App_), bukan sebagai
 berkas APK.
 
-| | PWA | APK |
-|---|---|---|
-| Yang diunduh | Tidak ada berkas — peramban memasangnya dari situs | Berkas `.apk` |
-| Pembaruan | Otomatis saat dibuka | Unduh ulang manual |
-| Ikon di layar utama | Ya | Ya |
-| Tanpa bilah alamat | Ya | Ya |
-| Terbaca luring | Ya, halaman yang sudah dibuka | Ya seluruh aplikasi |
+|                     | PWA                                                | APK                 |
+| ------------------- | -------------------------------------------------- | ------------------- |
+| Yang diunduh        | Tidak ada berkas — peramban memasangnya dari situs | Berkas `.apk`       |
+| Pembaruan           | Otomatis saat dibuka                               | Unduh ulang manual  |
+| Ikon di layar utama | Ya                                                 | Ya                  |
+| Tanpa bilah alamat  | Ya                                                 | Ya                  |
+| Terbaca luring      | Ya, halaman yang sudah dibuka                      | Ya seluruh aplikasi |
 
 Perbedaannya halus di pemakaian sehari-hari, tetapi nyata: PWA **selalu
 terbaru**, sedangkan APK perlu diperbarui sendiri oleh pemakainya.
@@ -130,14 +130,14 @@ kamera langsung berfungsi normal dan pratinjau video muncul di halaman.
 
 Ada dua jalur, dan keduanya sah. Pilih sesuai kebutuhan.
 
-| | Dipasang dari situs (PWA) | APK |
-|---|---|---|
-| Yang dibagikan | Satu tautan | Berkas `.apk` |
-| Ukuran | 0 byte | ± 1 MB |
-| Muncul di Play Store | Tidak | Tidak (kecuali diunggah) |
-| Pembaruan | Otomatis | Perlu pasang ulang |
-| Peringatan keamanan Android | Tidak ada | Ada ("dari sumber tidak dikenal") |
-| Kesan saat presentasi | "Buka tautannya saja" | "Ini aplikasinya" |
+|                             | Dipasang dari situs (PWA) | APK                               |
+| --------------------------- | ------------------------- | --------------------------------- |
+| Yang dibagikan              | Satu tautan               | Berkas `.apk`                     |
+| Ukuran                      | 0 byte                    | ± 1 MB                            |
+| Muncul di Play Store        | Tidak                     | Tidak (kecuali diunggah)          |
+| Pembaruan                   | Otomatis                  | Perlu pasang ulang                |
+| Peringatan keamanan Android | Tidak ada                 | Ada ("dari sumber tidak dikenal") |
+| Kesan saat presentasi       | "Buka tautannya saja"     | "Ini aplikasinya"                 |
 
 **Rekomendasi:** bagikan tautan untuk pemakaian sehari-hari, dan simpan APK
 untuk momen ketika kesan "ini aplikasi" penting — misalnya saat bertemu relasi
@@ -167,12 +167,12 @@ dicoba; untuk dibagikan permanen, isi rahasia `ANDROID_KEYSTORE_BASE64`,
 Enambelas percobaan gagal sebelum satu APK dihasilkan. Penyebabnya
 berlapis, dan tiap lapisan menutupi lapisan di bawahnya:
 
-| Gejala | Sebab sebenarnya |
-|---|---|
-| Build menggantung sampai job habis | Bubblewrap menunggu isian `versionName` di TTY. Pipe, `yes`, dan `script -qec` tidak cukup — inquirer butuh TTY sungguhan |
-| `The provided androidSdk isn't correct` | `@bubblewrap/core` mencari folder `tools/` di akar SDK; image runner tidak punya |
-| `java.io.FileNotFoundException: --ks-key-alias` | Rahasia kata sandi yang KOSONG tetap dioper, sehingga Bubblewrap mengira sudah ada dan memakai alias kosong |
-| `ERROR stderr maxBuffer length exceeded` | **`@bubblewrap/core` memanggil `./gradlew assembleRelease` lewat `execFile`, yang buffer-nya 1 MB.** Gradle mencetak lebih dari itu, jadi prosesnya dibunuh Node |
+| Gejala                                          | Sebab sebenarnya                                                                                                                                                 |
+| ----------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build menggantung sampai job habis              | Bubblewrap menunggu isian `versionName` di TTY. Pipe, `yes`, dan `script -qec` tidak cukup — inquirer butuh TTY sungguhan                                        |
+| `The provided androidSdk isn't correct`         | `@bubblewrap/core` mencari folder `tools/` di akar SDK; image runner tidak punya                                                                                 |
+| `java.io.FileNotFoundException: --ks-key-alias` | Rahasia kata sandi yang KOSONG tetap dioper, sehingga Bubblewrap mengira sudah ada dan memakai alias kosong                                                      |
+| `ERROR stderr maxBuffer length exceeded`        | **`@bubblewrap/core` memanggil `./gradlew assembleRelease` lewat `execFile`, yang buffer-nya 1 MB.** Gradle mencetak lebih dari itu, jadi prosesnya dibunuh Node |
 
 Yang terakhir itu akar yang paling lama tersembunyi: Bubblewrap memang
 sempat mencetak "Generated Android APK", tetapi prosesnya dibunuh sesudah
@@ -194,7 +194,7 @@ APK dibangun di GitHub Actions, bukan di laptop. Menunya:
 
 **Actions → APK → Run workflow**
 
-Hasilnya dapat diunduh dari halaman *run* itu (bagian *Artifacts*), atau
+Hasilnya dapat diunduh dari halaman _run_ itu (bagian _Artifacts_), atau
 otomatis terlampir ke **Releases** bila dipicu dengan tag `apk-v1.0.0`.
 
 ### Jalan yang paling pasti: `bubblewrap init` di mesin sendiri
@@ -221,27 +221,42 @@ terpasang". Karena itu buat kunci tetap lebih dulu:
       -alias nusaflora -keyalg RSA -keysize 2048 -validity 10000
 
 Simpan `nusaflora.jks` di tempat aman — **bukan** di repositori. Lalu isi
-tiga *secret* di **Settings → Secrets and variables → Actions**:
+tiga _secret_ di **Settings → Secrets and variables → Actions**:
 
-| Nama | Isi |
-|---|---|
-| `ANDROID_KEYSTORE_BASE64` | `base64 -w0 nusaflora.jks` |
-| `ANDROID_KEYSTORE_PASSWORD` | kata sandi keystore |
-| `ANDROID_KEY_ALIAS` | `nusaflora` |
+| Nama                        | Isi                        |
+| --------------------------- | -------------------------- |
+| `ANDROID_KEYSTORE_BASE64`   | `base64 -w0 nusaflora.jks` |
+| `ANDROID_KEYSTORE_PASSWORD` | kata sandi keystore        |
+| `ANDROID_KEY_ALIAS`         | `nusaflora`                |
 
 Tanpa ketiganya, workflow tetap berjalan tetapi memakai kunci debug, dan APK
 hasilnya **tidak dapat diperbarui** — hanya untuk uji coba.
 
-### Satu langkah sesudah APK pertama jadi
+### Sidik sertifikat: tidak ada lagi langkah manual
 
-Agar APK membuka tanpa bilah alamat Chrome, sidik sertifikat harus dicatat di
-`docs/.well-known/assetlinks.json`. Ambil sidiknya:
+Agar APK membuka tanpa bilah alamat Chrome, `host` aplikasi harus menyajikan
+`/.well-known/assetlinks.json` yang memuat sidik SHA-256 sertifikat APK.
+Dulu itu langkah manual yang mudah terlupa — dan memang terlupa: berkas di
+situs Pages berisi daftar sidik **kosong**.
 
-    keytool -list -v -keystore nusaflora.jks -alias nusaflora
+Sekarang workflow **APK** menutup lingkarannya sendiri:
 
-Salin baris **SHA256** ke `sha256_cert_fingerprints` di berkas itu, lalu
-bangun ulang situs. Tanpa langkah ini APK **masih berfungsi**, hanya tampil
-dengan bilah alamat — bukan rusak, tetapi kurang meyakinkan.
+1. Menandatangani APK, lalu membaca sidiknya dari APK itu
+   (`keytool -printcert -jarfile`; cadangan `apksigner verify --print-certs`).
+2. Menyimpannya sebagai rahasia Worker `ANDROID_SHA256_CERT_FINGERPRINTS`.
+3. Mengambil `https://<host>/.well-known/assetlinks.json` dan **gagal**
+   bila sidik hari itu tidak ada di dalamnya.
+
+Tidak ada deploy ulang: rutenya `force-dynamic`, dibaca saat request.
+
+Sebabnya: setiap build memakai kunci debug baru, jadi sidiknya berubah.
+Mendaftarkannya manual berarti tautan putus pada build berikutnya tanpa ada
+yang menyadarinya.
+
+Satu hal yang tetap perlu diketahui: **APK tanpa keystore rilis tidak dapat
+memperbarui versi sebelumnya.** Bila rilis sebelumnya dipasang, copot dulu
+sebelum memasang yang baru. Mengisi `ANDROID_KEYSTORE_BASE64` menghilangkan
+masalah ini sekaligus membuat sidiknya tetap.
 
 ## Batas yang harus disampaikan apa adanya
 
