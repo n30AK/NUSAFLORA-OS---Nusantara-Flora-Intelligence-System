@@ -469,18 +469,28 @@ jobs:
           # benar-benar ADA di berkas yang disajikan. Tanpa itu Android
           # membuka APK di Custom Tab Chrome, dan tidak ada yang tahu
           # sampai dipasang di ponsel.
+          # ── BENTUK SIDIK HARUS SAMA DENGAN YANG DISAJIKAN ───────────
+          # Rute menyajikan sidik dalam bentuk KANONIK: huruf besar dan
+          # bertitik dua (`17:0F:D7:...`), karena itulah bentuk yang diminta
+          # dokumentasi Android. Sementara itu `apksigner` mencetaknya polos
+          # huruf kecil (`170fd73a...`). Membandingkan keduanya secara
+          # harfiah TIDAK PERNAH cocok — run 47270343474 gagal bukan karena
+          # sidiknya tidak terdaftar, melainkan karena bentuknya beda.
+          SIDIK_KANONIK=$(echo "$SIDIK" | tr -d ': ' | tr '[:lower:]' '[:upper:]' \
+            | sed 's/\(..\)/\1:/g; s/:$//')
+          echo "sidik kanonik: $SIDIK_KANONIK"
           ASSET=""
           for i in 1 2 3 4 5 6; do
             ASSET=$(curl -s --max-time 20 "$ALAMAT/.well-known/assetlinks.json" || true)
-            if echo "$ASSET" | grep -qi "$SIDIK"; then
+            if echo "$ASSET" | grep -qi "$SIDIK_KANONIK"; then
               echo "::notice::assetlinks memuat sidik APK ini ($ALAMAT/.well-known/assetlinks.json)."
               break
             fi
             echo "belum muncul (percobaan $i/6), menunggu edge..."
             sleep 10
           done
-          if ! echo "$ASSET" | grep -qi "$SIDIK"; then
-            echo "::error::assetlinks.json TIDAK memuat sidik $SIDIK. APK akan terbuka di Chrome, bukan layar penuh."
+          if ! echo "$ASSET" | grep -qi "$SIDIK_KANONIK"; then
+            echo "::error::assetlinks.json TIDAK memuat sidik $SIDIK_KANONIK. APK akan terbuka di Chrome, bukan layar penuh."
             echo "diterima: ${ASSET:0:300}"
             exit 1
           fi
