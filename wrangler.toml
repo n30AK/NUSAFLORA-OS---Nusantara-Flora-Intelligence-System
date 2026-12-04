@@ -1,0 +1,37 @@
+# NUSAFLORA OS — penerapan di Cloudflare Workers
+#
+# ── MENGAPA OPENNEXT ──────────────────────────────────────────────────────
+# Aplikasi ini adalah Next.js 16 dengan 424 halaman statis dan 23 route API
+# (termasuk /api/scan dan /api/scan/ai). Cloudflare Workers tidak menjalankan
+# server Node, jadi Next tidak dapat dipasang apa adanya. `@opennextjs/
+# cloudflare` mengubah keluaran Next menjadi satu Worker: halaman statis
+# menjadi aset, route API menjadi fungsi yang berjalan di runtime Workers.
+#
+# Tanpa ini, `/api/scan/ai` tidak akan ada di Cloudflare dan tombol AI akan
+# menjawab 404 — persis masalah yang membuat APK sebelumnya tidak punya
+# halaman pindai sama sekali.
+#
+# ── RUTE ──────────────────────────────────────────────────────────────────
+# Format: `alamat://pattern` + `zone_name` (atau `custom_domain`).
+# `workers.dev` sudah aktif untuk Worker ini, jadi pengujian tidak menunggu
+# DNS. Ganti `routes` bila ingin memakai domain sendiri.
+name = "nusaflora-os"
+main = ".open-next/worker.js"
+compatibility_date = "2025-03-25"
+compatibility_flags = ["nodejs_compat"]
+
+# Berkas statis hasil build Next (.next/static, public) dilayani langsung oleh
+# aset Worker — bukan lewat fungsi — sehingga cepat dan tidak memakan CPU.
+assets = { directory = ".open-next/assets", binding = "ASSETS" }
+
+[observability]
+enabled = true
+
+# ── RAHASIA ───────────────────────────────────────────────────────────────
+# JANGAN menulis kunci di berkas ini. Kunci disimpan sebagai rahasia Worker:
+#
+#   npx wrangler secret put PLANTNET_API_KEY
+#
+# Variabel non-rahasia boleh di sini.
+[vars]
+NEXT_PUBLIC_SITE_URL = "https://nusaflora-os.workers.dev"

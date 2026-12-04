@@ -17,6 +17,7 @@ import type {
 import { ScanResultView } from "./ScanResultView";
 import { CandidatePicker } from "./CandidatePicker";
 import { readPlantOffline, type FamilyGuess } from "@/lib/client/offline-scan";
+import { AiIdentify } from "./AiIdentify";
 
 /**
  * Hasil pembacaan golongan yang hanya hidup di peramban.
@@ -750,6 +751,21 @@ export function ScanClient() {
             {liveError}
           </p>
         ) : null}
+
+        {/*
+         * Panel AI sengaja diletakkan SETELAH pemindai ciri daun, bukan
+         * menggantikannya. Pemindai luring adalah jalur yang lebih dulu
+         * berjalan dan tidak mengirim apa pun; AI adalah peningkatan
+         * opsional yang menyatakan sendiri bahwa ia mengirim foto.
+         *
+         * `onChoose` sama dengan yang dipakai pemilih kandidat: memilih
+         * spesies membuka pemeriksaan penuh (dosis, racun, interaksi,
+         * sitasi). Jadi jawaban AI bermuara ke korpus, bukan ke layar
+         * terpisah yang tidak terhubung.
+         */}
+        <div className="mt-3">
+          <AiIdentify onChoose={chooseCandidate} />
+        </div>
 
         {/* ── Hasil pembacaan foto ───────────────────────────────────── */}
         {phase === "ready" && observation && qualityChip ? (

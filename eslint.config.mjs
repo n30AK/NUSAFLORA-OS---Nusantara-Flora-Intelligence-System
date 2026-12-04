@@ -19,6 +19,14 @@ const eslintConfig = defineConfig([
   },
   globalIgnores([
     ".next/**",
+    /*
+     * Keluaran OpenNext/Cloudflare (5+ MB bundel Worker). Tanpa ini eslint
+     * memeriksa bundel hasil build dan kehabisan memori (OOM) — bukan
+     * masalah kode, tetapi tetap membuat `npm run lint` gagal tanpa pesan
+     * yang berguna.
+     */
+    ".open-next/**",
+    ".wrangler/**",
     "out/**",
     "build/**",
     "coverage/**",
