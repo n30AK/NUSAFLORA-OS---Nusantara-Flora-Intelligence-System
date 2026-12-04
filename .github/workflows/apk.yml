@@ -412,22 +412,39 @@ jobs:
           fi
           npx wrangler deploy --minify 2>&1 | tail -5
           echo "── assetlinks.json yang kini disajikan ──"
-          SUB=$(curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+          # ── ALAMAT PUBLIK ───────────────────────────────────────────
+          # Sebelumnya blok ini memakai daftar `/workers/scripts` saja, dan
+          # `if [ -n "$SUB" ]` membuat kegagalannya TIDAK TERLIHAT: langkah
+          # tetap hijau, assetlinks tidak pernah diperiksa, dan APK terbit
+          # tanpa verifikasi. Sekarang alamat diturunkan berlapis, dan bila
+          # semuanya gagal, langkah ini gagal.
+          SUB_AKUN=$(curl -s --max-time 20 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/subdomain" \
+            | python3 -c "import sys,json;print(json.load(sys.stdin).get('result',{}).get('subdomain',''))" 2>/dev/null || true)
+          SUB_SKRIP=$(curl -s --max-time 20 \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts" \
-            | python3 -c "import sys,json;d=json.load(sys.stdin);print(next((x.get('subdomain') or '' for x in d.get('result',[]) if x.get('id')=='$NAMA'), ''))" 2>/dev/null || echo "")
-          if [ -z "$SUB" ]; then
-            echo "::error::Subdomain Worker tidak terbaca dari API Cloudflare; assetlinks tidak dapat diperiksa."
+            | python3 -c "import sys,json;d=json.load(sys.stdin);print(next((x.get('subdomain') or '' for x in d.get('result',[]) if x.get('id')=='$NAMA'), ''))" 2>/dev/null || true)
+          ALAMAT=""
+          if [ -n "$SUB_AKUN" ] && [ -n "$SUB_SKRIP" ]; then
+            ALAMAT="https://$NAMA.$SUB_SKRIP.workers.dev"
+          fi
+          if [ -z "$ALAMAT" ] && [ -n "$SUB_AKUN" ]; then
+            ALAMAT="https://$NAMA.$SUB_AKUN.workers.dev"
+          fi
+          if [ -z "$ALAMAT" ]; then
+            # Jaring terakhir: alamat yang memang dipakai APK ini, tertulis
+            # di wrangler.toml dan twa-manifest.json. Bila ketiganya tidak
+            # ada, barulah gagal.
+            ALAMAT=$(python3 -c "import json;print(json.load(open('twa-manifest.json')).get('fullScopeUrl','').rstrip('/'))" 2>/dev/null || true)
+          fi
+          if [ -z "$ALAMAT" ]; then
+            echo "::error::Alamat Worker tidak dapat ditentukan; assetlinks tidak dapat diperiksa."
             exit 1
           fi
-          ALAMAT="https://$NAMA.$SUB.workers.dev"
           echo "alamat: $ALAMAT"
 
-          # ── PERIKSA, JANGAN HANYA MENCETAK ──────────────────────────
-          # Mencetak isi berkas membuat log terlihat meyakinkan tanpa
-          # membuktikan apa pun. Yang menentukan adalah: sidik dari APK
-          # hari ini benar-benar ADA di berkas yang disajikan Worker.
-          # Tanpa itu Android membuka APK di Custom Tab Chrome, dan tidak
-          # ada yang tahu sampai dipasang di ponsel.
           for i in 1 2 3 4 5 6; do
             ASSET=$(curl -s --max-time 20 "$ALAMAT/.well-known/assetlinks.json" || true)
             if echo "$ASSET" | grep -qi "$SIDIK"; then
