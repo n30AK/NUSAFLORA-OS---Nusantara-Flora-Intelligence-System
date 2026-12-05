@@ -33,8 +33,16 @@ const DATA_SAYA = [
     isi: "Tidak ada akun, tidak ada kuki pelacak, tidak ada iklan. Penghitung pembatasan permintaan menyimpan sidik alamat IP di memori server selama satu menit, lalu hilang saat layanan dimulai ulang.",
   },
   {
-    judul: "Kalau Anda membuat akun",
-    isi: "Yang disimpan: alamat surel, nama panggilan, dan kata sandi Anda yang sudah diacak dengan scrypt — kata sandinya sendiri tidak dapat dibaca kembali, termasuk oleh kami. Sesi berlangsung 30 hari dan dapat diakhiri dengan keluar.",
+    /*
+     * ── INI PERNAH SALAH ────────────────────────────────────────────────
+     * Sampai 2026-12-05 bagian ini berbunyi "Kalau Anda membuat akun: …
+     * sesi 30 hari". Pendaftaran sudah dihapus, jadi kalimat itu menjanjikan
+     * sesuatu yang tidak ada — pada halaman yang justru tugasnya menyatakan
+     * apa yang disimpan. Pernyataan privasi yang tidak cocok dengan kenyataan
+     * lebih buruk daripada tidak ada pernyataan.
+     */
+    judul: "Aplikasi tidak punya akun",
+    isi: "Anda tidak membuat akun untuk membaca aplikasi ini, dan tidak ada kata sandi yang kami simpan. Yang tersisa hanyalah akun pengelola dashboard — sedikit orang, dipisahkan sepenuhnya dari aplikasi — dan kata sandinya diacak dengan scrypt sehingga tidak dapat dibaca kembali, termasuk oleh kami.",
   },
   {
     judul: "Kalau Anda mengirim kontribusi",

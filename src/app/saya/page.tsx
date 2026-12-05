@@ -40,11 +40,11 @@ export default async function SayaPage() {
         {/*
           Penunjuk ke dashboard admin.
 
-          Tanpa baris ini, orang yang memegang akun admin tetapi mengetik
-          kredensialnya di halaman masuk warga akan mendarat di sini dan
-          menyimpulkan dashboardnya rusak — pintunya tidak pernah terlihat.
-          Tautan ini tidak membocorkan apa pun: yang dilindungi adalah isi
-          dashboard, bukan keberadaannya.
+          Aplikasi tidak punya pintu masuk sama sekali — pintunya hanya satu,
+          di `/ops/masuk`. Tanpa penunjuk ini, pemilik yang mencari "tempat
+          masuk" akan menyimpulkan aplikasinya rusak. Tautan ini tidak
+          membocorkan apa pun: yang dilindungi adalah isi dashboard, bukan
+          keberadaannya.
         */}
         <p className="mt-3 text-xs text-muted">
           Mengelola aplikasi?{" "}
