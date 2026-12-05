@@ -282,7 +282,8 @@ Sidik kedaluwarsa otomatis setelah 35 hari oleh `nf_purge_ops()`.
 # 2. Rahasia server untuk dashboard
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 
-# 3. Akun admin pertama — memakai kunci server, bukan kunci publik
+# 3. Akun admin pertama — memakai kunci server, bukan kunci publik.
+#    Panduan langkah demi langkah: docs/BUAT-AKUN-ADMIN.md
 SUPABASE_SERVICE_ROLE_KEY=… node scripts/buat-admin-produksi.mjs \
   --email pengelola@contoh.id --nama "Nama Pengelola" --peran pemilik
 #    Sandi diketik lewat prompt tersembunyi (minimal 12 karakter).
