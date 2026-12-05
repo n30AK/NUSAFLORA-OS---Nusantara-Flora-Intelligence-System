@@ -114,6 +114,17 @@ export function AdminShell({
                 {admin.role}
               </div>
             </div>
+            {/*
+              Tautan sandi diletakkan di sini, bukan di daftar menu kiri:
+              itu bukan halaman kerja, dan menaruhnya sederajat dengan
+              "Korpus" membuatnya terbaca sebagai tugas rutin.
+            */}
+            <Link
+              href="/ops/sandi"
+              className="rounded-lg border border-white/20 px-3 py-1.5 text-xs text-white/80 transition hover:bg-white/10"
+            >
+              Sandi
+            </Link>
             <button
               type="button"
               onClick={keluar}

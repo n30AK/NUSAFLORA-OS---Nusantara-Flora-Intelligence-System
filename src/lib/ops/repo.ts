@@ -138,6 +138,15 @@ export interface BarisAdmin {
   readonly role: "pemilik" | "operator" | "pembaca";
   readonly disabled: boolean;
   readonly last_login_at: string | null;
+  /**
+   * Sandi saat ini bersifat SEMENTARA dan harus diganti pemiliknya.
+   *
+   * Kolom ini ada sejak migrasi 006, tetapi bertahun-tahun tidak dibaca kode
+   * mana pun — komentar skemanya menjanjikan "dipaksa naik saat masuk
+   * berhasil" tanpa ada yang menepatinya. Sekarang dibaca `ganti-sandi.ts`.
+   * Opsional karena jalur berkas (pengembangan luring) tidak memilikinya.
+   */
+  readonly rehash_needed?: boolean;
   /* Master data (migrasi 007). Boleh kosong: akun lama tidak perlu diisi. */
   readonly created_at?: string | null;
   readonly jabatan?: string | null;

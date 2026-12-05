@@ -7,6 +7,7 @@ import { jalankanSemuaAgen, ringkasLaporan } from "@/lib/ops/agents";
 import { ringkasanPemakaian } from "@/lib/ops/telemetry";
 import { daftarTemuan } from "@/lib/ops/temuan";
 import { daftarPeristiwa, modeRepo } from "@/lib/ops/repo";
+import { sandiSementara } from "@/lib/ops/ganti-sandi";
 import { AdminShell } from "./AdminShell";
 import { DeretPemakaian } from "./DeretPemakaian";
 
@@ -33,6 +34,18 @@ function waktu(iso: string): string {
 export default async function HalamanOps() {
   const sesi = await adminSekarang();
   if (!sesi) redirect("/ops/masuk");
+
+  /*
+   * Sandi sementara memaksa jalan ke halaman ganti sandi SEBELUM apa pun
+   * ditampilkan. Akun yang sandinya dibuat orang lain — lewat SQL atau oleh
+   * rekan kerja — dapat dibuka oleh orang itu kapan saja. Membiarkan
+   * dashboard dipakai dengan keadaan itu berarti memberi rasa aman yang tidak
+   * dimiliki pemakainya.
+   *
+   * Diperiksa di sini, bukan di layout: layout /ops sengaja tidak membaca
+   * cookie sama sekali (lihat komentar di layout.tsx).
+   */
+  if (await sandiSementara(sesi.admin.email)) redirect("/ops/sandi");
 
   const [{ potret, tidakDiperiksa }, pemakaian, temuan, peristiwa] =
     await Promise.all([
