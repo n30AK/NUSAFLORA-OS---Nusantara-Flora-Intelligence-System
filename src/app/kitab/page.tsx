@@ -35,6 +35,18 @@ export default async function KitabPage({
 }) {
   const { k } = await searchParams;
   const summary = await getCodexSummary();
+  /*
+   * Korpus yang berlaku = kode + suntingan basis data.
+   *
+   * `bacaKorpus` tidak pernah melempar: bila Supabase tidak terjangkau ia
+   * mengembalikan korpus kode apa adanya. Jadi halaman ini tetap dapat
+   * dirender — suntingan terakhir saja yang tertinggal, bukan seluruh isinya.
+   */
+  /*
+   * Lapisan suntingan sudah dipasang di tata letak (`pasangKorpus`), jadi
+   * pembacaan di sini tetap sinkron dan tidak menambah perjalanan basis data
+   * kedua pada permintaan yang sama.
+   */
   const all = getAllFlora();
   const activeKingdom = KINGDOMS.find((kk) => kk.id === k)?.id as
     KingdomId | undefined;

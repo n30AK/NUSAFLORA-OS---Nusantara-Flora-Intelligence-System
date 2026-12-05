@@ -23,15 +23,23 @@ interface Account {
   readonly role: string;
 }
 
-type State = { kind: "memuat" } | { kind: "tamu" } | { kind: "masuk"; akun: Account };
+type State =
+  { kind: "memuat" } | { kind: "tamu" } | { kind: "masuk"; akun: Account };
 
-export function AccountBadge({ tone = "gelap" }: { tone?: "gelap" | "terang" }) {
+export function AccountBadge({
+  tone = "gelap",
+}: {
+  tone?: "gelap" | "terang";
+}) {
   const [state, setState] = useState<State>({ kind: "memuat" });
 
   useEffect(() => {
     let alive = true;
     fetch("/api/akun/saya")
-      .then((r) => r.json() as Promise<{ ok: boolean; data?: { akun: Account | null } }>)
+      .then(
+        (r) =>
+          r.json() as Promise<{ ok: boolean; data?: { akun: Account | null } }>,
+      )
       .then((json) => {
         if (!alive) return;
         const akun = json.ok ? (json.data?.akun ?? null) : null;
@@ -53,17 +61,32 @@ export function AccountBadge({ tone = "gelap" }: { tone?: "gelap" | "terang" }) 
   if (state.kind === "memuat") {
     // Kerangka seukuran hasil akhir, supaya header tidak melompat saat nama
     // muncul. Lebar tetap, tidak berdenyut.
-    return <span aria-hidden="true" className={`h-7 w-16 rounded-pill border ${base}`} />;
+    return (
+      <span
+        aria-hidden="true"
+        className={`h-7 w-16 rounded-pill border ${base}`}
+      />
+    );
   }
 
   if (state.kind === "tamu") {
+    /*
+     * ── TIDAK ADA TOMBOL MASUK UNTUK PENGUNJUNG ─────────────────────────
+     * Aplikasi Nusaflora dan dashboard admin kini dua aplikasi yang berbagi
+     * satu basis data. Pengunjung aplikasi tidak punya akun sejak pintu
+     * pendaftaran warga dihapus; menyisakan tombol "Masuk" hanya akan
+     * mengantar orang ke halaman yang tidak lagi menerimanya.
+     *
+     * Yang tetap ada hanyalah bentuk netral — ruang kosong selebar tombol,
+     * supaya header tidak melompat antara halaman. Akun pengelola masuk
+     * lewat alamat dashboard, dan itu tidak ditautkan dari sini dengan
+     * sengaja: halaman publik tidak perlu mengumumkan pintu admin.
+     */
     return (
-      <Link
-        href="/masuk"
-        className={`shrink-0 rounded-pill border px-2.5 py-1.5 text-[11px] font-bold transition ${base}`}
-      >
-        Masuk
-      </Link>
+      <span
+        aria-hidden="true"
+        className={`h-7 w-16 rounded-pill border border-transparent`}
+      />
     );
   }
 

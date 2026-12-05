@@ -31,7 +31,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import { PustakaTaru } from "@/components/companion/PustakaTaru";
 import { Icon } from "@/components/brand/Icon";
 import { LogoMark } from "@/components/brand/Logo";
-import { PRIMARY_NAV, type NavCounts } from "@/lib/nav";
+import { PRIMARY_NAV, type NavCounts, type NavGroup } from "@/lib/nav";
+import type { IconName } from "@/components/brand/Icon";
 import { SidebarMenu } from "./SidebarMenu";
 import { AccountBadge } from "./AccountBadge";
 
@@ -44,10 +45,22 @@ function isActive(pathname: string, href: string, exact = false): boolean {
 export function AppShell({
   children,
   counts,
+  groups,
+  primary,
 }: {
   children: ReactNode;
   /** Angka korpus untuk lencana sidebar. Diisi `layout.tsx` dari `getCodexSummary`. */
   counts?: NavCounts;
+  /** Menu yang sudah menerapkan ubahan dari dashboard (CMS). */
+  groups?: readonly NavGroup[];
+  /** Bilah bawah ponsel, juga sudah menerapkan ubahan. */
+  primary?: readonly {
+    href: string;
+    label: string;
+    icon: IconName;
+    exact: boolean;
+    center?: boolean;
+  }[];
 }) {
   const pathname = usePathname() ?? "/";
   const [open, setOpen] = useState(false);
@@ -214,6 +227,7 @@ export function AppShell({
             >
               <SidebarMenu
                 counts={counts}
+                groups={groups}
                 withLogo={false}
                 onNavigate={() => setOpen(false)}
                 className="h-full"
@@ -229,7 +243,7 @@ export function AppShell({
           aria-label="Menu samping"
           className="no-print sticky top-(--nf-header) hidden h-[calc(100dvh-var(--nf-header))] w-72 shrink-0 border-r border-white/10 bg-deep lg:block xl:w-80"
         >
-          <SidebarMenu counts={counts} />
+          <SidebarMenu counts={counts} groups={groups} />
         </aside>
 
         <main
@@ -247,34 +261,36 @@ export function AppShell({
         className="no-print safe-bottom fixed inset-x-0 bottom-0 z-40 border-t border-line bg-white/95 backdrop-blur lg:hidden"
       >
         <ul className="mx-auto flex max-w-md items-stretch justify-around px-1 pt-1.5">
-          {PRIMARY_NAV.map((item) => {
-            const active = isActive(pathname, item.href, item.exact);
-            return (
-              <li key={item.href} className="flex-1">
-                <Link
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold tracking-wide transition ${
-                    active ? "text-leaf" : "text-muted"
-                  }`}
-                >
-                  <span
-                    className={
-                      "center" in item && item.center
-                        ? "-mt-6 grid h-14 w-14 place-items-center rounded-full border-4 border-cream bg-leaf text-white shadow-float"
-                        : "grid h-8 w-8 place-items-center rounded-full"
-                    }
+          {(primary && primary.length > 0 ? primary : PRIMARY_NAV).map(
+            (item) => {
+              const active = isActive(pathname, item.href, item.exact);
+              return (
+                <li key={item.href} className="flex-1">
+                  <Link
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`flex flex-col items-center gap-0.5 rounded-xl px-1 py-1.5 text-[10px] font-bold tracking-wide transition ${
+                      active ? "text-leaf" : "text-muted"
+                    }`}
                   >
-                    <Icon
-                      name={item.icon}
-                      size={"center" in item && item.center ? 24 : 20}
-                    />
-                  </span>
-                  {item.label}
-                </Link>
-              </li>
-            );
-          })}
+                    <span
+                      className={
+                        "center" in item && item.center
+                          ? "-mt-6 grid h-14 w-14 place-items-center rounded-full border-4 border-cream bg-leaf text-white shadow-float"
+                          : "grid h-8 w-8 place-items-center rounded-full"
+                      }
+                    >
+                      <Icon
+                        name={item.icon}
+                        size={"center" in item && item.center ? 24 : 20}
+                      />
+                    </span>
+                    {item.label}
+                  </Link>
+                </li>
+              );
+            },
+          )}
         </ul>
       </nav>
     </div>

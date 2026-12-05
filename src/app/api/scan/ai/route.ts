@@ -8,6 +8,7 @@ import {
   isAllowedImageType,
   MAX_IMAGE_BYTES,
 } from "@/lib/services/plant-ai";
+import { catatPanggilanAi } from "@/lib/ops/telemetry";
 
 /**
  * POST /api/scan/ai — pengenalan spesies dengan Pl@ntNet.
@@ -67,7 +68,9 @@ export async function POST(req: NextRequest) {
       return fail("BAD_REQUEST", "Badan permintaan tidak dapat dibaca.");
     }
 
-    const mentah = form.getAll("images").filter((v): v is File => v instanceof File);
+    const mentah = form
+      .getAll("images")
+      .filter((v): v is File => v instanceof File);
     if (mentah.length === 0) {
       return fail("BAD_REQUEST", "Tidak ada gambar yang dikirim.");
     }
@@ -98,9 +101,21 @@ export async function POST(req: NextRequest) {
 
     const organ = form.get("organ");
     const organSah =
-      organ === "leaf" || organ === "flower" || organ === "fruit" || organ === "bark"
+      organ === "leaf" ||
+      organ === "flower" ||
+      organ === "fruit" ||
+      organ === "bark"
         ? organ
         : "auto";
+
+    /*
+     * Telemetri: satu baris per panggilan, tanpa foto dan tanpa IP. Ini yang
+     * membuat dashboard dapat menjawab "apakah AI sehat" dan "berapa kuota
+     * tersisa" — pertanyaan yang sebelumnya tidak terjawab sama sekali,
+     * karena satu-satunya cara mengetahuinya adalah mencoba dan menunggu
+     * galat 429 muncul di depan pengguna.
+     */
+    const mulai = Date.now();
 
     try {
       const hasil = await identifyWithPlantNet({
@@ -120,6 +135,15 @@ export async function POST(req: NextRequest) {
         project: process.env.PLANTNET_PROJECT ?? undefined,
       });
 
+      void catatPanggilanAi({
+        ok: true,
+        latencyMs: Date.now() - mulai,
+        candidates: hasil.candidates.length,
+        topScore: hasil.candidates[0]?.score ?? null,
+        quotaRemaining: hasil.remaining,
+        errorCode: null,
+      });
+
       return ok({
         kandidat: hasil.candidates,
         sisaKuota: hasil.remaining,
@@ -133,6 +157,15 @@ export async function POST(req: NextRequest) {
           "Pengenalan oleh Pl@ntNet (my.plantnet.org) — foto tidak disimpan, hanya dipakai selama identifikasi.",
       });
     } catch (err) {
+      void catatPanggilanAi({
+        ok: false,
+        latencyMs: Date.now() - mulai,
+        candidates: null,
+        topScore: null,
+        quotaRemaining: null,
+        errorCode: err instanceof AiError ? err.code : "GALAT_TAK_TERDUGA",
+      });
+
       if (err instanceof AiError) {
         /* Kode galat dipetakan ke status HTTP yang bermakna. */
         if (err.code === "TANPA_KUNCI") {

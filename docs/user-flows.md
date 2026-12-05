@@ -1,6 +1,7 @@
 # User Flow NUSAFLORA OS
 
 ## Flow 1: Rakyat di Kebun
+
 ```mermaid
 flowchart TD
 A[Buka App] --> B[Tekan FAB Scan]
@@ -8,7 +9,7 @@ B --> C[Foto Daun]
 C --> D[Ciri daun diukur di ponsel]
 D --> E[Golongan tumbuhan + ciri pembeda + jebakannya]
 E --> F[Pengguna memilih tanamannya]
-F --> G[Sepuluh agen memeriksa pilihan itu]
+F --> G[Sepuluh agen pemantau (lima di antaranya juga dipakai di /ops/agen) memeriksa pilihan itu]
 G --> H[Cek interaksi obat]
 H --> I{Bahaya?}
 I -->|Merah| J[Tampilkan alarm + konsultasi]
@@ -16,6 +17,7 @@ I -->|Hijau| K[Lihat produk berizin BPOM]
 ```
 
 ## Flow 2: Petani ke Pabrik
+
 ```mermaid
 flowchart TD
 A[Lihat Harga NUSA-TANIA] --> B[Klik Jual Panen]
@@ -27,6 +29,7 @@ F --> G[Produk Jadi Ada Nama Petani]
 ```
 
 ## Flow 3: Pabrik CPOTB
+
 ```mermaid
 flowchart TD
 A[Terima Batch Petani] --> B[QC Lab LIMS]
@@ -38,6 +41,7 @@ F --> G[Jual di Marketplace]
 ```
 
 ## Flow 4: NUSA-PUSAKA
+
 ```mermaid
 flowchart TD
 A[Tim Lapangan ke Adat] --> B[Minta FPIC]

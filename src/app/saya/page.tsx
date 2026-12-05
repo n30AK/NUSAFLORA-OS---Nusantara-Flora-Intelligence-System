@@ -37,6 +37,25 @@ export default async function SayaPage() {
           Semua yang ada di NUSAFLORA, dalam satu halaman. Tidak ada menu
           tersembunyi dan tidak ada fitur berbayar.
         </p>
+        {/*
+          Penunjuk ke dashboard admin.
+
+          Aplikasi tidak punya pintu masuk sama sekali — pintunya hanya satu,
+          di `/ops/masuk`. Tanpa penunjuk ini, pemilik yang mencari "tempat
+          masuk" akan menyimpulkan aplikasinya rusak. Tautan ini tidak
+          membocorkan apa pun: yang dilindungi adalah isi dashboard, bukan
+          keberadaannya.
+        */}
+        <p className="mt-3 text-xs text-muted">
+          Mengelola aplikasi?{" "}
+          <Link
+            href="/ops/masuk"
+            className="font-semibold text-teal-deep underline decoration-line underline-offset-2 hover:decoration-teal-deep"
+          >
+            Masuk ke dashboard pemantauan
+          </Link>
+          .
+        </p>
       </header>
 
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">

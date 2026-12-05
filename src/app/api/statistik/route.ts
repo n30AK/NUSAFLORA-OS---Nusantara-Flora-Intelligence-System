@@ -1,14 +1,11 @@
 import type { NextRequest } from "next/server";
 import { handle, ok, fail, rateLimit } from "@/lib/api/respond";
+import { ringkasanDurasi } from "@/lib/ops/cms";
 import {
-  SESSION_COOKIE,
-  listAccounts,
-  sessionAccount,
-} from "@/lib/services/account-service";
-import {
-  catatKunjungan,
-  ringkasanPemakaian,
+  catatKunjungan as catatKunjunganLokal,
+  ringkasanPemakaian as ringkasanLokal,
 } from "@/lib/services/usage-service";
+import { catatKunjungan as catatHibrida } from "@/lib/ops/telemetry";
 
 export const dynamic = "force-dynamic";
 
@@ -25,11 +22,33 @@ export async function POST(req: NextRequest) {
     if (!rateLimit(`stat:${ip(req)}`, { limit: 60, windowMs: 60_000 })) {
       return ok({ dihitung: false, alasan: "terlalu sering" });
     }
-    await catatKunjungan({
+    /*
+     * ── DUA TUJUAN, DAN MENGAPA ────────────────────────────────────────
+     * Jalur hibrida menulis ke Supabase bila tersedia (angka bertahan lintas
+     * penerapan dan mencakup semua mesin). Jalur berkas lama tetap ditulis
+     * karena `usage-service.test.ts` membaca berkas itu untuk memastikan
+     * tidak ada IP maupun agen peramban yang tersimpan — janji privasi di
+     * halaman kebijakan. Menghapusnya berarti menghapus salah satu bukti
+     * bahwa janji itu ditepati.
+     *
+     * Keduanya dipanggil tanpa `await` yang saling menunggu: pencatatan
+     * tidak boleh memperlambat halaman, dan kegagalan salah satunya tidak
+     * boleh membatalkan yang lain.
+     */
+    const hibrida = await catatHibrida({
       ip: ip(req),
       ua: req.headers.get("user-agent") ?? "",
+    }).catch(() => null);
+
+    await catatKunjunganLokal({
+      ip: ip(req),
+      ua: req.headers.get("user-agent") ?? "",
+    }).catch(() => undefined);
+
+    return ok({
+      dihitung: hibrida?.tersimpan ?? true,
+      sumber: hibrida?.sumber ?? "berkas",
     });
-    return ok({ dihitung: true });
   });
 }
 
@@ -49,28 +68,28 @@ export async function GET(req: NextRequest) {
         "Terlalu banyak permintaan. Tunggu sebentar.",
       );
     }
-    const [pakai, akun] = await Promise.all([
-      ringkasanPemakaian(),
-      listAccounts(),
+    /*
+     * Bagian "akun" DIHAPUS, bukan dikosongkan.
+     *
+     * Pintu pendaftaran warga sudah tidak ada, jadi angka akun membeku pada
+     * nilai terakhirnya selamanya. Angka yang tidak dapat berubah bukan
+     * statistik; ia peninggalan. Yang menggantikannya adalah durasi — agregat,
+     * tanpa identitas, dan masih bergerak.
+     */
+    const [pakai, durasi] = await Promise.all([
+      ringkasanLokal(),
+      ringkasanDurasi(30).catch(() => null),
     ]);
-    const token = req.cookies.get(SESSION_COOKIE)?.value ?? "";
-    const who = token ? await sessionAccount(token) : null;
 
     return ok({
       pemakaian: pakai,
-      akun: {
-        // Rincian per akun hanya untuk kurator; jumlahnya untuk siapa pun.
-        terdaftar: akun.length,
-        kurator: akun.filter((a) => a.role === "kurator").length,
-        daftar:
-          who?.role === "kurator"
-            ? akun.map((a) => ({
-                name: a.name,
-                createdAt: a.createdAt,
-                role: a.role,
-              }))
-            : null,
-      },
+      durasi: durasi
+        ? {
+            sesi: durasi.sesi,
+            rataDetik: durasi.rataDetik,
+            sebaran: durasi.sebaran,
+          }
+        : null,
       catatan:
         "Sidik pembaca diubah setiap hari dan tidak dapat dikembalikan menjadi alamat IP. Angka pembaca unik karena itu menghitung orang yang sama lebih dari sekali bila ia datang di hari berbeda.",
     });

@@ -25,6 +25,15 @@ import { LogoLockup } from "@/components/brand/Logo";
 import { NAV_GROUPS, activeIn, type NavCounts, type NavGroup } from "@/lib/nav";
 
 export interface SidebarProps {
+  /**
+   * Susunan menu yang sudah menerapkan ubahan dari dashboard.
+   *
+   * Tanpa prop ini, sidebar memakai `NAV_GROUPS` apa adanya — perilaku yang
+   * dibutuhkan halaman pamer dan uji yang tidak punya basis data. Susunan
+   * kosong juga jatuh ke `NAV_GROUPS`: menu tidak boleh hilang hanya karena
+   * ubahan gagal dibaca.
+   */
+  readonly groups?: readonly NavGroup[];
   /** Angka korpus untuk lencana. Server mengisinya; tanpa ini lencana disembunyikan. */
   readonly counts?: NavCounts;
   /** Dipanggil setiap tautan diklik — laci memakainya untuk menutup diri. */
@@ -41,7 +50,9 @@ function readStoredCollapse(): ReadonlySet<string> {
     const raw = window.localStorage.getItem("nf-sidebar-terlipat");
     if (!raw) return new Set<string>();
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set(parsed.filter((v): v is string => typeof v === "string")) : new Set<string>();
+    return Array.isArray(parsed)
+      ? new Set(parsed.filter((v): v is string => typeof v === "string"))
+      : new Set<string>();
   } catch {
     return new Set<string>();
   }
@@ -51,7 +62,13 @@ function itemKey(group: string, href: string) {
   return `${group}:${href}`;
 }
 
-export function SidebarMenu({ counts, onNavigate, withLogo = false, className = "" }: SidebarProps) {
+export function SidebarMenu({
+  counts,
+  groups,
+  onNavigate,
+  withLogo = false,
+  className = "",
+}: SidebarProps) {
   const pathname = usePathname() ?? "/";
   const current = activeIn(pathname);
   /*
@@ -60,14 +77,18 @@ export function SidebarMenu({ counts, onNavigate, withLogo = false, className = 
    * `setState` memicu render kedua yang tidak perlu, dan itulah pola yang
    * ditolak aturan lint `react-hooks/set-state-in-effect`.
    */
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(readStoredCollapse);
+  const [collapsed, setCollapsed] =
+    useState<ReadonlySet<string>>(readStoredCollapse);
   const baseId = useId();
 
   /* Setiap kali pilihan berubah, simpan. Ini sinkronisasi ke sistem luar —
      satu-satunya jenis efek yang memang diperlukan di sini. */
   useEffect(() => {
     try {
-      window.localStorage.setItem("nf-sidebar-terlipat", JSON.stringify([...collapsed]));
+      window.localStorage.setItem(
+        "nf-sidebar-terlipat",
+        JSON.stringify([...collapsed]),
+      );
     } catch {
       /* Mode privat dapat menolak penulisan; lupakan saja. */
     }
@@ -91,9 +112,12 @@ export function SidebarMenu({ counts, onNavigate, withLogo = false, className = 
         </div>
       ) : null}
 
-      <nav aria-label="Menu aplikasi" className="flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+      <nav
+        aria-label="Menu aplikasi"
+        className="flex-1 overflow-y-auto overscroll-contain px-3 py-4"
+      >
         <ul className="space-y-4">
-          {NAV_GROUPS.map((group) => (
+          {(groups && groups.length > 0 ? groups : NAV_GROUPS).map((group) => (
             <GroupBlock
               key={group.id}
               group={group}
@@ -178,11 +202,14 @@ function GroupBlock({
       </h2>
 
       <div id={panelId} hidden={!open}>
-        <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-white/40">{group.hint}</p>
+        <p className="px-2 pb-1.5 pt-1 text-[10px] leading-snug text-white/40">
+          {group.hint}
+        </p>
         <ul className="space-y-0.5">
           {group.items.map((item) => {
             const active = item.href === activeHref;
-            const n = item.countKey && counts ? counts[item.countKey] : undefined;
+            const n =
+              item.countKey && counts ? counts[item.countKey] : undefined;
             return (
               <li key={itemKey(group.id, item.href)}>
                 <Link
@@ -202,7 +229,9 @@ function GroupBlock({
                   />
                   <span className="min-w-0 flex-1">
                     <span className="flex items-baseline gap-1.5">
-                      <span className="text-[12px] font-bold leading-snug">{item.label}</span>
+                      <span className="text-[12px] font-bold leading-snug">
+                        {item.label}
+                      </span>
                       {typeof n === "number" ? (
                         <span className="ml-auto shrink-0 font-mono text-[10px] tabular-nums text-white/35">
                           {n}

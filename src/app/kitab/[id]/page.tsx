@@ -53,6 +53,11 @@ export default async function MonographPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
+  /*
+   * Monograf dibaca dari korpus yang BERLAKU — kode, dengan suntingan basis
+   * data di atasnya. Bila Supabase tidak terjangkau, `bacaKorpus` jatuh ke
+   * kode dan halaman tetap tampil utuh.
+   */
   const flora = getFlora(id);
   if (!flora) notFound();
 

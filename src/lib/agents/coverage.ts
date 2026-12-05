@@ -262,13 +262,6 @@ export const SURFACES: readonly Surface[] = [
     via: "Bisa dicapai dengan menyebut profil/aksesibilitas/kontras/tema",
   },
   {
-    route: "/masuk",
-    name: "Masuk & Akun",
-    content: "Membuat akun dan masuk dengan surel serta kata sandi",
-    reach: "terjangkau",
-    via: "Bisa dicapai dengan menyebut masuk/daftar/akun/kata sandi",
-  },
-  {
     /*
      * Halaman ini HANYA muncul saat perangkat tanpa koneksi dan halaman yang
      * diminta belum pernah dibuka. Ia tidak ada di menu karena tidak ada yang

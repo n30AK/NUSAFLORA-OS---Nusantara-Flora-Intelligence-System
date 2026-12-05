@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SectionHeading } from "@/components/codex/CodexUI";
 import { Icon } from "@/components/brand/Icon";
-import { listAccounts } from "@/lib/services/account-service";
+import { ringkasanDurasi } from "@/lib/ops/cms";
 import { ringkasanPemakaian } from "@/lib/services/usage-service";
 
 export const metadata: Metadata = {
@@ -30,10 +30,11 @@ function angka(n: number): string {
  * keputusan yang tertulis di `usage-service.ts`.
  */
 export default async function StatistikPage() {
-  const [pakai, akun] = await Promise.all([
+  const [pakai, durasi30] = await Promise.all([
     ringkasanPemakaian(),
-    listAccounts(),
+    ringkasanDurasi(30).catch(() => null),
   ]);
+  const durasi = durasi30?.rataDetik ?? 0;
 
   const kartu = [
     {
@@ -51,10 +52,18 @@ export default async function StatistikPage() {
       nilai: angka(pakai.tujuhHari.kunjungan),
       ket: "kunjungan",
     },
+    /*
+     * "Akun terdaftar" diganti durasi.
+     *
+     * Pintu pendaftaran warga sudah dihapus, jadi angka akun akan membeku
+     * pada nilai terakhirnya selamanya — angka yang tidak dapat berubah
+     * bukan statistik, ia peninggalan. Durasi rata-rata menjawab pertanyaan
+     * yang lebih berguna: apakah orang tinggal, atau langsung pergi.
+     */
     {
-      label: "Akun terdaftar",
-      nilai: angka(akun.length),
-      ket: "orang yang membuat akun",
+      label: "Rata-rata kunjungan",
+      nilai: durasi > 0 ? `${Math.round(durasi / 60)} mnt` : "—",
+      ket: "dari sesi yang terukur",
     },
   ];
 
@@ -109,8 +118,8 @@ export default async function StatistikPage() {
                 : "belum ada",
             },
             {
-              t: "Akun kurator",
-              v: `${angka(akun.filter((a) => a.role === "kurator").length)} orang`,
+              t: "Sesi terukur (30 hari)",
+              v: angka(durasi30?.sesi ?? 0),
             },
           ].map((d) => (
             <div
@@ -147,8 +156,14 @@ export default async function StatistikPage() {
                 terhitung tiga kali.
               </li>
               <li>
-                <strong>Penghitung memuat halaman, bukan durasi.</strong> Satu
-                orang yang membuka sepuluh halaman terhitung sepuluh kunjungan.
+                <strong>Kunjungan ≠ orang.</strong> Satu orang yang membuka
+                sepuluh halaman terhitung sepuluh kunjungan.
+              </li>
+              <li>
+                <strong>Durasi disimpan sebagai sebaran, bukan per orang.</strong>{" "}
+                Angka rata-rata di atas berasal dari keranjang harian; tidak ada
+                satu baris pun yang menghubungkan satu durasi dengan satu orang
+                atau satu halaman.
               </li>
               <li>
                 <strong>Dihitung per mesin.</strong> Bila aplikasi kelak
@@ -170,12 +185,8 @@ export default async function StatistikPage() {
       </section>
 
       <p className="text-center text-[11px] text-muted">
-        Ingin angka per akun (nama dan tanggal daftar)? Itu hanya tampil untuk
-        akun berperan kurator, lewat{" "}
-        <code className="rounded bg-line/60 px-1 py-0.5 font-mono text-[10px]">
-          /api/statistik
-        </code>
-        .
+        Angka yang lebih rinci — termasuk sebaran durasi dan menu aplikasi —
+        ada di dashboard pengelola, yang memerlukan akun tersendiri.
       </p>
     </div>
   );

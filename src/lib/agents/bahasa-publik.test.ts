@@ -22,12 +22,29 @@ import { join } from "node:path";
 
 const SRC = join(process.cwd(), "src");
 
+/**
+ * Pohon yang BUKAN ruang tamu.
+ *
+ * Dashboard admin (`src/app/ops/`) adalah ruang kerja operator: di sana kata
+ * seperti "deploy", "bug", dan "supabase" adalah istilah yang benar, dan
+ * menyamarkannya justru membuat dashboard tidak dapat dipakai. Penjaga ini
+ * tetap berlaku untuk seluruh permukaan yang dibaca pengunjung; ia hanya
+ * berhenti di pintu ruang kerja, sama seperti komentar kode yang boleh
+ * menyebut apa saja.
+ *
+ * Pengecualian ini sempit dan disebut namanya — bukan pola luas — supaya
+ * halaman publik baru yang lupa diri tetap tertangkap.
+ */
+const RUANG_KERJA = join(SRC, "app", "ops");
+
 function berkasUI(dir: string): string[] {
   const out: string[] = [];
   for (const e of readdirSync(dir)) {
     const full = join(dir, e);
-    if (statSync(full).isDirectory()) out.push(...berkasUI(full));
-    else if (e.endsWith(".tsx")) out.push(full);
+    if (statSync(full).isDirectory()) {
+      if (full === RUANG_KERJA) continue;
+      out.push(...berkasUI(full));
+    } else if (e.endsWith(".tsx")) out.push(full);
   }
   return out;
 }
