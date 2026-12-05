@@ -260,20 +260,42 @@ Sidik kedaluwarsa otomatis setelah 35 hari oleh `nf_purge_ops()`.
 
 ## Menerapkan
 
+### Status di basis data produksi (`emewanoimhpualuegduw`)
+
+| Perihal                                   | Status                                              |
+| ----------------------------------------- | --------------------------------------------------- |
+| Migrasi 006 (9 tabel + 4 RPC)             | terpasang                                           |
+| Migrasi 007 (menu, korpus, durasi)        | terpasang                                           |
+| Migrasi 008 (`nf_purge_ops` benar + izin) | terpasang; diverifikasi di katalog                  |
+| `nf_purge_ops` dari `anon`                | **tertutup** — hanya `service_role`                 |
+| `nf_dwell_summary` label                  | seragam dengan jalur berkas (`10–60 detik`, dst.)   |
+| `flora_taxa`                              | berisi; editor korpus menimpa per-id, bukan mengisi |
+| `ops_admins`                              | **belum ada akun** — langkah 3 di bawah             |
+
+### Urutan penerapan
+
 ```bash
-# 1. Migrasi skema (sekali)
-#    supabase/migrations/006_ops_dashboard.sql — lihat catatan di dalamnya
-#    tentang `citext` yang wajib disebut `extensions.citext`.
+# 1. Migrasi — hanya yang belum terpasang.
+#    006 memakai `citext`; di Supabase wajib disebut `extensions.citext`.
+#    008 WAJIB: memperbaiki kolom dan menutup nf_purge_ops dari anon.
 
 # 2. Rahasia server untuk dashboard
 npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 
-# 3. Buat akun admin pertama
-node scripts/ops-admin.mjs tambah --email ... --peran pemilik
+# 3. Akun admin pertama — memakai kunci server, bukan kunci publik
+SUPABASE_SERVICE_ROLE_KEY=… node scripts/buat-admin-produksi.mjs \
+  --email pengelola@contoh.id --nama "Nama Pengelola" --peran pemilik
+#    Sandi diketik lewat prompt tersembunyi (minimal 12 karakter).
+#    Skrip memeriksa kuncinya lebih dulu dan memberi tahu bila migrasi 006
+#    belum terpasang — bukan gagal dengan pesan Postgres mentah.
 
 # 4. Terapkan
 npm run deploy
 ```
+
+`scripts/ops-admin.mjs` tetap ada untuk mengelola akun berikutnya; skrip
+`buat-admin-produksi.mjs` hanya membungkusnya agar kunci server tidak perlu
+dimasukkan ke berkas mana pun.
 
 Bila `SUPABASE_SERVICE_ROLE_KEY` belum diisi, dashboard tetap berjalan dalam mode
 berkas: semua fungsi tersedia, tetapi angka dan temuan hanya bertahan selama proses
