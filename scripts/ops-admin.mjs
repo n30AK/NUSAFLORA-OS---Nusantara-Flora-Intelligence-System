@@ -73,7 +73,25 @@ function hashPassword(sandi, salt = randomBytes(16)) {
 
 /** Membaca kata sandi tanpa menampilkannya dan tanpa meninggalkan jejak. */
 function tanyaSandi(prompt) {
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    /*
+     * Prompt tersembunyi memerlukan terminal. Tanpa TTY — dijalankan dari
+     * skrip, dari CI, atau dengan `< /dev/null` — `question()` tidak pernah
+     * dipanggil balik dan skrip menggantung tanpa satu kata pun penjelasan;
+     * satu-satunya keluaran adalah peringatan Node tentang top-level await
+     * yang tidak selesai. Lebih baik menolak segera dengan cara yang bisa
+     * ditindaklanjuti.
+     */
+    if (!process.stdin.isTTY) {
+      reject(
+        new Error(
+          "prompt kata sandi memerlukan terminal (TTY), tetapi stdin bukan terminal.\n" +
+            "   Jalankan langsung di terminal, atau isi sandi lewat variabel lingkungan:\n" +
+            "     NF_ADMIN_PASSWORD='…' node scripts/buat-admin-produksi.mjs --email … --nama …",
+        ),
+      );
+      return;
+    }
     const rl = createInterface({
       input: process.stdin,
       output: process.stdout,

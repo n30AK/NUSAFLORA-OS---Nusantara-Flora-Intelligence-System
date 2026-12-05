@@ -79,8 +79,19 @@ Yang dipakai aplikasi adalah yang **`nusaflora_web_publishable`**. Yang
 ```bash
 git clone https://github.com/n30AK/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System.git
 cd NUSAFLORA-OS---Nusantara-Flora-Intelligence-System
-git checkout arena/fe0ca348-nusaflora-os-nusantara-flora-i
 ```
+
+Skripnya ada di `main` sejak PR dashboard digabung. **Bila belum** — baru benar
+bila `ls scripts/buat-admin-produksi.mjs` menjawab _No such file_ — pindah ke
+cabangnya:
+
+```bash
+git fetch origin arena/fe0ca348-nusaflora-os-nusantara-flora-i
+git checkout FETCH_HEAD -- scripts/        # hanya skripnya; tidak pindah cabang
+```
+
+Perintah itu mengambil dua skrip dari cabang tersebut tanpa meninggalkan
+`main`, jadi langkah berikutnya tetap melihat basis data yang sama.
 
 Skripnya hanya memakai `node:child_process`, `node:crypto`, dan `fetch` —
 **tidak perlu `npm install`**. Butuh Node.js 18 atau lebih baru:
@@ -99,6 +110,18 @@ hilang, akunnya harus dibuat ulang.
 
 Yang tidak dapat dipakai: kurang dari 12 karakter. Tidak ada aturan lain
 tentang simbol; panjang lebih penting daripada kerumitan.
+
+> **Bila terminal Anda tidak punya prompt interaktif** (dijalankan dari skrip,
+> CI, atau sesi tanpa TTY), skrip akan berhenti dengan pesan yang jelas, bukan
+> menggantung. Untuk keadaan itu, isi sandi lewat variabel lingkungan:
+>
+> ```bash
+> NF_ADMIN_PASSWORD='kata-sandi-anda' \
+> node scripts/buat-admin-produksi.mjs --email … --nama … --peran pemilik
+> ```
+>
+> Perhatikan: sandi lewat variabel bisa tercatat di riwayat shell. Hapus
+> riwayatnya (Langkah 7) bila memakai cara ini.
 
 ---
 
