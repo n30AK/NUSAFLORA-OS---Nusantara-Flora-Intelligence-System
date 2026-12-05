@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import Link from "next/link";
 import type { Metadata } from "next";
 import { adminSekarang } from "@/lib/ops/sesi";
+import { modeRepo, peringatanMode } from "@/lib/ops/repo";
 import { FormMasuk } from "./FormMasuk";
 
 export const metadata: Metadata = {
@@ -36,6 +37,8 @@ export default async function HalamanMasuk({
   const sesi = await adminSekarang();
   if (sesi) redirect(tujuan);
 
+  const peringatan = peringatanMode(modeRepo());
+
   return (
     <div className="grid min-h-dvh place-items-center bg-deep px-4 py-10 text-white">
       <div className="w-full max-w-sm">
@@ -51,15 +54,27 @@ export default async function HalamanMasuk({
           </p>
         </div>
 
+        {/*
+          Peringatan mode berkas DITARUH DI ATAS formulir, bukan di bawah.
+          Keadaan yang dijelaskan di sini — server tidak menyentuh Supabase —
+          membuat setiap percobaan masuk dengan akun produksi gagal tanpa sebab
+          yang terlihat. Menjelaskannya setelah orang gagal berarti mereka
+          sudah lebih dulu menyimpulkan sandinya salah.
+        */}
+        {peringatan ? (
+          <p
+            role="status"
+            className="mb-4 rounded-xl border border-warn/40 bg-warn/10 px-3 py-2.5 text-[11px] leading-relaxed text-warn"
+          >
+            {peringatan}
+          </p>
+        ) : null}
+
         <FormMasuk tujuan={tujuan} />
 
-        {/*
-          Pintu ini HANYA untuk akun pengelola, dan itu perlu ditulis. Akun
-          warga yang mencoba masuk di sini akan ditolak, dan penolakan yang
-          tidak dijelaskan terbaca sebagai "dashboardnya rusak".
-        */}
         <p className="mt-6 text-center text-[11px] leading-relaxed text-white/45">
-          Ini khusus akun pengelola. Akun warga masuk lewat halaman masuk biasa.
+          Halaman ini khusus akun pengelola dashboard. Aplikasi ini tidak punya
+          akun untuk pengunjung biasa.
         </p>
 
         <p className="mt-8 text-center text-[11px] leading-relaxed text-white/35">

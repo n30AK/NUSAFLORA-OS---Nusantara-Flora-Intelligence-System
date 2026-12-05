@@ -41,6 +41,26 @@ export function modeRepo(): SumberRepo | null {
   return "supabase";
 }
 
+/**
+ * Satu kalimat menjelaskan bahwa dashboard sedang TIDAK menyentuh Supabase.
+ *
+ * Mengapa perlu: tanpa kunci, login jatuh ke berkas lokal. Bila skrip pembuat
+ * akun menulis ke Supabase tetapi server membaca berkas, akunnya "ada" dan
+ * login tetap gagal — tanpa satu pun petunjuk sebabnya. Lebih buruk lagi,
+ * akun uji lokal bisa lolos masuk ke dashboard yang mengaku produksi.
+ *
+ * Mengembalikan `null` saat mode Supabase, supaya pemanggil tidak perlu
+ * memeriksa dua hal.
+ */
+export function peringatanMode(mode: SumberRepo | null): string | null {
+  if (mode === "supabase") return null;
+  return (
+    "Dashboard berjalan dalam mode berkas: SUPABASE_SERVICE_ROLE_KEY tidak terbaca, " +
+    "jadi akun dan data disimpan di berkas lokal — bukan di basis data produksi. " +
+    "Akun yang dibuat lewat skrip produksi TIDAK akan bisa masuk di sini."
+  );
+}
+
 export async function sb<T>(
   jalur: string,
   init: RequestInit & { prefer?: string } = {},
