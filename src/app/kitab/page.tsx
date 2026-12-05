@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { bacaKorpus } from "@/lib/ops/korpus";
 import Link from "next/link";
 import {
   getCodexSummary,
@@ -43,8 +42,12 @@ export default async function KitabPage({
    * mengembalikan korpus kode apa adanya. Jadi halaman ini tetap dapat
    * dirender — suntingan terakhir saja yang tertinggal, bukan seluruh isinya.
    */
-  const { flora: semuaFlora } = await bacaKorpus(getAllFlora());
-  const all = semuaFlora;
+  /*
+   * Lapisan suntingan sudah dipasang di tata letak (`pasangKorpus`), jadi
+   * pembacaan di sini tetap sinkron dan tidak menambah perjalanan basis data
+   * kedua pada permintaan yang sama.
+   */
+  const all = getAllFlora();
   const activeKingdom = KINGDOMS.find((kk) => kk.id === k)?.id as
     KingdomId | undefined;
   const flora = activeKingdom

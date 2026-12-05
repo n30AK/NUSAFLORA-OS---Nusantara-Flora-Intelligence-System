@@ -16,6 +16,8 @@ import { PreferencesProvider } from "@/components/providers/PreferencesProvider"
 import { navCounts } from "@/lib/nav-counts";
 import { bacaUbahanMenu } from "@/lib/ops/cms";
 import { naikkanNav, navUtama } from "@/lib/ops/nav-hidup";
+import { bacaKorpus } from "@/lib/ops/korpus";
+import { pasangKorpus } from "@/lib/codex";
 import { PRIMARY_NAV } from "@/lib/nav";
 
 export const metadata: Metadata = {
@@ -81,6 +83,20 @@ export default async function RootLayout({
    * tampil tanpa navigasi.
    */
   const ubahan = await bacaUbahanMenu().catch(() => []);
+
+  /*
+   * ── KORPUS YANG BERLAKU ─────────────────────────────────────────────
+   * Lapisan suntingan dimuat sekali per permintaan, di sini, lalu semua
+   * pembaca sinkron (`getAllFlora`, `getFlora`) memakai salinannya. Tanpa
+   * ini, halaman yang diprarender akan terus menampilkan korpus kode
+   * sementara dashboard berkata suntingannya sudah tersimpan.
+   *
+   * Aman bila gagal: `bacaKorpus` tidak melempar, dan salinan bawaannya
+   * adalah korpus kode.
+   */
+  const korpus = await bacaKorpus();
+  pasangKorpus(korpus.flora);
+
   const groups = naikkanNav(ubahan);
   const primary = navUtama(ubahan, PRIMARY_NAV);
 

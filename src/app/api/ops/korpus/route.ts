@@ -8,6 +8,7 @@ import {
   BIDANG_TERSUNTING,
 } from "@/lib/ops/korpus";
 import { catatPeristiwa } from "@/lib/ops/repo";
+import { segarkanHalamanKorpus } from "@/lib/ops/halaman-korpus";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -39,7 +40,11 @@ export async function GET() {
 export async function POST(req: NextRequest) {
   return handle(async () => {
     const sesi = await butuh("tindakan");
-    if (!sesi) return fail("FORBIDDEN", "Menyunting korpus memerlukan peran operator atau pemilik.");
+    if (!sesi)
+      return fail(
+        "FORBIDDEN",
+        "Menyunting korpus memerlukan peran operator atau pemilik.",
+      );
 
     const b = (await req.json().catch(() => ({}))) as {
       id?: unknown;
@@ -59,6 +64,10 @@ export async function POST(req: NextRequest) {
     if (!hasil.ok) {
       return fail("VALIDATION_ERROR", hasil.galat ?? "Suntingan ditolak.");
     }
+
+    /* Halaman detail diprarender; tanpa ini suntingan tersimpan tetapi tidak
+       pernah tampil sampai proses berikutnya. */
+    if (hasil.bidangDiubah.length > 0) segarkanHalamanKorpus(id);
 
     await catatPeristiwa({
       kind: "korpus-ubah",

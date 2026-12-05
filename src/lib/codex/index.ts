@@ -1,8 +1,4 @@
-import {
-  FLORA,
-  FLORA_BY_ID,
-  type FloraTaxon,
-} from "./flora";
+import { FLORA, FLORA_BY_ID, type FloraTaxon } from "./flora";
 import {
   CITATIONS,
   CITATION_BY_ID,
@@ -56,7 +52,15 @@ export {
   BAND_LABEL,
   BAND_COLOR,
 };
-export type { FloraTaxon, Citation, Manuscript, Recipe, FarmingPractice, RiskBand, SpeciesRisk };
+export type {
+  FloraTaxon,
+  Citation,
+  Manuscript,
+  Recipe,
+  FarmingPractice,
+  RiskBand,
+  SpeciesRisk,
+};
 
 /**
  * Data access for the codex. Pages call these; they never touch Supabase
@@ -69,7 +73,8 @@ export interface CodexSummary extends CodexStats {
 
 function mirrorStats(): CodexStats {
   const tiers: Record<string, number> = {};
-  for (const c of CITATIONS) tiers[String(c.evidenceTier)] = (tiers[String(c.evidenceTier)] ?? 0) + 1;
+  for (const c of CITATIONS)
+    tiers[String(c.evidenceTier)] = (tiers[String(c.evidenceTier)] ?? 0) + 1;
   const kingdoms = new Set<string>();
   for (const f of FLORA) for (const k of f.kingdoms) kingdoms.add(k);
   return {
@@ -82,7 +87,9 @@ function mirrorStats(): CodexStats {
     manuscripts_digitized: MANUSCRIPTS.filter((m) => m.digitized).length,
     citations: CITATIONS.length,
     recipes: RECIPES.length,
-    recipes_verified: RECIPES.filter((r) => r.clinicalStatus !== "traditional_only").length,
+    recipes_verified: RECIPES.filter(
+      (r) => r.clinicalStatus !== "traditional_only",
+    ).length,
     practices: FARMING_PRACTICES.length,
     pusaka_public: 1,
     pusaka_protected: 2,
@@ -97,28 +104,64 @@ export async function getCodexSummary(): Promise<CodexSummary> {
   return { ...mirrorStats(), source: "mirror" };
 }
 
+/**
+ * Korpus yang BERLAKU di proses ini.
+ *
+ * ── MENGAPA SALINAN, BUKAN HASIL BACA LANGSUNG ────────────────────────────
+ * Dua puluh sembilan tempat di aplikasi memakai `getAllFlora()`/`getFlora()`
+ * secara sinkron: halaman server, penghitung di tata letak, peta situs, dan
+ * mesin pemindaian. Membuat semuanya `await` berarti mengubah bentuk halaman
+ * hanya untuk satu lapisan suntingan yang jarang berubah.
+ *
+ * Jadi lapisan suntingan memuat sekali (`muatKorpus()`), dan semua pembaca
+ * sinkron mengambil salinan itu. Selama belum dimuat, isinya korpus kode —
+ * jadi tidak ada jendela waktu di mana daftar flora kosong.
+ *
+ * Penting: salinan ini berlaku per-proses. Di Cloudflare Workers setiap
+ * isolate punya salinannya sendiri, dan itu dapat diterima karena yang
+ * tertinggal hanyalah suntingan terakhir — bukan isi korpus.
+ */
+let berlaku: readonly FloraTaxon[] = FLORA;
+let petaBerlaku: Readonly<Record<string, FloraTaxon>> = FLORA_BY_ID;
+
+export function korpusBerlaku(): readonly FloraTaxon[] {
+  return berlaku;
+}
+
+/** Pasang korpus hasil `bacaKorpus()`. Hanya dipanggil lapisan suntingan. */
+export function pasangKorpus(flora: readonly FloraTaxon[]): void {
+  berlaku = flora;
+  petaBerlaku = Object.fromEntries(flora.map((f) => [f.id, f]));
+}
+
 export function getAllFlora(): readonly FloraTaxon[] {
-  return FLORA;
+  return berlaku;
 }
 
 export function getFlora(id: string): FloraTaxon | undefined {
-  return FLORA_BY_ID[id];
+  return petaBerlaku[id];
 }
 
 export function getManuscript(id: string): Manuscript | undefined {
   return MANUSCRIPTS.find((m) => m.id === id);
 }
 
-export function getRecipesForManuscript(manuscriptId: string): readonly Recipe[] {
+export function getRecipesForManuscript(
+  manuscriptId: string,
+): readonly Recipe[] {
   return RECIPES.filter((r) => r.manuscriptId === manuscriptId);
 }
 
 export function getRecipesForFlora(floraId: string): readonly Recipe[] {
-  return RECIPES.filter((r) => r.ingredients.some((i) => i.floraId === floraId));
+  return RECIPES.filter((r) =>
+    r.ingredients.some((i) => i.floraId === floraId),
+  );
 }
 
 export function getCitations(ids: readonly string[]): readonly Citation[] {
-  return ids.map((id) => CITATION_BY_ID[id]).filter((c): c is Citation => Boolean(c));
+  return ids
+    .map((id) => CITATION_BY_ID[id])
+    .filter((c): c is Citation => Boolean(c));
 }
 
 export function getFarmingPractices(): readonly FarmingPractice[] {
@@ -141,15 +184,29 @@ export function searchCodex(query: string): {
 
   return {
     flora: FLORA.filter((f) =>
-      hit(f.commonName, f.scientificName, f.family, f.genus, f.headline, ...f.localNames),
+      hit(
+        f.commonName,
+        f.scientificName,
+        f.family,
+        f.genus,
+        f.headline,
+        ...f.localNames,
+      ),
     ),
     manuscripts: MANUSCRIPTS.filter((m) =>
       hit(m.title, m.summary, m.originRegion, ...(m.alternateTitles ?? [])),
     ),
     recipes: RECIPES.filter((r) =>
-      hit(r.title, r.indication, r.regionalContext, ...r.ingredients.map((i) => i.name)),
+      hit(
+        r.title,
+        r.indication,
+        r.regionalContext,
+        ...r.ingredients.map((i) => i.name),
+      ),
     ),
-    practices: FARMING_PRACTICES.filter((p) => hit(p.name, p.category, p.description, p.region)),
+    practices: FARMING_PRACTICES.filter((p) =>
+      hit(p.name, p.category, p.description, p.region),
+    ),
   };
 }
 

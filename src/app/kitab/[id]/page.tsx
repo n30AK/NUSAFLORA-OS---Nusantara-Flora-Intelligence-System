@@ -10,7 +10,6 @@ import {
   getRecipesForFlora,
   strongestTier,
 } from "@/lib/codex";
-import { bacaKorpus } from "@/lib/ops/korpus";
 import { auditFlora } from "@/lib/agents/orchestrator";
 import { issueFloraCertificate } from "@/lib/codex/certification";
 import { getSpecies } from "@/lib/services/species-service";
@@ -34,27 +33,13 @@ export async function generateStaticParams() {
   return getAllFlora().map((f) => ({ id: f.id }));
 }
 
-/**
- * Satu spesies, dengan suntingan dashboard diterapkan.
- *
- * Monograf dibaca dari korpus yang BERLAKU — kode, dengan suntingan basis
- * data di atasnya. Bila Supabase tidak terjangkau, `bacaKorpus` jatuh ke kode
- * dan halaman tetap tampil utuh; yang hilang hanya suntingan terakhir.
- */
-async function floraBerlaku(id: string) {
-  const dasar = getFlora(id);
-  if (!dasar) return undefined;
-  const { flora } = await bacaKorpus([dasar]);
-  return flora[0];
-}
-
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ id: string }>;
 }): Promise<Metadata> {
   const { id } = await params;
-  const flora = await floraBerlaku(id);
+  const flora = getFlora(id);
   if (!flora) return { title: "Spesies tidak ditemukan" };
   return {
     title: `${flora.commonName} — ${flora.scientificName}`,
@@ -73,7 +58,7 @@ export default async function MonographPage({
    * data di atasnya. Bila Supabase tidak terjangkau, `bacaKorpus` jatuh ke
    * kode dan halaman tetap tampil utuh.
    */
-  const flora = await floraBerlaku(id);
+  const flora = getFlora(id);
   if (!flora) notFound();
 
   const audit = auditFlora(flora.id);

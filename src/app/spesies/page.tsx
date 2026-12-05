@@ -9,9 +9,21 @@ import { ConservationBadge, SectionHeading } from "@/components/codex/CodexUI";
 import { FLORA } from "@/lib/codex/flora";
 
 export const metadata: Metadata = {
-  title: "Profil Spesies — 19 Tumbuhan Obat Nusantara",
+  /* Angka di judul datang dari korpus, bukan diketik: versi sebelumnya
+     menulis "19" padahal korpusnya 25, dan tidak ada yang menangkapnya karena
+     judul adalah teks biasa. */
+  title: `Profil Spesies — ${FLORA.length} Tumbuhan Obat Nusantara`,
   description: `Daftar lengkap ${FLORA.length} spesies dalam korpus: nama ilmiah, famili, status konservasi, jumlah resep yang memakainya, dan tautan ke monograf.`,
 };
+
+/*
+ * Halaman ini menampilkan ISI korpus, dan isinya dapat disunting dari
+ * dashboard. Tanpa ini ia diprarender sekali saat build dan tidak pernah
+ * berubah sampai penerapan berikutnya — suntingan akan tersimpan, tercatat,
+ * dan tidak pernah terlihat. `revalidate` juga memberi jaring pengaman bila
+ * pembuangan cache sesudah suntingan gagal.
+ */
+export const revalidate = 3600;
 
 export default function SpesiesIndexPage() {
   const flora = getAllFlora();
