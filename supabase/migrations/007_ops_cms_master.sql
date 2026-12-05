@@ -212,6 +212,13 @@ alter table ops_dwell_daily  enable row level security;
 -- nf_purge_ops ikut membersihkan durasi lama. Durasi agregat tidak
 -- mengandung identitas, tetapi menyimpannya selamanya tetap tidak ada
 -- gunanya — dan tabel yang tumbuh tanpa batas akhirnya menjadi beban.
+--
+-- ⚠ DEFINISI DI BAWAH INI CACAT dan digantikan migrasi 008: ia menyebut
+-- kolom `hari` pada ops_visitor_day, yang kolomnya bernama `day`. Fungsi
+-- plpgsql baru memeriksa badannya saat dieksekusi, jadi migrasi ini tetap
+-- terpasang tanpa galat dan baru gagal ketika `purge-kedaluwarsa` dijalankan.
+-- Sengaja dibiarkan apa adanya sebagai catatan sejarah; yang berlaku adalah
+-- 008. Jangan menyalin badan fungsi ini ke tempat lain.
 create or replace function nf_purge_ops(p_keep_visitor_days integer default 35)
 returns jsonb
 language plpgsql

@@ -22,7 +22,13 @@
  *               pernah dibuka.
  */
 
-const VERSI = "nf-v1";
+/*
+ * Dinaikkan ke v2 pada 2026-12-05, bersama penghapusan rute /masuk dan /saya
+ * dari aplikasi. Instalasi lama masih menyimpan HTML kedua halaman itu di
+ * cache-nya; tanpa naik versi, pengguna yang sudah pernah membuka aplikasi
+ * akan terus melihat tautan dan formulir masuk yang sudah tidak ada.
+ */
+const VERSI = "nf-v2";
 const KERANGKA = `${VERSI}-kerangka`;
 const HALAMAN = `${VERSI}-halaman`;
 
@@ -36,8 +42,16 @@ const PRACACHE = [
   "/icons/icon-192.png",
 ];
 
-/* Halaman akun tidak boleh pernah masuk cache. */
-const PRIBADI = /^\/(masuk|saya)(\/|$)/;
+/*
+ * Halaman yang tidak boleh pernah masuk cache.
+ *
+ * `/ops` adalah dashboard, dan isinya bergantung pada sesi admin — menyimpannya
+ * di cache publik perangkat berarti menyimpan data operasional. Sejak akun
+ * warga dihapus, `/masuk` dan `/saya` sudah tidak ada; keduanya tetap didaftar
+ * karena peramban dapat masih meminta URL lama dari riwayat, dan jawabannya
+ * harus 404 yang jujur, bukan HTML basi dari cache.
+ */
+const PRIBADI = /^\/(ops|masuk|saya)(\/|$)/;
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

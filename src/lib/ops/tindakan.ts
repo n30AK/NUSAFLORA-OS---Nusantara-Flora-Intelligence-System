@@ -78,11 +78,28 @@ export async function jalankanTindakan(
                 teks.slice(0, 500),
               );
             }
+            /*
+             * Nama kunci mengikuti `nf_purge_ops` yang berlaku sejak migrasi
+             * 008. Versi 006 mengembalikan `sidikDihapus`/`sesiDihapus`; 008
+             * mengembalikan lima kunci, dan yang lama akan terbaca sebagai 0 —
+             * ringkasan yang berbunyi "0 sidik dihapus" padahal ada yang
+             * dihapus adalah kebohongan kecil yang tidak perlu.
+             */
             const hasil = (await res.json()) as {
-              sidikDihapus?: number;
-              sesiDihapus?: number;
+              pengunjung?: number;
+              sesi?: number;
+              durasi?: number;
+              peristiwa?: number;
+              tindakan?: number;
             };
-            const ringkas = `Membersihkan ${hasil.sidikDihapus ?? 0} sidik pengunjung kedaluwarsa dan ${hasil.sesiDihapus ?? 0} sesi mati.`;
+            const bagian = [
+              `${hasil.pengunjung ?? 0} sidik pengunjung`,
+              `${hasil.sesi ?? 0} sesi mati`,
+              `${hasil.durasi ?? 0} baris durasi`,
+              `${hasil.peristiwa ?? 0} peristiwa`,
+              `${hasil.tindakan ?? 0} jejak tindakan`,
+            ];
+            const ringkas = `Membersihkan ${bagian.join(", ")}.`;
             await catatPeristiwa({
               kind: "tindakan",
               severity: "info",

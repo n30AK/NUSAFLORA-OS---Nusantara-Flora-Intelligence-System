@@ -118,17 +118,9 @@ export const contributionSchema = z.object({
 });
 
 /* ── Akun ──────────────────────────────────────────────────────────────────
- * Panjang minimum kata sandi 10 (lihat alasan di account-service): NIST
- * menyarankan panjang di atas kerumitan simbol. Surel dibatasi 254 karakter
- * mengikuti RFC 5321.
+ * Skema akun WARGA dihapus bersama rutenya (2026-12-05). Akun pengelola
+ * dashboard memakai validasi sendiri di `src/lib/ops/auth.ts` — sengaja tidak
+ * dibagi, karena aturannya berbeda: kata sandi minimal 12, dan perannya
+ * tertutup. Membiarkan skema lama di sini hanya akan mengundang pemakaian
+ * ulang yang salah.
  */
-export const registerSchema = z.object({
-  email: z.string().trim().max(254),
-  password: z.string().min(1).max(200),
-  name: z.string().trim().max(60),
-});
-
-export const loginSchema = z.object({
-  email: z.string().trim().max(254),
-  password: z.string().min(1).max(200),
-});

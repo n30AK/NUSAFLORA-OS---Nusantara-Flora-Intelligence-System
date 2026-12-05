@@ -29,6 +29,7 @@ import {
   type BarisAdmin,
   type SumberRepo,
 } from "./repo";
+import { tandaiAktif } from "./pengelola";
 
 export interface SesiAdmin {
   readonly admin: Admin;
@@ -57,6 +58,14 @@ export async function adminSekarang(): Promise<SesiAdmin | null> {
 
     const baris = await cariAdminById(sesi.adminId);
     if (!baris || baris.disabled) return null;
+
+    /*
+     * Menandai "terakhir terlihat" TIDAK ditunggu: ini catatan kenyamanan
+     * untuk halaman Pengelola, bukan bagian dari keputusan izin. Menunggunya
+     * akan menambah satu perjalanan basis data pada SETIAP permintaan
+     * dashboard, dan kegagalannya tidak boleh membuat halaman gagal.
+     */
+    void tandaiAktif(baris.id);
 
     return { admin: keAdmin(baris), sumber: modeRepo() ?? "berkas" };
   } catch {

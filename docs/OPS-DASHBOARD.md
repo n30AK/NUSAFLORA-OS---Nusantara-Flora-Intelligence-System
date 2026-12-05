@@ -166,11 +166,11 @@ yang menutup temuan — dibedakan antara **sudah ditangani** dan **sengaja diaba
 
 Daftar ini **tertutup**, dan hanya tiga:
 
-| Tindakan            | Apa yang dilakukan                          | Kenapa aman                        |
-| ------------------- | ------------------------------------------- | ---------------------------------- |
-| `purge-kedaluwarsa` | Hapus sidik pengunjung > 35 hari, sesi mati | Sidik memang dirancang kedaluwarsa |
-| `segarkan-mirror`   | Buang cache baca korpus                     | Tidak ada yang dihapus permanen    |
-| `catat-insiden`     | Tulis satu baris peristiwa                  | Hanya menambah catatan             |
+| Tindakan            | Apa yang dilakukan                           | Kenapa aman                                       |
+| ------------------- | -------------------------------------------- | ------------------------------------------------- |
+| `purge-kedaluwarsa` | Hapus data kedaluwarsa (lihat tabel retensi) | Semua yang dihapus memang sudah lewat masa simpan |
+| `segarkan-mirror`   | Buang cache baca korpus                      | Tidak ada yang dihapus permanen                   |
+| `catat-insiden`     | Tulis satu baris peristiwa                   | Hanya menambah catatan                            |
 
 **Yang TIDAK dapat dijalankan mesin:** mengubah kode, menerapkan versi, menghapus data
 pengguna/temuan/riwayat, mengubah kredensial atau konfigurasi, menonaktifkan akun.
@@ -178,6 +178,26 @@ Semua itu tetap dapat diusulkan sebagai temuan dengan langkah perbaikan, dan
 dikerjakan manusia.
 
 Prinsipnya: **mesin boleh merawat; ia tidak boleh memutuskan sendiri untuk menghapus.**
+
+### Retensi data operasional
+
+`nf_purge_ops()` (migrasi 008) menghapus menurut batas berikut. Angka-angka ini
+sengaja tertulis di sini dan di kepala berkas migrasinya, supaya "berapa lama
+data disimpan" dapat dijawab tanpa membaca kode.
+
+| Data                           | Disimpan            | Alasan                                         |
+| ------------------------------ | ------------------- | ---------------------------------------------- |
+| Sidik pengunjung harian        | 35 hari             | Hanya untuk menghitung pengunjung berbeda/hari |
+| Sesi admin                     | 7 hari setelah mati | Cukup untuk melacak token yang dicabut         |
+| Durasi agregat harian          | 1 tahun             | Pola tahunan; lebih tua tidak menjawab apa pun |
+| Peristiwa operasional          | 1 tahun             | Memuat surel aktor — tidak untuk selamanya     |
+| Jejak tindakan (`ops_actions`) | 1 tahun             | Audit lama jarang dipakai                      |
+
+**Izin fungsi.** `nf_purge_ops` hanya dapat dipanggil `service_role`. Fungsi
+pencatat (`nf_record_visit`, `nf_record_ai_run`, `nf_record_dwell`) dan pembaca
+ringkasan (`nf_usage_summary`, `nf_dwell_summary`) tetap terbuka untuk `anon`,
+karena peramban memakainya. Sebelum 008, `nf_purge_ops` ikut terbuka untuk
+`anon` — artinya siapa pun yang memegang kunci publik dapat memicu penghapusan.
 
 ---
 
