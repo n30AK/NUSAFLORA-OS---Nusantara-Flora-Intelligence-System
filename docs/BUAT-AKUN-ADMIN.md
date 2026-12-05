@@ -19,6 +19,9 @@ pengelola kata sandi.
 | `nf_purge_ops`                    | tertutup dari `anon` |
 | Tabel `ops_admins`                | **kosong** — 0 baris |
 
+Diperiksa 2026-12-01: `ops_admins` masih 0 baris, `ops_sessions` 0 baris. Tidak
+ada akun yang tertinggal dari pengujian.
+
 Tabel kosong berarti **belum ada yang dapat masuk** ke `/ops`. Itu bukan
 kerusakan; itu memang titik awalnya.
 
