@@ -8,7 +8,7 @@ import {
   jalankanSemuaAgen,
   type AgenId,
 } from "@/lib/ops/agents";
-import { catatPeristiwa } from "@/lib/ops/repo";
+import { sbTulis, catatPeristiwa } from "@/lib/ops/repo";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -53,6 +53,36 @@ export async function POST(req: NextRequest) {
         `Nama agen tidak dikenal: ${String(diminta)}`,
         [`pilihan: ${AGEN.join(", ")}, semua`],
       );
+    }
+
+    /*
+     * ── RIWAYAT PER AGEN, BUKAN SATU BARIS PER PERINTAH ─────────────────
+     * `ops_agent_runs` sudah ada di skema sejak migrasi 006 dan dirancang
+     * untuk ini, tetapi tidak pernah ditulis siapa pun — sehingga pertanyaan
+     * "sejak kapan agen ini mulai menemukan masalah" tidak dapat dijawab.
+     * Satu baris per agen, ditulis sekaligus (satu perjalanan jaringan),
+     * dan kegagalannya tidak menggagalkan pemeriksaan itu sendiri: riwayat
+     * adalah kenyamanan, bukan syarat.
+     */
+    if (laporan.length > 0) {
+      const ratusMs = Math.max(
+        1,
+        Math.round((performance.now() - mulai) / laporan.length),
+      );
+      await sbTulis("ops_agent_runs", {
+        method: "POST",
+        prefer: "return=minimal",
+        body: JSON.stringify(
+          laporan.map((l) => ({
+            agent: l.id,
+            ok: l.temuan.every((t) => t.severity !== "kritis"),
+            findings: l.temuan.length,
+            duration_ms: ratusMs,
+            summary: `${l.nama}: ${l.temuan.length} temuan.`,
+            detail: { cakupan: l.cakupan, pertanyaan: l.pertanyaan },
+          })),
+        ),
+      }).catch(() => false);
     }
 
     await catatPeristiwa({

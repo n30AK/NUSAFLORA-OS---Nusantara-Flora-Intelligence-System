@@ -262,15 +262,38 @@ Sidik kedaluwarsa otomatis setelah 35 hari oleh `nf_purge_ops()`.
 
 ### Status di basis data produksi (`emewanoimhpualuegduw`)
 
-| Perihal                                   | Status                                              |
-| ----------------------------------------- | --------------------------------------------------- |
-| Migrasi 006 (9 tabel + 4 RPC)             | terpasang                                           |
-| Migrasi 007 (menu, korpus, durasi)        | terpasang                                           |
-| Migrasi 008 (`nf_purge_ops` benar + izin) | terpasang; diverifikasi di katalog                  |
-| `nf_purge_ops` dari `anon`                | **tertutup** — hanya `service_role`                 |
-| `nf_dwell_summary` label                  | seragam dengan jalur berkas (`10–60 detik`, dst.)   |
-| `flora_taxa`                              | berisi; editor korpus menimpa per-id, bukan mengisi |
-| `ops_admins`                              | **belum ada akun** — langkah 3 di bawah             |
+| Perihal                                   | Status                                               |
+| ----------------------------------------- | ---------------------------------------------------- |
+| Migrasi 006 (9 tabel + 4 RPC)             | terpasang                                            |
+| Migrasi 007 (menu, korpus, durasi)        | terpasang                                            |
+| Migrasi 008 (`nf_purge_ops` benar + izin) | terpasang; diverifikasi di katalog                   |
+| `nf_purge_ops` dari `anon`                | **tertutup** — hanya `service_role`                  |
+| `nf_dwell_summary` label                  | seragam dengan jalur berkas (`10–60 detik`, dst.)    |
+| `flora_taxa`                              | berisi; editor korpus menimpa per-id, bukan mengisi  |
+| `ops_admins`                              | **belum ada akun** — langkah 3 di bawah              |
+| Jalur Supabase ujung-ke-ujung             | **belum pernah dijalankan** — lihat catatan di bawah |
+
+### Apa yang belum terbukti
+
+Jujur tentang batasnya: seluruh uji otomatis dan uji hidup berjalan pada **mode
+berkas**. Yang sudah terbukti untuk jalur Supabase hanyalah bentuk data —
+tabel ada, kolom cocok, izin benar, RPC berjalan — diperiksa lewat katalog dan
+`execute_query`, bukan lewat aplikasi.
+
+Artinya tiga hal ini **belum pernah** menempuh jaringan sungguhan sampai
+seseorang menjalankannya dari mesin yang dapat menjangkau Supabase:
+
+1. Masuk dashboard dengan akun `ops_admins` (langkah 3 di bawah).
+2. Menyimpan suntingan korpus ke `flora_taxa`.
+3. Mencatat durasi lewat `nf_record_dwell` dan membacanya kembali.
+
+Yang **sudah** dipastikan bila jaringan gagal: login menolak dengan 401
+(`Surel atau kata sandi salah.`), bukan meloloskan. Diuji dengan server yang
+menunjuk Supabase tanpa jalan keluar — hasilnya 401 sementara baris pemilik
+sementara itu memang ada di tabel. Gagal-tertutup, bukan gagal-terbuka.
+
+Cara membuktikan ketiganya: ikuti `docs/BUAT-AKUN-ADMIN.md`, lalu buka
+`/ops/korpus`, sunting satu nama, simpan, dan periksa halamannya.
 
 ### Urutan penerapan
 

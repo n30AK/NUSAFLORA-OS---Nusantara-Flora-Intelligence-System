@@ -46,10 +46,27 @@ export function PanelAgen({
   laporan,
   tidakDiperiksa,
   bolehTindakan,
+  riwayat,
 }: {
   laporan: Laporan[];
   tidakDiperiksa: string[];
   bolehTindakan: boolean;
+  /**
+   * Ringkasan pemeriksaan sebelumnya, atau `null` bila tidak dapat dibaca.
+   * `null` sengaja dibedakan dari array kosong: yang pertama berarti
+   * "riwayatnya tidak terbaca", yang kedua "belum pernah ada pemeriksaan
+   * tersimpan" — dan menampilkan keduanya sebagai "belum ada" akan
+   * menyembunyikan kegagalan basis data.
+   */
+  riwayat:
+    | readonly {
+        agent: string;
+        jalan: number;
+        gagal: number;
+        temuanTerakhir: number;
+        terakhir: string;
+      }[]
+    | null;
 }) {
   const router = useRouter();
   const [sedang, setSedang] = useState<string | null>(null);
@@ -312,6 +329,52 @@ export function PanelAgen({
           </section>
         ))}
       </div>
+
+      {riwayat !== null ? (
+        <section className="mt-4 rounded-2xl border border-white/10 bg-white/[0.03] p-4">
+          <h2 className="mb-1 text-xs font-semibold uppercase tracking-wider text-white/60">
+            Riwayat pemeriksaan
+          </h2>
+          <p className="mb-3 text-[11px] text-white/40">
+            Dari{" "}
+            {riwayat.length > 0 ? riwayat.reduce((n, r) => n + r.jalan, 0) : 0}{" "}
+            baris tersimpan. Hanya pemeriksaan yang dijalankan lewat API yang
+            tercatat; membuka halaman ini menghitung tanpa menyimpan.
+          </p>
+          {riwayat.length === 0 ? (
+            <p className="text-[11px] text-white/45">
+              Belum ada riwayat tersimpan. Tekan &ldquo;Periksa sekarang&rdquo;
+              untuk menjalankan dan mencatatnya.
+            </p>
+          ) : (
+            <ul className="space-y-1">
+              {riwayat.map((r) => (
+                <li
+                  key={r.agent}
+                  className="flex items-center justify-between gap-2 text-[11px]"
+                >
+                  <span className="font-mono text-white/60">{r.agent}</span>
+                  <span className="text-white/45">
+                    {r.jalan}× · {r.temuanTerakhir} temuan terakhir ·{" "}
+                    {new Date(r.terakhir).toLocaleString("id-ID", {
+                      day: "2-digit",
+                      month: "short",
+                      hour: "2-digit",
+                      minute: "2-digit",
+                    })}
+                    {r.gagal > 0 ? (
+                      <span className="text-amber-300/80">
+                        {" "}
+                        · {r.gagal} kritis
+                      </span>
+                    ) : null}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ) : null}
 
       {tidakDiperiksa.length > 0 ? (
         <section className="mt-4 rounded-2xl border border-warn/25 bg-warn/5 p-4">

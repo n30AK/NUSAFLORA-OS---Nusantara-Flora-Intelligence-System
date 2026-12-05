@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { adminSekarang } from "@/lib/ops/sesi";
 import { susunPotret } from "@/lib/ops/potret";
 import { jalankanSemuaAgen, ringkasLaporan } from "@/lib/ops/agents";
+import { ringkasRiwayatAgen } from "@/lib/ops/riwayat-agen";
 import { AdminShell } from "../AdminShell";
 import { PanelAgen } from "./PanelAgen";
 
@@ -20,6 +21,7 @@ export default async function HalamanAgen() {
   const { potret, tidakDiperiksa } = await susunPotret();
   const laporan = jalankanSemuaAgen(potret);
   const ringkas = ringkasLaporan(laporan);
+  const riwayat = await ringkasRiwayatAgen();
   const bolehTindakan =
     sesi.admin.role === "pemilik" || sesi.admin.role === "operator";
 
@@ -58,6 +60,7 @@ export default async function HalamanAgen() {
         }))}
         tidakDiperiksa={[...tidakDiperiksa]}
         bolehTindakan={bolehTindakan}
+        riwayat={riwayat}
       />
     </AdminShell>
   );
