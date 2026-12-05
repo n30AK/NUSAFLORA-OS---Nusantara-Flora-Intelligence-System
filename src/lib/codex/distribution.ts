@@ -25,7 +25,8 @@
  * what actually exists: commodity production by province, plus occurrence.
  */
 
-export type StatConfidence = "bps-verified" | "bps-table-unverified" | "occurrence-only";
+export type StatConfidence =
+  "bps-verified" | "bps-table-unverified" | "occurrence-only";
 
 export interface ProvinceProduction {
   readonly province: string;
@@ -184,15 +185,20 @@ export const OCCURRENCE: readonly ProvinceOccurrence[] = [
   {
     province: "Nusa Tenggara",
     island: "Nusa Tenggara",
-    floraIds: ["sp-sambiloto", "sp-kunyit", "sp-kelor", "sp-cendana", "sp-mengkudu"],
+    floraIds: [
+      "sp-sambiloto",
+      "sp-kunyit",
+      "sp-kelor",
+      "sp-cendana",
+      "sp-mengkudu",
+    ],
     note: "Iklim lebih kering; cendana dan kelor menonjol, tanaman rimpang butuh irigasi",
   },
   {
     province: "Maluku",
     island: "Maluku",
     floraIds: ["sp-pala", "sp-sirih", "sp-kayu-putih"],
-    note:
-      "Kepulauan rempah. Pala tercatat dalam korpus; cengkeh adalah komoditas sejarah Maluku yang belum kami kurasi monografnya — disebut di sini sebagai celah, bukan sebagai data",
+    note: "Kepulauan rempah. Pala tercatat dalam korpus; cengkeh adalah komoditas sejarah Maluku yang belum kami kurasi monografnya — disebut di sini sebagai celah, bukan sebagai data",
   },
   {
     province: "Papua",
@@ -219,9 +225,92 @@ export interface DistributionStats {
   readonly latestYear: number;
 }
 
+/**
+ * Pemetaan pulau → provinsi.
+ *
+ * ── MENGAPA INI PERLU ─────────────────────────────────────────────────────
+ * Tabel di berkas ini memakai DUA satuan wilayah yang berbeda dan tidak
+ * pernah saling berbicara:
+ *
+ *   · `OCCURRENCE`            → pulau   ("Jawa", "Sumatera")
+ *   · `PRODUCTION_BY_PROVINCE` → provinsi ("Jawa Timur", "DI Yogyakarta")
+ *
+ * Akibatnya pertanyaan sederhana — "kalau kunyit dipanen di Jawa Timur,
+ * apakah korpus menyatakan kunyit tumbuh di Jawa?" — tidak dapat dijawab
+ * sistem, padahal jawabannya ada di dua tempat di berkas yang sama.
+ *
+ * Pemetaan di bawah adalah FAKTA GEOGRAFIS, bukan klaim biologis. Ia tidak
+ * menambah satu pun pernyataan tentang tumbuhan; ia hanya menyatakan provinsi
+ * mana yang berada di pulau mana, supaya dua tabel itu dapat dibandingkan.
+ *
+ * Daftar provinsi sengaja memuat SEMUA provinsi di pulau tersebut, bukan
+ * hanya yang muncul di data — supaya penambahan data baru tidak langsung
+ * dianggap tidak sah hanya karena pemetaannya tidak lengkap.
+ */
+export const PROVINSI_PER_PULAU: Readonly<Record<string, readonly string[]>> = {
+  Jawa: [
+    "Banten",
+    "DKI Jakarta",
+    "Jawa Barat",
+    "Jawa Tengah",
+    "DI Yogyakarta",
+    "Jawa Timur",
+  ],
+  Sumatera: [
+    "Aceh",
+    "Sumatera Utara",
+    "Sumatera Barat",
+    "Riau",
+    "Kepulauan Riau",
+    "Jambi",
+    "Bengkulu",
+    "Sumatera Selatan",
+    "Kepulauan Bangka Belitung",
+    "Lampung",
+  ],
+  Kalimantan: [
+    "Kalimantan Barat",
+    "Kalimantan Tengah",
+    "Kalimantan Selatan",
+    "Kalimantan Timur",
+    "Kalimantan Utara",
+  ],
+  Sulawesi: [
+    "Sulawesi Utara",
+    "Gorontalo",
+    "Sulawesi Tengah",
+    "Sulawesi Barat",
+    "Sulawesi Selatan",
+    "Sulawesi Tenggara",
+  ],
+  "Nusa Tenggara": ["Bali", "Nusa Tenggara Barat", "Nusa Tenggara Timur"],
+  Maluku: ["Maluku", "Maluku Utara"],
+  Papua: [
+    "Papua",
+    "Papua Barat",
+    "Papua Barat Daya",
+    "Papua Tengah",
+    "Papua Pegunungan",
+    "Papua Selatan",
+  ],
+};
+
+/** Provinsi induk dari sebuah nama wilayah, atau null bila tidak dikenali. */
+export function pulauDari(wilayah: string): string | null {
+  const bersih = wilayah.trim();
+  for (const [pulau, daftar] of Object.entries(PROVINSI_PER_PULAU)) {
+    if (pulau === bersih) return pulau;
+    if (daftar.includes(bersih)) return pulau;
+  }
+  return null;
+}
+
 export const DISTRIBUTION_STATS: DistributionStats = {
-  provincesWithProduction: new Set(PRODUCTION_BY_PROVINCE.map((p) => p.province)).size,
-  commoditiesCovered: new Set(PRODUCTION_BY_PROVINCE.map((p) => p.commodity)).size,
+  provincesWithProduction: new Set(
+    PRODUCTION_BY_PROVINCE.map((p) => p.province),
+  ).size,
+  commoditiesCovered: new Set(PRODUCTION_BY_PROVINCE.map((p) => p.commodity))
+    .size,
   occurrenceRegions: OCCURRENCE.length,
   latestYear: Math.max(...PRODUCTION_BY_PROVINCE.map((p) => p.year)),
 };
@@ -241,7 +330,9 @@ export const SPECIES_TO_COMMODITY: Readonly<Record<string, string>> = {
   "sp-lada": "Lada",
 };
 
-export function productionFor(commodity: string): readonly ProvinceProduction[] {
+export function productionFor(
+  commodity: string,
+): readonly ProvinceProduction[] {
   return PRODUCTION_BY_PROVINCE.filter(
     (p) => p.commodity.toLowerCase() === commodity.toLowerCase(),
   );
