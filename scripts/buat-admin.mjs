@@ -225,6 +225,20 @@ ${garis(62)}
     );
   }
 
+  /*
+   * Placeholder dari dokumen bukan kunci. Tanpa pemeriksaan ini, satu-satunya
+   * tanda bahwa yang tersalin adalah contoh adalah galat 401 dari Supabase —
+   * dan orang akan menyimpulkan kuncinya salah ketik, lalu mengulangi hal
+   * yang sama. Kasus nyata: `sb_secret_KUNCI_BARU` ditulis apa adanya.
+   */
+  if (/KUNCI_BARU|…|\u2026|xxx|XXX|CONTOH/i.test(kunci)) {
+    mati(
+      "kunci yang Anda tempel masih berupa CONTOH, bukan kunci sungguhan.\n" +
+        "   Ganti bagian yang berhuruf besar/kosong dengan kunci asli dari\n" +
+        "   Supabase → Project Settings → API Keys → Secret keys → default.",
+    );
+  }
+
   await periksaSambungan(kunci);
 
   const email = (await tanya("\n  Surel admin: ")).toLowerCase();

@@ -82,6 +82,50 @@ git checkout FETCH_HEAD -- scripts/
 
 ---
 
+### Bila `git pull` gagal: "unmerged files"
+
+Itu berarti folder Anda sudah punya `.git` dari klon lama, dan ada konflik di
+tengah penggabungan. Gejalanya:
+
+```
+error: Pulling is not possible because you have unmerged files.
+fatal: Exiting because of an unresolved conflict.
+```
+
+Jangan menyelesaikan konfliknya satu per satu — tidak ada yang perlu
+diselamatkan di sana, karena semua kode aslinya ada di server. Batalkan, lalu
+ambil versi server apa adanya:
+
+```bat
+git merge --abort
+git fetch origin arena/fe0ca348-nusaflora-os-nusantara-flora-i
+git checkout -f -B kerja FETCH_HEAD
+git branch --set-upstream-to=origin/arena/fe0ca348-nusaflora-os-nusantara-flora-i kerja
+```
+
+Penjelasan singkat, supaya perintah ini tidak dipakai buta:
+
+| Perintah                              | Artinya                                                                  |
+| ------------------------------------- | ------------------------------------------------------------------------ |
+| `git merge --abort`                   | batalkan penggabungan yang macet                                         |
+| `git checkout -f -B kerja FETCH_HEAD` | buat cabang `kerja` persis seperti server; `-f` membuang suntingan lokal |
+| `git branch --set-upstream-to=…`      | supaya `git pull` berikutnya tahu tujuannya                              |
+
+> **`-f` membuang suntingan lokal di folder itu.** `.env.local` **tidak**
+> termasuk — berkas itu diabaikan git, jadi tetap ada. Kalau Anda pernah
+> menyunting berkas kode secara manual di sana, salin dulu ke luar folder.
+
+Bila masih ragu, jalan yang paling bersih adalah klon baru di folder lain —
+folder lama dibiarkan apa adanya:
+
+```bat
+cd C:\Users\n30ak
+git clone -b arena/fe0ca348-nusaflora-os-nusantara-flora-i ^
+  https://github.com/n30AK/NUSAFLORA-OS---Nusantara-Flora-Intelligence-System.git nusaflora-baru
+```
+
+(`^` adalah pemutus baris di Windows CMD; boleh ditulis satu baris penuh.)
+
 ## Langkah 3 — Pasang dependensi
 
 Ini langkah yang dilewatkan banyak orang, lalu bingung kenapa `next` tidak
@@ -236,6 +280,36 @@ tersimpan di produksi — apa pun yang tertulis sebelumnya.
 | `skrip menyebut '[berkas]'`             | Kunci tidak terpakai                                               | Akun tersimpan lokal, **bukan** produksi — ulangi dengan kunci benar |
 
 ---
+
+## Langkah 6b — Periksa isi `.env.local`
+
+Satu kesalahan yang tidak menimbulkan galat apa pun: **menyalin perintah
+contoh apa adanya**, sehingga yang tersimpan adalah literal
+`sb_secret_KUNCI_BARU` — placeholder, bukan kunci.
+
+Server tidak akan mengeluh. Ia hanya akan berjalan dalam mode berkas, dan
+akun Anda tidak bisa masuk. Gejalanya muncul jauh dari sebabnya.
+
+```bat
+type .env.local
+```
+
+Yang benar: satu baris, `SUPABASE_SERVICE_ROLE_KEY=` diikuti kunci asli yang
+berawalan `sb_secret_` dan **panjang** (puluhan karakter). Yang salah:
+
+| Terlihat               | Masalah                            |
+| ---------------------- | ---------------------------------- |
+| `sb_secret_KUNCI_BARU` | placeholder belum diganti          |
+| `sb_secret_…`          | elipsis dari dokumen ikut tersalin |
+| `sb_publishable_…`     | kunci yang salah bagian            |
+| lebih dari satu baris  | ada sisa baris lain                |
+
+Perbaiki dengan menulis ulang berkasnya (tanpa tanda kutip, tanpa spasi di
+sekitar `=`):
+
+```bat
+echo SUPABASE_SERVICE_ROLE_KEY=KUNCI_ASLI_DI_SINI> .env.local
+```
 
 ## Langkah 7 — Jalankan servernya **dengan kunci yang sama**
 

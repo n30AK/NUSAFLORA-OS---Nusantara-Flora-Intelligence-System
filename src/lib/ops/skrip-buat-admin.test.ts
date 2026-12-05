@@ -50,6 +50,28 @@ describe("scripts/buat-admin.mjs", () => {
     expect(keluaran).toContain("Secret keys");
   });
 
+  it("menolak kunci placeholder, bukan menebak-nebak", () => {
+    /*
+     * Kasus nyata: panduan berisi `SUPABASE_SERVICE_ROLE_KEY=sb_secret_KUNCI_BARU`
+     * dan perintahnya disalin apa adanya, sehingga yang tersimpan adalah
+     * literal "KUNCI_BARU". Tanpa pemeriksaan ini satu-satunya tanda adalah
+     * HTTP 401 dari Supabase — yang terbaca sebagai "kunci salah ketik",
+     * bukan "Anda belum mengganti contohnya".
+     */
+    for (const contoh of [
+      "sb_secret_KUNCI_BARU",
+      "sb_secret_…",
+      "sb_secret_xxx",
+    ]) {
+      const { kode, keluaran, menggantung } = jalankan([], {
+        SUPABASE_SERVICE_ROLE_KEY: contoh,
+      });
+      expect(menggantung).toBe(false);
+      expect(kode).toBe(1);
+      expect(keluaran).toContain("CONTOH");
+    }
+  });
+
   it("berhenti jelas saat tidak ada terminal", () => {
     // Tanpa TTY, prompt tidak boleh menggantung — bug ini pernah terjadi.
     const { kode, keluaran, menggantung } = jalankan([], {
