@@ -273,13 +273,38 @@ Node hidup. Dashboard menyebut "berkas" sebagai sumbernya — bukan menyamarkann
 
 ## Halaman
 
-| Alamat           | Isi                                                               |
-| ---------------- | ----------------------------------------------------------------- |
-| `/ops/masuk`     | Formulir masuk (satu-satunya bagian yang terbuka)                 |
-| `/ops`           | Ringkasan: pengguna, pemakaian 30 hari, temuan teratas, peristiwa |
-| `/ops/agen`      | Tujuh agen: periksa, lihat temuan, simpan                         |
-| `/ops/temuan`    | Temuan tersimpan, sejak kapan, tutup atau abaikan                 |
-| `/ops/tindakan`  | Tiga tindakan aman + riwayatnya                                   |
-| `/ops/peristiwa` | Catatan kejadian operasional                                      |
+| Alamat           | Isi                                                                  |
+| ---------------- | -------------------------------------------------------------------- |
+| `/ops/masuk`     | Formulir masuk — **satu-satunya pintu** di aplikasi                  |
+| `/ops`           | Ringkasan: pengguna, pemakaian 30 hari, temuan teratas, peristiwa    |
+| `/ops/pemakaian` | Kunjungan, pengunjung, dan durasi sesi (agregat, tanpa identitas)    |
+| `/ops/korpus`    | Sunting monograf: nama, klaim, dosis, konservasi, habitat, penanda   |
+| `/ops/menu`      | Susunan navigasi: tampil/sembunyi, urutan, judul, tombol ke mana pun |
+| `/ops/pengelola` | Akun dashboard: peran, status, terakhir aktif                        |
+| `/ops/agen`      | Sepuluh agen: periksa, lihat temuan, simpan                          |
+| `/ops/temuan`    | Temuan tersimpan, sejak kapan, tutup atau abaikan                    |
+| `/ops/tindakan`  | Tiga tindakan aman + riwayatnya                                      |
+| `/ops/peristiwa` | Catatan kejadian operasional                                         |
 
 API-nya di `/api/ops/*` — semuanya menjawab `401` JSON tanpa sesi, bukan redirect HTML.
+
+### Aplikasi tidak punya akun
+
+Sejak 2026-12-05 rute warga (`/masuk`, `/api/akun/*`) dihapus, dan tombol masuk
+hilang dari navigasi. Aplikasi dibaca tanpa mendaftar; yang punya akun hanya
+pengelola dashboard, di `ops_admins`, dengan cookie terpisah (`nf_ops`). Riwayat
+kontribusi tetap dapat diperiksa lewat nomor tiket `NF-K…`, jadi tidak ada
+riwayat yang hilang karena akun warga ditiadakan.
+
+### Korpus yang dapat disunting
+
+Isi monograf tetap di `src/lib/codex/flora.ts` — berkas yang diaudit lewat Git.
+Suntingan dashboard disimpan di `flora_taxa` dan **menimpa** entri kode per-id:
+
+- Basis data mati → aplikasi kembali ke korpus kode, tidak pernah kosong.
+- Spesies baru **tidak** dapat dibuat dari dashboard; setiap monograf wajib
+  punya sitasi di Git lebih dulu.
+- `id`, `verified`, dan `version` tidak dapat disunting. Verifikasi hanya naik
+  lewat peninjauan sitasi.
+- Setelah suntingan, halaman detail yang diprarender dibuang (`segarkanHalamanKorpus`)
+  supaya perubahannya terlihat tanpa menunggu penerapan berikutnya.
