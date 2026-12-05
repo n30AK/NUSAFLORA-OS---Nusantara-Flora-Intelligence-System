@@ -23,6 +23,7 @@
 
 import type { TindakanAman } from "./agents";
 import { catatPeristiwa, modeRepo } from "./repo";
+import { bersihkanMirror } from "@/lib/codex/supabase";
 
 const URL_SB = (
   process.env.SUPABASE_URL ??
@@ -111,21 +112,30 @@ export async function jalankanTindakan(
 
       case "segarkan-mirror": {
         /*
-         * Di aplikasi ini, "mirror" adalah cache baca korpus dari Supabase
-         * pada `codex/supabase.ts`. Membersihkannya berarti permintaan
-         * berikutnya mengambil data baru. Tidak ada yang dihapus permanen.
+         * ── DULU HANYA MENCATAT, SEKARANG BENAR-BENAR MEMBERSIHKAN ──────
+         * Versi pertama tindakan ini menulis "cache dibersihkan" ke riwayat
+         * tanpa membersihkan apa pun. Itu tindakan yang berbohong: ia tampak
+         * berhasil, tercatat rapi, dan tidak mengubah apa pun.
+         *
+         * `bersihkanMirror()` menaikkan epok yang ikut ke setiap URL baca
+         * korpus, sehingga Next tidak dapat menyajikan jawaban lama.
+         *
+         * Batasnya disebut apa adanya: di Cloudflare Workers setiap isolate
+         * punya cache sendiri, jadi yang dibersihkan hanya isolate yang
+         * menjalankan tindakan ini. Isolate lain akan menyusul paling lambat
+         * satu masa `revalidate`.
          */
-        const ringkas =
-          "Cache baca korpus dibersihkan; permintaan berikutnya mengambil data terbaru.";
+        const epok = bersihkanMirror();
+        const ringkas = `Cache baca korpus dibersihkan (epok ${epok}). Permintaan berikutnya mengambil data terbaru; isolate lain menyusul paling lambat 5 menit.`;
         await catatPeristiwa({
           kind: "tindakan",
           severity: "info",
           actor,
           subject: konteks.findingId ?? null,
           message: ringkas,
-          data: { jenis },
+          data: { jenis, epok },
         });
-        return { jenis, ok: true, ringkas, keluaran: null };
+        return { jenis, ok: true, ringkas, keluaran: JSON.stringify({ epok }) };
       }
 
       case "catat-insiden": {

@@ -28,6 +28,7 @@ const MENU = [
     label: "Pemakaian",
     ket: "Berapa orang, berapa lama",
   },
+  { href: "/ops/korpus", label: "Korpus", ket: "Isi monograf aplikasi" },
   { href: "/ops/menu", label: "Menu", ket: "Susunan navigasi aplikasi" },
   { href: "/ops/pengelola", label: "Pengelola", ket: "Akun dan perannya" },
   { href: "/ops/agen", label: "Agen", ket: "Sepuluh pemeriksaan" },

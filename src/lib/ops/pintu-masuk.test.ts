@@ -2,26 +2,22 @@ import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 
 /**
- * NUSAFLORA OS — uji pintu masuk dashboard.
+ * NUSAFLORA OS — uji pintu masuk.
  *
  * ── APA YANG PERNAH SALAH, DAN MENGAPA UJI INI ADA ────────────────────────
- * Pemilik aplikasi mengetik kredensial adminnya di halaman masuk **warga**
- * (`/masuk`), berhasil, lalu mendarat di `/saya` — aplikasi biasa — dan
- * menyimpulkan dashboardnya rusak.
+ * Dulu ada DUA pintu: `/masuk` untuk warga dan `/ops/masuk` untuk pengelola,
+ * dengan cookie berbeda (`nf_sesi` vs `nf_ops`). Pemilik aplikasi mengetik
+ * kredensial adminnya di pintu warga, berhasil, mendarat di `/saya` — aplikasi
+ * biasa — dan menyimpulkan dashboardnya rusak. Tidak ada satu pun penunjuk di
+ * layar yang menjelaskan bahwa yang salah adalah pintunya.
  *
- * Ternyata ada dua sebab yang bertumpuk:
+ * Sekarang pintunya satu: `/ops/masuk`. Aplikasi tidak punya akun, tidak punya
+ * pendaftaran, tidak punya tombol masuk. Uji ini menjaga agar tidak kembali.
  *
- * 1. Dua pintu masuk dengan cookie berbeda (`nf_sesi` vs `nf_ops`) dan tidak
- *    ada satu pun penunjuk di layar. Masuk di pintu warga memang tidak
- *    membuka dashboard.
- *
- * 2. Lebih buruk: `src/app/loading.tsx` di akar membuat SELURUH isi halaman
- *    aplikasi baru dirender di peramban. HTML yang terkirim hanya kerangka +
- *    skeleton, dan halaman masuk dashboard sempat memuat `redirect()` di
- *    dalamnya. Dengan JavaScript lambat atau gagal, yang terlihat benar-benar
- *    halaman kosong.
- *
- * Keduanya sudah diperbaiki. Uji ini menjaga agar tidak kembali.
+ * ── MENGAPA PEMERIKSAAN INI MENYENTUH BERKAS YANG SUDAH TIDAK ADA ────────
+ * Yang paling mudah membatalkan keputusan "satu pintu" adalah menambahkan
+ * kembali rute akun karena terasa praktis. Karena itu uji ini memeriksa
+ * KETIADAAN-nya, bukan hanya kebenaran isi berkas yang ada.
  */
 
 /** Kode tanpa komentar: beberapa pemeriksaan mencari kata yang justru
@@ -33,45 +29,52 @@ const kode = (p: string) =>
     .replace(/^\s*\/\/.*$/gm, "")
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, "");
 
-const FORM_WARGA = readFileSync("src/app/masuk/AccountForms.tsx", "utf8");
-const HALAMAN_SAYA = readFileSync("src/app/saya/page.tsx", "utf8");
 const MASUK_OPS = kode("src/app/ops/masuk/page.tsx");
 const FORM_OPS = kode("src/app/ops/masuk/FormMasuk.tsx");
 const LAYOUT_OPS = kode("src/app/ops/layout.tsx");
 
-describe("masuk lewat pintu warga dengan akun admin", () => {
-  it("memeriksa pintu admin setelah masuk warga berhasil", () => {
-    expect(FORM_WARGA).toContain("cobaMasukAdmin");
-    expect(FORM_WARGA).toContain('fetch("/api/ops/masuk"');
+describe("satu pintu, dan hanya satu", () => {
+  it("tidak ada pintu warga dan tidak ada rute akun", () => {
+    /*
+     * Dihapus pada 2026-12-05. Kalau salah satu kembali, ini gagal — dan itu
+     * benar: halaman masuk warga tanpa alasan yang jelas adalah pintu yang
+     * menipu, karena akun warga memang tidak membuka apa pun.
+     */
+    expect(existsSync("src/app/masuk")).toBe(false);
+    expect(existsSync("src/app/api/akun")).toBe(false);
+    expect(existsSync("src/app/api/masuk")).toBe(false);
+    expect(existsSync("src/app/api/daftar")).toBe(false);
   });
 
-  it("mengantar ke dashboard, bukan ke /saya", () => {
-    const iAdmin = FORM_WARGA.indexOf('router.push("/ops")');
-    const iTujuan = FORM_WARGA.indexOf("router.push(tujuan)");
-    expect(iAdmin).toBeGreaterThan(-1);
-    expect(iTujuan).toBeGreaterThan(-1);
-    expect(iAdmin).toBeLessThan(iTujuan);
-  });
-
-  it("tidak menampilkan jawaban pintu admin — hanya ya/tidak", () => {
-    expect(FORM_WARGA).toMatch(/Promise<boolean>/);
-    expect(FORM_WARGA).not.toMatch(/setErrors\([^)]*ops/i);
-  });
-
-  it("tidak menulis cookie dashboard sendiri", () => {
-    // Kalau formulir warga dapat menetapkan `nf_ops`, gerbang di proxy
-    // menjadi tidak berarti.
-    expect(FORM_WARGA).not.toMatch(/document\.cookie/);
+  it("tidak ada tombol masuk di aplikasi", () => {
+    // Navigasi aplikasi tidak boleh menjanjikan pintu yang tidak ada.
+    const nav = readFileSync("src/lib/nav.ts", "utf8");
+    expect(nav).not.toContain('"/masuk"');
+    expect(nav).not.toContain('"/daftar"');
   });
 });
 
-describe("penunjuk di layar", () => {
-  it("halaman /saya menyebut dashboard pemantauan", () => {
-    expect(HALAMAN_SAYA).toContain('href="/ops/masuk"');
+describe("halaman masuk dashboard", () => {
+  it("menyebut ia khusus pengelola", () => {
+    expect(MASUK_OPS).toMatch(/khusus akun pengelola/i);
   });
 
-  it("halaman masuk admin menyebut ia khusus pengelola", () => {
-    expect(MASUK_OPS).toMatch(/khusus akun pengelola/i);
+  it("formulirnya tidak memakai hook pembaca URL", () => {
+    /*
+     * `useSearchParams()` memaksa komponen keluar dari render server. Tujuan
+     * setelah masuk kini dibaca di Server Component dan dikirim sebagai prop.
+     */
+    expect(FORM_OPS).not.toContain("useSearchParams");
+    expect(FORM_OPS).toContain("{ tujuan }");
+    expect(MASUK_OPS).toContain("await searchParams");
+    expect(MASUK_OPS).toContain("<FormMasuk tujuan={tujuan} />");
+  });
+
+  it("hanya menerima tujuan di dalam /ops", () => {
+    // `lanjut` datang dari URL; tanpa pemeriksaan ia menjadi tempat melempar
+    // orang ke situs lain setelah masuk.
+    expect(MASUK_OPS).toContain('lanjut.startsWith("/ops")');
+    expect(MASUK_OPS).toContain('!lanjut.startsWith("//")');
   });
 });
 
@@ -92,24 +95,6 @@ describe("isi halaman dirender di server, bukan hanya di peramban", () => {
       expect(existsSync(`src/app/${p}/loading.tsx`)).toBe(true);
     }
   });
-
-  it("formulir masuk dashboard tidak memakai hook pembaca URL", () => {
-    /*
-     * `useSearchParams()` memaksa komponen keluar dari render server. Tujuan
-     * setelah masuk kini dibaca di Server Component dan dikirim sebagai prop.
-     */
-    expect(FORM_OPS).not.toContain("useSearchParams");
-    expect(FORM_OPS).toContain("{ tujuan }");
-    expect(MASUK_OPS).toContain("await searchParams");
-    expect(MASUK_OPS).toContain("<FormMasuk tujuan={tujuan} />");
-  });
-
-  it("hanya menerima tujuan di dalam /ops", () => {
-    // `lanjut` datang dari URL; tanpa pemeriksaan ia menjadi tempat melempar
-    // orang ke situs lain setelah masuk.
-    expect(MASUK_OPS).toContain('lanjut.startsWith("/ops")');
-    expect(MASUK_OPS).toContain('!lanjut.startsWith("//")');
-  });
 });
 
 describe("gerbang dashboard", () => {
@@ -124,24 +109,29 @@ describe("gerbang dashboard", () => {
   });
 
   it("setiap halaman dashboard memeriksa sesinya sendiri", () => {
-    for (const p of [
+    const halaman = [
       "page",
       "agen/page",
       "temuan/page",
       "tindakan/page",
       "peristiwa/page",
-    ]) {
+      "korpus/page",
+    ];
+    for (const p of halaman) {
       expect(readFileSync(`src/app/ops/${p}.tsx`, "utf8")).toContain(
         "adminSekarang",
       );
     }
   });
 
-  it("dua sesi tetap terpisah", () => {
+  it("sesi admin memakai cookie yang tidak dipakai aplikasi", () => {
+    /*
+     * Aplikasi tidak lagi punya sesi sama sekali. Yang penting sekarang: cookie
+     * dashboard tetap satu nama, dan tidak ada cookie kedua yang bisa
+     * membingungkan gerbang.
+     */
     const auth = readFileSync("src/lib/ops/auth.ts", "utf8");
-    const akun = readFileSync("src/lib/services/account-service.ts", "utf8");
     expect(auth).toContain('COOKIE_ADMIN = "nf_ops"');
-    expect(akun).toContain('SESSION_COOKIE = "nf_sesi"');
-    expect(akun).not.toMatch(/nf_ops/);
+    expect(auth).not.toContain("nf_sesi");
   });
 });

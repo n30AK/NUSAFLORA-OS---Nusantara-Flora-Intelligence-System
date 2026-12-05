@@ -1,10 +1,6 @@
 import type { NextRequest } from "next/server";
 import { handle, ok, fail, rateLimit } from "@/lib/api/respond";
-import {
-  SESSION_COOKIE,
-  listAccounts,
-  sessionAccount,
-} from "@/lib/services/account-service";
+import { ringkasanDurasi } from "@/lib/ops/cms";
 import {
   catatKunjungan as catatKunjunganLokal,
   ringkasanPemakaian as ringkasanLokal,
@@ -72,25 +68,28 @@ export async function GET(req: NextRequest) {
         "Terlalu banyak permintaan. Tunggu sebentar.",
       );
     }
-    const [pakai, akun] = await Promise.all([ringkasanLokal(), listAccounts()]);
-    const token = req.cookies.get(SESSION_COOKIE)?.value ?? "";
-    const who = token ? await sessionAccount(token) : null;
+    /*
+     * Bagian "akun" DIHAPUS, bukan dikosongkan.
+     *
+     * Pintu pendaftaran warga sudah tidak ada, jadi angka akun membeku pada
+     * nilai terakhirnya selamanya. Angka yang tidak dapat berubah bukan
+     * statistik; ia peninggalan. Yang menggantikannya adalah durasi — agregat,
+     * tanpa identitas, dan masih bergerak.
+     */
+    const [pakai, durasi] = await Promise.all([
+      ringkasanLokal(),
+      ringkasanDurasi(30).catch(() => null),
+    ]);
 
     return ok({
       pemakaian: pakai,
-      akun: {
-        // Rincian per akun hanya untuk kurator; jumlahnya untuk siapa pun.
-        terdaftar: akun.length,
-        kurator: akun.filter((a) => a.role === "kurator").length,
-        daftar:
-          who?.role === "kurator"
-            ? akun.map((a) => ({
-                name: a.name,
-                createdAt: a.createdAt,
-                role: a.role,
-              }))
-            : null,
-      },
+      durasi: durasi
+        ? {
+            sesi: durasi.sesi,
+            rataDetik: durasi.rataDetik,
+            sebaran: durasi.sebaran,
+          }
+        : null,
       catatan:
         "Sidik pembaca diubah setiap hari dan tidak dapat dikembalikan menjadi alamat IP. Angka pembaca unik karena itu menghitung orang yang sama lebih dari sekali bila ia datang di hari berbeda.",
     });

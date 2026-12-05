@@ -23,7 +23,6 @@ import { FLORA } from "@/lib/codex/flora";
 import { CITATION_BY_ID, MANUSCRIPTS } from "@/lib/codex/manuscripts";
 import { RECIPES } from "@/lib/codex/recipes";
 import { codexSpecies } from "@/lib/codex/interactions";
-import { listAccounts } from "@/lib/services/account-service";
 import { auditSummary } from "@/lib/services/audit-service";
 import { catalogueStats } from "@/lib/services/scan-engine";
 import { ringkasanPemakaian } from "@/lib/ops/telemetry";
@@ -128,8 +127,6 @@ export async function catatanKeamanan(): Promise<{
   tidakTercatat: string[];
 }> {
   const tidakTercatat: string[] = [];
-  const akun = await listAccounts().catch(() => []);
-  void akun;
   tidakTercatat.push("percobaan masuk gagal belum dicatat per-peristiwa");
   return {
     catatan: {
@@ -229,10 +226,15 @@ export async function susunPotret(sekarang = new Date()): Promise<HasilPotret> {
           pengunjungHariIni: pakai.hariIni.pengunjung,
           kunjunganTujuhHari: pakai.tujuhHari.kunjungan,
           hariTanpaData: pakai.deret.filter((d) => d.kunjungan === 0).length,
-          akunTerdaftar: (await listAccounts().catch(() => [])).length,
-          akunKurator: (await listAccounts().catch(() => [])).filter(
-            (a) => a.role === "kurator",
-          ).length,
+          /*
+           * Dulu berisi jumlah akun warga. Pintu pendaftaran warga sudah
+           * dihapus, jadi angkanya akan membeku — dan angka beku di dashboard
+           * pemantauan lebih buruk daripada tidak ada: ia terlihat hidup.
+           * Yang dicatat sekarang adalah jumlah pengelola dashboard, yang
+           * masih benar-benar berubah.
+           */
+          akunTerdaftar: pengelola.length,
+          akunKurator: pengelola.filter((a) => a.peran !== "pembaca").length,
         }
       : null,
     ai: {
