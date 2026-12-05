@@ -25,6 +25,7 @@
 
 import { createHash } from "node:crypto";
 import { readStore, updateStore } from "@/lib/store/json-store";
+import { headerKunci } from "@/lib/ops/kunci-sb";
 
 /** Dari mana sebuah angka berasal. Ditampilkan di UI, bukan disembunyikan. */
 export type SumberTelemetri = "supabase" | "berkas";
@@ -129,8 +130,7 @@ async function rpc(
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/${nama}`, {
       method: "POST",
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
+        ...headerKunci(SUPABASE_KEY),
         "Content-Type": "application/json",
         Accept: "application/json",
       },

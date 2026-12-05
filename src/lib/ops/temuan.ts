@@ -18,6 +18,7 @@
 import { readStore, updateStore } from "@/lib/store/json-store";
 import { modeRepo, type BarisFinding } from "./repo";
 import type { Temuan, Tingkat } from "./agents";
+import { headerKunci } from "@/lib/ops/kunci-sb";
 
 const URL_SB = (
   process.env.SUPABASE_URL ??
@@ -44,8 +45,7 @@ async function sb<T>(
     const res = await fetch(`${URL_SB}/rest/v1/${jalur}`, {
       ...init,
       headers: {
-        apikey: KUNCI,
-        Authorization: `Bearer ${KUNCI}`,
+        ...headerKunci(KUNCI),
         "Content-Type": "application/json",
         Accept: "application/json",
         ...(init.prefer ? { Prefer: init.prefer } : {}),

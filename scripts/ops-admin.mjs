@@ -111,12 +111,25 @@ async function tulisBerkas(isi) {
   await writeFile(BERKAS, `${JSON.stringify(isi, null, 2)}\n`, "utf8");
 }
 
+/** Lihat catatan di `buat-admin-produksi.mjs`: kunci baru BUKAN JWT. */
+function kunciJwt(kunci) {
+  const bagian = kunci.split(".");
+  return (
+    bagian.length === 3 &&
+    bagian.every((b) => /^[A-Za-z0-9_-]+$/.test(b) && b.length > 0)
+  );
+}
+function headerKunci(kunci) {
+  return kunciJwt(kunci)
+    ? { apikey: kunci, Authorization: `Bearer ${kunci}` }
+    : { apikey: kunci };
+}
+
 async function sb(jalur, init = {}) {
   const res = await fetch(`${URL_SB}/rest/v1/${jalur}`, {
     ...init,
     headers: {
-      apikey: KUNCI,
-      Authorization: `Bearer ${KUNCI}`,
+      ...headerKunci(KUNCI),
       "Content-Type": "application/json",
       Accept: "application/json",
       ...(init.headers ?? {}),

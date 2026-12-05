@@ -30,6 +30,7 @@ import {
   type SumberRepo,
 } from "./repo";
 import { tandaiAktif } from "./pengelola";
+import { headerKunci } from "@/lib/ops/kunci-sb";
 
 export interface SesiAdmin {
   readonly admin: Admin;
@@ -80,8 +81,7 @@ async function cariAdminById(id: string): Promise<BarisAdmin | null> {
       `${process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL ?? "https://emewanoimhpualuegduw.supabase.co"}/rest/v1/ops_admins?id=eq.${id}&select=*&limit=1`,
       {
         headers: {
-          apikey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
-          Authorization: `Bearer ${process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""}`,
+          ...headerKunci(process.env.SUPABASE_SERVICE_ROLE_KEY ?? ""),
           Accept: "application/json",
         },
         cache: "no-store",

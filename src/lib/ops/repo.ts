@@ -23,6 +23,7 @@
 
 import { readStore, updateStore } from "@/lib/store/json-store";
 import type { Temuan, Tingkat } from "./agents";
+import { headerKunci } from "@/lib/ops/kunci-sb";
 
 export type SumberRepo = "supabase" | "berkas";
 
@@ -51,8 +52,7 @@ export async function sb<T>(
     const res = await fetch(`${URL_SB}/rest/v1/${jalur}`, {
       ...init,
       headers: {
-        apikey: KUNCI_SB,
-        Authorization: `Bearer ${KUNCI_SB}`,
+        ...headerKunci(KUNCI_SB),
         "Content-Type": "application/json",
         Accept: "application/json",
         ...(init.prefer ? { Prefer: init.prefer } : {}),
@@ -91,8 +91,7 @@ export async function sbTulis(
     const res = await fetch(`${URL_SB}/rest/v1/${jalur}`, {
       ...init,
       headers: {
-        apikey: KUNCI_SB,
-        Authorization: `Bearer ${KUNCI_SB}`,
+        ...headerKunci(KUNCI_SB),
         "Content-Type": "application/json",
         Accept: "application/json",
         ...(init.prefer ? { Prefer: init.prefer } : {}),

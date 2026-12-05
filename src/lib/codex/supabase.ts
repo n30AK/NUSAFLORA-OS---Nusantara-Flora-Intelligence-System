@@ -11,11 +11,14 @@
  */
 
 export const SUPABASE_URL =
-  process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "") ?? "https://emewanoimhpualuegduw.supabase.co";
+  process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/+$/, "") ??
+  "https://emewanoimhpualuegduw.supabase.co";
 
 export const SUPABASE_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
   "sb_publishable_sf2yewihT9pTPbAMdPYBZQ_EALPTvk_";
+
+import { headerKunci } from "@/lib/ops/kunci-sb";
 
 export const CODEX_LIVE = process.env.NEXT_PUBLIC_CODEX_LIVE !== "0";
 
@@ -35,7 +38,10 @@ export const CODEX_LIVE = process.env.NEXT_PUBLIC_CODEX_LIVE !== "0";
  * sendiri: membersihkan dari satu isolate tidak membersihkan yang lain, dan
  * itu disebutkan di dashboard alih-alih disembunyikan.
  */
-const g = globalThis as unknown as { __nfMirrorEpoch?: number; __nfMirrorPada?: number };
+const g = globalThis as unknown as {
+  __nfMirrorEpoch?: number;
+  __nfMirrorPada?: number;
+};
 
 export function epokMirror(): number {
   return g.__nfMirrorEpoch ?? 0;
@@ -99,8 +105,7 @@ export async function sbSelect<T>(
   try {
     const res = await fetch(buildUrl(table, opts), {
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
+        ...headerKunci(SUPABASE_KEY),
         Accept: "application/json",
       },
       next: { revalidate: opts.revalidate ?? 300 },
@@ -146,20 +151,26 @@ export interface CodexStats {
 
 /** Server-side RPC to `codex_stats()`; returns null when offline. */
 export async function sbStats(): Promise<SupabaseResult<CodexStats>> {
-  if (!CODEX_LIVE) return { ok: false, data: null, error: "CODEX_LIVE=0", source: "mirror" };
+  if (!CODEX_LIVE)
+    return { ok: false, data: null, error: "CODEX_LIVE=0", source: "mirror" };
   try {
     const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/codex_stats`, {
       method: "POST",
       headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
+        ...headerKunci(SUPABASE_KEY),
         "Content-Type": "application/json",
       },
       body: "{}",
       next: { revalidate: 120 },
       signal: AbortSignal.timeout(4000),
     });
-    if (!res.ok) return { ok: false, data: null, error: `HTTP ${res.status}`, source: "mirror" };
+    if (!res.ok)
+      return {
+        ok: false,
+        data: null,
+        error: `HTTP ${res.status}`,
+        source: "mirror",
+      };
     const data = (await res.json()) as CodexStats;
     return { ok: true, data, error: null, source: "live" };
   } catch (err) {

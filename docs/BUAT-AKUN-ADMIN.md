@@ -24,19 +24,51 @@ kerusakan; itu memang titik awalnya.
 
 ---
 
-## Langkah 1 — Ambil kunci `service_role`
+## Langkah 1 — Ambil kunci rahasia (**Secret keys**)
 
 1. Buka <https://supabase.com/dashboard> dan pilih proyek **emewanoimhpualuegduw**.
-2. Menu kiri: **Project Settings** (ikon gerigi di bawah) → **API**.
-3. Gulir ke bagian **Project API keys**.
-4. Temukan baris berlabel **`service_role`** — ada kolom `secret`, bukan
-   `publishable`. Klik ikon mata, lalu **Copy**.
+2. Menu kiri: **Project Settings** → **API Keys**.
+3. Halaman ini punya **dua bagian**. Yang dibutuhkan ada di bagian kedua:
+   **Secret keys** — _bukan_ **Publishable key**.
+4. Di baris **`default`** pada **Secret keys**, klik ikon mata, lalu **Copy**.
+   Nilainya diawali **`sb_secret_…`**.
 
-> **Jangan tertukar.** Kunci `publishable`/`anon` (`sb_publishable_…`) tertanam
-> di peramban dan tidak dapat menulis ke `ops_admins`. Yang dibutuhkan adalah
-> `service_role` — kunci yang melewati RLS.
+> **Jangan tertukar.** Bagian **Publishable key** (`sb_publishable_…`) berisi
+> dua kunci: `default` dan `nusaflora_web_publishable`. Keduanya memang tertanam
+> di peramban — aman untuk dibaca, **tidak dapat menulis** ke `ops_admins`.
+> Yang Anda perlukan adalah **Secret keys** → `default`.
 
-> **Kenapa tidak saya simpan di sini?** Kunci itu setara kata sandi master
+> **Yang mana: `sb_secret_` atau `service_role`?** Keduanya sah, dan skrip
+> menerima keduanya. Bedanya:
+>
+> |          | `sb_secret_…` (baru)       | `service_role` (legacy)         |
+> | -------- | -------------------------- | ------------------------------- |
+> | Letaknya | **API Keys** → Secret keys | tautan **View legacy API keys** |
+> | Umur     | berlaku mulai sekarang     | **pensiun awal 2027**           |
+> | Bentuk   | string biasa               | JWT (panjang, bertitik)         |
+>
+> Pilih **`sb_secret_…`** supaya tidak perlu mengulang tahun depan.
+
+> **Catatan untuk kunci legacy.** Kunci `service_role` berisi peringatan
+> _"This key has the ability to bypass Row Level Security"_ — itu memang benar
+> dan memang itu gunanya di sini. Jangan pernah menyalinnya ke kode peramban.
+
+### Kenapa ada dua kunci `publishable`?
+
+Keduanya aman untuk peramban; keduanya hanya memberi hak baca sesuai RLS:
+
+- **`default`** — dibuat otomatis oleh Supabase.
+- **`nusaflora_web_publishable`** — dibuat untuk aplikasi ini. Nilainya
+  (`sb_publishable_sf2yewihT9pTPbAMdPYBZQ_EALPTvk_`) adalah **bawaan di kode**
+  (`src/lib/codex/supabase.ts`), jadi aplikasi tetap membaca korpus tanpa
+  konfigurasi apa pun.
+
+Yang dipakai aplikasi adalah yang **`nusaflora_web_publishable`**. Yang
+`default` tidak dipakai di mana pun dan boleh dibiarkan atau dihapus. Keduanya
+**tidak** dipakai untuk membuat akun admin.
+
+> **Kenapa tidak saya simpan di sini?** Kunci rahasia itu setara kata sandi
+> master basis data. Apa pun yang masuk chat, repo, atau berkas `.env` harus
 > basis data. Apa pun yang masuk chat, repo, atau berkas `.env` harus
 > dianggap bocor. Ia hanya boleh hidup di terminal dan di _secret_ hosting.
 
@@ -75,7 +107,9 @@ tentang simbol; panjang lebih penting daripada kerumitan.
 Ganti tiga nilai bergaris bawah. Jalankan sebagai **satu baris**:
 
 ```bash
-SUPABASE_SERVICE_ROLE_KEY='tempel-kunci-service-role-di-sini' \
+# Variabelnya bernama SUPABASE_SERVICE_ROLE_KEY meskipun nilainya sb_secret_…
+# — namanya dipertahankan supaya kunci legacy dan kunci baru sama-sama jalan.
+SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' \
 node scripts/buat-admin-produksi.mjs \
   --email email-anda@contoh.id \
   --nama "Nama Anda" \
@@ -122,15 +156,15 @@ tidak tersimpan di produksi — apa pun yang tertulis sebelumnya.
 
 ### Bila gagal
 
-| Pesan                                   | Artinya                               | Tindakan                                                             |
-| --------------------------------------- | ------------------------------------- | -------------------------------------------------------------------- |
-| `SUPABASE_SERVICE_ROLE_KEY belum diisi` | Kunci tidak terbaca                   | Pastikan ditulis sebelum perintah, di baris yang sama                |
-| `basis data menjawab HTTP 401/403`      | Kunci salah atau bukan `service_role` | Ulangi Langkah 1; jangan pakai kunci `publishable`                   |
-| `basis data menjawab HTTP 404`          | Migrasi 006 belum terpasang           | Terapkan `supabase/migrations/006_ops_dashboard.sql`                 |
-| `tidak dapat menghubungi …`             | Jaringan/URL                          | Periksa koneksi; `SUPABASE_URL` boleh ditimpa bila proyeknya lain    |
-| `kata sandi admin minimal 12 karakter`  | Terlalu pendek                        | Ulangi Langkah 4                                                     |
-| `surel sudah terdaftar`                 | Akun itu sudah ada                    | Pakai `node scripts/ops-admin.mjs daftar` untuk melihat              |
-| `skrip menyebut '[berkas]'`             | Kunci tidak terpakai                  | Akun tersimpan lokal, **bukan** produksi — ulangi dengan kunci benar |
+| Pesan                                   | Artinya                                                            | Tindakan                                                             |
+| --------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
+| `SUPABASE_SERVICE_ROLE_KEY belum diisi` | Kunci tidak terbaca                                                | Pastikan ditulis sebelum perintah, di baris yang sama                |
+| `basis data menjawab HTTP 401/403`      | Kunci salah, sudah dihapus, atau yang tersalin kunci `publishable` | Ulangi Langkah 1; pastikan bagian **Secret keys**                    |
+| `basis data menjawab HTTP 404`          | Migrasi 006 belum terpasang                                        | Terapkan `supabase/migrations/006_ops_dashboard.sql`                 |
+| `tidak dapat menghubungi …`             | Jaringan/URL                                                       | Periksa koneksi; `SUPABASE_URL` boleh ditimpa bila proyeknya lain    |
+| `kata sandi admin minimal 12 karakter`  | Terlalu pendek                                                     | Ulangi Langkah 4                                                     |
+| `surel sudah terdaftar`                 | Akun itu sudah ada                                                 | Pakai `node scripts/ops-admin.mjs daftar` untuk melihat              |
+| `skrip menyebut '[berkas]'`             | Kunci tidak terpakai                                               | Akun tersimpan lokal, **bukan** produksi — ulangi dengan kunci benar |
 
 ---
 

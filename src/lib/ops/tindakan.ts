@@ -24,6 +24,7 @@
 import type { TindakanAman } from "./agents";
 import { catatPeristiwa, modeRepo } from "./repo";
 import { bersihkanMirror } from "@/lib/codex/supabase";
+import { headerKunci } from "@/lib/ops/kunci-sb";
 
 const URL_SB = (
   process.env.SUPABASE_URL ??
@@ -62,8 +63,7 @@ export async function jalankanTindakan(
             const res = await fetch(`${URL_SB}/rest/v1/rpc/nf_purge_ops`, {
               method: "POST",
               headers: {
-                apikey: KUNCI,
-                Authorization: `Bearer ${KUNCI}`,
+                ...headerKunci(KUNCI),
                 "Content-Type": "application/json",
               },
               body: JSON.stringify({ p_keep_visitor_days: 35 }),

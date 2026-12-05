@@ -25,6 +25,29 @@ import { spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+/**
+ * Bentuk header kunci Supabase.
+ *
+ * Kunci legacy (`service_role`) adalah JWT dan dikirim di `apikey` + Authorization.
+ * Kunci BARU (`sb_secret_…`) bukan JWT: bila ikut dikirim sebagai
+ * `Authorization: Bearer`, platform mencoba mengurainya sebagai JWT dan menolak
+ * dengan `Invalid JWT` — galat yang menyesatkan, karena kuncinya benar.
+ * Salinan kecil dari `src/lib/ops/kunci-sb.ts`; skrip ini sengaja tidak
+ * mengimpor TypeScript.
+ */
+function kunciJwt(kunci) {
+  const bagian = kunci.split(".");
+  return (
+    bagian.length === 3 &&
+    bagian.every((b) => /^[A-Za-z0-9_-]+$/.test(b) && b.length > 0)
+  );
+}
+function headerKunci(kunci) {
+  return kunciJwt(kunci)
+    ? { apikey: kunci, Authorization: `Bearer ${kunci}` }
+    : { apikey: kunci };
+}
+
 const AKAR = join(dirname(fileURLToPath(import.meta.url)), "..");
 const URL_SB = (
   process.env.SUPABASE_URL ??
@@ -52,20 +75,35 @@ async function periksaSambungan() {
   let res;
   try {
     res = await fetch(`${URL_SB}/rest/v1/ops_admins?select=id&limit=1`, {
-      headers: { apikey: KUNCI, Authorization: `Bearer ${KUNCI}` },
+      headers: headerKunci(KUNCI),
       signal: AbortSignal.timeout(8000),
     });
   } catch (e) {
     mati(`tidak dapat menghubungi ${URL_SB}: ${e.message}`);
   }
   if (!res.ok) {
+    /*
+     * 401 punya dua arti yang berbeda, tergantung kunci yang dipakai — dan
+     * menyebut keduanya sekaligus membuat orang menebak. Kunci baru juga
+     * ditolak bila dipakai dari peramban (dicocokkan lewat User-Agent), jadi
+     * 401 pada kunci baru hampir selalu berarti "kunci salah salin" atau
+     * "dijalankan di lingkungan yang salah", bukan "bukan service_role".
+     */
+    const baru = KUNCI.startsWith("sb_secret_");
+    const sebab = baru
+      ? "   Kunci rahasia baru (sb_secret_…) ditolak: salah salin, sudah dihapus,\n" +
+        "   atau dipanggil dari peramban. Salin ulang dari Settings → API Keys."
+      : "   Kunci legacy ditolak: pastikan yang disalin adalah baris service_role,\n" +
+        "   bukan anon/publishable. Atau pakai kunci rahasia baru (sb_secret_…).";
     mati(
       `basis data menjawab HTTP ${res.status}.\n` +
-        `   401/403 berarti kuncinya salah atau bukan service_role.\n` +
+        `${sebab}\n` +
         `   404 berarti migrasi 006 belum diterapkan pada proyek ini.`,
     );
   }
-  console.log("terhubung.");
+  console.log(
+    `terhubung (kunci ${KUNCI.startsWith("sb_secret_") ? "rahasia baru" : "legacy"}).`,
+  );
 }
 
 /* ── 2. Serahkan pembuatan ke skrip yang sudah diuji paritasnya ──────────── */
@@ -80,7 +118,8 @@ function buatAkun(argumen) {
         SUPABASE_URL: URL_SB,
         SUPABASE_SERVICE_ROLE_KEY: KUNCI,
         /* Jangan biarkan skrip jatuh ke berkas lokal tanpa sengaja. */
-        NUSAFLORA_DATA_DIR: process.env.NUSAFLORA_DATA_DIR ?? "/tmp/nf-admin-produksi",
+        NUSAFLORA_DATA_DIR:
+          process.env.NUSAFLORA_DATA_DIR ?? "/tmp/nf-admin-produksi",
       },
     },
   );
@@ -91,20 +130,22 @@ function buatAkun(argumen) {
 async function buktikan(email) {
   const res = await fetch(
     `${URL_SB}/rest/v1/ops_admins?email=eq.${encodeURIComponent(email)}&select=email,name,role,disabled`,
-    { headers: { apikey: KUNCI, Authorization: `Bearer ${KUNCI}` } },
+    { headers: headerKunci(KUNCI) },
   );
   if (!res.ok) return false;
   const rows = await res.json();
   const r = rows?.[0];
   if (!r) return false;
-  console.log(`  ✓ Terbaca dari basis data: ${r.email} · ${r.name} · ${r.role}`);
+  console.log(
+    `  ✓ Terbaca dari basis data: ${r.email} · ${r.name} · ${r.role}`,
+  );
   return true;
 }
 
 const argumen = process.argv.slice(2);
 const email = (() => {
   const i = argumen.indexOf("--email");
-  return i >= 0 ? argumen[i + 1] ?? "" : "";
+  return i >= 0 ? (argumen[i + 1] ?? "") : "";
 })();
 
 if (!email) {
