@@ -132,6 +132,16 @@ dapat mengubah apa pun.
 
 ## Sepuluh agen pemantau
 
+> **Jangan tertukar.** Ada dua kumpulan agen di sistem ini:
+> `AGEN` di `src/lib/ops/agents.ts` — **10 agen pemantau** yang menjalankan
+> perawatan dashboard (kesehatan, pemakaian, pengenal AI, keamanan, korpus,
+> kinerja, rilis, pengumpulan, analisa, validasi); dan `AGENT_ROSTER` di
+> `src/lib/agents/orchestrator.ts` — **11 agen audit** yang memeriksa isi
+> monograf (botani, fitokimia, farmakologi, dan seterusnya). Angka keduanya
+> berbeda dan keduanya benar. Jumlahnya tidak pernah ditulis tangan di layar:
+> dashboard menghitung dari `laporan.length`, dan prosa di aplikasi memakai
+> `AGENT_ROSTER.length`.
+
 Setiap agen adalah **fungsi murni**: menerima potret keadaan, mengembalikan temuan.
 Tidak ada model bahasa, dan itu bukan kekurangan — temuan tentang keamanan dan
 kesehatan data harus dapat diaudit. Masalah yang sama selalu menghasilkan temuan yang

@@ -20,13 +20,13 @@ NUSAFLORA OS mengajukan tesis bahwa **kitab obat harus dibangun ulang sebagai in
 
 Sepuluh naskah utama yang kami kurasi mewakili lima tradisi filologis berbeda:
 
-| Tradisi | Naskah | Bahasa / aksara |
-| --- | --- | --- |
-| Jawa | Serat Centhini, Serat Kawruh, Serat Primbon Jampi Jawi, Garba Sucining Ngarsa | Jawa / aksara Jawa |
-| Bali | Lontar Usada Taru Pramana, Usada Ila, Usada Carekan Tingkeb, Usada Tua, Usada Dalem | Bali Kuno / aksara Bali |
-| Melayu | Kitab Tibb | Melayu / Jawi |
-| Bugis–Makassar | Lontara Pabbura | Bugis Kuno / aksara Lontara |
-| Kolonial-Eropa | Herbarium Amboinense (Rumphius), Hortus Indicus Malabaricus (van Reede) | Latin |
+| Tradisi        | Naskah                                                                              | Bahasa / aksara             |
+| -------------- | ----------------------------------------------------------------------------------- | --------------------------- |
+| Jawa           | Serat Centhini, Serat Kawruh, Serat Primbon Jampi Jawi, Garba Sucining Ngarsa       | Jawa / aksara Jawa          |
+| Bali           | Lontar Usada Taru Pramana, Usada Ila, Usada Carekan Tingkeb, Usada Tua, Usada Dalem | Bali Kuno / aksara Bali     |
+| Melayu         | Kitab Tibb                                                                          | Melayu / Jawi               |
+| Bugis–Makassar | Lontara Pabbura                                                                     | Bugis Kuno / aksara Lontara |
+| Kolonial-Eropa | Herbarium Amboinense (Rumphius), Hortus Indicus Malabaricus (van Reede)             | Latin                       |
 
 Tidak ada satu pun aplikasi konsumen Indonesia yang menautkan monograf tumbuhan ke naskah spesifik beserta kaca atau tembangnya. Ketika tautan itu hilang, klaim kehilangan akar: "kunyit untuk nyeri haid" menjadi kalimat tanpa penulis, tanpa abad, tanpa tempat.
 
@@ -54,13 +54,13 @@ Tiga konsekuensi operasional:
 
 Setiap klaim membawa tingkat bukti:
 
-| Tier | Isi | Contoh dalam korpus |
-| --- | --- | --- |
-| 1 | Regulasi, monografi resmi, tinjauan sistematis | FHI Ed. II, BPOM 32/2022, Cochrane, WHO TM 2025–2034 |
-| 2 | Kajian sejawat / lembaga bereputasi | EMA Andrographis 2014, NTP 2013 |
-| 3 | Buku, katalog, kompilasi institusional | Rumphius 1741, van Reede 1693 |
-| 4 | Etnobotani, tesis, naskah primer | Sukenti 2002, Utami 2019 |
-| 5 | Tradisi lisan / belum terverifikasi | — |
+| Tier | Isi                                            | Contoh dalam korpus                                  |
+| ---- | ---------------------------------------------- | ---------------------------------------------------- |
+| 1    | Regulasi, monografi resmi, tinjauan sistematis | FHI Ed. II, BPOM 32/2022, Cochrane, WHO TM 2025–2034 |
+| 2    | Kajian sejawat / lembaga bereputasi            | EMA Andrographis 2014, NTP 2013                      |
+| 3    | Buku, katalog, kompilasi institusional         | Rumphius 1741, van Reede 1693                        |
+| 4    | Etnobotani, tesis, naskah primer               | Sukenti 2002, Utami 2019                             |
+| 5    | Tradisi lisan / belum terverifikasi            | —                                                    |
 
 Aturan penegakannya: **resep tradisional tidak bisa naik ke Tier 1–2 hanya karena populer.** Bila tidak ada sitasi Tier 1–2, klaim klinis diblokir; resep tetap ditampilkan sebagai warisan budaya.
 
@@ -84,7 +84,7 @@ Sertifikat menyatakan diri sebagai **selaras** dengan IRCC, bukan sebagai IRCC r
 Naskah (10)  ──┐
                ├──► Resep terkutip (8) ──► Flora (19) ──► Monograf
 Sitasi (26)  ──┘                              │
-                                              ├──► Audit 10 agen ──► Konsensus
+                                              ├──► Audit 11 agen ──► Konsensus
                                               ├──► Sertifikat DPC
                                               └──► Ekstrak fitokimia
 
@@ -99,17 +99,17 @@ Setiap simpul memiliki id stabil. Resep `res-jampi-watuk` menunjuk naskah `serat
 
 ## 4. Mengapa ini berbeda
 
-| Aspek | Aplikasi pemindai biasa | Basis data komersial | NUSAFLORA |
-| --- | --- | --- | --- |
-| Sumber klaim | Tidak disebut | Berbayar, tertutup | Naskah + sitasi bertingkat |
-| Status bukti | "Terbukti" untuk semua | Bervariasi, tersembunyi | Tier eksplisit, ditegakkan agen |
-| Spesies beracun | Sering dihilangkan | Bervariasi | Ditampilkan dengan label merah |
-| Pengetahuan adat | Tidak disentuh | Diekstraksi | Mode akses, FPIC ditandai |
-| Verifikasi sertifikat | Tidak ada | Tertutup | SHA-256, hitung ulang sendiri |
-| AI | Kotak hitam | Kotak hitam | 11 agen deterministik, kode terbuka |
-| Petani | Pengguna pasif | Pemasok data | Literasi lahan + direktori dana |
-| Keamanan | Resep ditampilkan lebih dulu | Label peringatan kecil | Tanda bahaya mendahului resep, blokir kelompok rentan |
-| Konservasi | Tidak ada | Tidak ada | Indeks risiko + analisis resep yang akan hilang |
+| Aspek                 | Aplikasi pemindai biasa      | Basis data komersial    | NUSAFLORA                                             |
+| --------------------- | ---------------------------- | ----------------------- | ----------------------------------------------------- |
+| Sumber klaim          | Tidak disebut                | Berbayar, tertutup      | Naskah + sitasi bertingkat                            |
+| Status bukti          | "Terbukti" untuk semua       | Bervariasi, tersembunyi | Tier eksplisit, ditegakkan agen                       |
+| Spesies beracun       | Sering dihilangkan           | Bervariasi              | Ditampilkan dengan label merah                        |
+| Pengetahuan adat      | Tidak disentuh               | Diekstraksi             | Mode akses, FPIC ditandai                             |
+| Verifikasi sertifikat | Tidak ada                    | Tertutup                | SHA-256, hitung ulang sendiri                         |
+| AI                    | Kotak hitam                  | Kotak hitam             | 11 agen deterministik, kode terbuka                   |
+| Petani                | Pengguna pasif               | Pemasok data            | Literasi lahan + direktori dana                       |
+| Keamanan              | Resep ditampilkan lebih dulu | Label peringatan kecil  | Tanda bahaya mendahului resep, blokir kelompok rentan |
+| Konservasi            | Tidak ada                    | Tidak ada               | Indeks risiko + analisis resep yang akan hilang       |
 
 Perbedaan yang paling sulit ditiru bukan fiturnya, melainkan **kesediaan untuk tampil kurang lengkap**. Setiap pesaing yang memilih menampilkan 19 spesies alih-alih 30.000 akan tampak lebih kecil — sampai pembaca menyadari bahwa 30.000 itu tidak dapat ditelusuri satu pun.
 
@@ -131,7 +131,7 @@ Perbedaan yang paling sulit ditiru bukan fiturnya, melainkan **kesediaan untuk t
 
 ## 6. Arah pengembangan
 
-**Fase 3a — dua fitur perintis (sudah berjalan).** *Triage gejala mendahulukan keselamatan*: pohon keputusan yang menampilkan tanda bahaya sebelum satu resep pun, memblokir bayi untuk demam dan ruam, dan mencocokkan hanya resep jalur dalam untuk keluhan sistemik. *Indeks risiko konservasi*: memeringkat flora menurut tekanan kepunahan dan pemanfaatan, lalu menunjukkan resep mana yang hilang bersamanya — pertanyaan yang tidak diajukan aplikasi herbal mana pun. Keduanya dibangun dengan prinsip yang sama: lebih baik menyatakan ketidaktahuan daripada menampilkan angka yang tampak pasti.
+**Fase 3a — dua fitur perintis (sudah berjalan).** _Triage gejala mendahulukan keselamatan_: pohon keputusan yang menampilkan tanda bahaya sebelum satu resep pun, memblokir bayi untuk demam dan ruam, dan mencocokkan hanya resep jalur dalam untuk keluhan sistemik. _Indeks risiko konservasi_: memeringkat flora menurut tekanan kepunahan dan pemanfaatan, lalu menunjukkan resep mana yang hilang bersamanya — pertanyaan yang tidak diajukan aplikasi herbal mana pun. Keduanya dibangun dengan prinsip yang sama: lebih baik menyatakan ketidaktahuan daripada menampilkan angka yang tampak pasti.
 
 **Fase 3 — kedalaman.** Menambah 200 spesies dari FHI Ed. II dengan monograf lengkap; mendigitalkan kutipan halaman-per-halaman dari Serat Centhini jilid III.
 
@@ -164,5 +164,5 @@ NUSAFLORA OS adalah percobaan membangun wadah itu — dimulai dari sembilan bela
 - Peraturan BPOM 32/2022 — Kriteria dan Tata Laksana Klaim Produk Obat Tradisional
 - Farmakope Herbal Indonesia Edisi II (Kemenkes RI, 2017)
 - WHO Traditional Medicine Strategy 2025–2034
-- Sukenti, K. (2002). *Kajian Etnobotani terhadap Serat Centhini*. IPB.
-- Utami, M. (2019). *Sistem Informasi Jamu pada Serat Centhini, Buku Jampi dan Kitab Tibb*. IPB.
+- Sukenti, K. (2002). _Kajian Etnobotani terhadap Serat Centhini_. IPB.
+- Utami, M. (2019). _Sistem Informasi Jamu pada Serat Centhini, Buku Jampi dan Kitab Tibb_. IPB.

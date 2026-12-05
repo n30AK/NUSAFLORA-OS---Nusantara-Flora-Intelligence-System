@@ -85,3 +85,48 @@ describe("menu ↔ halaman", () => {
     }
   });
 });
+
+describe("jumlah agen: dihitung, bukan diketik", () => {
+  /*
+   * ── KENAPA ────────────────────────────────────────────────────────────
+   * Dashboard pernah menulis "Tujuh agen" saat daftarnya sepuluh; prosa di
+   * aplikasi menulis "audit 10 agen" saat rosternya sebelas; dokumen lain
+   * menulis 11. Tidak satu pun dijaga kompilator, jadi semuanya bertahan
+   * bertahun-tahun. Angka yang diketik tangan di layar adalah klaim, dan
+   * klaim yang salah lebih buruk daripada tidak ada klaim.
+   */
+  const agenDashboard = readFileSync("src/lib/ops/agents.ts", "utf8");
+  const roster = readFileSync("src/lib/agents/orchestrator.ts", "utf8");
+
+  it("daftar agen dashboard berisi sepuluh entri", () => {
+    const badan = agenDashboard.slice(
+      agenDashboard.indexOf("export const AGEN"),
+    );
+    const daftar = badan.slice(0, badan.indexOf("];"));
+    expect([...daftar.matchAll(/"[a-z-]+",/g)]).toHaveLength(10);
+  });
+
+  it("roster audit berisi sebelas entri", () => {
+    const badan = roster.slice(roster.indexOf("export const AGENT_ROSTER"));
+    expect([...badan.slice(0, 4000).matchAll(/^\s*\{\s*id: "/gm)]).toHaveLength(
+      11,
+    );
+  });
+
+  it("halaman /ops menghitung judulnya dari laporan", () => {
+    const halaman = readFileSync("src/app/ops/page.tsx", "utf8");
+    expect(halaman).toContain("{laporan.length} agen");
+    expect(halaman).not.toMatch(/Tujuh agen/);
+  });
+
+  it("prosa aplikasi memakai AGENT_ROSTER.length", () => {
+    const riset = readFileSync("src/lib/agents/research-agent.ts", "utf8");
+    expect(riset).toContain("${AGENT_ROSTER.length} agen");
+    expect(riset).not.toMatch(/audit 10 agen/);
+  });
+
+  it("ResepView tidak menyebut jumlah agen yang rapuh", () => {
+    const v = readFileSync("src/components/codex/ResepView.tsx", "utf8");
+    expect(v).not.toMatch(/menjadi 11 agen/);
+  });
+});

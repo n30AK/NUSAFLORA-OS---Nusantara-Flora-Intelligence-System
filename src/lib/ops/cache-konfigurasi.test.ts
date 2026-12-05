@@ -58,3 +58,36 @@ describe("korpus: pembacaan tidak di-cache selamanya", () => {
     expect(korpus).not.toContain("globalThis");
   });
 });
+
+describe("label sebaran durasi: berkas dan SQL harus sama", () => {
+  /*
+   * `ringkasanDurasi` punya dua jalur: berkas lokal dan Supabase. Label
+   * sebarannya adalah teks yang ditampilkan apa adanya, dan pernah berbeda
+   * hanya karena tanda hubung vs tanda pisah en ("10-60" vs "10–60"). Tidak
+   * ada data yang salah — tetapi dua bentuk untuk hal yang sama membuat
+   * perbandingan label apa pun gagal tanpa suara.
+   */
+  const LABEL = ["< 10 detik", "10–60 detik", "1–5 menit", "5–15 menit", "> 15 menit"];
+
+  it("jalur berkas memakai kelima label", () => {
+    for (const l of LABEL) expect(cms).toContain(`label: "${l}"`);
+  });
+
+  it("SQL memakai kelima label yang sama", () => {
+    const sql = readFileSync(
+      "supabase/migrations/008_purge_benar_dan_tertutup.sql",
+      "utf8",
+    );
+    for (const l of LABEL) expect(sql).toContain(`label', '${l}'`);
+  });
+
+  it("tidak ada label bertanda hubung biasa di SQL", () => {
+    const sql = readFileSync(
+      "supabase/migrations/008_purge_benar_dan_tertutup.sql",
+      "utf8",
+    );
+    expect(sql).not.toMatch(/'10-60 detik'/);
+    expect(sql).not.toMatch(/'1-5 menit'/);
+    expect(sql).not.toMatch(/'5-15 menit'/);
+  });
+});

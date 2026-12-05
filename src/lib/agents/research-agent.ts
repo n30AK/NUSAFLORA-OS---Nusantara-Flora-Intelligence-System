@@ -30,8 +30,13 @@
  * with the query strings spelled out. No fabricated results. Ever.
  */
 
+import { AGENT_ROSTER } from "@/lib/agents/orchestrator";
 import { FLORA } from "@/lib/codex/flora";
-import { CITATION_BY_ID, CITATIONS, MANUSCRIPTS } from "@/lib/codex/manuscripts";
+import {
+  CITATION_BY_ID,
+  CITATIONS,
+  MANUSCRIPTS,
+} from "@/lib/codex/manuscripts";
 import { RECIPES } from "@/lib/codex/recipes";
 
 export type ResearchStatus = "proposal" | "approved" | "rejected";
@@ -56,7 +61,8 @@ export interface ResearchProposal {
   readonly id: string;
   readonly createdAt: string;
   /** What gap in the corpus triggered this run. */
-  readonly gapKind: "species_without_peer_review" | "recipe_without_quote" | "manuscript_thin";
+  readonly gapKind:
+    "species_without_peer_review" | "recipe_without_quote" | "manuscript_thin";
   readonly gapSubject: string;
   readonly query: string;
   readonly status: ResearchStatus;
@@ -94,7 +100,10 @@ export function detectGaps(limit = 12): readonly CorpusGap[] {
   for (const f of FLORA) {
     const kinds = f.citationIds.map((c) => CITATION_BY_ID[c]?.kind);
     const hasPeer = kinds.some(
-      (k) => k === "peer_reviewed" || k === "systematic_review" || k === "institutional",
+      (k) =>
+        k === "peer_reviewed" ||
+        k === "systematic_review" ||
+        k === "institutional",
     );
     if (!hasPeer && !f.toxic) {
       gaps.push({
@@ -109,7 +118,8 @@ export function detectGaps(limit = 12): readonly CorpusGap[] {
 
   // 2. Manuscripts with documented recipe counts far above what we curate.
   const counts = new Map<string, number>();
-  for (const r of RECIPES) counts.set(r.manuscriptId, (counts.get(r.manuscriptId) ?? 0) + 1);
+  for (const r of RECIPES)
+    counts.set(r.manuscriptId, (counts.get(r.manuscriptId) ?? 0) + 1);
   for (const m of MANUSCRIPTS) {
     if (!m.recipeCount) continue;
     const held = counts.get(m.id) ?? 0;
@@ -124,7 +134,9 @@ export function detectGaps(limit = 12): readonly CorpusGap[] {
     }
   }
 
-  gaps.sort((a, b) => a.kind.localeCompare(b.kind) || a.label.localeCompare(b.label));
+  gaps.sort(
+    (a, b) => a.kind.localeCompare(b.kind) || a.label.localeCompare(b.label),
+  );
   return gaps.slice(0, limit);
 }
 
@@ -149,28 +161,51 @@ function proposeTier(work: CrossrefWork): { tier: 2 | 3 | 4; reason: string } {
 
   if (type === "journal-article") {
     if (/systematic review|meta-analysis|randomized|randomised/.test(title)) {
-      return { tier: 2, reason: "Artikel jurnal dengan desain tinjauan sistematis/UJR." };
+      return {
+        tier: 2,
+        reason: "Artikel jurnal dengan desain tinjauan sistematis/UJR.",
+      };
     }
-    return { tier: 3, reason: "Artikel jurnal; perlu penilaian kualitas oleh kurator." };
+    return {
+      tier: 3,
+      reason: "Artikel jurnal; perlu penilaian kualitas oleh kurator.",
+    };
   }
   if (type === "book" || type === "book-chapter" || type === "monograph") {
-    return { tier: 3, reason: "Buku atau bab buku; biasanya sintesis sekunder." };
+    return {
+      tier: 3,
+      reason: "Buku atau bab buku; biasanya sintesis sekunder.",
+    };
   }
   if (type === "posted-content") {
-    return { tier: 4, reason: "Preprint — belum ditelaah sejawat. Jangan dipakai untuk klaim klinis." };
+    return {
+      tier: 4,
+      reason:
+        "Preprint — belum ditelaah sejawat. Jangan dipakai untuk klaim klinis.",
+    };
   }
   if (/thesis|dissertation/.test(type)) {
-    return { tier: 4, reason: "Tesis/disertasi; berguna untuk etnobotani lokal." };
+    return {
+      tier: 4,
+      reason: "Tesis/disertasi; berguna untuk etnobotani lokal.",
+    };
   }
-  return { tier: 4, reason: `Jenis terbitan "${type || "tidak diketahui"}" belum dapat dinilai otomatis.` };
+  return {
+    tier: 4,
+    reason: `Jenis terbitan "${type || "tidak diketahui"}" belum dapat dinilai otomatis.`,
+  };
 }
 
-function scoreRelevance(work: CrossrefWork, query: string): { score: number; reason: string } {
+function scoreRelevance(
+  work: CrossrefWork,
+  query: string,
+): { score: number; reason: string } {
   const title = (work.title ?? []).join(" ").toLowerCase();
   const q = query.toLowerCase();
   const tokens = q.split(/\s+/).filter((t) => t.length > 3);
   const hits = tokens.filter((t) => title.includes(t));
-  const score = tokens.length === 0 ? 0 : Math.round((hits.length / tokens.length) * 100);
+  const score =
+    tokens.length === 0 ? 0 : Math.round((hits.length / tokens.length) * 100);
   return {
     score,
     reason:
@@ -182,10 +217,16 @@ function scoreRelevance(work: CrossrefWork, query: string): { score: number; rea
 
 const CROSSREF = "https://api.crossref.org/works";
 
-async function queryCrossref(query: string, rows = 5): Promise<ResearchCandidate[]> {
+async function queryCrossref(
+  query: string,
+  rows = 5,
+): Promise<ResearchCandidate[]> {
   const url = `${CROSSREF}?query.bibliographic=${encodeURIComponent(query)}&rows=${rows}&select=DOI,title,author,issued,container-title,type,URL`;
   const res = await fetch(url, {
-    headers: { "User-Agent": "NUSAFLORA-OS/1.0 (research-proposal-agent; mailto:kurator@nusaflora.example)" },
+    headers: {
+      "User-Agent":
+        "NUSAFLORA-OS/1.0 (research-proposal-agent; mailto:kurator@nusaflora.example)",
+    },
     signal: AbortSignal.timeout(6000),
   });
   if (!res.ok) throw new Error(`Crossref HTTP ${res.status}`);
@@ -218,11 +259,13 @@ async function queryCrossref(query: string, rows = 5): Promise<ResearchCandidate
  * Run the agent. With `online: false` (or on network failure) it produces
  * proposals backed by an explicit offline plan — never invented citations.
  */
-export async function runResearchAgent(opts: {
-  online?: boolean;
-  maxGaps?: number;
-  perGap?: number;
-} = {}): Promise<ResearchRunResult> {
+export async function runResearchAgent(
+  opts: {
+    online?: boolean;
+    maxGaps?: number;
+    perGap?: number;
+  } = {},
+): Promise<ResearchRunResult> {
   const { online = true, maxGaps = 3, perGap = 4 } = opts;
   const gaps = detectGaps(maxGaps);
   const ranAt = new Date().toISOString();
@@ -290,7 +333,11 @@ export function reviewProposal(
   decision: "approved" | "rejected",
   curator: string,
   reason: string,
-): ResearchProposal & { reviewedBy: string; reviewedAt: string; decisionReason: string } {
+): ResearchProposal & {
+  reviewedBy: string;
+  reviewedAt: string;
+  decisionReason: string;
+} {
   if (!curator.trim()) throw new Error("Kurator wajib diisi.");
   if (!reason.trim()) throw new Error("Alasan keputusan wajib diisi.");
 
@@ -299,7 +346,7 @@ export function reviewProposal(
     applied.push(
       `Tambah ${proposal.candidates.length} sitasi ke tabel citations dengan tier yang disetujui kurator.`,
       `Tautkan ke subjek ${proposal.gapSubject} lewat tabel penghubung.`,
-      "Jalankan ulang audit 10 agen untuk subjek tersebut.",
+      `Jalankan ulang audit ${AGENT_ROSTER.length} agen untuk subjek tersebut.`,
     );
   }
 
@@ -316,7 +363,8 @@ export function reviewProposal(
 /** Corpus completeness, used to show the size of the remaining work honestly. */
 export function corpusCompleteness() {
   const counts = new Map<string, number>();
-  for (const r of RECIPES) counts.set(r.manuscriptId, (counts.get(r.manuscriptId) ?? 0) + 1);
+  for (const r of RECIPES)
+    counts.set(r.manuscriptId, (counts.get(r.manuscriptId) ?? 0) + 1);
 
   const manuscripts = MANUSCRIPTS.map((m) => {
     const curated = counts.get(m.id) ?? 0;
@@ -326,7 +374,10 @@ export function corpusCompleteness() {
       title: m.title,
       curated,
       documented,
-      pct: documented > 0 ? Math.min(100, Math.round((curated / documented) * 100)) : null,
+      pct:
+        documented > 0
+          ? Math.min(100, Math.round((curated / documented) * 100))
+          : null,
     };
   });
 
@@ -337,7 +388,10 @@ export function corpusCompleteness() {
     manuscripts,
     totalDocumented,
     totalCurated,
-    pct: totalDocumented > 0 ? Math.round((totalCurated / totalDocumented) * 100) : null,
+    pct:
+      totalDocumented > 0
+        ? Math.round((totalCurated / totalDocumented) * 100)
+        : null,
     citations: CITATIONS.length,
   };
 }

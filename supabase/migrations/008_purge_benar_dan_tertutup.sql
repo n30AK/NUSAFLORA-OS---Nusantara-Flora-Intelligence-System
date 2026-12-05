@@ -98,3 +98,60 @@ grant execute on function nf_record_ai_run(boolean, integer, smallint, numeric, 
 grant execute on function nf_usage_summary(integer)    to anon, authenticated;
 grant execute on function nf_record_dwell(integer)     to anon, authenticated;
 grant execute on function nf_dwell_summary(integer)    to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Label sebaran yang SERAGAM dengan jalur berkas
+-- ---------------------------------------------------------------------------
+-- `nf_dwell_summary` mengembalikan label yang ditampilkan apa adanya oleh
+-- dashboard. Jalur berkas (`ringkasanDurasi`) memakai tanda pisah en —
+-- "10–60 detik" — sedangkan SQL memakai tanda hubung — "10-60 detik". Data
+-- tidak pernah salah, tetapi dua bentuk untuk hal yang sama berarti
+-- perbandingan label apa pun kelak akan gagal tanpa suara. Diseragamkan ke
+-- tanda pisah en, mengikuti yang sudah dipakai di layar.
+create or replace function nf_dwell_summary(p_days integer default 30)
+returns jsonb
+language sql
+security definer
+set search_path = public
+as $$
+  with rentang as (
+    select
+      coalesce(sum(sesi), 0)::bigint        as sesi,
+      coalesce(sum(total_detik), 0)::bigint as total,
+      coalesce(sum(k1), 0)::bigint          as k1,
+      coalesce(sum(k2), 0)::bigint          as k2,
+      coalesce(sum(k3), 0)::bigint          as k3,
+      coalesce(sum(k4), 0)::bigint          as k4,
+      coalesce(sum(k5), 0)::bigint          as k5
+    from ops_dwell_daily
+    where hari > current_date - greatest(coalesce(p_days, 30), 1)
+  ),
+  baris as (
+    select hari, sesi, total_detik,
+           case when sesi > 0 then total_detik / sesi else 0 end as rata
+    from ops_dwell_daily
+    where hari > current_date - greatest(coalesce(p_days, 30), 1)
+    order by hari
+  )
+  select jsonb_build_object(
+    'sesi', r.sesi,
+    'totalDetik', r.total,
+    'rataDetik', case when r.sesi > 0 then r.total / r.sesi else 0 end,
+    'sebaran', jsonb_build_array(
+      jsonb_build_object('label', '< 10 detik', 'n', r.k1),
+      jsonb_build_object('label', '10–60 detik', 'n', r.k2),
+      jsonb_build_object('label', '1–5 menit', 'n', r.k3),
+      jsonb_build_object('label', '5–15 menit', 'n', r.k4),
+      jsonb_build_object('label', '> 15 menit', 'n', r.k5)
+    ),
+    'deret', coalesce(
+      (select jsonb_agg(jsonb_build_object(
+                'tanggal', hari, 'sesi', sesi, 'rataDetik', rata)
+              order by hari)
+       from baris),
+      '[]'::jsonb)
+  )
+  from rentang r;
+$$;
+
+grant execute on function nf_dwell_summary(integer) to anon, authenticated;

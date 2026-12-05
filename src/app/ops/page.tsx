@@ -152,7 +152,7 @@ export default async function HalamanOps() {
         {/* Agen */}
         <section className="rounded-2xl bg-white/6 p-5 ring-1 ring-white/10">
           <h2 className="mb-4 font-heading text-sm font-semibold uppercase tracking-wider text-white/70">
-            Tujuh agen
+            {laporan.length} agen
           </h2>
           <ul className="space-y-2.5">
             {laporan.map((l) => (

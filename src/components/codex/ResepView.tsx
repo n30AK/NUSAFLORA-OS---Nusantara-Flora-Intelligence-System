@@ -51,10 +51,7 @@ export type ResepFilter =
   | undefined;
 
 export type ClinicalStatusFilter =
-  | "traditional_only"
-  | "preclinical"
-  | "clinical_early"
-  | "clinical_supported";
+  "traditional_only" | "preclinical" | "clinical_early" | "clinical_supported";
 
 export interface ResepViewProps {
   readonly filter?: ResepFilter;
@@ -67,16 +64,20 @@ function filterLabel(f: ResepFilter): string {
   if (f.kind === "rute") return `${ROUTE_LABEL[f.value]} (cara pakai)`;
   if (f.kind === "kategori") return `${CATEGORY_LABEL[f.value]} (tujuan)`;
   if (f.kind === "bukti") return PROVENANCE_LABEL[f.value];
-  if (f.kind === "uji") return `${STATUS_COPY[f.value]?.label ?? f.value} (status bukti)`;
+  if (f.kind === "uji")
+    return `${STATUS_COPY[f.value]?.label ?? f.value} (status bukti)`;
   return getManuscript(f.value)?.title ?? f.value;
 }
 
 function applyFilter(f: ResepFilter) {
   if (!f) return RECIPES;
   if (f.kind === "rute") return RECIPES.filter((r) => r.route === f.value);
-  if (f.kind === "kategori") return RECIPES.filter((r) => r.category === f.value);
-  if (f.kind === "bukti") return RECIPES.filter((r) => r.provenance === f.value);
-  if (f.kind === "uji") return RECIPES.filter((r) => r.clinicalStatus === f.value);
+  if (f.kind === "kategori")
+    return RECIPES.filter((r) => r.category === f.value);
+  if (f.kind === "bukti")
+    return RECIPES.filter((r) => r.provenance === f.value);
+  if (f.kind === "uji")
+    return RECIPES.filter((r) => r.clinicalStatus === f.value);
   return RECIPES.filter((r) => r.manuscriptId === f.value);
 }
 
@@ -102,7 +103,11 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
         stats={
           isFiltered
             ? [
-                { value: list.length, label: "Hasil saringan", hint: `dari ${RECIPE_STATS.total}` },
+                {
+                  value: list.length,
+                  label: "Hasil saringan",
+                  hint: `dari ${RECIPE_STATS.total}`,
+                },
                 {
                   value: Object.keys(RECIPE_STATS.byManuscript).length,
                   label: "Naskah sumber",
@@ -113,10 +118,18 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
                   label: "Jalur pakai",
                   hint: "dalam, luar, uap",
                 },
-                { value: RECIPE_STATS.directQuotes, label: "Kutipan langsung", hint: "dari naskah" },
+                {
+                  value: RECIPE_STATS.directQuotes,
+                  label: "Kutipan langsung",
+                  hint: "dari naskah",
+                },
               ]
             : [
-                { value: RECIPE_STATS.total, label: "Resep", hint: "terkurasi" },
+                {
+                  value: RECIPE_STATS.total,
+                  label: "Resep",
+                  hint: "terkurasi",
+                },
                 {
                   value: Object.keys(RECIPE_STATS.byManuscript).length,
                   label: "Naskah",
@@ -127,22 +140,32 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
                   label: "Jalur pakai",
                   hint: "cara pemberian",
                 },
-                { value: RECIPE_STATS.directQuotes, label: "Kutipan langsung", hint: "dari naskah" },
+                {
+                  value: RECIPE_STATS.directQuotes,
+                  label: "Kutipan langsung",
+                  hint: "dari naskah",
+                },
               ]
         }
       >
         {isFiltered ? (
           <>
-            {list.length} dari {RECIPE_STATS.total} resep terkurasi. Saringan aktif:{" "}
-            <strong className="text-white">{filterLabel(filter)}</strong>.{" "}
-            <Link href="/resep" className="font-bold text-teal-deep underline underline-offset-2">
+            {list.length} dari {RECIPE_STATS.total} resep terkurasi. Saringan
+            aktif: <strong className="text-white">{filterLabel(filter)}</strong>
+            .{" "}
+            <Link
+              href="/resep"
+              className="font-bold text-teal-deep underline underline-offset-2"
+            >
               Lihat semua
             </Link>
           </>
         ) : (
           <>
-            {RECIPE_STATS.total} resep dari {Object.keys(RECIPE_STATS.byManuscript).length} tradisi naskah. Setiap resep menyebut dari mana
-            ia datang, bagaimana ia diwariskan, dan sejauh mana buktinya — tidak ada yang dinaikkan.
+            {RECIPE_STATS.total} resep dari{" "}
+            {Object.keys(RECIPE_STATS.byManuscript).length} tradisi naskah.
+            Setiap resep menyebut dari mana ia datang, bagaimana ia diwariskan,
+            dan sejauh mana buktinya — tidak ada yang dinaikkan.
           </>
         )}
       </ModuleHeader>
@@ -164,28 +187,35 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
               >
                 {RECIPE_STATS.directQuotes} resep
               </Link>{" "}
-              adalah <strong>kutipan langsung</strong>: kami sudah membuka naskahnya dan mencatat
-              tembang atau kacanya. Hanya ini yang boleh disebut &ldquo;kutipan naskah&rdquo;.
+              adalah <strong>kutipan langsung</strong>: kami sudah membuka
+              naskahnya dan mencatat tembang atau kacanya. Hanya ini yang boleh
+              disebut &ldquo;kutipan naskah&rdquo;.
             </p>
             <p>
               <Link
                 href="/resep?bukti=attributed"
                 className="font-extrabold text-deep underline decoration-leaf/40 underline-offset-2 hover:text-leaf"
               >
-                {RECIPES.filter((r) => r.provenance === "attributed").length} resep
+                {RECIPES.filter((r) => r.provenance === "attributed").length}{" "}
+                resep
               </Link>{" "}
-              adalah <strong>atribusi pustaka</strong>: literatur mencatatnya sebagai bagian
-              tradisi naskah itu, tetapi kami belum memeriksa folionya sendiri.
+              adalah <strong>atribusi pustaka</strong>: literatur mencatatnya
+              sebagai bagian tradisi naskah itu, tetapi kami belum memeriksa
+              folionya sendiri.
             </p>
             <p>
               <Link
                 href="/resep?bukti=regional_variant"
                 className="font-extrabold text-deep underline decoration-leaf/40 underline-offset-2 hover:text-leaf"
               >
-                {RECIPES.filter((r) => r.provenance === "regional_variant").length} resep
+                {
+                  RECIPES.filter((r) => r.provenance === "regional_variant")
+                    .length
+                }{" "}
+                resep
               </Link>{" "}
-              adalah <strong>varian lisan</strong>: praktik hidup di wilayah yang sama, diwariskan
-              dari mulut ke mulut, bukan dari halaman.
+              adalah <strong>varian lisan</strong>: praktik hidup di wilayah
+              yang sama, diwariskan dari mulut ke mulut, bukan dari halaman.
             </p>
           </div>
           <div className="mt-3 border-t border-line/60 pt-3">
@@ -201,7 +231,9 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
                   ["clinical_supported", "didukung klinis"],
                 ] as const
               ).map(([key, label]) => {
-                const n = RECIPES.filter((r) => r.clinicalStatus === key).length;
+                const n = RECIPES.filter(
+                  (r) => r.clinicalStatus === key,
+                ).length;
                 return (
                   <li key={key}>
                     <Link
@@ -213,31 +245,42 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
                       }`}
                     >
                       <span className="font-bold">{label}</span>
-                      <span className="font-mono text-[11px] font-extrabold tabular-nums">{n}</span>
+                      <span className="font-mono text-[11px] font-extrabold tabular-nums">
+                        {n}
+                      </span>
                     </Link>
                   </li>
                 );
               })}
             </ul>
             <p className="mt-2 text-[11px] leading-relaxed text-muted">
-              Provenans berbicara tentang <em>asal teks</em>; status bukti berbicara tentang{" "}
-              <em>kekuatan uji</em>. Sebuah resep bisa merupakan kutipan naskah yang sah sekaligus
-              tidak punya dukungan klinis sama sekali. Menyatukan keduanya akan menyesatkan.
+              Provenans berbicara tentang <em>asal teks</em>; status bukti
+              berbicara tentang <em>kekuatan uji</em>. Sebuah resep bisa
+              merupakan kutipan naskah yang sah sekaligus tidak punya dukungan
+              klinis sama sekali. Menyatukan keduanya akan menyesatkan.
             </p>
           </div>
 
           <p className="mt-3 border-t border-line/60 pt-2.5 text-[11px] leading-relaxed text-muted">
-            Pemisahan ini disengaja. Naskah adalah artefak sejarah; mengarang nomor kaca untuk resep
-            yang belum pernah kami baca akan merusak satu-satunya hal yang membuat korpus ini layak
-            dipercaya.
+            Pemisahan ini disengaja. Naskah adalah artefak sejarah; mengarang
+            nomor kaca untuk resep yang belum pernah kami baca akan merusak
+            satu-satunya hal yang membuat korpus ini layak dipercaya.
           </p>
         </section>
       ) : null}
 
       {/* ── Corpus instrument panel ──────────────────────────────────── */}
-      <section aria-label="Statistik korpus" className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+      <section
+        aria-label="Statistik korpus"
+        className="grid grid-cols-2 gap-2.5 sm:grid-cols-4"
+      >
         {[
-          { v: RECIPE_STATS.total, l: "Resep terkurasi", h: "dari 9 tradisi naskah", href: "/resep" },
+          {
+            v: RECIPE_STATS.total,
+            l: "Resep terkurasi",
+            h: "dari 9 tradisi naskah",
+            href: "/resep",
+          },
           {
             v: RECIPE_STATS.byRoute["luar"] ?? 0,
             l: "Obat luar",
@@ -262,28 +305,41 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
             href={s.href}
             className="rounded-card border border-line/80 bg-white p-3 transition hover:border-leaf/50 hover:shadow-card"
           >
-            <p className="font-mono text-xl font-extrabold tabular-nums text-deep">{s.v}</p>
-            <p className="text-[10px] font-bold tracking-wide text-muted uppercase">{s.l}</p>
-            {s.h ? <p className="mt-0.5 text-[10px] text-muted/80">{s.h}</p> : null}
+            <p className="font-mono text-xl font-extrabold tabular-nums text-deep">
+              {s.v}
+            </p>
+            <p className="text-[10px] font-bold tracking-wide text-muted uppercase">
+              {s.l}
+            </p>
+            {s.h ? (
+              <p className="mt-0.5 text-[10px] text-muted/80">{s.h}</p>
+            ) : null}
           </Link>
         ))}
       </section>
 
       {/* ── Filters: every chip is its own page ──────────────────────── */}
       <section aria-labelledby="filter" className="space-y-2.5">
-        <h2 id="filter" className="text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase">
+        <h2
+          id="filter"
+          className="text-[11px] font-extrabold tracking-[0.16em] text-deep uppercase"
+        >
           Saring
         </h2>
 
         <div>
-          <p className="mb-1 text-[10px] font-bold tracking-wide text-muted uppercase">Cara pakai</p>
+          <p className="mb-1 text-[10px] font-bold tracking-wide text-muted uppercase">
+            Cara pakai
+          </p>
           <ul className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             <li>
               <Link
                 href="/resep"
                 aria-current={!isFiltered ? "page" : undefined}
                 className={`whitespace-nowrap rounded-pill border px-3 py-1 text-[11px] font-bold transition ${
-                  !isFiltered ? "border-deep bg-deep text-white" : "border-line bg-white text-deep"
+                  !isFiltered
+                    ? "border-deep bg-deep text-white"
+                    : "border-line bg-white text-deep"
                 }`}
               >
                 Semua · {RECIPES.length}
@@ -312,7 +368,9 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
         </div>
 
         <div>
-          <p className="mb-1 text-[10px] font-bold tracking-wide text-muted uppercase">Untuk apa</p>
+          <p className="mb-1 text-[10px] font-bold tracking-wide text-muted uppercase">
+            Untuk apa
+          </p>
           <ul className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {(Object.keys(CATEGORY_LABEL) as RecipeCategory[]).map((c) => {
               const n = RECIPE_STATS.byCategory[c] ?? 0;
@@ -337,7 +395,9 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
         </div>
 
         <div>
-          <p className="mb-1 text-[10px] font-bold tracking-wide text-muted uppercase">Provenans</p>
+          <p className="mb-1 text-[10px] font-bold tracking-wide text-muted uppercase">
+            Provenans
+          </p>
           <ul className="flex flex-wrap gap-1.5">
             {(Object.keys(PROVENANCE_LABEL) as RecipeProvenance[]).map((p) => (
               <li key={p}>
@@ -389,19 +449,22 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
 
       <div className="rounded-card border border-warn/30 bg-warn-soft/40 p-3.5">
         <p className="text-[12px] font-bold leading-relaxed text-deep">
-          <span aria-hidden="true">⚠</span> Belum ada satu pun resep di sini yang punya uji klinis
-          khusus untuk kombinasi resepnya. Itu bukan kegagalan — itu fakta yang harus Anda tahu
-          sebelum mencoba.
+          <span aria-hidden="true">⚠</span> Belum ada satu pun resep di sini
+          yang punya uji klinis khusus untuk kombinasi resepnya. Itu bukan
+          kegagalan — itu fakta yang harus Anda tahu sebelum mencoba.
         </p>
       </div>
 
       <SectionHeading
         eyebrow="Katalog"
         title={`${list.length} resep${isFiltered ? ` · ${filterLabel(filter)}` : ""}`}
-        description="Buka detail untuk kutipan asli, dosis historis, dan hasil audit yang diperbarui menjadi 11 agen."
+        description="Buka detail untuk kutipan asli, dosis historis, dan hasil audit yang diperbarui setiap kali agen dijalankan."
         action={
           isFiltered ? (
-            <Link href="/resep" className="nf-btn-ghost min-h-9 px-3 text-[11px]">
+            <Link
+              href="/resep"
+              className="nf-btn-ghost min-h-9 px-3 text-[11px]"
+            >
               ← Semua resep
             </Link>
           ) : undefined
@@ -412,7 +475,8 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
         {list.map((r) => {
           const m = getManuscript(r.manuscriptId);
           const audit = auditRecipe(r.id);
-          const status = STATUS_COPY[r.clinicalStatus] ?? STATUS_COPY.traditional_only;
+          const status =
+            STATUS_COPY[r.clinicalStatus] ?? STATUS_COPY.traditional_only;
           return (
             <li key={r.id}>
               <Link
@@ -429,23 +493,33 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
                       {m?.yearApprox ? ` · ± ${m.yearApprox}` : ""}
                     </p>
                   </div>
-                  <span className={`nf-badge shrink-0 ${status?.cls}`}>{status?.label}</span>
+                  <span className={`nf-badge shrink-0 ${status?.cls}`}>
+                    {status?.label}
+                  </span>
                 </div>
 
                 <p className="mt-2 text-[13px] leading-snug text-ink/85">
-                  <strong className="font-bold text-deep">Untuk:</strong> {r.indication}
+                  <strong className="font-bold text-deep">Untuk:</strong>{" "}
+                  {r.indication}
                 </p>
 
                 <p className="mt-1.5 text-[12px] text-muted">
-                  {r.ingredients.map((i) => i.name).slice(0, 4).join(" · ")}
-                  {r.ingredients.length > 4 ? ` +${r.ingredients.length - 4}` : ""}
+                  {r.ingredients
+                    .map((i) => i.name)
+                    .slice(0, 4)
+                    .join(" · ")}
+                  {r.ingredients.length > 4
+                    ? ` +${r.ingredients.length - 4}`
+                    : ""}
                 </p>
 
                 <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-3">
                   <span className={`nf-badge ${PROV_STYLE[r.provenance]}`}>
                     {PROVENANCE_LABEL[r.provenance]}
                   </span>
-                  <span className="nf-badge bg-cream text-muted">{ROUTE_LABEL[r.route]}</span>
+                  <span className="nf-badge bg-cream text-muted">
+                    {ROUTE_LABEL[r.route]}
+                  </span>
                   <span className="ml-auto">
                     <VerdictPill verdict={audit.verdict} />
                   </span>
@@ -458,8 +532,13 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
 
       {list.length === 0 ? (
         <div className="rounded-card border border-dashed border-line bg-white/60 p-8 text-center">
-          <p className="text-sm font-bold text-deep">Tidak ada resep dengan saringan ini</p>
-          <Link href="/resep" className="mt-2 inline-block text-xs font-extrabold text-leaf underline">
+          <p className="text-sm font-bold text-deep">
+            Tidak ada resep dengan saringan ini
+          </p>
+          <Link
+            href="/resep"
+            className="mt-2 inline-block text-xs font-extrabold text-leaf underline"
+          >
             Tampilkan semua resep
           </Link>
         </div>
@@ -467,7 +546,9 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
 
       {/* ── Classification literacy ──────────────────────────────────── */}
       <section className="rounded-card border border-line/70 bg-white p-4">
-        <h2 className="text-sm font-extrabold text-deep">Apa arti label status bukti?</h2>
+        <h2 className="text-sm font-extrabold text-deep">
+          Apa arti label status bukti?
+        </h2>
         <dl className="mt-2.5 space-y-2">
           {[
             {
@@ -489,19 +570,27 @@ export function ResepView({ filter, crumbs }: ResepViewProps) {
           ].map((x) => (
             <div key={x.k} className="border-l-2 border-line pl-2.5">
               <dt className="text-[12px] font-extrabold text-deep">{x.k}</dt>
-              <dd className="mt-0.5 text-[12px] leading-relaxed text-ink/80">{x.v}</dd>
+              <dd className="mt-0.5 text-[12px] leading-relaxed text-ink/80">
+                {x.v}
+              </dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section className="rounded-card border border-leaf/25 bg-leaf/5 p-4">
-        <h2 className="text-sm font-extrabold text-deep">Masih banyak yang belum terbuka</h2>
+        <h2 className="text-sm font-extrabold text-deep">
+          Masih banyak yang belum terbuka
+        </h2>
         <p className="mt-1.5 text-[12px] leading-relaxed text-ink/85">
-          Serat Centhini disebut memuat 85 resep dan Serat Kawruh lebih dari seribu. Yang tercantum
-          di sini adalah bagian yang sudah diperiksa — bukan seluruh isinya. Kesenjangan itu
-          sengaja ditampilkan supaya Anda tahu batasnya, dan{" "}
-          <Link href="/pustaka-taru/cakupan" className="font-bold text-leaf underline underline-offset-2">
+          Serat Centhini disebut memuat 85 resep dan Serat Kawruh lebih dari
+          seribu. Yang tercantum di sini adalah bagian yang sudah diperiksa —
+          bukan seluruh isinya. Kesenjangan itu sengaja ditampilkan supaya Anda
+          tahu batasnya, dan{" "}
+          <Link
+            href="/pustaka-taru/cakupan"
+            className="font-bold text-leaf underline underline-offset-2"
+          >
             halaman cakupan
           </Link>{" "}
           menunjukkan angkanya per naskah.
