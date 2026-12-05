@@ -18,12 +18,12 @@ Empat benda terlibat. Sebaiknya pahami perannya sebelum mengetik apa pun,
 karena sebagian besar kebingungan pada langkah ini berasal dari tertukarnya
 keempatnya.
 
-| Benda               | Perannya                                                 |
-| ------------------- | -------------------------------------------------------- |
-| **Supabase**        | Tempat akun dan data dashboard disimpan                  |
-| **Skrip**           | Membuat akun di Supabase; dijalankan sekali dari terminal |
-| **Server Next.js**  | Aplikasinya sendiri; harus diberi kunci agar membaca DB   |
-| **Browser**         | Hanya untuk masuk setelah akunnya ada                     |
+| Benda              | Perannya                                                  |
+| ------------------ | --------------------------------------------------------- |
+| **Supabase**       | Tempat akun dan data dashboard disimpan                   |
+| **Skrip**          | Membuat akun di Supabase; dijalankan sekali dari terminal |
+| **Server Next.js** | Aplikasinya sendiri; harus diberi kunci agar membaca DB   |
+| **Browser**        | Hanya untuk masuk setelah akunnya ada                     |
 
 Satu hal yang paling sering salah: **skrip dan server adalah dua hal berbeda**,
 dan keduanya butuh kunci yang sama. Skrip memakainya sekali untuk membuat akun.
@@ -121,11 +121,60 @@ WhatsApp, jangan ke chat — apa pun yang masuk ke sana harus dianggap bocor.
 
 ## Langkah 5 — Buat akunnya
 
-Siapkan dulu kata sandi **minimal 12 karakter** di pengelola kata sandi. Tidak
-ada aturan simbol; panjang lebih penting daripada kerumitan. Kata sandi tidak
-disimpan di mana pun — bila hilang, akunnya harus dibuat ulang.
+Satu perintah. **Sama persis di Windows CMD, PowerShell, macOS, dan Linux:**
 
-Jalankan sebagai **satu baris** (garis miring terbalik `\` hanya pemutus baris):
+```bash
+node scripts/buat-admin.mjs
+```
+
+Tidak ada variabel lingkungan di depan perintah — dan itu disengaja. Sintaks
+`KUNCI=nilai perintah` adalah bash; di Windows CMD ia gagal dengan
+`'SUPABASE_SERVICE_ROLE_KEY' is not recognized`, dan di PowerShell berbeda
+lagi. Cara itu juga menaruh kunci rahasia di riwayat perintah, yang di CMD
+dibaca lewat `doskey /history`.
+
+Skrip ini menanyakan semuanya **di dalam program**, jadi tidak ada sintaks
+shell sama sekali dan tidak ada yang masuk riwayat:
+
+```
+NUSAFLORA OS — akun pengelola dashboard
+──────────────────────────────────────────────────────────────
+
+  Skrip ini membuat SATU akun di basis data produksi.
+  Anda akan ditanya empat hal. Kunci dan kata sandi tidak akan
+  tampil di layar, dan tidak ada yang masuk riwayat perintah.
+
+  Kunci rahasia Supabase (Secret keys → default, sb_secret_…):
+  tempel lalu tekan Enter. Tidak akan tampil.
+
+  kunci: █
+```
+
+Tempel kunci dari Langkah 4 (klik kanan di jendela terminal untuk menempel di
+CMD), tekan Enter. Ia tidak akan tampil saat ditempel. Lalu:
+
+```
+  Memeriksa kunci dan sambungan… terhubung (kunci rahasia baru).
+
+  Surel admin: email-anda@contoh.id
+  Nama tampilan: Nama Anda
+  Peran: pemilik (semua) · operator (korpus, menu, tindakan)
+         pembaca (lihat saja)
+  Peran [pemilik]:
+
+  Kata sandi minimal 12 karakter. Tidak akan tampil, tidak dicatat.
+  Kata sandi: █
+  Ulangi kata sandi: █
+```
+
+Kata sandi **minimal 12 karakter** dan diminta dua kali — salah ketik di sini
+tidak dapat diperbaiki belakangan, karena kata sandi tidak disimpan di mana
+pun.
+
+<details>
+<summary>Kalau lebih suka memakai variabel lingkungan (macOS / Linux)</summary>
+
+Cara lama tetap ada dan tetap bekerja, untuk yang memang nyaman dengan bash:
 
 ```bash
 SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' \
@@ -135,38 +184,28 @@ node scripts/buat-admin-produksi.mjs \
   --peran pemilik
 ```
 
-Skrip akan meminta kata sandi:
+Di Windows, padanannya:
 
+```bat
+:: Command Prompt
+set SUPABASE_SERVICE_ROLE_KEY=sb_secret_…
+node scripts/buat-admin-produksi.mjs --email email-anda@contoh.id --nama "Nama Anda" --peran pemilik
 ```
-NUSAFLORA OS — akun pengelola produksi
 
-  Memeriksa sambungan ke basis data… terhubung (kunci rahasia baru).
-Kata sandi admin (tidak akan tampil): █
+```powershell
+# PowerShell
+$env:SUPABASE_SERVICE_ROLE_KEY="sb_secret_…"
+node scripts/buat-admin-produksi.mjs --email email-anda@contoh.id --nama "Nama Anda" --peran pemilik
 ```
 
-Ketik kata sandi, tekan Enter. **Tidak ada yang tampil** saat mengetik. Itu
-disengaja, bukan terminal yang macet.
+Perhatikan: `set` berlaku sampai jendela terminal ditutup. Jangan lupa
+Langkah 9.
 
-Peran yang tersedia:
+</details>
 
-| Peran      | Boleh                                    |
-| ---------- | ---------------------------------------- |
-| `pemilik`  | semua, termasuk mengelola pengelola lain |
-| `operator` | korpus, menu, tindakan, temuan           |
-| `pembaca`  | melihat saja                             |
-
-> **Terminal tanpa prompt?** Bila dijalankan dari skrip, CI, atau sesi tanpa
-> TTY, skrip berhenti dengan pesan jelas, bukan menggantung. Untuk keadaan itu,
-> isi sandi lewat variabel — tetapi ingat, variabel bisa tercatat di riwayat
-> shell:
->
-> ```bash
-> NF_ADMIN_PASSWORD='kata-sandi-anda' \
-> SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' \
-> node scripts/buat-admin-produksi.mjs --email … --nama … --peran pemilik
-> ```
-
----
+> **Kalau skrip berhenti dengan "butuh terminal interaktif"**, Anda menjalankannya
+> dari skrip atau CI, bukan dari terminal. Buka Command Prompt / PowerShell
+> langsung, lalu jalankan lagi.
 
 ## Langkah 6 — Baca keluarannya
 
@@ -200,22 +239,51 @@ tersimpan di produksi — apa pun yang tertulis sebelumnya.
 
 ## Langkah 7 — Jalankan servernya **dengan kunci yang sama**
 
-Inilah bagian yang paling sering terlewat. Akun sudah ada di Supabase, tetapi
-server harus diberi tahu agar membaca dari sana. **Tanpa kunci, server memakai
-berkas lokal** — dan login akan gagal meskipun akunnya benar.
+Inilah bagian yang paling sering terlewat, dan akibatnya membingungkan: akun
+sudah ada di Supabase, tetapi server tidak diberi tahu agar membaca dari sana.
+**Tanpa kunci, server memakai berkas lokal** — login gagal meskipun akunnya
+benar, atau lebih buruk, akun lokal malah lolos masuk.
 
-Untuk mencoba di komputer sendiri:
+Cara termudah: buat berkas **`.env.local`** di akar proyek, berisi **satu
+baris**, lalu jalankan seperti biasa.
 
-```bash
-SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' npm run build
-SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' npm start
+**Windows — Command Prompt:**
+
+```bat
+echo SUPABASE_SERVICE_ROLE_KEY=sb_secret_…> .env.local
 ```
 
-Sekarang buka <http://localhost:3000/ops/masuk>.
+**Windows — PowerShell** (kurung kurawal wajib di versi lama):
+
+```powershell
+"SUPABASE_SERVICE_ROLE_KEY=sb_secret_…" | Out-File -Encoding utf8 .env.local
+```
+
+**macOS / Linux:**
+
+```bash
+echo 'SUPABASE_SERVICE_ROLE_KEY=sb_secret_…' > .env.local
+```
+
+Atau buka `.env.local` di editor dan tulis satu baris itu — tanpa tanda kutip,
+tanpa spasi di sekitar `=`.
+
+Lalu:
+
+```bash
+npm run build
+npm start
+```
+
+Buka <http://localhost:3000/ops/masuk>.
+
+> **`.env.local` sudah masuk `.gitignore`.** Kunci tidak akan ikut ter-commit.
+> Jangan menamainya `.env` biasa, dan jangan pernah menaruhnya di berkas yang
+> dibaca peramban (apa pun yang berawalan `NEXT_PUBLIC_`).
 
 > **Kunci harus ada SEBELUM server mulai.** Dashboard menentukan mode
-> penyimpanannya sekali saat proses hidup. Menambahkan kunci ke lingkungan
-> proses yang sudah berjalan tidak berpengaruh — hentikan dan jalankan ulang.
+> penyimpanannya sekali saat proses hidup. Menambahkan kunci ke proses yang
+> sudah berjalan tidak berpengaruh — hentikan (Ctrl+C) lalu jalankan ulang.
 
 > **Di produksi (Cloudflare Workers)** kunci dipasang sebagai _secret_, bukan
 > variabel biasa:
@@ -223,8 +291,6 @@ Sekarang buka <http://localhost:3000/ops/masuk>.
 > ```bash
 > npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 > ```
-
----
 
 ## Langkah 8 — Masuk dan buktikan
 
@@ -256,24 +322,42 @@ bernama **`password`**, bukan `sandi`.
 
 ---
 
-## Langkah 9 — Hapus kunci dari terminal
+## Langkah 9 — Bereskan jejak kunci
 
-Kunci yang diketik di depan perintah **tercatat di riwayat shell**.
+Bila Anda memakai **Langkah 5 versi utama** (`node scripts/buat-admin.mjs`),
+tidak ada yang perlu dibersihkan: kunci diketik di dalam program, bukan di
+baris perintah, jadi tidak pernah masuk riwayat.
+
+Bila Anda memakai **versi variabel lingkungan**, kunci itu tercatat:
+
+**Windows — Command Prompt.** Riwayat `set` ada di memori jendela itu saja,
+tidak ditulis ke berkas. **Tutup jendela terminalnya**, dan selesai.
+
+**Windows — PowerShell:**
+
+```powershell
+Remove-Item (Get-PSReadlineOption).HistorySavePath
+Remove-Variable SUPABASE_SERVICE_ROLE_KEY
+```
+
+**macOS / Linux:**
 
 ```bash
-# bash / zsh
 history -c
+unset SUPABASE_SERVICE_ROLE_KEY
 ```
 
-Atau tutup jendela terminal itu. Lebih baik lagi, mulai dari awal dengan cara
-yang tidak meninggalkan jejak sejak awal:
+**Jangan lupa `.env.local`.** Bila Anda membuatnya di Langkah 7, berkas itu
+memang harus tetap ada agar server bisa jalan — tetapi ia berisi kunci rahasia.
+Pastikan:
 
 ```bash
-read -rs SUPABASE_SERVICE_ROLE_KEY && export SUPABASE_SERVICE_ROLE_KEY
-# (tempel kunci, tekan Enter — tidak tampil di layar)
+git check-ignore -v .env.local     # harus menjawab: .gitignore:…
+git status --short                 # .env.local TIDAK boleh muncul di sini
 ```
 
----
+Bila `git status` menampilkan `.env.local`, **jangan commit apa pun** sebelum
+itu selesai — kunci yang masuk riwayat git harus dianggap bocor.
 
 ## Langkah 10 — Akun berikutnya tidak perlu kunci lagi
 
@@ -295,26 +379,66 @@ SUPABASE_SERVICE_ROLE_KEY='…' node scripts/ops-admin.mjs nonaktifkan \
 
 ## Ringkasan dalam satu blok
 
-Untuk yang sudah paham dan hanya perlu mengingat urutannya:
+Untuk yang sudah paham dan hanya perlu mengingat urutannya. Semua perintah di
+bawah bekerja **sama di Windows, macOS, dan Linux**:
 
-```bash
-node --version                                  # ≥ 20.9
-git clone … && cd …
+```
+node --version              ≥ 20.9
+git clone …  lalu  cd …
 npm install
 
-SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' \
-node scripts/buat-admin-produksi.mjs \
-  --email anda@contoh.id --nama "Nama Anda" --peran pemilik
-#   → tunggu "✓ Terbaca dari basis data"
+node scripts/buat-admin.mjs       ← tempel kunci, isi surel/nama/sandi
+                                    tunggu "✓ Terbaca dari basis data"
 
-SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' npm run build
-SUPABASE_SERVICE_ROLE_KEY='sb_secret_…' npm start
-#   → buka /ops/masuk, cek "sumber data: supabase"
+buat .env.local dengan satu baris:
+  SUPABASE_SERVICE_ROLE_KEY=sb_secret_…
 
-history -c
+npm run build
+npm start
+  → buka /ops/masuk, pastikan Ringkasan menulis "sumber data: supabase"
 ```
 
----
+Ingin melihat akun yang sudah ada?
+
+```
+node scripts/buat-admin.mjs --daftar
+```
+
+(Perintah itu butuh kunci di lingkungan — sintaksnya berbeda per sistem, dan
+skrip akan menampilkan ketiganya bila kuncinya belum ada.)
+
+## Bila kunci rahasia sudah bocor
+
+Ini terjadi lebih sering daripada yang diakui orang: kunci ditempel ke chat,
+ke tiket bantuan, ke rekaman layar, atau ke commit yang terlanjur di-push.
+Kuncinya **harus dicabut**, bukan sekadar dihapus dari pesannya — apa pun yang
+pernah terkirim harus dianggap sudah dibaca orang lain.
+
+Urutannya penting:
+
+1. **Cabut kuncinya dulu**, sebelum apa pun yang lain. Supabase →
+   **Project Settings** → **API Keys** → **Secret keys** → baris `default` →
+   **Revoke** (atau ikon hapus). Detik berikutnya kunci itu tidak berlaku.
+2. **Buat kunci baru** di tempat yang sama, lalu **perbarui** `.env.local` dan
+   apa pun yang memakainya (mis. `wrangler secret put`). Jalankan ulang
+   servernya.
+3. **Periksa jejaknya**, karena kunci itu bisa melewati semua RLS. Di Supabase
+   **SQL Editor**:
+
+```sql
+-- Siapa saja yang punya akses sekarang?
+select email, role, disabled, created_at from ops_admins order by created_at;
+
+-- Ada akun yang tidak Anda kenali? Nonaktifkan, lalu hapus sesinya.
+-- Sesi aktif dihitung dari token; menghapus barisnya memutus semuanya.
+select count(*) from ops_sessions;
+```
+
+4. Bila ada akun yang tidak Anda buat, nonaktifkan (kolom `disabled = true`),
+   hapus barisnya di `ops_sessions`, lalu ganti kata sandi akun Anda sendiri.
+
+Mencabut kunci tidak menghapus akun apa pun dan tidak mengubah data. Ia hanya
+membuat kunci yang bocor itu mati.
 
 ## Yang perlu diketahui tentang keamanan
 
