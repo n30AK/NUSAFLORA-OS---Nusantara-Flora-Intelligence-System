@@ -292,6 +292,31 @@ Buka <http://localhost:3000/ops/masuk>.
 > npx wrangler secret put SUPABASE_SERVICE_ROLE_KEY
 > ```
 
+## Langkah 7b — Ganti sandi sementara (bila akun dibuat agen)
+
+Bila akun ini dibuat **oleh agen** lewat konektor Supabase, sandinya bersifat
+**sementara**: agen yang membuatnya tahu sandinya. Akun itu belum benar-benar
+milik Anda sampai Anda memilih sandi sendiri.
+
+Anda tidak perlu mengingat ini — dashboard akan **memaksa** jalan ke halaman
+ganti sandi sebelum menampilkan apa pun, karena baris itu ditandai
+`rehash_needed = true` di basis data.
+
+Sesudah masuk, `/ops/sandi` akan meminta:
+
+| Kolom               | Isi                                       |
+| ------------------- | ----------------------------------------- |
+| Kata sandi sekarang | sandi sementara yang diberikan agen       |
+| Kata sandi baru     | minimal 12 karakter, pilihan Anda sendiri |
+| Ulangi              | sama persis                               |
+
+Setelah berhasil: penanda sementara hilang, semua sesi Anda di perangkat lain
+dicabut, dan sesi di peramban ini tetap berjalan. Sandi sementara berhenti
+berlaku seketika.
+
+Bila Anda membuat akun sendiri lewat `node scripts/buat-admin.mjs`, langkah ini
+tidak muncul — sandi yang Anda ketik sudah sandi pilihan Anda.
+
 ## Langkah 8 — Masuk dan buktikan
 
 1. Buka `/ops/masuk`.
